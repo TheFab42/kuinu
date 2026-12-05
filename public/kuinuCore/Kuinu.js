@@ -227,7 +227,7 @@ export class Kuinu {
     #appVersion
     #responsive
     #initialLayout
-    #componentRegistryPath
+
     #domainModelPath
     #css
     #icon
@@ -322,7 +322,7 @@ export class Kuinu {
     //         Constructor
     // ---------------------------------------------------------------------------------------------------------------------------------
     
-    constructor({appId, version, entryOrchestratorName, icon, responsive, componentRegistry, initialLayout, domainModel, css}){   
+    constructor({appId, version, entryOrchestratorName, icon, responsive, initialLayout, domainModel, css}){   
 
         console.log(`⭐️ [kuinu] initializing | framework version: kuinu ${this.constructor.version}`);
         this.#id = 'kuinu'
@@ -343,7 +343,7 @@ export class Kuinu {
                 footer: { max: 1, gridArea: "footer", policies: ["Invisible", "Replace", "Coexist"]},
                 modal: { max: 1, gridArea: "modal", policies: ["Invisible", "Replace", "Coexist"]},                
             }
-        this.#componentRegistryPath = componentRegistry || null
+
         this.#domainModelPath = domainModel || null
         this.#css = css || null     
         this.#icon = icon || null  
@@ -487,23 +487,15 @@ export class Kuinu {
         await this.#gate.invoke({
             entity: this.#registry,
             service: 'connectRegistry',
+            functionname: 'loadKuinuDomainModel',
+            args: {}
+        })
+
+        await this.#gate.invoke({
+            entity: this.#registry,
+            service: 'connectRegistry',
             functionname: 'loadDomainModel',
-            args: {path: this.#domainModelPath}
-        })  
-        
-
-        await this.#gate.invoke({
-            entity: this.#registry,
-            service: 'connectRegistry',
-            functionname: 'loadSystemRegistry',
-            args: {path: this.#componentRegistryPath}
-        }) 
-
-        await this.#gate.invoke({
-            entity: this.#registry,
-            service: 'connectRegistry',
-            functionname: 'loadUserRegistry',
-            args: {path: this.#componentRegistryPath}
+            args: this.#domainModelPath ? {path: this.#domainModelPath} : {}
         })  
 
 

@@ -12,7 +12,7 @@
 
             // define parameters for the framework and create an instance of it
             const myKuinu = new Kuinu({
-                appId: 'kindergruppenManager', 
+                appId: 'kuinuDemo', 
                 version: "2.061",
                 entryOrchestratorName: "EntryOrchestrator",
                 responsive: [
@@ -20,9 +20,7 @@
                     {layout: "laptop", breakpoint: 800},
                     {layout: "mobile", breakpoint: 0},
                 ], 
-                icon: "./resources/witikon.svg",
-                componentRegistry: "../Startup/componentRegistry.json",
-                domainModel: "../Startup/domainModel.json",
+                domainModel: "./domainModel.json",
                 css: "./css/fabistyle.css",
             })
 

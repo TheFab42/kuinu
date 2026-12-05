@@ -1,45 +1,38 @@
 {
-    "startup": {
+    "demo": {
         "infrastructure": {},
         "orchestrators": {
             "EntryOrchestrator": {
-                "path": "../Startup/EntryOrchestrator.js"
+                "path": "../domains/demo/orchestrators/EntryOrchestrator.js"
             },
             "AuthOrchestrator": {
-                "path": "../Startup/AuthOrchestrator.js"
+                "path": "../domains/demo/orchestrators/AuthOrchestrator.js"
             }
         },
         "interactionComponents": {
-            "EntryInteractionComponent": {
-                "path": "../Startup/EntryInteractionComponent.js"
-            },
             "EntryInteractionComponent2": {
-                "path": "../Startup/EntryInteractionComponent2.js"
+                "path": "../domains/demo/interactionComponents/EntryInteractionComponent2.js"
             },
             "LayoutComponent": {
-                "path": "../Startup/DemoComponents/LayoutComponent.js"
+                "path": "../domains/demo/interactionComponents/LayoutComponent.js"
             },
             "NestedComponent": {
-                "path": "../Startup/DemoComponents/NestedComponent.js"
+                "path": "../domains/demo/interactionComponents/NestedComponent.js"
             },
             "NestedCollection": {
-                "path": "../Startup/DemoComponents/NestedCollection.js"
+                "path": "../domains/demo/interactionComponents/NestedCollection.js"
             },
             "DerivedComponent": {
-                "path": "../Startup/DemoComponents/DerivedComponent.js"
+                "path": "../domains/demo/interactionComponents/DerivedComponent.js"
             },
             "CollectionComponent": {
-                "path": "../Startup/DemoComponents/CollectionComponent.js"
+                "path": "../domains/demo/interactionComponents/CollectionComponent.js"
             },
             "DoubleDerivedComponent": {
-                "path": "../Startup/DemoComponents/DoubleDerivedComponent.js"
+                "path": "../domains/demo/interactionComponents/DoubleDerivedComponent.js"
             }
         },
-        "apis": {
-            "appsAPI": {
-                "path": "../domains/apps/APIs/appsAPI.js"
-            }
-        },
+        "apis": {},
         "domains": {}
     }
 }

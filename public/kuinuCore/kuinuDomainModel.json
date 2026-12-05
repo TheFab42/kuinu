@@ -10,40 +10,23 @@
             "path": "../kuinuCore/Workspace.js"
         }
     },
-    "orchestrators": {
-        "SystemOrchestrator": {
-            "path": "../kuinuCore/SystemOrchestrator.js"
-        }
-    },
+    "orchestrators": {},
     "interactionComponents": {
         "Collection": {
             "path": "../kuinuCore/Collection.js"
-        },
-        "authCredentialsInteractionComponent": {
-            "path": "../domains/authentication/interactionComponents/authCredentialsInteractionComponent.js"
         }
     },
-    "apis": {
-        "UtilsAPI": {
-            "path": "../domains/system/APIs/UtilsAPI.js"
-        },
-        "LogAPI": {
-            "path": "../domains/system/APIs/LogAPI.js"
-        },
-        "AuthenticationAPI": {
-            "path": "../domains/authentication/APIs/AuthenticationAPI.js"
-        }
-    },
+    "apis": {},
     "domains": {
         "widgets": {
             "infrastructure": {},
             "orchestrators": {},
             "interactionComponents": {
                 "TextElement": {
-                    "path": "../kuinuWidgets/BasicWidgets.js"
+                    "path": "./kuinuWidgets/BasicWidgets.js"
                 },
                 "PicElement": {
-                    "path": "../kuinuWidgets/BasicWidgets.js"
+                    "path": "./kuinuWidgets/BasicWidgets.js"
                 }
             },
             "apis": {},
@@ -53,13 +36,13 @@
                     "orchestrators": {},
                     "interactionComponents": {
                         "NavigationInteractionComponent": {
-                            "path": "../kuinuWidgets/navigation/NavigationInteractionComponent.js"
+                            "path": "./kuinuWidgets/navigation/NavigationInteractionComponent.js"
                         },
                         "NavItem": {
-                            "path": "../kuinuWidgets/navigation/NavItem.js"
+                            "path": "./kuinuWidgets/navigation/NavItem.js"
                         },
                         "NavFafa": {
-                            "path": "../kuinuWidgets/navigation/NavFafa.js"
+                            "path": "./kuinuWidgets/navigation/NavFafa.js"
                         }
                     },
                     "apis": {},
