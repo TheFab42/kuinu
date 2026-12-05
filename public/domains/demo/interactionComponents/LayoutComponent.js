@@ -26,20 +26,6 @@ export class LayoutComponent extends InteractionComponent {
         }},
         dataModel: ()=>{return {}},
         intentContract: () => {return {inbound: {}, outbound: {}}},
-        outerShellStyle: ()=>{return [
-                    {
-                    when: {breakpoint: "screen"},  
-                    style: {display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateAreas: `'top1 top1 top1' 'mid1 mid2 mid3'`, alignItems: "start", width: "100%", height: "auto"}
-                    },
-                    {
-                    when: {breakpoint: "laptop"},
-                    style: {display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateAreas: `'top1 top1 top1' 'mid1 mid2 mid3'`, alignItems: "start", width: "100%", height: "auto"}
-                    },
-                    {
-                    when: {breakpoint: "mobile"},
-                    style: {display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gridTemplateAreas: `'top1 top1 top1' 'mid1 mid2 mid3'`, alignItems: "start", width: "100%", height: "auto"}
-                    } 
-        ]},
         UIdefinition: ()=>{return {default: {
             title: {
                 parent: this, className: 'TextElement', 

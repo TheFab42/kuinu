@@ -15,8 +15,8 @@
 import { StateMachine } from "./StateMachine.js";
 import { Gate } from "./Gate.js";
 import { DataResolver } from "./DataResolver.js" 
-import { Utils } from "./utils/utils.js";
 import { ContractHandler } from "./ContractHandler.js";
+
 
 export class Orchestrator {
 
@@ -95,6 +95,7 @@ export class Orchestrator {
                 }
                 
             },                     
+            callApi: async (args)=> {return await this.#callApi(args)},
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
@@ -108,6 +109,17 @@ export class Orchestrator {
             workspaces: (id)=>{return this.#registryGetByType({id: id, type: 'workspace'})}
         });  
     }  
+
+    async #callApi({
+        api, service, inputArgs
+        }) {
+        return await this.#gate.invoke({
+            entity: this.#registryGetByType({id: api, type: 'api'}),
+            service: 'accessAPIOwner',
+            functionname: 'callApi',
+            args: {service: service, inputArgs: inputArgs}
+        })            
+    }
     
     // ------------------------------------------------------------------------------------------------------------------------------------
     //         Internal Properties
@@ -281,6 +293,9 @@ export class Orchestrator {
                 'connectOrchestrator2Workspace': {localId: 'accessWorkspace', level: 'instance'},
                 'connectOrchestrator2Owner': {localId: 'accessOwner', level: 'instance'},
                 'connectAPI2Orchestrator': {localId: 'accessAPI', level: 'instance', return: 'connectOrchestrator2API'},
+                'connectAPI2Owner': {localId: 'accessAPIOwner', level: 'instance'},
+                // connectAPI2Owner
+                
             }    
         })   
 
@@ -715,7 +730,7 @@ export class Orchestrator {
     //          Helper Functions
     // ------------------------------------------------------------------------------------------
 
-    #getURLparams({key, token}) {if (this.verifyToken(token)) {return Utils.getURLparams(key)}}
+    //#getURLparams({key, token}) {if (this.verifyToken(token)) {return Utils.getURLparams(key)}}
 
     // Output contract lookup is handled by #outputContract(layer) above.       
 
@@ -830,7 +845,7 @@ export class Orchestrator {
         if (!targetWorkspace) {
             console.error(`▶️ [${this.id}] requesting presentation, however the target workspace does not exist`, targetWorkspace)
         }
-            if (Utils.isArray(claims)) {
+            if (this.isArray(claims)) {
                 const verifiedClaims = []
                 for (let myClaim of claims) {
                 //console.log(myClaim, this.#instanceRegistry)
@@ -877,7 +892,11 @@ export class Orchestrator {
         }
     }
 
-
+    isArray(input) {
+        let myResult = false
+        if(Object.prototype.toString.call(input) === '[object Array]') {myResult = true}
+        return myResult
+    }
 
 
 }

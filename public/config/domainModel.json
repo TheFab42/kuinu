@@ -32,7 +32,11 @@
                 "path": "../domains/demo/interactionComponents/DoubleDerivedComponent.js"
             }
         },
-        "apis": {},
+        "apis": {
+            "TestAPI": {
+                "path": "../domains/demo/apis/TestAPI.js"
+            }
+        },
         "domains": {}
     }
 }

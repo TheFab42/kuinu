@@ -1,5 +1,6 @@
 import { InteractionComponent } from "../../InteractionComponent.js"
 
+
 export class NavItem extends InteractionComponent {
 
     #isHovered = false
@@ -74,11 +75,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", clear: "none", float: "left"}
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", clear: "none", float: "left"}
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                 ],    
                 events: [
@@ -102,11 +103,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left"}
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "25px", marginRight: "25px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left"}
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "25px", marginRight: "25px"}
                     },
                 ],    
                 contractFulfillment: {
@@ -123,15 +124,12 @@ export class NavItem extends InteractionComponent {
                 parameters: {}, 
                 style: [
                     {
-                        when: ()=>{
-
-                            if (!this.#isActive) {return true}
-                        }, 
-                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "220px", height: "3px", backgroundColor: "#4476a7"}
+                        when: ()=>{if (!this.#isActive) {return true}}, 
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: "#4476a7"}
                     },
                     {
                         when: ()=>{if (this.#isActive) {return true}},  
-                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "220px", height: "3px", backgroundColor: "#f30000"}
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: "#f30000"}
                     },
                 ],       
             },                           

@@ -123,7 +123,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace, initialize = true}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace}) {
         if (!requestor || !className || !id || !owner || !workspace) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
@@ -148,21 +148,21 @@ export class Kuinu {
                 contractHandler: this.#contractHandler
             })
 
-            if (initialize) {
-                await this.#gate.invoke({
-                    entity: myOrchestrator,
-                    service: 'connectOrchestrator',
-                    functionname: 'initialize',
-                    args: {}
-                })
-                // connect the orchestrator with its workspace
-                await this.#gate.invoke({
-                    entity: workspace,
-                    service: 'connectWorkspace',
-                    functionname: 'registerOrchestrator',
-                    args: myOrchestrator
-                })  
-            }
+
+            await this.#gate.invoke({
+                entity: myOrchestrator,
+                service: 'connectOrchestrator',
+                functionname: 'initialize',
+                args: {}
+            })
+            // connect the orchestrator with its workspace
+            await this.#gate.invoke({
+                entity: workspace,
+                service: 'connectWorkspace',
+                functionname: 'registerOrchestrator',
+                args: myOrchestrator
+            })  
+            
 
             return myOrchestrator
 
@@ -530,7 +530,6 @@ export class Kuinu {
             id: this.#entryOrchestratorName, 
             owner: this,
             workspace: this.#kuinuRootShell, 
-            initialize: false
         })    
 
         await this.#gate.invoke({

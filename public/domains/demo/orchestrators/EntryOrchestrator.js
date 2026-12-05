@@ -13,7 +13,7 @@ export class EntryOrchestrator extends Orchestrator {
             deny: []  
         }
     }
-    
+
     #orchestrator = this.defineOrchestrator({
         registration: () => {return this.#registration},
         semantics: () => {return this.#semantics},
@@ -26,7 +26,7 @@ export class EntryOrchestrator extends Orchestrator {
 
     #semantics = {
         purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-        userGoal: "...",
+        userGoal: "...XYZ",
         guidance: "..."
     }
 
@@ -111,7 +111,18 @@ export class EntryOrchestrator extends Orchestrator {
                             binding: {}
                         }})  
 
-                        // API PoC temporarily disabled until the demo API is migrated.
+                        await this.#orchestrator.instantiateAPI({
+                            id: 'TestAPI',
+                            className: 'TestAPI',
+                            orchestrator: this.#orchestrator.orchestrators('AuthOrchestrator'),
+                            triggerIntent: 'accessDenied'
+                        })
+
+                        const data = this.#orchestrator.callApi({
+                            api: 'TestAPI',
+                            service: 'getApps', 
+                            inputArgs: {mieh: "waaah"}
+                        })
 
                         await this.#orchestrator.instantiateInteractionComponent({id: "NavigationInteractionComponent", className: "NavigationInteractionComponent", contract: {
                             value: {

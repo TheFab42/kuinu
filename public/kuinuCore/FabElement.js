@@ -12,7 +12,7 @@
 
 import { StateMachine } from './StateMachine.js';
 import { Gate } from "./Gate.js";
-import { Utils } from './utils/utils.js';
+
 
 export class FabElement {
 
@@ -180,7 +180,7 @@ export class FabElement {
 
     constructor({id, owner, parent, kuinu, messenger, parameters, events, contractHandler, style, bootstrapInteractionComponent, bootstrapWorkspace}) {
         
-        this.#id = id || "FabElement-"+Utils.Uuid()
+        this.#id = id || "FabElement-"+this.uuId()
         this.#owner = owner || null
         this.#parent = parent || null
         this.#kuinu = kuinu || null
@@ -560,6 +560,10 @@ export class FabElement {
         if(Object.prototype.toString.call(input) === '[object Array]') {myResult = true}
         return myResult
     }
+
+    uuId() {
+        return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+    }    
 
 
 } 

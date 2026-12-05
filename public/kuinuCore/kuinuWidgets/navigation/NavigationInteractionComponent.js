@@ -1,6 +1,7 @@
 
 import { InteractionComponent } from "../../InteractionComponent.js"
 
+
 export class NavigationInteractionComponent extends InteractionComponent {
 
     // -------------------------------------------------------------------------------------------------------------------------------------
@@ -15,7 +16,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
             deny: []  
         }
     }
-    
+
     #interactionComponent = this.defineInteractionComponent({
         registration: () => {return this.#registration},
         semantics: () => {return this.#semantics},
@@ -170,7 +171,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 parent: this, className: 'BasicInteractionComponent'
             },
             homeButton: {
-                parent: this, className: 'PicElement', 
+                parent: 'innerShell', className: 'PicElement', 
                 contractFulfillment: {
                     binding: {
                         value: async ()=>
@@ -202,15 +203,15 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 ],                
             },   
             navElements: {
-                parent: this, className: 'BasicInteractionComponent',          
+                parent: 'innerShell', className: 'BasicInteractionComponent',          
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline"}
+                    style: {display: "inline", width: "100%"}
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline"}
+                    style: {display: "inline", width: "100%"}
                     },
                     {
                     when: {breakpoint: "mobile"},
@@ -254,11 +255,11 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "#F70000", backgroundSize: "100% 100%"},
+                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", gridArea: "middleB3", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    style: {display: "block", placeSelf: "left center", marginTop: "25px", width: "100%", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "mobile"},
@@ -271,6 +272,10 @@ export class NavigationInteractionComponent extends InteractionComponent {
     
 
 }
+
+
+
+
 
 
 
