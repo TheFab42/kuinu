@@ -44,19 +44,28 @@
                 },
                 "PicElement": {
                     "path": "../kuinuWidgets/BasicWidgets.js"
-                },
-                "NavigationInteractionComponent": {
-                    "path": "../kuinuWidgets/navigation/NavigationInteractionComponent.js"
-                },
-                "NavItem": {
-                    "path": "../kuinuWidgets/navigation/NavItem.js"
-                },
-                "NavFafa": {
-                    "path": "../kuinuWidgets/navigation/NavFafa.js"
                 }
             },
             "apis": {},
-            "domains": {}
+            "domains": {
+                "navigation": {
+                    "infrastructure": {},
+                    "orchestrators": {},
+                    "interactionComponents": {
+                        "NavigationInteractionComponent": {
+                            "path": "../kuinuWidgets/navigation/NavigationInteractionComponent.js"
+                        },
+                        "NavItem": {
+                            "path": "../kuinuWidgets/navigation/NavItem.js"
+                        },
+                        "NavFafa": {
+                            "path": "../kuinuWidgets/navigation/NavFafa.js"
+                        }
+                    },
+                    "apis": {},
+                    "domains": {}
+                }
+            }
         }
     }
 }
