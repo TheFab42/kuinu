@@ -247,7 +247,7 @@ export class Kuinu {
         style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "100%", backgroundColor: "transparent"}
         },                      
     ]
-    #systemOrchestrator
+    #entryOrchestrator
     #entryOrchestratorName
 
     #breakpointManager
@@ -531,39 +531,32 @@ export class Kuinu {
         
         this.#debugLog('log', `⭐️ [kuinu] booting | initializing system orchestrator`)
 
-        // Create and start System Orchestrator
-        this.#systemOrchestrator = await this.#createOrchestrator({
+        // Create and start first Orchestrator
+        this.#entryOrchestrator = await this.#createOrchestrator({
             requestor: this,
-            className: 'SystemOrchestrator',
-            id: "SystemOrchestrator", 
+            className: this.#entryOrchestratorName,
+            id: this.#entryOrchestratorName, 
             owner: this,
             workspace: this.#kuinuRootShell, 
             initialize: false
         })    
 
         await this.#gate.invoke({
-            entity: this.#systemOrchestrator,
+            entity: this.#entryOrchestrator,
             service: 'connectOrchestrator',
             functionname: 'initialize',
             args: {}
         })  
 
-        this.#contractHandler.registerFulfiller({requestor: this, entity: this, type: "kuinu", token: this.#contractToken}) 
-        this.#contractHandler.registerContract({fulfiller: this, consumer: this.#systemOrchestrator, contract: {
-            value: {
-                startOrchestrator: this.#entryOrchestratorName
-            }
-        }, token: this.#contractToken})
-
         await this.#gate.invoke({
-            entity: this.#systemOrchestrator,
+            entity: this.#entryOrchestrator,
             service: 'connectOrchestrator',
             functionname: 'activate',
             args: {}
         })  
 
         await this.#gate.invoke({
-            entity: this.#systemOrchestrator,
+            entity: this.#entryOrchestrator,
             service: 'connectOrchestrator',
             functionname: 'start',
             args: {}
