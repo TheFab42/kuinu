@@ -344,7 +344,8 @@ export class Kuinu {
                 modal: { max: 1, gridArea: "modal", policies: ["Invisible", "Replace", "Coexist"]},                
             }
 
-        this.#domainModelPath = domainModel || null
+        if (!domainModel) throw new Error('Kuinu | application domain model URL required')
+        this.#domainModelPath = new URL(domainModel, document.baseURI).href
         this.#css = css || null     
         this.#icon = icon || null  
         this.#runtimeContext = {
@@ -495,7 +496,7 @@ export class Kuinu {
             entity: this.#registry,
             service: 'connectRegistry',
             functionname: 'loadDomainModel',
-            args: this.#domainModelPath ? {path: this.#domainModelPath} : {}
+            args: {path: this.#domainModelPath}
         })  
 
 

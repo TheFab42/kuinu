@@ -56,6 +56,7 @@ export class ModuleRegistry {
     #moduleIdsByClass = new WeakMap()
     #kuinuDomainModel
     #userDomainModel
+    #kuinuDomainModelUrl
     #categoryTypes = Object.freeze({
         infrastructure: "infrastructure",
         orchestrators: "orchestrator",
@@ -97,27 +98,29 @@ export class ModuleRegistry {
         if (!response.ok) {
             throw new Error(`Registry | unable to load domain model [${path}]: HTTP ${response.status}`)
         }
-        return await response.json()
+        return {model: await response.json(), url: response.url}
     }
 
     async #loadKuinuDomainModel({path = new URL("./kuinuDomainModel.json", import.meta.url)} = {}) {
         if (this.#kuinuDomainModel) {
             throw new Error("Registry | Kuinu domain model already loaded")
         }
-        const model = await this.#fetchDomainModel(path)
-        await this.#registerDomainModel(model, {})
+        const {model, url} = await this.#fetchDomainModel(path)
+        this.#kuinuDomainModelUrl = url
+        await this.#registerDomainModel(model, {}, url)
         this.#kuinuDomainModel = model
     }
 
-    async #loadDomainModel({path = new URL("../config/domainModel.json", import.meta.url)} = {}) {
+    async #loadDomainModel({path} = {}) {
+        if (!path) throw new Error("Registry | application domain model URL required")
         if (!this.#kuinuDomainModel) {
             throw new Error("Registry | load the Kuinu domain model first")
         }
         if (this.#userDomainModel) {
             throw new Error("Registry | user domain model already loaded")
         }
-        const model = await this.#fetchDomainModel(path)
-        await this.#registerDomainModel(this.#kuinuDomainModel, model)
+        const {model, url} = await this.#fetchDomainModel(path)
+        await this.#registerDomainModel(this.#kuinuDomainModel, model, this.#kuinuDomainModelUrl, url)
         this.#userDomainModel = model
     }
 
@@ -127,7 +130,7 @@ export class ModuleRegistry {
         }
     }
 
-    async #registerDomainModel(kuinuModel, userModel) {
+    async #registerDomainModel(kuinuModel, userModel, kuinuUrl, userUrl) {
         this.#assertObject(kuinuModel, "Kuinu domain model")
         this.#assertObject(userModel, "user domain model")
         const frameworkDomains = kuinuModel.domains ?? {}
@@ -146,13 +149,16 @@ export class ModuleRegistry {
         }
         const moduleRegistry = new Map()
         const moduleIdsByName = new Map()
-        await this.#registerDomain(domainModel.kuinu, "kuinu", moduleRegistry, moduleIdsByName)
+        await this.#registerDomain(kuinuModel, "kuinu", moduleRegistry, moduleIdsByName, kuinuUrl)
+        for (const [name, domain] of Object.entries(userModel)) {
+            await this.#registerDomain(domain, `kuinu.${name}`, moduleRegistry, moduleIdsByName, userUrl)
+        }
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#moduleIdsByName = moduleIdsByName
     }
 
-    async #registerDomain(domain, domainId, moduleRegistry, moduleIdsByName) {
+    async #registerDomain(domain, domainId, moduleRegistry, moduleIdsByName, domainModelUrl) {
         this.#assertObject(domain, `domain [${domainId}]`)
         for (const category of Object.keys(domain)) {
             if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
@@ -171,14 +177,15 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
+                const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
-                const module = existing?.path === metadata.path
+                const module = existing?.url === moduleUrl
                     ? existing.module
-                    : await import(metadata.path)
+                    : await import(moduleUrl)
                 if (typeof module[className] !== "function") {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, path: metadata.path, module})
+                moduleRegistry.set(id, {id, className, domain: domainId, type, path: metadata.path, url: moduleUrl, module})
                 if (!moduleIdsByName.has(className)) moduleIdsByName.set(className, [])
                 moduleIdsByName.get(className).push(id)
             }
@@ -189,7 +196,7 @@ export class ModuleRegistry {
             if (!name || name.includes(".")) {
                 throw new Error(`Registry | invalid domain name [${name}]`)
             }
-            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, moduleIdsByName)
+            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, moduleIdsByName, domainModelUrl)
         }
     }
 

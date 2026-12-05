@@ -1,4 +1,4 @@
-import { InteractionComponent } from "../../../kuinuCore/InteractionComponent.js"
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 
 export class NestedComponent extends InteractionComponent {

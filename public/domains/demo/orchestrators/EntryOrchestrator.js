@@ -1,4 +1,4 @@
-import { Orchestrator } from "../../../kuinuCore/Orchestrator.js";
+import { Orchestrator } from "kuinu/Orchestrator.js";
 
 export class EntryOrchestrator extends Orchestrator {
 
@@ -118,11 +118,19 @@ export class EntryOrchestrator extends Orchestrator {
                             triggerIntent: 'accessDenied'
                         })
 
-                        const data = this.#orchestrator.callApi({
-                            api: 'TestAPI',
-                            service: 'getApps', 
-                            inputArgs: {mieh: "waaah"}
-                        })
+                        // The demo remains usable if PHP is unavailable (e.g. static hosting).
+                        try {
+                            for (const service of ["getEmpty", "getApps"]) {
+                                const response = await this.#orchestrator.callApi({
+                                    api: "TestAPI",
+                                    service,
+                                    inputArgs: {id: "demo"}
+                                })
+                                console.log(`[Demo API] ${service}:`, await response.json())
+                            }
+                        } catch (error) {
+                            console.warn("[Demo API] Request failed:", error)
+                        }
 
                         await this.#orchestrator.instantiateInteractionComponent({id: "NavigationInteractionComponent", className: "NavigationInteractionComponent", contract: {
                             value: {
