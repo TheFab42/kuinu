@@ -25,7 +25,11 @@ export class Kuinu {
     #debug = false
 
     static type = "Kuinu"
-    static get version() { return "Nadira 0.3.1"; }
+    static get version() { return "5.0.0-alpha.1"; }
+    static get codename() { return "Nadira"; }
+    static get releaseName() {
+        return `${this.codename} v${this.version}`;
+    }
     static get NPG()     { return "#C7F000"; }    
     // NPG — Nadira Protocol Green
     // Canonical Kuinu color, defined September 2026.
@@ -324,7 +328,7 @@ export class Kuinu {
     
     constructor({appId, version, entryOrchestratorName, icon, responsive, initialLayout, domainModel, css}){   
 
-        console.log(`⭐️ [kuinu] initializing | framework version: kuinu ${this.constructor.version}`);
+        console.log(`⭐️ [kuinu] initializing | framework version: Kuinu ${this.constructor.releaseName}`);
         this.#id = 'kuinu'
         this.#statemachine = new StateMachine({
             parent: this, 
