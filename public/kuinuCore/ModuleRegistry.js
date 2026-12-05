@@ -44,16 +44,24 @@ export class ModuleRegistry {
 
     get parent() {return this.#parent}
     set parent(value) {this.#parent = value}
-    get parentId() {return requestor?.id || null}
+    get parentId() {return this.#parent?.id || null}
     
     #id
     get id() {return this.#id}
 
     #instanceRegistry = {}
-    #componentRegistry = {}
-    #systemRegistryRaw = {}
-    #componentRegistryRaw
+    #moduleRegistry = new Map()
     #domainModel = {}
+    #moduleIdsByName = new Map()
+    #moduleIdsByClass = new WeakMap()
+    #kuinuDomainModel
+    #userDomainModel
+    #categoryTypes = Object.freeze({
+        infrastructure: "infrastructure",
+        orchestrators: "orchestrator",
+        interactionComponents: "interactionComponent",
+        apis: "api"
+    })
 
     // ------------------------------------------------------------------------------------------
     //          Constructor & internal functions
@@ -69,11 +77,10 @@ export class ModuleRegistry {
             parentClass: "Registry",
             expose: {
                 'connectRegistry2Kuinu': {
-                    loadSystemRegistry: async (args)=>{await this.#loadSystemRegistry(args)},
-                    loadUserRegistry: async (args)=>{await this.#loadUserRegistry(args)},
-                    loadDomainModel: async(args)=>{await this.#loadDomainModel(args)},
+                    loadKuinuDomainModel: async (args)=>{await this.#loadKuinuDomainModel(args)},
+                    loadDomainModel: async (args)=>{await this.#loadDomainModel(args)},
                     getModule: async (args)=>{return this.#getModule(args)},
-                    domainTree: ()=>{return this.#domainTree},
+                    domainTree: ()=>{return this.#buildDomainTree()},
                 }
             },
             accept: {
@@ -85,114 +92,132 @@ export class ModuleRegistry {
     }
 
 
-    async #loadSystemRegistry() {
-        //console.log(`⭐️ [Kuinu] bootstrap | loading modules`); 
-        const systemRegistryResponse = await fetch("../kuinuCore/systemRegistry.json")
-        this.#systemRegistryRaw = await systemRegistryResponse.json();  
-        for (let componentName in this.#systemRegistryRaw) {
-            const domain = this.#systemRegistryRaw[componentName].domain
-            const type = this.#systemRegistryRaw[componentName].type
-            const className = componentName
-            this.#componentRegistry[componentName] = {}
-            this.#componentRegistry[componentName].metadata = this.#systemRegistryRaw[componentName]
-            this.#componentRegistry[componentName].module = await import(this.#systemRegistryRaw[componentName].path)
-            this.#domainIndex[domain].offeredModules[type][className] = this.#componentRegistry[componentName].module
-
-        }      
-        if (Object.keys(this.#systemRegistryRaw).length == 0) {
-            console.error(`⭐️ [Kuinu] bootstrap | system modules not found!`);  
-        } 
-    }        
-
-    async #loadUserRegistry({path}) {
-
-        const userRegistryResponse = await fetch(path)
-        this.#componentRegistryRaw = await userRegistryResponse.json();
-        for (let componentName in this.#componentRegistryRaw) {
-            const domain = this.#componentRegistryRaw[componentName].domain
-            const type = this.#componentRegistryRaw[componentName].type
-            const className = componentName
-            
-            this.#componentRegistry[componentName] = {}
-            this.#componentRegistry[componentName].metadata = this.#componentRegistryRaw[componentName]
-            this.#componentRegistry[componentName].module = await import(this.#componentRegistryRaw[componentName].path)
-            this.#domainIndex[domain].offeredModules[type][className] = this.#componentRegistry[componentName].module
-            //this.#domainIndex[domain].instances[type][className] = myClass
+    async #fetchDomainModel(path) {
+        const response = await fetch(path)
+        if (!response.ok) {
+            throw new Error(`Registry | unable to load domain model [${path}]: HTTP ${response.status}`)
         }
-        if (Object.keys(this.#componentRegistryRaw).length == 0) {
-            console.warn(`⭐️ [Kuinu] bootstrap | no modules found in ${path}!`);  
-        } else {
-            //console.log(`⭐️ [Kuinu] bootstrap | modules loaded: ${path}`)
-        }
-    }      
+        return await response.json()
+    }
 
-    async #loadDomainModel({path}) {
-        if (!this.#domainModelRegistered) {
-            this.#domainModelPath = path
-            //console.log(`⭐️ [Kuinu] bootstrap | loading domain model`);
-            const domainModelResponse = await fetch(path)
-            this.#domainModel = await domainModelResponse.json();
-            if (Object.keys(this.#domainModel).length == 0) {
-                console.warn(`⭐️ [Kuinu] bootstrap | no domain model found in ${path}!`);  
-            } else {
-                //console.log(`⭐️ [Kuinu] bootstrap | domain model loaded: ${path}`)
-            } 
-            this.#domainTree.kuinu = this.#domainIndex.kuinu
-            this.#walk(this.#domainModel, this.#domainTree.kuinu.subDomains)
-            //console.log(this.#domainTree)
-            this.#domainModelRegistered = true
+    async #loadKuinuDomainModel({path = new URL("./kuinuDomainModel.json", import.meta.url)} = {}) {
+        if (this.#kuinuDomainModel) {
+            throw new Error("Registry | Kuinu domain model already loaded")
         }
-        else {
-            console.error(`⭐️ [Kuinu] bootstrap | attempt to load domainModel, however it has already been loaded from: ${path}!`);  
+        const model = await this.#fetchDomainModel(path)
+        await this.#registerDomainModel(model, {})
+        this.#kuinuDomainModel = model
+    }
+
+    async #loadDomainModel({path = new URL("../config/domainModel.json", import.meta.url)} = {}) {
+        if (!this.#kuinuDomainModel) {
+            throw new Error("Registry | load the Kuinu domain model first")
+        }
+        if (this.#userDomainModel) {
+            throw new Error("Registry | user domain model already loaded")
+        }
+        const model = await this.#fetchDomainModel(path)
+        await this.#registerDomainModel(this.#kuinuDomainModel, model)
+        this.#userDomainModel = model
+    }
+
+    #assertObject(value, description) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) {
+            throw new Error(`Registry | invalid ${description}`)
         }
     }
-    #domainModelRegistered = false
-    #domainModelPath = ''
-    #domainTree = {}
-    #domainIndex = {
-        kuinu: {
-                id: 'kuinu',
-                subDomains: {},
-                instances: {
-                    orchestrator: {},
-                    workspace: {},
-                    interactionComponent: {},
-                    api: {}
-                },
-                offeredModules: {
-                    kuinuCore: {},
-                    orchestrator: {},
-                    workspace: {},
-                    interactionComponent: {},
-                    api: {}                    
-                }
+
+    async #registerDomainModel(kuinuModel, userModel) {
+        this.#assertObject(kuinuModel, "Kuinu domain model")
+        this.#assertObject(userModel, "user domain model")
+        const frameworkDomains = kuinuModel.domains ?? {}
+        this.#assertObject(frameworkDomains, "framework domains")
+        for (const name of Object.keys(userModel)) {
+            if (Object.hasOwn(frameworkDomains, name)) {
+                throw new Error(`Registry | duplicate root domain [${name}]`)
             }
+        }
+
+        const domainModel = {
+            kuinu: {
+                ...kuinuModel,
+                domains: {...frameworkDomains, ...userModel}
+            }
+        }
+        const moduleRegistry = new Map()
+        const moduleIdsByName = new Map()
+        await this.#registerDomain(domainModel.kuinu, "kuinu", moduleRegistry, moduleIdsByName)
+        this.#domainModel = domainModel
+        this.#moduleRegistry = moduleRegistry
+        this.#moduleIdsByName = moduleIdsByName
     }
 
-    #walk(input, tree) {
-        for (let domainName in input) {
-            this.#domainIndex[domainName] = {
-                id: domainName,
-                subDomains: {},
-                instances: {
-                    orchestrator: {},
-                    workspace: {},
-                    interactionComponent: {},
-                    api: {}
-                },
-                offeredModules: {
-                    orchestrator: {},
-                    workspace: {},
-                    interactionComponent: {},
-                    api: {}                    
-                }
+    async #registerDomain(domain, domainId, moduleRegistry, moduleIdsByName) {
+        this.#assertObject(domain, `domain [${domainId}]`)
+        for (const category of Object.keys(domain)) {
+            if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
+                throw new Error(`Registry | unknown category [${domainId}.${category}]`)
             }
-            tree[domainName] = this.#domainIndex[domainName]
-            const entry = input[domainName]
-            this.#walk(entry, tree[domainName].subDomains)
+        }
+        for (const [category, type] of Object.entries(this.#categoryTypes)) {
+            const modules = domain[category] ?? {}
+            this.#assertObject(modules, `category [${domainId}.${category}]`)
+            for (const [className, metadata] of Object.entries(modules)) {
+                const id = `${domainId}.${className}`
+                if (!className || className.includes(".") || moduleRegistry.has(id)) {
+                    throw new Error(`Registry | invalid or duplicate module [${id}]`)
+                }
+                this.#assertObject(metadata, `module [${id}]`)
+                if (typeof metadata.path !== "string" || !metadata.path.trim()) {
+                    throw new Error(`Registry | missing path for [${id}]`)
+                }
+                const existing = this.#moduleRegistry.get(id)
+                const module = existing?.path === metadata.path
+                    ? existing.module
+                    : await import(metadata.path)
+                if (typeof module[className] !== "function") {
+                    throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
+                }
+                moduleRegistry.set(id, {id, className, domain: domainId, type, path: metadata.path, module})
+                if (!moduleIdsByName.has(className)) moduleIdsByName.set(className, [])
+                moduleIdsByName.get(className).push(id)
+            }
+        }
+        const subDomains = domain.domains ?? {}
+        this.#assertObject(subDomains, `subdomains of [${domainId}]`)
+        for (const [name, subDomain] of Object.entries(subDomains)) {
+            if (!name || name.includes(".")) {
+                throw new Error(`Registry | invalid domain name [${name}]`)
+            }
+            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, moduleIdsByName)
         }
     }
 
+    #buildDomainTree() {
+        if (!this.#domainModel.kuinu) return {}
+        const instancesByModule = new Map()
+        for (const [ownerId, instances] of Object.entries(this.#instanceRegistry)) {
+            for (const [id, entry] of Object.entries(instances)) {
+                const moduleId = this.#moduleIdsByClass.get(entry.entity.constructor)
+                if (!moduleId) continue
+                if (!instancesByModule.has(moduleId)) instancesByModule.set(moduleId, [])
+                instancesByModule.get(moduleId).push({ownerId, id, ...entry})
+            }
+        }
+        const buildNode = (domain, domainId) => {
+            const node = {id: domainId}
+            for (const category of Object.keys(this.#categoryTypes)) {
+                node[category] = Object.fromEntries(Object.entries(domain[category] ?? {}).map(([name, metadata]) => [
+                    name, {...metadata, instances: instancesByModule.get(`${domainId}.${name}`) ?? []}
+                ]))
+            }
+            node.domains = Object.fromEntries(Object.entries(domain.domains ?? {}).map(([name, child]) => [
+                name, buildNode(child, `${domainId}.${name}`)
+            ]))
+            return node
+        }
+        return {kuinu: buildNode(this.#domainModel.kuinu, "kuinu")}
+    }
 
     #instanceRegistryView = new Proxy(this.#instanceRegistry, {
         set() {
@@ -235,7 +260,7 @@ export class ModuleRegistry {
                 get(target, prop) {
                     if (target[prop]?.entity) {return target[prop]?.entity}
                     else {
-                        console.error(`▶️ [${parentId}] attempted to access component [${prop}] of type [${type}], however such a component does not exist or is not of the correct type.`)
+                        console.error(`▶️ [${parentId}] attempted to access component [${prop}] however such a component does not exist or is not of the correct type.`)
                         return null
                     }
                 }
@@ -267,32 +292,31 @@ export class ModuleRegistry {
         };
     }    
 
-    #getModule(className) {
-        const myBaseClass = this.#componentRegistry[className]?.module
-        if (!myBaseClass) {
-            console.warn(`📚 [Registry] | the module [${className}] does not exist.`)
+    #getModule(request) {
+        const className = typeof request === "string" ? request : request?.className
+        const requestedType = typeof request === "object" ? request?.type : undefined
+        const matchingIds = this.#moduleRegistry.has(className)
+            ? [className]
+            : this.#moduleIdsByName.get(className) ?? []
+        if (matchingIds.length !== 1) {
+            console.warn(`Registry | module [${className}] is missing or ambiguous`, matchingIds)
             return null
         }
-        else {
-            const myClass = this.#createSubclass(myBaseClass[className], className)
-            const domain = this.#componentRegistry[className].metadata.domain
-            if (!this.#domainIndex[domain]) {
-                console.error(`📚 [Registry] | the module [${className}] claims to belong to domain '${domain}', however such a domain does not exist in the domain register file (${this.#domainModelPath})`)
-                return
-            }
-            
-            const type = this.#componentRegistry[className].metadata.type
-
-            //console.log(this.#domainIndex[domain].instances, type)
-            this.#domainIndex[domain].offeredModules[type][className] = myClass
-            return {
-                classDefinition: myClass,
-                type: type,
-                domain: domain,
-                path: this.#componentRegistry[className].metadata.path
-            }
+        const metadata = this.#moduleRegistry.get(matchingIds[0])
+        if (requestedType && metadata.type !== requestedType) {
+            console.error(`Registry | module [${metadata.id}] is not of type [${requestedType}]`)
+            return null
         }
-    }    
+        const classDefinition = this.#createSubclass(metadata.module[metadata.className], metadata.className)
+        this.#moduleIdsByClass.set(classDefinition, metadata.id)
+        return {
+            classDefinition,
+            id: metadata.id,
+            type: metadata.type,
+            domain: metadata.domain,
+            path: metadata.path
+        }
+    }
 
 
 }
