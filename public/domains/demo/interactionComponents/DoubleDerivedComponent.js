@@ -1,4 +1,4 @@
-import { InteractionComponent } from "../../kuinuCore/InteractionComponent.js"
+import { InteractionComponent } from "../../../kuinuCore/InteractionComponent.js"
 import { DerivedComponent } from "./DerivedComponent.js"
 
 export class DoubleDerivedComponent extends DerivedComponent {

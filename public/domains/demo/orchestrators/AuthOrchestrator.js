@@ -1,4 +1,4 @@
-import { Orchestrator } from "../kuinuCore/Orchestrator.js";
+import { Orchestrator } from "../../../kuinuCore/Orchestrator.js";
 
 export class AuthOrchestrator extends Orchestrator {
 

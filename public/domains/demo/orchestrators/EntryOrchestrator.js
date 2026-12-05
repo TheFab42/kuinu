@@ -1,4 +1,4 @@
-import { Orchestrator } from "../kuinuCore/Orchestrator.js";
+import { Orchestrator } from "../../../kuinuCore/Orchestrator.js";
 
 export class EntryOrchestrator extends Orchestrator {
 
@@ -111,17 +111,7 @@ export class EntryOrchestrator extends Orchestrator {
                             binding: {}
                         }})  
 
-                        await this.#orchestrator.instantiateAPI({
-                            id: 'appsAPI',
-                            className: 'appsAPI',
-                            orchestrator: this.#orchestrator.orchestrators('AuthOrchestrator'),
-                            triggerIntent: 'accessDenied'
-                        })
-
-
-                        this.#orchestrator.apis('appsAPI').get({
-                            service: 'getTestfile'
-                        })
+                        // API PoC temporarily disabled until the demo API is migrated.
 
                         await this.#orchestrator.instantiateInteractionComponent({id: "NavigationInteractionComponent", className: "NavigationInteractionComponent", contract: {
                             value: {

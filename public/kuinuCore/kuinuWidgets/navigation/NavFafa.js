@@ -1,4 +1,4 @@
-import { InteractionComponent } from "../../kuinuCore/InteractionComponent.js"
+import { InteractionComponent } from "../../InteractionComponent.js"
 // test
 export class NavFafa extends InteractionComponent {
 

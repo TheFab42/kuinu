@@ -1,4 +1,4 @@
-import { InteractionComponent } from "../../kuinuCore/InteractionComponent.js"
+import { InteractionComponent } from "../../InteractionComponent.js"
 
 export class NavItem extends InteractionComponent {
 
