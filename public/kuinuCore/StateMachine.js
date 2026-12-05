@@ -1,0 +1,166 @@
+// -------------------------------------------------------------------------------------------------------------------------------------
+//         KUINU | StateMachine   
+// -------------------------------------------------------------------------------------------------------------------------------------
+//
+//  StateMachine:
+//       - is the main state management concept of InteractionComponents and Orchestrators
+//       - keeps the interaction patterns deterministic, predictably and reproducible, while providing the max amount of flexibility
+// 
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+
+export class StateMachine {
+
+    // ------------------------------------------------------------------------------------------------------------------------------------
+    //          Public API
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+    get current() {
+        return this.#current
+    }
+
+
+    is(state) {
+        return this.#current === state
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------------
+    //         Protected API
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    
+    async transition(args) {
+        return await this.#transition(args)
+    }  
+    
+    // ------------------------------------------------------------------------------------------------------------------------------------
+    //         Internal Properties
+    // -------------------------------------------------------------------------------------------------------------------------------------    
+
+    #current
+    #layer
+
+    // NADIRA — LAYER MIGRATION: optional diagnostic identity; state remains instance-local.
+    get #diagnosticId() {
+        return this.#layer === undefined ? this.#parent.id : `${this.#parent.id}:${this.#layer}`
+    }
+    #token
+    #parent
+    #rules
+
+    #revision = 0
+    #runningActions = new Set()   
+    
+    // ------------------------------------------------------------------------------------------------------------------------------------
+    //      Constructor
+    // -------------------------------------------------------------------------------------------------------------------------------------            
+
+    constructor({parent, token, lifecycleDefinition, layer}) {
+        if (!parent) {console.error(`[Lifecycle] | no parent defined!`)}
+        if (!token) {console.error(`[Lifecycle] ${parent.id} | token is missing!`)}
+        if (!lifecycleDefinition) {console.error(`[Lifecycle] ${parent.id} | no lifecycleDefinition defined!`)}
+
+        this.#parent = parent
+        this.#layer = layer
+        this.#token = token
+        this.#current = lifecycleDefinition?.defaultState
+        this.#rules = lifecycleDefinition?.rules || {
+            Default: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    default: {target: "Default", action: async () => {}},
+                },
+            },      
+        }
+    }
+       
+
+    // ------------------------------------------------------------------------------------------
+    //      Internal Functions
+    // ------------------------------------------------------------------------------------------
+
+    async #transition({requestor, action, parameters = {}, token, async = true}) {
+
+        if (!requestor) {
+            console.error(`[${this.#diagnosticId}-Lifecycle] transition | no requestor defined.`)
+            return
+        }
+
+        if (!this.#verifyToken(token)) {
+            console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid token was presented!`)
+            return
+        }
+
+        const currentState = this.#current
+        const stateRules = this.#rules?.[currentState]?.actions
+        const targetAction = stateRules?.[action]
+
+        if (!action || !targetAction) {
+            console.error(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
+            return
+        }
+
+        // Prevent duplicate running actions
+        if (this.#runningActions.has(action)) {
+            console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is already running`)
+            return
+        }
+
+        // Validate transition definition
+        const interState = targetAction.interState
+        const targetState = targetAction.target
+        const targetFunction = targetAction.action
+        const hasTransition = (interState !== undefined || targetState !== undefined)
+
+        if (hasTransition) {
+            if (!interState || !targetState || !this.#rules[interState] || !this.#rules[targetState]) {
+                console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid transition definition for action "${action}"`)
+                return
+            }
+        }
+
+        if (targetFunction !== null && targetFunction !== undefined && typeof targetFunction !== "function") {
+            console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid action function for "${action}"`)
+            return
+        }
+
+
+        // Execute transition
+        this.#runningActions.add(action)
+
+        let parameterOut
+        let revision
+
+        try {
+
+            if (hasTransition) {
+                revision = ++this.#revision
+                this.#current = interState
+            }
+
+            if (typeof targetFunction === "function") {
+                //console.warn("StateMachine - running", action, "mode", async)
+                if (async) {parameterOut = await targetFunction(parameters)}
+                else {parameterOut = targetFunction(parameters)}
+            }
+
+            if (hasTransition && this.#revision === revision) {
+                this.#current = targetState
+                this.#revision++
+            }
+
+        }
+        finally {
+            //console.warn("StateMachine - killing", action)
+            this.#runningActions.delete(action)
+        }
+
+
+        return parameterOut
+    }
+
+    #verifyToken(token) {
+        if (token === this.#token) {return true}
+        else {return false}            
+    }
+
+}

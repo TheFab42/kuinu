@@ -1,0 +1,191 @@
+// -------------------------------------------------------------------------------------------------------------------------------------
+//         KUINU Nadira | Gate
+// -------------------------------------------------------------------------------------------------------------------------------------
+//
+//  Gate
+//       - enables framework-level communication (mainly between Kuinu, Orchestrator, InteractionCompnent and FabElement)
+//       - framework level components expose and/or accept services to each other via the Gate
+//       - accepted services can then be invoked by the accepting component
+// 
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+const handover = new WeakMap();
+
+export class Gate {
+
+    #debug = false
+    #accessToken
+    #parent
+    #parentClass
+    #exposedServices = {}
+    #acceptedServices = {}
+    #connections = new WeakMap();
+    get parentClass() {
+        return this.#parentClass
+    }
+    
+    constructor({parentClass, accessToken, parent, expose, accept}) {
+        if (!accessToken || !parent) {
+            console.error(`[Gate] initialization | token or parent or exposed services not defined!`)
+            return
+        }
+        this.#accessToken = accessToken
+        this.#parent = parent
+        this.#parentClass = parentClass
+        this.#exposedServices = expose || {}
+        this.#acceptedServices = accept || {}
+    }
+
+    expose({entity, service, accessToken, exposeSelf}) {
+        //if (typeof(exposeSelf) == "function") {console.warn("EXPOSE", this.#parentClass, exposeSelf())}
+        if (!entity || !service || !accessToken) {
+            if (!entity) {console.error(`[gate] expose | ${this.#parent.id} - entity not defined`)}    
+            if (!service) {console.error(`[gate] expose | ${this.#parent.id} - service not defined`)}    
+            if (!accessToken) {console.error(`[gate] expose | ${this.#parent.id} - accessToken not defined`)}         
+            return
+        }
+        if (this.#compareToken(accessToken)) { // make sure only the owner can expose the service  
+            if (this.#debug) {console.log(`[gate] | service "${service}" exposed - ${this.#parentClass}[${this.#parent.id}] to ${entity.constructor.type}[${entity.id}]`)}
+            if (!entity.accept) {
+                console.error(entity)
+            }
+            if (entity.accept) {
+                const myService = this.#exposedServices[service]
+
+                if (!myService) {
+                    console.error(`[gate] expose | service "${service}" not defined`)
+                    return
+                }                
+                entity.accept((() => { // enclosure (protect token handling)
+                    const transactionToken = {};              
+                    handover.set(transactionToken, {
+                        id: service,
+                        service: Object.freeze({...myService}),
+                        proposerGate: this,
+                        exposingEntity: this.#parent,
+                        targetEntity: entity,
+                        acceptReturn: (args)=>{
+                            this.#acceptReturn(args)
+                        }
+                    });                      
+                    return {
+                        transactionToken
+                    };
+                })())
+            }
+        }
+    }
+
+
+    accept({accessToken, connection}) {
+        if (this.#compareToken(accessToken)) {
+
+            const transactionToken = connection.transactionToken
+            const myConnection = handover.get(transactionToken)
+            if (!myConnection) {
+                console.error(`[gate] accept | invalid transaction token`)
+                return
+            }
+
+
+            const localProperties = this.#acceptedServices[myConnection.id]
+            const entityCheck = (myConnection.targetEntity === this.#parent)
+
+            if (!localProperties || !entityCheck) {
+                if (!localProperties) {
+                    console.error(`[gate] accept | ${this.#parentClass} [${this.#parent.id}] wanted to accept ${myConnection.id} from ${myConnection.exposingEntity.id}, however there is no such service defined in accepted connections`)
+                }  
+                if (!entityCheck) {console.error(`[gate] accept | ${this.#parentClass} [${this.#parent.id}] wanted to accept ${myConnection.id} from ${myConnection.exposingEntity.id}, however the entity defined by the exposing requestor does not match`)}      
+                return
+            }
+            const entity = myConnection.exposingEntity
+            const myService = this.#connections.get(entity) || {}
+            //console.warn(myConnection.exposingEntity)
+            if (myService[localProperties.localId]) {
+                console.error(`[gate] accept | service "${localProperties.localId}" already exists`)
+                return
+            }            
+
+            handover.delete(transactionToken)
+
+            this.#connections.set(entity, {
+                ...myService,
+                [localProperties.localId]: myConnection.service
+            });  
+
+                const targetGate = myConnection.proposerGate
+                const exposingEntity = myConnection.exposingEntity
+                const acceptFunction = myConnection.acceptReturn            
+            if (this.#acceptedServices[myConnection.id].return) {
+                // case class wants to return a service
+                const targetService = this.#exposedServices[this.#acceptedServices[myConnection.id].return]
+                const serviceName = this.#acceptedServices[myConnection.id].return
+                acceptFunction({entity: exposingEntity, serviceName: serviceName, service: targetService, exposer: this.#parent, exposingGate: this})
+            }
+            else {
+                // do nothing - used for Debug
+                if (this.#debug) {console.log(`[gate] | ${targetGate.parentClass}[${myConnection.exposingEntity?.id}] to ${this.#parentClass}[${this.#parent?.id}] - accept service "${myConnection?.id}" as "${localProperties?.localId}". No service offered in return.`)}
+            }
+            
+        }
+    }
+    
+    
+    #acceptReturn({entity, serviceName, service, exposer, exposingGate}) {
+        if (this.#parent === entity) {
+            const localId = this.#acceptedServices[serviceName]?.localId
+            
+            const storedServices = this.#connections.get(exposer) || {}
+            if (!localId || !service) {
+                console.error(`[gate] acceptReturn | invalid return service`)
+                return
+            }          
+
+            if (storedServices[localId]) {
+                console.error(`[gate] acceptReturn | service "${localId}" already exists`)
+                return
+            } 
+
+            this.#connections.set(exposer, {
+                ...storedServices,
+                [localId]: Object.freeze({...service})
+            })
+        }
+    }
+
+    async invoke({entity, service, functionname, args}){
+
+            if (!entity || !service || !functionname) {
+                if (!entity) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however entity is not defined!`)} 
+                if (!service) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however service is not defined!`)} 
+                if (!functionname) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however functionname is not defined!`)} 
+                return
+            }
+
+        const myConnection = this.#connections.get(entity);
+        
+        if (!myConnection?.[service]) {
+            console.error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}' on entity [${entity?.id}]. However, such a service does not exist.`)
+            return
+        }
+        if (!myConnection?.[service]?.[functionname]) {
+            console.error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}', function '${functionname}'. However, such a function does not exist.`)
+            return
+        }        
+        if (myConnection[service][functionname]) {
+            const myResult = await myConnection[service][functionname](args)
+            return myResult
+        }
+    }
+
+    #compareToken(token) {
+        if (token && token === this.#accessToken) {return true}
+        else {
+            if (token) {console.error(`▶️ [${this.#parent.id}] verify token | invalid token`)}
+            else {console.error(`▶️ [${this.#parent.id}] verify token | missing token`)}
+            return false
+        }
+    } 
+
+
+}

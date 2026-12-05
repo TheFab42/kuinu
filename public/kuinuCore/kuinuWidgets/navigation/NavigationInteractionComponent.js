@@ -1,0 +1,276 @@
+
+import { InteractionComponent } from "../../kuinuCore/InteractionComponent.js"
+
+export class NavigationInteractionComponent extends InteractionComponent {
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Initial Registration & Semantics
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+    #registration = {
+        layer: 'NavigationInteractionComponent',
+        instantiationPolicy: {
+            scope: 'domain',
+            allow: [],
+            deny: []  
+        }
+    }
+    
+    #interactionComponent = this.defineInteractionComponent({
+        registration: () => {return this.#registration},
+        semantics: () => {return this.#semantics},
+        stateMachine: () => {return this.#stateMachine},
+        inputContract: () => {return this.#inputContract},
+        intentContract: () => {return this.#intentContract},
+        dataModel: () => {return this.#dataModel},
+        UIdefinition: ()=>{return this.#UIdefinition},
+    }); 
+
+
+
+    #semantics = {
+    purpose: "Provides navigation between the primary destinations of the current application context.",
+    userGoal: "Allows the user to discover available destinations, select one, or return to the home context.",
+    guidance: "Use this capability when the user wants to move to another area rather than perform an operation within the current area."
+    }     
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Data Contract & Internal Data Model
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+    #inputContract = {
+        value: {
+            hasBar: {dataType: 'boolean', defaultValue: true},
+            barWidth: {dataType: 'number', defaultValue: 3},
+            barColor: {dataType: 'string', defaultValue: "#F50000"},
+            height: {dataType: 'number', defaultValue: 50},  
+            hasHomeButton: {dataType: 'boolean', defaultValue: true},      
+        },
+        binding: {
+            homePicURL: {dataType: 'function', dataType: 'string', defaultValue: null},
+            items: {dataType: 'array', format: 'object', defaultValue: []},
+            active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+            inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+            activeHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+            inactiveHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+        },
+        callback: {}        
+    }
+    
+
+    #dataModel = {
+        pictureURL: {dataType: 'string',defaultValue: "no value passed",
+            resolve: [
+              {method: 'binding', source: 'homePicURL'}
+            ],
+        },
+        heightInteger: {dataType: 'number', defaultValue: 65,
+            resolve: [
+              {method: 'value', source: 'height'}
+            ],            
+        },     
+        height: {
+            dataType: 'string', defaultValue: "65px",
+            resolve: [
+                {method: 'derive', source: 'heightInteger', modifier: (input)=>{
+                    // access whatever needed via this.#interactionComponent.data, or
+                    // this.#interactionComponent.outputContract(interactionComponent)
+                    return input.toString() + "px"
+                }}
+            ],
+        },     
+        navItems: {dataType: 'object', defaultValue: "no value passed",
+            resolve: [
+              {method: 'binding', source: 'items'}
+            ],            
+        }
+    }     
+    
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Intent Contract
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    
+    #intentContract = {
+        inbound: {
+            itemClick: {
+
+            },            
+        },
+        outbound: {
+            event: {action: 'string', element: 'entity'},
+            activate: {},
+            inactivate: {}
+        }
+    }
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         State Machine
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+
+    #stateMachine = {
+        defaultState: "Default",
+        initialAction: null,
+        rules: {
+            Default: {
+                definition: {id: 0, priority: -1},
+                actions: {
+                    instantiate: {interState: "Default", target: "Instantiated", action: async ()=>{
+                        this.#initialize()
+                    }},
+                    itemClick: {interState: "Default", target: "Default", action: async (args)=>{
+                        const navItems = await this.#interactionComponent.callContract({
+                            fulfiller: this.#interactionComponent.getInteractionComponent('navItemCollection'),
+                            type: 'binding',
+                            name: 'collectionItems'
+                        })
+
+                        this.#interactionComponent.sendIntent({
+                            recipient: args.interactionComponent, 
+                            intentType: 'activate',
+                            intent: {},
+                            async: true
+                        })     
+                        
+                        for (let component of navItems) {
+                            if (component.id != args.id) {
+                                this.#interactionComponent.sendIntent({
+                                    recipient: component, 
+                                    intentType: 'inactivate',
+                                    intent: {},
+                                    async: true
+                                })                                  
+                            }
+
+                        }
+                    }},          
+                },
+            },  
+        }         
+    }    
+
+    async #initialize() {
+        console.warn(await this.#interactionComponent.data('height'))
+    }  
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Internal Functions
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Layout & UI Definition
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+
+    #UIdefinition = {
+        default: {
+            innerShell: {
+                parent: this, className: 'BasicInteractionComponent'
+            },
+            homeButton: {
+                parent: this, className: 'PicElement', 
+                contractFulfillment: {
+                    binding: {
+                        value: async ()=>
+                            {
+                                return await this.#interactionComponent.data('pictureURL')
+                            }
+                    }
+                },    
+                events: [
+                    {
+                        event: 'click', 
+                        function: ()=>
+                            {
+                                this.#interactionComponent.intent2Owner({type: 'event', intent: {action: 'click', element: 'homeButton'}})
+                            }
+                    }
+                ],            
+                style: [
+                    {
+                        when: {breakpoint: "screen", isHovered: false},  
+                        style: { display: "inline-block", clear: "none", float: "left", backgroundSize: "100% 100%", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                    {
+                        when: {breakpoint: "laptop"},
+                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                    {
+                        when: {breakpoint: "mobile"},
+                        style: {display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    }
+                ],                
+            },   
+            navElements: {
+                parent: this, className: 'BasicInteractionComponent',          
+                style: [
+                    {
+                    when: {breakpoint: "screen"},  
+                    style: {display: "inline"}
+                    },
+                    {
+                    when: {breakpoint: "laptop"},
+                    style: {display: "inline"}
+                    },
+                    {
+                    when: {breakpoint: "mobile"},
+                    style: {display: "grid", gridTemplateAreas: `'top0 top1 top2 top3' 'row1 row1 row1 row1' 'row2 row2 row2 row2' 'middle0 middle1 middle2 middle3' 'middleB0 middleB1 middleB2 middleB3' 'bottom0 bottom1 bottom2 bottom3'`, width: "100%", height: "100%"}
+                    } 
+                ],
+            },            
+            navItemCollection: {
+                parent: 'navElements', className: 'Collection', 
+                contractFulfillment: {
+                    value: {
+                        className: 'NavItem',
+                        idField: 'id',         
+                    },
+                    binding: {
+                        items: () => this.#interactionComponent.data('navItems'),
+                        contractFulfillment: () => {
+                            return {
+                                value: {
+                                    hasMarker: true,
+                                    markerSize: 28,
+                                    markerColorActive: '#F70000',
+                                    markerColorInactive: '#808080',
+                                    itemHeight: 35,
+                                },
+
+                                binding: {
+                                    label: async (id, args) => {
+                                        const items = await this.#interactionComponent.data('navItems');
+                                        return items.find(item => item.id === id)?.label;
+                                    },
+                                },
+                                callback: {}
+                            }
+                        },   
+                    },
+                    callback: {
+                                             
+                    }
+                },                
+                style: [
+                    {
+                    when: {breakpoint: "screen"},  
+                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "#F70000", backgroundSize: "100% 100%"},
+                    },
+                    {
+                    when: {breakpoint: "laptop"},
+                    style: {display: "inline", gridArea: "middleB3", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    },
+                    {
+                    when: {breakpoint: "mobile"},
+                    style: {display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    }
+                ],                
+            },                  
+        } 
+    }
+    
+
+}
+
+
+

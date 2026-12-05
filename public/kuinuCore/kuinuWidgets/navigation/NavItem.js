@@ -1,0 +1,184 @@
+import { InteractionComponent } from "../../kuinuCore/InteractionComponent.js"
+
+export class NavItem extends InteractionComponent {
+
+    #isHovered = false
+    #isActive = false
+
+    #registration = {
+        layer: 'NavItem',
+        instantiationPolicy: {
+            scope: 'domain',
+            allow: [],
+            deny: []  
+        }
+    }
+
+    #intentContract = {
+        inbound: {
+            activate: {},
+            inactivate: {}
+        }, 
+        outbound: {
+            itemClick: {}
+        }
+        
+    }
+
+    #stateMachine = {
+        defaultState: "Inactive",
+        initialAction: null,
+        rules: {
+            Inactive: {
+                definition: {id: 0, priority: -1},
+                actions: {
+                    activate: {interState: "Activating", target: "Active", action: async ()=>{
+                        this.#isActive = true
+                        await this.#interactionComponent.refreshInteractionComponent('navBar')
+                        
+                    }},
+                    inactivate: {interState: "Inactivating", target: "Inactive", action: async ()=>{
+                        this.#isActive = false
+                        await this.#interactionComponent.refreshInteractionComponent('navBar')
+                    }},
+                },
+            },  
+            Activating: {
+                definition: {id: 0, priority: -1}, actions: {},
+            },             
+            Active: {
+                definition: {id: 0, priority: -1},
+                actions: {
+                    inactivate: {interState: "Inactivating", target: "Inactive", action: async ()=>{
+                        this.#isActive = false
+                        await this.#interactionComponent.refreshInteractionComponent('navBar')
+                    }},
+                    activate: {interState: "Activating", target: "Active", action: async ()=>{
+                        this.#isActive = true
+                        await this.#interactionComponent.refreshInteractionComponent('navBar')
+                        
+                    }},
+                },
+            }, 
+            Inactivating: {
+                definition: {id: 0, priority: -1}, actions: {},
+            },               
+        }         
+    } 
+
+    #UIdefinition = {
+        default: {
+            innerShell: {
+                parent: this, className: 'BasicInteractionComponent',   
+                parameters: {}, 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", clear: "none", float: "left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", clear: "none", float: "left"}
+                    },
+                ],    
+                events: [
+                    {event: 'mouseover', function: async ()=>{
+                        this.#isHovered = true
+                        //await this.#interactionComponent.refreshInteractionComponent('navBar')
+                    }},
+                    {event: 'mouseout', function: async ()=>{
+                        this.#isHovered = false
+                        //await this.#interactionComponent.refreshInteractionComponent('navBar')
+                    }},
+                    {event: 'click', function: async ()=>{
+                        this.#interactionComponent.intent2Owner({
+                            type: 'itemClick', intent: {miiiieh: 'wuh', id: this.id, interactionComponent: this}, async: false
+                        })
+                    }}
+                ]              
+            },
+            navText: {
+                parent: 'innerShell', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left"}
+                    },
+                ],    
+                contractFulfillment: {
+                    binding: {
+                        value: async ()=>
+                            {
+                                return await this.#interactionComponent.data('itemLabel')
+                            }
+                    }
+                },    
+            },     
+            navBar: {
+                parent: 'innerShell', className: 'BasicInteractionComponent',   
+                parameters: {}, 
+                style: [
+                    {
+                        when: ()=>{
+
+                            if (!this.#isActive) {return true}
+                        }, 
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "220px", height: "3px", backgroundColor: "#4476a7"}
+                    },
+                    {
+                        when: ()=>{if (this.#isActive) {return true}},  
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "220px", height: "3px", backgroundColor: "#f30000"}
+                    },
+                ],       
+            },                           
+        }
+    }
+
+    #inputContract = {
+        value: {
+            hasMarker: {dataType: 'boolean', defaultValue: null},
+            markerSize: {dataType: 'number', defaultValue: null},
+            markerColorActive: {dataType: 'string', defaultValue: null},
+            markerColorInactive: {dataType: 'string', defaultValue: null},
+            itemHeight: {dataType: 'number', defaultValue: null},
+        },
+        binding: {
+            label: {dataType: 'string', defaultValue: null},
+        },
+        callback: {}
+    }
+
+    #dataModel = {
+        itemLabel: {
+            dataType: 'string',
+            defaultValue: "MIH",
+            resolve: [
+              {method: 'binding', source: 'label'}
+            ],            
+        },
+        hasMarker: {
+            dataType: 'boolean',
+            defaultValue: true,
+            resolve: [{method: 'value', source: 'hasMarker'}],
+        }
+    }
+
+
+
+
+    #interactionComponent = this.defineInteractionComponent({
+        inputContract: ()=>{return this.#inputContract},
+        dataModel: ()=>{return this.#dataModel},
+        UIdefinition: ()=>{return this.#UIdefinition},
+        stateMachine: () => {return this.#stateMachine},
+        intentContract: () => {return this.#intentContract},
+        semanticDescription: () => {},
+    }); 
+
+
+    
+}

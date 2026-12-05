@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>TEST</title>
+    </head>
+    <body>
+        <script type="module">
+            
+            // import framework
+            import { Kuinu } from "../kuinuCore/Kuinu.js"
+
+            // define parameters for the framework and create an instance of it
+            const myKuinu = new Kuinu({
+                appId: 'kindergruppenManager', 
+                version: "2.061",
+                entryOrchestratorName: "EntryOrchestrator",
+                responsive: [
+                    {layout: "screen", breakpoint: 1350},
+                    {layout: "laptop", breakpoint: 800},
+                    {layout: "mobile", breakpoint: 0},
+                ], 
+                icon: "./resources/witikon.svg",
+                componentRegistry: "../Startup/componentRegistry.json",
+                domainModel: "../Startup/domainModel.json",
+                css: "./css/fabistyle.css",
+            })
+
+            await myKuinu.start()
+
+        </script>
+    </body>
+</html>

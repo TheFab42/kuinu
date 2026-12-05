@@ -1,0 +1,41 @@
+import { InteractionComponent } from "../kuinuCore/InteractionComponent.js"
+
+
+export class BasicInteractionComponent extends InteractionComponent {
+
+    #interactionComponent = this.defineInteractionComponent({
+        registration: () => {return {instantiationPolicy: {scope: 'global', deny: []}}},
+        semantics: () => {return {
+            purpose: ' ',
+            userGoal: ' ',
+            guidance: ' '
+        }},
+        inputContract: ()=>{return {value: {}, binding: {}, callback: {}}},
+        stateMachine: () => {return {
+            defaultState: "Default", initialAction: "activate",
+            rules: { 
+                Default: {definition: {id: 0, priority: -1},
+                    actions: {
+                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
+                    },
+                },   
+            }     
+        }},
+        dataModel: ()=>{return {}},
+        intentContract: () => {return {inbound: {}, outbound: {}}},
+        UIdefinition: ()=>{return {default: {}}},
+    });     
+
+
+    #outerShellStyle = []
+
+
+    #UIdefinition = { // no subcomponents
+        default: {}
+    }
+
+    #dataModel = {
+    }   
+}
+
+// 

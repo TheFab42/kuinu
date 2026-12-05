@@ -1,0 +1,274 @@
+
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                             KUINU, (c) 2026 Fabian Fry
+ ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Kuinu is an intent-driven UI architecture where 
+-  orchestrators decide what (declare needs)
+-  Workspaces decide where (govern structure)
+-  InteractionComponents decide how (render & materialize layout)
+enabling parallel, conflict-safe, runtime-composable applications without ownership inversion.
+Kuinu is plain, native JS with no plugins and hidden boxes - to be fully transparent and run in any environment
+
+
+
+                                                                                                                                                         
+                                                        ░░░                                                                                                   
+                                                    ░██▓ ░░ ░██░░                                                                                               
+                                                ██░          ▓█░                                                                                              
+                                                ░█ ░            █▓░        ███░ ░  ░░ ▓█▒                                                                       
+                                            ▒█░               █░   ░██░              ░█░                                                                     
+                                            █                 █░░█▓░                  ██                                                                     
+                                            ░█                ░██░                     ▒█                                                                     
+                                            ▓█                █░                       █▓                                                                     
+                                            █▒               █▒                       ░█                                                                      
+                                            █▓                                        █                                                                       
+                                            ▒█▒▒     ▒▒██▒▒▒█░                      ▓█░                                                                       
+                                        ░██░   ▒░███░░       ██░                  █▒░                                                                        
+                                        ░░█░       █░            ▓█░             ░░█▓░                                                                          
+                                        ░██████▓░▒█░            ░█░░            ▒█▒                                                 ▒▒▒▓▓                        
+                                        ░██████▒░█████████▒    ░█░            ▒█░████▒ ░                                      ░▒███░░   ░▓██░                   
+                                        ░░██▒░░ ░█████████▒ ██░░                     ░   ▒████░                           ░██░            ░██                  
+                                ░░░▒█░          ░░████▒▒▒                                   ░ ░▓███░░                ░▒█░                 █░                 
+                            ░▒▒░ ▒                                                                       ▓██░░         ░█░                  ░█                  
+                        ░ ██████░                                                                          ░ ▓██░    █▒                   ░█░                  
+                    ░███████████░                                                                              ▓█▓█                    ░█░                   
+                    ░█████████████           ▒▒▒▒░                                                                  ░█▒                 ██                     
+                    ░████████████  ░███░░░▒█░  ░▒▒▒▒                                                                  ██░          ░░██░                      
+                        ░███████▒░▒▒▒░  ▓██▒          ░░█▒                                                               ░██░      ░██                          
+                            ░██▒▒▒░      ░█░      ░▒░      ░                                                                 ░█░▓██▒                              
+                                        ░█░      ░█       ░░█░░                                                                ░█▒                                 
+                                    ▒█      ▓█░    ░░███░░                                                                  ░█░                                
+                                    ▓█░     █░     ▒█▒▒░                                                                    ░▓█                                
+                                    █░     █░     ██░█▒                                                                      ▒█                                
+                                    ░█░    █▒     █░  █ █░                                                                    ░█                                
+                                    ░█░    ░    ░█░  ░█░░█▓                                                                  ░▓█                                
+                                    █        ░░█░    █░  █▓                                                                 ░█░                                
+                                    █▒░     █▓     ░█    █░                                                                ██                                 
+                                        ▒███▒░░     ░█▒    ░█                                                               ▓█                                  
+                                                ░░░█▓░ ░   ░█▒                               ░ ▒░     ░                  ░ ▓█                                   
+                                                ██░ ░█▓░    █▓                  ░██       ░ █▓       ██▒   ░░▓█          ░█▓                                    
+                                            █ ░▒█      ██░░░██              █▒░        ██     ░░█▒░    ▒█▒          ░▒█                                      
+                                            ░▒███░  ░▓█░░░██     ░█▓      ░██░        ░██░    ░█▒     ░█▒░         ░▓█░                                       
+                                                ░ ▓███░░░██    ░░█░       ▒█░░░ ░░░░░   █░     ██░     █▓░       ░██░                                          
+                                                    ██░░██    ░ █       ▒█░             ▒█▓░░████▓  ░███▓░░░▓███                                               
+                                                        ░████░░██░ ▒██▒░                                                                                      
+                                                                                                                                                                
+                                                                                        
+                                                                        
+
+                                                                                                                                            
+
+Kuinu is an intent-driven UI architecture for building runtime-composable, native JS applications
+Kuinu separates coordination, structure, and rendering into explicit layers, allowing multiple independent orchestrators to safely coexist and render concurrently.
+
+Pinciples:
+- fully transparent
+- no magic, no hacks 
+- 100% plain JS
+- simple as few classes as possible
+- Composable: Can be built upon in layers or adapted across contexts.
+- Meta-aware: The concept reflects on its own implications or structure.
+- Self-documenting: Explains itself through structure or logic.
+
+
+
+Core Concepts
+orchestrators declare what is needed
+Workspaces decide where it can live
+Slots define structural contracts
+FabElements materialize DOM & layout
+InteractionComponents render UI and emit intents
+No layer overreaches.
+
+Most systems leak:
+logic into UI
+layout into logic
+coordination into rendering
+
+In Kuinu:
+
+orchestrators decide what, 
+Workspaces decide where, 
+InteractionComponents decide how.
+
+
+UI is multiplicative by default
+orchestrators drive intent & multiplicity
+Workspaces govern space, policies, and conflicts
+InteractionComponents are reusable, stateless UI bricks
+Workspaces handle local UI logic without orchestration
+
+🪐 Philosophy
+UI is not a tree.
+It is a negotiated, living structure.
+
+
+
+
+🧠 What Makes Kuinu Distinctive
+Compared to classic InteractionComponents
+InteractionComponents are not apps — they are renderers
+No global routing ownership
+No shell dictatorship
+Compared to React/Vue/etc.
+No component tree control
+No implicit ownership
+No lifecycle abuse
+Compared to microservices
+Explicit orchestration
+No hidden coupling
+Runtime negotiation instead of compile-time wiring
+
+
+Orchestrator expresses intent
+        ↓
+Workspace validates + places intent
+        ↓
+InteractionComponent renders UI
+
+FabElement binds layout
+
+
+
+Orchestrator
+"What is needed, when, with which parameters"
+
+Responsibility: What is needed, when, with which parameters
+🟥 Orchestrator
+Role: Intent engine & state coordinator
+orchestrators are headless.
+Responsibilities
+decide what is needed
+choose InteractionComponent variants & parameters
+trigger other orchestrators
+react to events & state
+request placement from containers
+What orchestrators never do
+touch the DOM
+create elements
+assume layout details
+Advantage
+👉 Logic becomes portable, testable, and UI-agnostic.
+
+
+orchestrators determine what should happen next.
+Workspaces make it happen — because they are the ones who can.
+
+Workspace (Base Class)
+"Where it can go, conflict resolution, layout"
+
+Role: Runtime node + lifecycle host
+
+Responsibilities:
+
+lifecycle (init → render)
+API registration
+orchestrator hosting
+slot enforcement
+message routing
+DOM shell ownership
+
+Slots are contracts, not placeholders:
+capacity (max)
+conflict policy (replace | append | queue | reject)
+layout binding (gridArea, etc.)
+
+What it does NOT do
+decide what InteractionComponents exist
+coordinate business logic
+embed UI logic
+
+Advantages
+👉 Workspaces stay predictable and reusable.
+
+
+
+WorkspaceWorkspace
+
+Role: Structural UI boundary + policy enforcer
+Think of it as a UI jurisdiction.
+
+Responsibilities
+define layout (via FabElement)
+expose named slots
+enforce slot policies
+start orchestrators
+mediate orchestrator placement requests
+Key Insight
+A WorkspaceWorkspace does not know its content —
+it only knows its rules.
+
+Advantage
+👉 Enables multiple independent orchestrators to coexist safely.
+
+
+
+
+Workspace
+Role: Stateful UI building block (non-atomic)
+This is your missing middle layer.
+Responsibilities
+mount APIs
+fetch data
+manage internal state
+instantiate multiple InteractionComponents
+apply light coordination logic
+What it replaces
+“Smart InteractionComponents”
+bloated orchestrators
+hidden logic inside UI components
+Advantage
+👉 Keeps InteractionComponents dumb without forcing everything into orchestrators.
+
+
+
+InteractionComponent	
+Responsibility: How it renders (nothing else)
+
+InteractionComponent (Micro Frontend Element)
+Role: Dumb, instantiable UI renderer
+Responsibilities
+render UI based on parameters
+emit user intents (events)
+What InteractionComponents never do
+fetch data
+decide placement
+coordinate flows
+store global state
+Advantage
+👉 InteractionComponents become pure, reusable UI atoms.
+
+
+Principles:
+- There is no central “UI owner”.
+    Multiple orchestrators may render concurrently
+    Multiple instances of the same InteractionComponent may exist
+    Workspaces do not pre-register InteractionComponents
+    InteractionComponents are declared at instantiation time, not upfront
+
+DOM:
+- Workspaces own DOM shells
+- FabElement binds layout, styles, and slots
+- No logic leaks into rendering
+- No rendering leaks into coordination
+
+
+DOM is structural, not controlling
+
+- No layer leaks upward or downward.
+
+
+
+🧩 FabElement
+Role: Declarative DOM & layout materializer
+Responsibilities
+create DOM structure
+bind styles & breakpoints
+attach slots to layout areas
+Why it matters
+It lets containers say:
+“This slot lives here — visually — but I still control it logically.”
+Advantage
+👉 Layout and coordination finally align.

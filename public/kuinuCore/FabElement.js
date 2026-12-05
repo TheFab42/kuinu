@@ -1,0 +1,565 @@
+// -------------------------------------------------------------------------------------------------------------------------------------
+//         KUINU | FabElement   v4.0
+// -------------------------------------------------------------------------------------------------------------------------------------
+//
+// - 'enhanced' DOM elements
+// - handles DOM representation of all Kuinu classes
+// - definition of consistent stylesets (protects single style properties of bring impacted) with a default / main / override concept,
+//   including convenience functionality like conditional formatting (e.g. stylesets for purposes like "is active, is hovered")
+// - taking care of responsive layout
+// - can be combined to widgets and leightweight frontends (InteractionComponents are based on FabElement class)
+//
+
+import { StateMachine } from './StateMachine.js';
+import { Gate } from "./Gate.js";
+import { Utils } from './utils/utils.js';
+
+export class FabElement {
+
+    static type = "FabElement"
+
+    // ------------------------------------------------------------------------------------------
+    //          Public API
+    // ------------------------------------------------------------------------------------------    
+
+    get id() {return this.#id}
+    get state() {return this.#internalStatemachine.current} 
+    get parent() {return this.#parent}   
+    get owner() {
+        return this.#owner
+    }
+
+    // ------------------------------------------------------------------------------------------
+    //          Protected API
+    // ------------------------------------------------------------------------------------------    
+
+    async accept(connector) {
+        this.#gate.accept({accessToken: this.#gateToken, connection: connector})
+    }    
+        
+    #setParent(parent){
+        if (!parent) {
+            console.error(`[${this.id}] set parent | parent is not defined.`)
+            return
+        }
+        this.#parent = parent
+        this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
+    }
+
+    // ------------------------------------------------------------------------------------------
+    //          Internal Properties
+    // ------------------------------------------------------------------------------------------    
+    #debug = false
+    
+    #id
+    #owner
+    #parent
+    #kuinu
+    #messenger
+    #registry
+
+    #gate
+    #gateToken = {}
+
+    #parameters
+    #propertiesStatic
+    #propertiesDynamic
+    #events
+
+    #renderInteractionComponent = null
+    #initializeInteractionComponent = null
+    
+    #shell = null
+    #runtimeContext
+    #style = []
+    #defaultStyle 
+    #layout    
+    #activeBreakpoint = null
+
+    #properties = {
+        global: {
+            breakpoint: ()=>{return this.#calcBreakpoint()},
+        },
+        fabElement: {
+            isHovered: false
+        },
+        custom: {
+
+        }
+    }    
+
+    #internalStatemachine
+    #internalStatemachineToken = {}    
+    #internalStatemachineDefinition = {
+        defaultState: "Created",
+        initialAction: "create",
+        rules: {
+            Constructor: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    create: {interState: null, target: "Created", action: ()=>{}},
+                },  
+            },
+            Created: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    materialize: {interState: "Materializing", target: "Materialized", action: async (parameters)=>{
+                        await this.#resolveParameters() 
+                        this.#layout = this.#runtimeContext.layout()                   
+                        if (!!this.constructor.contract) {
+                            await this.#registry.bindContract({requestor: this, classDefinition: this.constructor})
+                        }  
+                        if (this.#initializeInteractionComponent) {
+                            await this.#initializeInteractionComponent()
+                        }    
+                        this.#shell = await this.#createDOMElement();
+        
+                        await this.#gate.invoke({
+                            entity: this.#kuinu,
+                            service: 'connectKuinu',
+                            functionname: 'registerResponsive',
+                            args: {
+                                fabElement: this,
+                                onBreakpointChange: (args)=>{this.#onBreakpointChange(args)}
+                            }
+                        })
+                        this. #setBaseListeners()
+                        await this.#setupEvents();
+                        await this.#refresh()
+                        await this.#renderContent()
+                    }},
+                },               
+            },
+            Materializing: {definition: {id: 0, priority: 0}, actions: {}},  
+            Materialized: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    refresh: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
+                    renderContent: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
+                    dematerialize: {interState: "Dematerializing", target: "Dematerialized", action: async (parameters)=>{
+
+                    }},
+                },               
+            },  
+            Refreshing: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    materialize: {interState: "Materializing", target: "Materialized", action: async (parameters)=>{
+                        //await this.#materialize()
+                    }},
+                },                   
+            },
+            Initializing: {definition: {id: 0, priority: 0}, actions: {},               },        
+            Initialized: {
+                definition: {id: 0, priority: 0},
+                actions: {
+                    materialize: {interState: "Materializing", target: "Materialized", action: async (parameters)=>{
+                        //await this.#materialize()
+                    }},
+                },               
+            },  
+            Rendering: {definition: {id: 0, priority: 0}, actions: {}},
+            Dematerializing: {definition: {id: 0, priority: 0}, actions: {}},
+            Rendered: {
+                definition: {id: 0, priority: 0},
+                actions: {},  
+            },     
+            Retiring: {definition: {id: 0, priority: 0}, actions: {}},
+            Retired: {
+                definition: {id: 0, priority: 0},
+                actions: {},  
+            }                            
+        }
+    }
+
+
+    // ------------------------------------------------------------------------------------------
+    //              Constructor
+    // ------------------------------------------------------------------------------------------    
+
+
+    constructor({id, owner, parent, kuinu, messenger, parameters, events, contractHandler, style, bootstrapInteractionComponent, bootstrapWorkspace}) {
+        
+        this.#id = id || "FabElement-"+Utils.Uuid()
+        this.#owner = owner || null
+        this.#parent = parent || null
+        this.#kuinu = kuinu || null
+        this.#messenger = messenger || null
+        this.#parameters = parameters;
+        this.#style = style || [];
+        if (bootstrapInteractionComponent) {
+            this.#renderInteractionComponent = bootstrapInteractionComponent.renderContent
+            this.#initializeInteractionComponent = bootstrapInteractionComponent.initialize
+        }
+
+
+        this.#gate = new Gate({
+            accessToken: this.#gateToken,
+            parent: this,
+            parentClass: "FabElement",
+            expose: {
+                'connectFabelement2Kuinu': {
+                    stateTransition: async (args)=>{
+                        await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
+                    },
+                    setParent: (args)=>{
+                        this.#setParent(args)
+                    },
+                    testConnection: ()=>{
+                        // DEBUG - only for testing purposes, should be removed in production
+                        console.warn(`[${this.id}] FabElement | connection successful`)
+                    }                    
+                },
+                'connectFabelement2parent': {
+                    default: ()=>{
+                        // DEBUG - not sure if later needed or not 
+                    }
+                },
+                'connectChild': {
+                    getShell: ()=>{
+                        return this.#shell
+                    },
+                },
+                'connectFabelement2owner': {
+                    getShell: ()=>{
+                        return this.#shell
+                    },
+                    refresh: ()=>{
+                        this.#refresh()
+                    }
+                }
+            },  
+            accept: {
+                'connectFabelement2Kuinu': {localId: 'connectKuinu', level: 'instance'},
+                'connectSlots': {localId: 'accessWorkspace', level: 'instance', return: 'fabelementOwner'},
+                'connectFabelement2parent': {localId: 'accessChild', level: 'instance', return: 'connectChild'},
+                'connectChild': {localId: 'accessParent', level: 'instance'},
+                'connectFabelement2owner': {localId: 'connectOwnedFabEl', level: 'instance'},
+            }     
+        })
+        this.#gate.expose({entity: kuinu, exposeSelf: ()=>{return this}, service: 'connectFabelement2Kuinu', accessToken: this.#gateToken})     
+        
+        if (parent) {this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})}
+        if (owner) {this.#gate.expose({entity: owner, exposeSelf: ()=>{return this}, service: 'connectFabelement2owner', accessToken: this.#gateToken})}
+
+        this.#propertiesStatic = {}
+        this.#propertiesDynamic = {}
+
+        this.#events = events || []
+
+        this.#internalStatemachine = new StateMachine({
+            parent: this, 
+            token: this.#internalStatemachineToken,
+            lifecycleDefinition: this.#internalStatemachineDefinition
+        })
+        
+        this.#propertiesStatic = {}
+        this.#propertiesDynamic = {}  
+
+        Object.seal(this)
+        if (new.target === FabElement) {
+            Object.seal(this)
+        }        
+        Object.freeze(FabElement.prototype)  
+
+    }
+
+
+
+    // ------------------------------------------------------------------------------------------
+    //      Private Functions
+    // ------------------------------------------------------------------------------------------    
+
+
+    // static getters
+    get #tag() {return this.#propertiesStatic.tag}
+
+
+    // dynamic parameters
+    get #visible() {return this.#dynResolve(this.#propertiesDynamic.visible)}
+
+
+    //          State Machine Functions
+    // ------------------------------------------------------------------------------------------    
+      
+
+    async #resolveParameters() {
+        this.#runtimeContext = await this.#gate.invoke({
+            entity: this.#kuinu,
+            service: 'connectKuinu',
+            functionname: 'getRuntimeContext',
+            args: {}
+        })
+        
+        this.#propertiesStatic.tag = this.#parameters?.tag || 'div'
+        this.#propertiesStatic.hasText = this.#parameters?.hasText || false
+        this.#propertiesStatic.overrideElement = this.#parameters?.overrideElement || null
+        this.#propertiesStatic.debug = this.#parameters?.debug || false
+  
+        this.#propertiesDynamic.innerHTML = this.#parameters?.innerHTML || null
+        this.#propertiesDynamic.disableSelect = this.#parameters?.disableSelect || false
+        this.#propertiesDynamic.readonly = this.#parameters?.readonly || false
+        this.#propertiesDynamic.disabled = this.#parameters?.disabled || false
+        this.#propertiesDynamic.visible = this.#parameters?.visible || true
+        this.#propertiesDynamic.addClass = this.#parameters?.addClass || null      
+        this.#propertiesDynamic.binding = this.#parameters?.binding || null
+    
+    }         
+
+
+    async #renderContent(parameters) {
+        if (this.#renderInteractionComponent) {
+            await this.#renderInteractionComponent({version: 'default'})
+        }
+    }
+
+    //            Rendering
+    // ------------------------------------------------------------------------------------------
+
+    async #refresh() {
+       // await this.updateValue()
+        //this.#refreshText();
+        this.#setElementAttributes();
+        await this.#setStyleAttributes();
+        //console.log(`⬜️ [${this.id}] refresh | fabElement has been refreshed.`)
+        if (this.disableSelect) this.#disableSelectActivate();
+    }
+
+    async #valueOf(input) {
+        if (typeof(input) === 'function') {return await input()}
+        else return input
+    }
+
+    async #setElementAttributes() {
+        if (!this.#shell) {
+            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
+            return
+        }
+        if (this.#propertiesDynamic.innerHTML && this.#propertiesStatic.tag === 'span') {
+            this.#shell.innerHTML = await this.#valueOf(this.#propertiesDynamic.innerHTML)
+        }
+    }    
+      
+
+    async #setStyleAttributes() {
+        if (!this.#shell) {
+            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
+            return
+        }
+        const styles = await this.validStyle();
+        const myShell = this.#shell
+        
+        if (!!myShell && this.#activeStyle != styles && Object.keys(styles).length > 0) {
+            
+            for (let key in styles) {
+                if (key !== "display") {
+                    if (typeof(styles[key]) == "function") {
+                        myShell.style[key] = await styles[key]();
+                    }
+                    else {
+                        //console.log(key, styles[key])
+                        myShell.style[key] = await styles[key];
+                    }                    
+                }
+            }
+            this.#shell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
+        }
+        this.#activeStyle = styles
+    }    
+
+    #disableSelectActivate() {
+        const style = this.#shell.style;
+        style['-webkit-touch-callout'] = "none";
+        style['-webkit-user-select'] = "none";
+        style['-khtml-user-select'] = "none";
+        style['-moz-user-select'] = "none";
+        style['-ms-user-select'] = "none";
+        style['user-select'] = "none";
+    }    
+
+    #activeStyle
+    async validStyle() {
+        const validStyle = await this.getValidSet(this.#style)
+        return validStyle.style
+    }    
+
+    async getValidSet(style) {  
+        //console.log(this.id)
+        const validSets = []
+        if (!this.isArray(style)) {
+            console.error(`[${this.id}] style | styleset is not valid (array expected. owner: ${this.#owner.id}`)
+            console.error(this)
+            return {}
+        }        
+        for (const styleset of style) {
+            if (!styleset?.when) continue
+
+            if (typeof(styleset.when) === 'function') {
+                if (await styleset.when()) {
+                    validSets.push(styleset)
+                }
+            }
+            else {
+                const check = Object.entries(styleset.when)
+                    .every(([condition, value]) =>
+                        this.getProperty(condition) === value
+                    )
+                if (check) validSets.push(styleset)
+            }
+        }
+
+        if (validSets.length === 0) {
+            return {
+                when: {},
+                style: {},
+                check: "no valid styleset found"
+            }
+        }
+
+        if (validSets.length > 1) {
+            console.warn(`${this.id} active styleset | multiple valid stylesets found`)
+            return {
+                when: validSets[0].when,
+                style: validSets[0].style,
+                check: "multiple valid stylesets found, returning first one."
+            }
+        }
+
+        return validSets[0]
+    }    
+
+    //      Responsive Layout & Breakpoints
+    // ------------------------------------------------------------------------------------------
+
+    async breakpoints() {
+        const layout = this.#layout
+        const bps = [];
+        for (let s of [...await this.#style]) {
+            if (!bps.some(bp => layout[bp.breakpoint] === layout[s.breakpoint])) bps.push({ breakpoint: layout[s.breakpoint], isTriggered: false });
+        }
+        bps.sort((a, b) => layout[a.breakpoint] - layout[b.breakpoint]);
+        return bps;
+    }
+
+    async #onBreakpointChange({breakpoint, width}) {
+
+        // Remember the current global breakpoint.
+        this.#activeBreakpoint = breakpoint;
+
+        // Only refresh elements that are already materialized.
+        if (this.state !== "Rendered" &&
+            this.state !== "Materialized") {
+            return;
+        }
+
+        await this.#refresh();
+        await this.#breakpointFunction();
+    }
+
+
+    async #calculateActiveBreakpoint(width) {
+        const layout = this.#layout
+        let maxBP = 0;
+        for (let bp of (await this.breakpoints()).map(b => layout[b.breakpoint])) if (width > bp) maxBP = Math.max(maxBP, bp);
+        return maxBP;
+    }   
+
+    #calcBreakpoint() {
+        const width = window.innerWidth;
+
+        return this.#layout
+            .sort((a, b) => b.breakpoint - a.breakpoint)
+            .find(item => width >= item.breakpoint)
+            ?.layout;        
+    }
+
+    
+    async #breakpointFunction() {
+        const base = this.#style;
+        if (typeof base.function === "function") base.function();
+    }    
+
+
+    //      DOM Materialization
+    // ------------------------------------------------------------------------------------------    
+      
+
+    async #createDOMElement() {
+        if (this.#debug) {console.log(`⬜️ [${this.#id}] create DOM shell | creating shell for [${this.#id}], parent: ${this.#parent?.id}`)}
+        if (!this.#parent?.id) {
+            //console.error("Error - ", this.id, this.#parent)
+        }
+        
+        //console.log(this.#parent)
+        const parentShell = this.#parent ? this.#parent.#shell : document.body
+
+        if (!parentShell) {
+            console.error(`⬜️ [${this.id}] create DOM shell | CRITICAL ERROR: DOM shell could not be created for [${this.id}], parent [${this.#parent.id}]`, this.#parent)
+            return
+        }
+        const myNewElement = document.createElement(this.#tag);
+            myNewElement.id = `[${this.#id}]`;
+            parentShell.appendChild(myNewElement); 
+            //console.log(`⬜️ [${this.id}] create DOM element | fabElement has been materialized.`)        
+    
+
+        return myNewElement;
+    }    
+
+    #setBaseListeners() {
+        this.#shell.addEventListener('mouseover', ()=>{
+            this.#properties.fabElement.isHovered = true
+            //console.log(this.id, "hover ON")
+            //this.#refresh()
+        })
+        this.#shell.addEventListener('mouseout', ()=>{
+            this.#properties.fabElement.isHovered = false
+            //console.log(this.id, "hover OFF")
+            //this.#refresh()
+        })
+    }
+
+
+    //            Events
+    // ------------------------------------------------------------------------------------------
+
+    async #setupEvents() {
+        if (this.id === "homeButton") {
+        }
+        for (let myEvent of this.#events) {
+            const options = ["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? { passive: false } : false;
+            this.#shell.addEventListener(myEvent.event, e => myEvent.function(e, this), options);
+        }
+    }
+
+
+    //            Helper Functions
+    // ------------------------------------------------------------------------------------------
+
+    getProperty(key) {
+        //console.log(key)
+        let myValue
+        if (this.#properties.global?.[key] != undefined) {
+            return typeof(this.#properties.global?.[key]) === 'function' ? this.#properties.global?.[key]() : this.#properties.global?.[key]
+        }
+        if (this.#properties.fabElement?.[key] != undefined) {
+            return typeof(this.#properties.fabElement?.[key]) === 'function' ? this.#properties.fabElement?.[key]() : this.#properties.fabElement?.[key]
+        }
+        if (this.#properties.custom?.[key] != undefined) {
+            return typeof(this.#properties.custom?.[key]) === 'function' ? this.#properties.custom?.[key]() : this.#properties.custom?.[key]
+        }                
+    }
+
+    async #dynResolve(attribute) {
+        if (typeof(attribute) === 'function') {return await attribute()} 
+        else {return attribute}
+    }       
+
+    isArray(input) {
+        let myResult = false
+        if(Object.prototype.toString.call(input) === '[object Array]') {myResult = true}
+        return myResult
+    }
+
+
+} 

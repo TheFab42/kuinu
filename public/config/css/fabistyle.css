@@ -1,0 +1,70 @@
+@font-face {
+  font-family: hello;
+  src:url('Hello.ttf')
+}
+
+* {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  margin: 0;
+  box-sizing: border-box;
+}
+
+div {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  color: black
+}
+
+.fabInput {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  font-weight: 300;
+  background-color:#FFFFFF; 
+  border-width: "2px";
+  border-style: solid;
+  border-color: #989898;
+  text-align: left;
+  vertical-align: "center";
+  font-size: 12pt;
+  color: #000000;
+  padding-left: 10px;
+}
+
+.fabInputLabel {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  font-weight: 300;
+  font-size: 12pt;
+  padding-left: 10px;
+  padding-right: 10px;
+  color: #444444;
+}
+
+p {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  font-size: 20px;
+  font-weight:normal
+}
+
+h1 {
+  font-family: hello; 
+  font-size: 70px;
+  font-weight: normal;
+/*   color: #911b47 */
+}
+
+h2 {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  font-size: 25px;
+  font-weight: normal;
+  color: #cd4747
+}
+
+h3 {
+  font-family:'HelveticaNeue-light', 'Arial', sans-serif; 
+  font-size: 20px;
+  font-weight: bold;
+}
+
+button {
+    font-family:'HelveticaNeue-Light', sans-serif; 
+    font-size: 17px;
+    }
+

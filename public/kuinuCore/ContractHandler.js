@@ -1,0 +1,456 @@
+// -------------------------------------------------------------------------------------------------------------------------------------
+//         KUINU v5 | Contract Handler
+// -------------------------------------------------------------------------------------------------------------------------------------
+//
+//  Contract Handler:
+//       - contract authority between fulfillers and consumers
+//       - consumers register the inbound API they expect
+//       - fulfillers register contract fulfillments
+//       - definitions and fulfillments may contain one optional organizational grouping level. grouping has no semantic meaning and disappears during registration
+//       - compatibility is verified once when the contract is registered
+//       - runtime calls simply authenticate, locate and return the fulfillment
+// 
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+export class ContractHandler {
+    
+    #parent
+    #outputContracts = new WeakMap() // NADIRA — LAYER MIGRATION: fulfiller -> consumer -> layered output contract
+    #fulfillers = new WeakMap() // registry fulfillers
+    #consumers = new WeakMap() // registry consumers
+    #entityContracts = new WeakMap()  // contracts stored by entity  
+    #classContracts = {} // contracts stored by class name
+    #debug = true
+
+    constructor({parent}) {
+        this.#parent = parent
+        Object.seal(this)
+    }
+
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Registry
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
+    registerFulfiller({requestor, entity, type, token}) { // fulfiller is set at construction
+        if (!entity) {
+            console.error(`📄 [${requestor.id}] |registering fulfiller | provided entity is not valid!`)
+            return
+        }
+        if (!requestor) {
+            console.error(`📄 [${this.#parent.id}] | contractHandler | registering fulfiller | requestor entity is not defined`)
+            return
+        }
+        //console.log(`📄 [${requestor.id}] | contractHandler | registering [${entity.id}] as fulfiller, type '${type}'`)
+        this.#fulfillers.set(entity, {type, token})
+    }
+
+    registerConsumer({requestor, entity, type, token, contractDefinition, defaultLayer}) {
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | registering consumer [${entity.id}]`)}
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | contract definition:`, contractDefinition)}
+        if (!entity) {
+            console.error(`📄 [${requestor.id}] | contractHandler | registering consumer | provided entity is not valid!`)
+            return
+        }
+        if (!requestor) {
+            console.error(`📄 [${this.#parent.id}] | contractHandler | registering consumer | requestor entity is not defined`)
+            return
+        }
+        
+        if (defaultLayer === undefined && (!contractDefinition?.value || !contractDefinition?.binding || !contractDefinition?.callback)) {
+            if (!contractDefinition?.value) {console.error(`📄 [${requestor.id}] | contractHandler | registering consumer | entity: [${entity.id}], contract definition - 'value' missing`)}
+            if (!contractDefinition?.binding) {console.error(`📄 [${requestor.id}] | contractHandler | registering consumer | entity: [${entity.id}], contract definition - 'binding' missing`)}
+            if (!contractDefinition?.callback) {console.error(`📄 [${requestor.id}] | contractHandler | registering consumer | entity: [${entity.id}], contract definition - 'callback' missing`)}
+        }
+        //console.log(`📄 [${requestor.id}] | contractHandler | registering [${entity.id}] as consumer, type '${type}'`)
+        this.#consumers.set(entity, {
+            type,
+            token,
+            defaultLayer,
+            definition: contractDefinition // function -> because the entity may still be in constructor
+        })
+        
+        //console.log(this.#consumers.get, entity)
+    }
+
+    registerOutputContract({fulfiller, consumer, contract, outputContracts, defaultLayer, token}) {
+        // NADIRA — LAYER MIGRATION: output declarations must not overwrite input registrations.
+        if (!fulfiller || !consumer || !token || this.#fulfillers.get(fulfiller)?.token !== token) {
+            console.error('Output contract registration: invalid fulfiller, consumer or token')
+            return
+        }
+        if (!this.#outputContracts.has(fulfiller)) this.#outputContracts.set(fulfiller, new WeakMap())
+        this.#outputContracts.get(fulfiller).set(consumer, {
+            defaultLayer,
+            contracts: outputContracts ?? {[defaultLayer ?? 'default']: contract ?? {}}
+        })
+    }
+
+    registerContract({  
+        fulfiller,
+        consumer,
+        className = null,
+        byClass = false,
+        contract,
+        outputContract,
+        token
+        }) {
+
+        if (!fulfiller || !consumer || !contract || !token) {
+            if (!fulfiller) {console.error(`[${this.#parent.id}] contract registration | fulfiller not defined`)}
+            if (!consumer) {console.error(`[${this.#parent.id}] contract registration | consumer not defined`)}
+            if (!contract) {console.error(`[${this.#parent.id}] contract registration | contract not defined`)}
+            if (!token) {console.error(`[${this.#parent.id}] contract registration | token not defined`)}
+        }
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | registering contract for consumer [${consumer.id}], fulfiller [${fulfiller.id}]`)}
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | fulfillment:`, contract)}
+        // console.log(contract)
+        //if (typeof(contract) === 'function') {contract = contract()}
+
+        // validate fulfiller
+        const fulfillerEntry = this.#fulfillers.get(fulfiller)
+        if (!fulfillerEntry) {
+            console.error(`[${this.#parent.id}] contract registration - fulfiller | [${fulfiller?.id}] is not registered as fulfiller`)
+            return
+        }
+        if (fulfillerEntry.token !== token) {
+            console.error(`[${this.#parent.id}] contract registration - fulfiller | invalid token for fulfiller [${fulfiller?.id}]`)
+            return
+        }
+
+        // validate consumer
+        const consumerEntry = this.#consumers.get(consumer)
+        if (!consumerEntry) {
+            console.error(`[${this.#parent.id}] contract registration - consumer | [${consumer?.id}] is not registered as consumer`)
+            return
+        }
+
+
+        const contractDefinition = consumerEntry.definition
+
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | definition:`, contractDefinition, consumerEntry)}
+
+        this.#consumers.set(consumer, {
+            type: consumerEntry.type,
+            defaultLayer: consumerEntry.defaultLayer,
+            token: consumerEntry.token,
+            definition: contractDefinition           
+        })
+
+        // verify compatibility
+        // NADIRA — LAYER MIGRATION: flat fulfillment addresses the most-derived layer; explicit layerContracts address ancestors.
+        const layered = consumerEntry.defaultLayer !== undefined
+        const normalized = layered ? {...contract.layerContracts, [consumerEntry.defaultLayer]: {value: contract.value ?? {}, binding: contract.binding ?? {}, callback: contract.callback ?? {}, ...contract.layerContracts?.[consumerEntry.defaultLayer]}} : contract
+        const errors = layered ? Object.entries(contractDefinition).flatMap(([layer, definition]) => this.#validateContract({definition, fulfillment: normalized[layer] ?? {}}).map(error => `[${layer}] ${error}`)) : this.#validateContract({definition: contractDefinition, fulfillment: contract})
+
+        if (errors.length > 0) {
+
+            console.error(
+                `▶️ [${this.#parent.id}] contract registration failed (consumer: ${consumer.id}, fulfiller: ${fulfiller.id}\n` +
+                errors.map(error => `   - ${error}`).join('\n')
+            )
+
+            //return
+        }
+
+        // store normalized fulfillment
+        const entry = {
+            fulfiller,
+            contract: normalized,
+            outputContract: outputContract
+        }
+
+        if (byClass) {
+
+            if (!className) {
+                console.error(
+                    `▶️ [${this.#parent.id}] contract registration failed: ` +
+                    `no className was provided.`
+                )
+                return
+            }
+
+            this.#classContracts.set(className, entry)
+
+        } else {
+
+            this.#entityContracts.set(consumer, entry)
+        }
+
+
+/*         console.log(
+            `📄 [contract handler] register contract | successful: ` +
+            `consumer [${consumer.id}] and fulfiller [${fulfiller.id}] are compatible.`,
+            fulfillment
+        ) */
+    }
+
+  // ---------------------------------------------------------------------------------------------------------------------------------
+    //      Contract Validation
+    // ---------------------------------------------------------------------------------------------------------------------------------
+
+    #validateContract({definition, fulfillment}) {
+
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | validate contract`)}
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | definition:`, definition)}
+        if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | fulfillment:`, fulfillment)}
+
+        //if (typeof(definition) === 'function') {definition = definition()}
+        //console.log(definition)
+        //console.warn(fulfillment)
+        fulfillment.value ??= {}
+        fulfillment.binding ??= {}
+        fulfillment.callback ??= {}
+        
+        const errors = []
+        for (const type of ['value', 'binding', 'callback']) {
+            const expected = definition[type] ?? {}
+            const provided = fulfillment[type]
+
+            // missing properties
+            for (const name of Object.keys(expected)) {
+                if (!Object.hasOwn(provided, name)) {
+                    errors.push(`missing ${type} fulfillment [${name}]`)
+                    continue
+                }
+            }
+
+            // unknown properties + datatype checking
+            for (const [name, value] of Object.entries(provided)) {
+                const rule = expected[name]
+                if (!rule) {
+                    errors.push(`unknown ${type} fulfillment [${name}]`)
+                    continue
+                }
+
+/*                 if (
+                    type === 'binding' && typeof value === 'function'
+                ) {
+                    if (rule.dataType === 'function' || rule.dataType !== 'function'
+                    ) {
+                        continue
+                    }
+                } */
+               if (type === 'binding' && typeof(value) != 'function') {
+                    errors.push(
+                        `${type} fulfillment [${name}] does not match: Should be a function (binding). ${value}`
+                    )
+               }
+
+                if (type === 'callback' && typeof(value) != 'function') {
+                        errors.push(
+                            `${type} fulfillment [${name}] does not match: Should be a function (callback). ${value}`
+                        )
+                }
+
+
+                if (type === 'value' && !this.#validateValue(value, rule)) {
+
+                    errors.push(
+                        `${type} fulfillment [${name}] does not match ` +
+                        `dataType [${rule.dataType}]` +
+                        `${rule.format ? ' / required format' : ''}`
+                    )
+                }
+            }
+        }
+
+
+        return errors
+    }
+
+
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //      Value Validation
+    // ---------------------------------------------------------------------------------------------------------------------------------
+
+    #validateValue(value, definition) {
+
+        const {
+            dataType,
+            format,
+            defaultValue
+        } = definition
+
+
+        // null is explicitly permitted when null is the declared default
+        if (value === null && defaultValue === null) {
+            return true
+        }
+
+
+        switch (dataType) {
+
+            case 'array':
+
+                if (!Array.isArray(value)) {
+                    return false
+                }
+
+                if (!format) {
+                    return true
+                }
+
+                return value.every(
+                    entry => this.#validateFormat(entry, format)
+                )
+
+
+            case 'object':
+
+                if (
+                    !value ||
+                    typeof value !== 'object' ||
+                    Array.isArray(value)
+                ) {
+                    return false
+                }
+
+                if (!format) {
+                    return true
+                }
+
+                return this.#validateFormat(value, format)
+
+
+            case 'function':
+
+                return typeof value === 'function'
+
+
+            default:
+
+                return typeof value === dataType
+        }
+    }
+
+
+    #validateFormat(value, format) {
+
+        /*
+         * Array of primitives:
+         *
+         * format: 'string'
+         */
+
+        if (typeof format === 'string') {
+            return typeof value === format
+        }
+
+
+        /*
+         * Structured object:
+         *
+         * format: {
+         *     breakpoint: 'string',
+         *     color: 'string'
+         * }
+         */
+
+        if (
+            !value ||
+            typeof value !== 'object' ||
+            Array.isArray(value)
+        ) {
+            return false
+        }
+
+
+        return Object.entries(format).every(
+            ([key, dataType]) =>
+                Object.hasOwn(value, key) &&
+                typeof value[key] === dataType
+        )
+    }
+
+
+    registerContractOLD({fulfiller, consumer, className = null, byClass = false, contract, token}) {
+
+        //console.warn(fulfiller.id, contract)
+        // fulfiller: register a confract fulfillment.
+        // the function verfies the contract fulfillment against the consumer's contract definition, and stores it.
+        const fulfillerExists = this.#fulfillers.get(fulfiller)
+        const tokenIsValid = this.#fulfillers.get(fulfiller)?.token === token
+        if (!fulfillerExists || !tokenIsValid || !consumer) {
+            if (!fulfillerExists) {console.error(`📋 [${this.#parent.id}] registering contract for entity [${fulfiller.id}], but the fulfiller is not registered.`)}
+            if (!tokenIsValid) {console.error(`📋 [${this.#parent.id}] registering contract for entity [${fulfiller.id}], but the token is invalid.`)}
+            if (!consumer) {console.error(`📋 [${this.#parent.id}] registering contract for entity [${fulfiller.id}], but the consumer does not exist.`)}
+            return
+        }
+        const flattenedFulfillment = contract
+        const expectedvalue = this.#consumers.get(consumer)?.contractDefinition?.()?.value || {}
+        const expectedbinding = this.#consumers.get(consumer)?.contractDefinition?.()?.binding || {}
+        const expectedcallback = this.#consumers.get(consumer)?.contractDefinition?.()?.callback || {}
+        const providedvalue = flattenedFulfillment?.value || {}
+        const providedbinding = flattenedFulfillment?.binding || {}
+        const providedcallback = flattenedFulfillment?.providedcallback || {}
+
+        const missingvalue = Object.keys(expectedvalue).filter(key => !(key in providedvalue))
+        const missingbinding = Object.keys(expectedbinding).filter(key => !(key in providedbinding))
+        const missingcallback = Object.keys(expectedcallback).filter(key => !(key in providedcallback))
+
+        if (missingvalue.length > 0 || missingbinding.length > 0) {
+            const missingParts = []
+            if (missingvalue.length > 0) missingParts.push(`value: ${missingvalue.join(', ')}`)
+            if (missingbinding.length > 0) missingParts.push(`binding: ${missingbinding.join(', ')}`)
+            if (missingcallback.length > 0) missingParts.push(`binding: ${missingcallback.join(', ')}`)
+            console.error(`📋 [${this.#parent.id}] contract registration failed: consumer [${consumer.id}] expects ${missingParts.join(' and ')}, but fulfiller [${fulfiller.id}] does not provide them.`)
+            return
+        }
+
+        const entry = {
+            contract: flattenedFulfillment,
+            fulfiller: fulfiller,
+        }
+
+        if (byClass) {
+            if (!className) {
+                console.error(`📋 [${this.#parent.id}] registering contract for entity [${entity.id}], but no className was provided.`)
+                return
+            }
+            this.#classContracts[className] = entry
+        } else {
+            this.#entityContracts.set(consumer, entry)
+        }
+
+        console.log(`📋 [contract handler] register contract | successful: consumer [${consumer.id}] and fulfiller [${fulfiller.id}] are compatible.`, contract)
+    }
+
+    callContract({consumer, type, name, token, layer}) {
+        // consumer: call the contract to be fulfilled
+        if (this.#debug) {console.log(`📋 [${consumer.id}] contract handler | calling name '${name}', type '${type}'`)}
+        const tokenIsValid = this.#consumers.get(consumer)?.token === token
+        const className = consumer.constructor._className
+        if (!tokenIsValid) {
+            if (!tokenIsValid) {console.error(`📋 [${this.#parent.id}] calling contract for entity [${consumer.id}], but the token is invalid.`)}
+            return
+        }
+        else {
+
+            const contract = this.#entityContracts.get(consumer)
+            const defaultLayer = this.#consumers.get(consumer)?.defaultLayer
+            const fulfillment = defaultLayer === undefined ? contract?.contract?.[type]?.[name] : contract?.contract?.[layer ?? defaultLayer]?.[type]?.[name]
+            //console.log("check contract", this)
+            if (this.#debug) {console.log(`📋 [${consumer.id}] contract handler | fulfillment:`, fulfillment)}
+            if (fulfillment !== undefined) {return fulfillment}
+            else {
+                console.error(`📋 [contractHandler] calling contract | [${consumer.id}] calls contract ${type} - '${name}' from [${this.#parent.id}]. However no match was found!`)
+            }
+            
+        }
+    }
+
+    callContract2({consumer, type, fulfiller, name, token, layer}) {
+        if (!token || this.#fulfillers.get(consumer)?.token !== token) {
+            console.error('Output contract call: invalid consumer token')
+            return
+        }
+        // The child is the output fulfiller; its layer is independent of the caller's layer.
+        const entry = this.#outputContracts.get(fulfiller)?.get(consumer)
+        const targetLayer = layer ?? entry?.defaultLayer ?? 'default'
+        const fulfillment = entry?.contracts?.[targetLayer]?.[type]?.[name]
+        if (fulfillment === undefined) {
+            console.error(`Output contract call: no match for [${targetLayer}] ${type}.${name}`)
+        }
+        return fulfillment
+    }
+}

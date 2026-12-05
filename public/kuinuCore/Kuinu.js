@@ -1,0 +1,696 @@
+// -------------------------------------------------------------------------------------------------------------------------------------
+//         KUINU | Kuinu Nadira
+// -------------------------------------------------------------------------------------------------------------------------------------
+//
+//  Kuinu:
+//      - represents the framework layer
+//      - bootstraps the framework:
+//         - initializes kuinuCore capabilities (ModuleRegistry, Gate etc.)
+//         - creates the main Workspace
+//         - starts the system Orchestrator
+//      - starts the first user defined Orchestrator
+//      - provides breakpoint event registration for all FabElements (DOM representation handlers)
+//
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+import { Gate } from "./Gate.js"
+import { ModuleRegistry } from "./ModuleRegistry.js";
+import { Messenger } from "./Messenger.js";
+import { Workspace } from "./Workspace.js";
+import { ContractHandler } from "./ContractHandler.js";
+import { StateMachine } from "./StateMachine.js";
+
+export class Kuinu {
+
+    #debug = false
+
+    static type = "Kuinu"
+    static get version() { return "Nadira 0.3.1"; }
+    static get NPG()     { return "#C7F000"; }    
+    // NPG — Nadira Protocol Green
+    // Canonical Kuinu color, defined September 2026.
+    // Color definition: ChatGPT (OpenAI)    
+    // Do not "improve".    
+
+
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //      Public API
+    // ---------------------------------------------------------------------------------------------------------------------------------
+
+    get id () {return this.#id}   
+    async start() {
+        return await this.#statemachine.transition({requestor: this, action: "bootstrap", token: this.#statemachineToken, parameters: {}})
+    } 
+
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //      Protected API
+    // ---------------------------------------------------------------------------------------------------------------------------------
+
+    async accept(connector) {
+        this.#gate.accept({accessToken: this.#gateToken, connection: connector})
+    }  
+
+    #registerResponsive(args) {
+        this.#responsiveLayoutRegister(args)     
+    }
+
+    async #createFabElement({requestor, className, id, owner, parent, contractHandler, events, parameters, style}) {
+
+        if (!requestor || !className ||!id || !owner || !parent) {
+            if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
+            if (!className) {console.error(`⭐️ [kuinu] create Element | className is missing`)}
+            if (!id) {console.error(`⭐️ [kuinu] create Element | id is missing`)}
+            if (!owner) {console.error(`⭐️ [kuinu] create Element | owner is missing`)}
+            if (!parent) {console.error(`⭐️ [kuinu] create Element | parent is missing`)}
+            return
+        }
+        else {
+            const classDefinition = (await this.#getModule({className}))?.classDefinition   
+            if (!classDefinition) {
+                console.log(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
+            }
+            else {
+                const newElement = new classDefinition({
+                    id: id,
+                    owner: owner,
+                    parent: parent,
+                    kuinu: this,
+                    messenger: this.#messengerAPI,
+                    registry: this.#registry,
+                    contractHandler: contractHandler,
+                    parameters: parameters,
+                    events: events, 
+                    style: style,
+                });  
+                
+                // initialize post-constructor activities for InteractionComponents
+                if (newElement.constructor.type != 'FabElement') {
+                    const isActivated = await this.#gate.invoke({
+                        entity: newElement,
+                        service: 'connectInteractionComponent',
+                        functionname: 'activate',
+                        args: {}
+                    })  
+                }
+                return newElement                 
+            }    
+
+     
+        } 
+    }    
+
+    async #createWorkspace({requestor, id, owner, parent, style, parameters}) {
+        if (!requestor || !id || !owner || (parent === undefined)) {
+            if (!requestor) {console.error(`⭐️ [kuinu] create Workspace | requestor is missing`)}
+            if (!id) {console.error(`⭐️ [kuinu] create Workspace | id is missing`)}
+            if (!owner) {console.error(`⭐️ [kuinu] create Workspace | owner is missing`)}
+            if (parent === undefined) {console.error(`⭐️ [kuinu] create Workspace | parent is missing`)}
+            return
+        }        
+        
+        const myWorkspace = new Workspace({
+            id: id,
+            owner: owner,
+            parent: parent,
+            kuinu: this,
+            messenger: this.#messengerAPI,
+            registry: this.#registry,
+            style: style,
+            parameters: parameters
+        });       
+
+        return myWorkspace
+    
+    }    
+
+    async #createOrchestrator({requestor, className, id, owner, workspace, initialize = true}) {
+        if (!requestor || !className || !id || !owner || !workspace) {
+            if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
+            if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
+            if (!id) {console.error(`⭐️ [kuinu] create Orchestrator | id is missing`)}
+            if (!owner) {console.error(`⭐️ [kuinu] create Orchestrator | owner is missing`)}
+            if (!workspace) {console.error(`⭐️ [kuinu] create Orchestrator | workspace is missing`)}
+            return
+        }
+        else {
+
+            const classDefinition = (await this.#getModule({className}))?.classDefinition   
+            if (!classDefinition) {
+                console.error(`⭐️ [kuinu] create orchestrator | ${requestor.id} tried to create an orchestrator with the class name '${className}' however such a module does not exist (or has incorrect data in the domainModel)`)
+            }
+            else {
+            const myOrchestrator = new classDefinition ({
+                id: id,
+                kuinu: this,
+                owner: owner,
+                workspace: workspace, 
+                messenger: this.#messengerAPI,
+                contractHandler: this.#contractHandler
+            })
+
+            if (initialize) {
+                await this.#gate.invoke({
+                    entity: myOrchestrator,
+                    service: 'connectOrchestrator',
+                    functionname: 'initialize',
+                    args: {}
+                })
+                // connect the orchestrator with its workspace
+                await this.#gate.invoke({
+                    entity: workspace,
+                    service: 'connectWorkspace',
+                    functionname: 'registerOrchestrator',
+                    args: myOrchestrator
+                })  
+            }
+
+            return myOrchestrator
+
+            }            
+
+        }        
+    }    
+
+    async #connectWorkspace({workspace, orchestrator}) {
+        if (!workspace || !orchestrator) {
+            if (!workspace) {console.error(`⭐️ [kuinu] connect Workspace | workspace is missing`)}
+            if (!orchestrator) {console.error(`⭐️ [kuinu] connect Workspace | orchestrator is missing`)}
+            return
+        }
+
+        await this.#gate.invoke({
+            entity: workspace,
+            service: 'connectWorkspace',
+            functionname: 'registerOrchestrator',
+            args: orchestrator
+        })              
+    }    
+
+    async #materializeFabElement(FabElement) {
+        await this.#gate.invoke({
+            entity: FabElement,
+            service: 'connectFabelement',
+            functionname: 'stateTransition',
+            args: {action: "materialize"}
+        }) 
+
+        if (FabElement.constructor.type === 'Workspace') {
+            await this.#gate.invoke({
+                entity: FabElement,
+                service: 'connectWorkspace',
+                functionname: 'materializeSlots',
+                args: {}
+            })  
+        }
+    }
+
+
+    async #getModule({className}) {
+            const myResult = await this.#gate.invoke({
+                entity: this.#registry,
+                service: 'connectRegistry',
+                functionname: 'getModule',
+                args: className
+            })      
+            return myResult
+    }    
+
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //         Internal Properties
+    // ---------------------------------------------------------------------------------------------------------------------------------
+
+    #gate
+    #gateToken = {}
+
+    #id
+    #appId
+    #appVersion
+    #responsive
+    #initialLayout
+    #componentRegistryPath
+    #domainModelPath
+    #css
+    #icon
+
+    #kuinuRootShell
+    #shellStyle = [
+        {
+        when: {breakpoint: "screen"},  
+        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main"', backgroundColor: "transparent"}
+        },       
+        {
+        when: {breakpoint: "laptop"},  
+        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main', backgroundColor: "transparent"}
+        },      
+        {
+        when: {breakpoint: "mobile"},  
+        style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "100%", backgroundColor: "transparent"}
+        },                      
+    ]
+    #systemOrchestrator
+    #entryOrchestratorName
+
+    #breakpointManager
+    #registry
+    #responsiveLayoutRegister
+
+    #breakpointDefinition = {}
+    #messenger = {} // object
+    #messengerAPI 
+    #messengerAPIprivate
+    #messengerToken = {}
+
+    #runtimeContext
+
+    #contractHandler
+    #contractToken = {}
+
+    #statemachine
+    #statemachineToken = {} // token object for statemachine access     
+    #statemachineDefinition = {
+        defaultState: "Instantiated",
+        rules: {    
+            Instantiated: {definition: {id: 0, priority: 0},
+                actions: {
+                    bootstrap: {interState: "Bootstrapping", target: "Bootstrapping", action: async () => {
+                        const success = await this.#bootstrap()
+
+                        if (success) {
+                            console.log(`⭐️ [kuinu] booting | boot [${this.#appId}]`)
+                            await this.#statemachine.transition({
+                                requestor: this,
+                                action: "boot",
+                                token: this.#statemachineToken
+                            })
+                        }
+                        else {
+                            throw new Error("Kuinu bootstrap failed")
+                        }
+                    }},    
+                }
+            },    
+            Bootstrapping: {definition: {id: 0, priority: 0}, 
+                actions: {
+                    boot: {interState: "Booting", target: "Booted", action: async () => {
+                        await this.#boot()
+                    }},    
+                    bootstrap: {action: () => {
+                        console.log(`⭐️ [kuinu] starting | this instance has already been bootstrapped`);
+                    }},                      
+                },          
+            },  
+            Booting: {definition: {id: 0, priority: 0}, actions: {
+                    bootstrap: {action: () => {
+                        console.log(`⭐️ [kuinu] starting | this instance has already been booted`);
+                    }},     
+                    bootstrap: {action: () => {
+                        console.log(`⭐️ [kuinu] starting | this instance has already been bootstrapped`);
+                    }},                     
+                },},  
+            Booted: {definition: {id: 0, priority: 0}, actions: {
+                    boot: {action: () => {
+                        console.log(`⭐️ [kuinu] starting | this instance has already been booted`);
+                    }},    
+                    bootstrap: {action: () => {
+                        console.log(`⭐️ [kuinu] starting | this instance has already been bootstrapped`);
+                    }},                        
+                },},                   
+        }    
+    }
+    
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //         Constructor
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    
+    constructor({appId, version, entryOrchestratorName, icon, responsive, componentRegistry, initialLayout, domainModel, css}){   
+
+        console.log(`⭐️ [kuinu] initializing | framework version: kuinu ${this.constructor.version}`);
+        this.#id = 'kuinu'
+        this.#statemachine = new StateMachine({
+            parent: this, 
+            token: this.#statemachineToken, 
+            lifecycleDefinition: this.#statemachineDefinition
+        })        
+        this.#appId = appId || crypto.randomUUID()
+        this.#appVersion = version || '1.0'
+        this.#entryOrchestratorName = entryOrchestratorName || null
+        this.#responsive = responsive || []
+        this.#initialLayout = initialLayout || {
+                header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist", "Priority"]},
+                main: { max: 1, gridArea: "main", policies: ["Invisible", "Replace", "Coexist", "Priority"]},
+                sidebarLeft: { max: 1, gridArea: "sidebarLeft", policies: ["Invisible", "Replace", "Coexist"]},
+                sidebarRight: { max: 1, gridArea: "sidebarRight", policies: ["Invisible", "Replace", "Coexist"]},
+                footer: { max: 1, gridArea: "footer", policies: ["Invisible", "Replace", "Coexist"]},
+                modal: { max: 1, gridArea: "modal", policies: ["Invisible", "Replace", "Coexist"]},                
+            }
+        this.#componentRegistryPath = componentRegistry || null
+        this.#domainModelPath = domainModel || null
+        this.#css = css || null     
+        this.#icon = icon || null  
+        this.#runtimeContext = {
+            appVersion: this.#appVersion,
+            layout: ()=>{return this.#responsive},
+        }
+        
+        this.#gate = new Gate({
+            parent: this,
+            parentClass: "Kuinu",
+            accessToken: this.#gateToken,
+            expose: {
+                'connectKuinu2Workspace': {
+                    createElement: async (args)=>{
+                        return await this.#createFabElement(args)
+                    },
+                    createWorkspace: async (args)=>{
+                        const myWorkspace = await this.#createWorkspace(args)
+                        await this.#materializeFabElement(myWorkspace)
+                        return myWorkspace
+                    },
+                    setParent: async ({entity, parent})=>{
+                        await this.#gate.invoke({
+                            entity: entity,
+                            service: 'connectFabelement',
+                            functionname: 'setParent',
+                            args: parent
+                        })
+                    },
+                    materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
+                },
+                'connectKuinu2Orchestrator': {
+                    createElement: async (args)=>{return await this.#createFabElement(args)},
+                    createOrchestrator: async (args)=>{return await this.#createOrchestrator(args)},
+                    createWorkspace: async (args)=>{return await this.#createWorkspace(args)},
+                    getModule: async (args)=>{return await this.#getModule(args)},
+                    connectWorkspace: async (args)=>{return await this.#connectWorkspace(args)},
+                },
+                'connectFabelement2Kuinu': {
+                    registerResponsive: async (args)=>{await this.#registerResponsive(args)},
+                    getRuntimeContext: ()=>{return this.#runtimeContext},
+                },
+                'connectKuinu2InteractionComponent': {
+                    createElement: async (args)=>{
+                        return await this.#createFabElement(args)
+                    },
+                    materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
+                    setBGPic: async (args)=>{return await this.#setBGPic(args)},
+                },
+            },
+            accept: {
+                'connectRegistry2Kuinu': {localId: 'connectRegistry', level: 'instance'},
+                'connectWorkspace2Kuinu': {localId: 'connectWorkspace', level: 'instance', return: 'connectKuinu2Workspace'},
+                'connectFabelement2Kuinu': {localId: 'connectFabelement', level: 'instance', return: 'connectFabelement2Kuinu'},
+                'connectOrchestrator2Kuinu': {localId: 'connectOrchestrator', level: 'instance', return: 'connectKuinu2Orchestrator'},
+                'connectOrchestrator2Owner': {localId: 'connectOwner', level: 'instance'},
+                'connectMessenger2Kuinu': {localId: 'connectMessenger', level: 'instance'},
+                'connectFabelement2owner': {localId: 'connectOwnedFabEl', level: 'instance'},
+                'connectInteractionComponent2kuinu': {localId: 'connectInteractionComponent', level: 'instance', return: 'connectKuinu2InteractionComponent'},
+                'connectOrchestrator2Workspace': {localId: 'connectWorkspaceAsOrchestrator', level: 'instance'},
+            }, 
+        })
+        
+        this.#registry = new ModuleRegistry({kuinu: this})
+        this.#contractHandler = new ContractHandler({
+            parent: this
+        })
+
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------------------
+    //      Internal Functions
+    // ---------------------------------------------------------------------------------------------------------------------------------        
+
+
+    //      Bootstrap
+    // ---------------------------------------------------------------------------------------------------------------------------------        
+
+    async #bootstrap() {
+        // bootstrapping the kuinu framework
+
+        this.#messenger = new Messenger({
+            kuinu: this, 
+            masterToken: this.#messengerToken, 
+            intentContract: {outbound: {
+                start: {}
+            }, inbound: {}}, 
+            receiveIntent: async (args)=>{await this.#receiveIntent(args)}
+        })         
+
+        this.#messengerAPIprivate = await this.#gate.invoke({
+            entity: this.#messenger,
+            service: 'connectMessenger',
+            functionname: 'access',
+            args: {}
+        })
+
+        this.#messengerAPI = {
+            sendIntent: this.#messengerAPIprivate.sendIntent,
+            broadcast: this.#messengerAPIprivate.broadcast,   
+            register: this.#messengerAPIprivate.register,    
+            subscribe: this.#messengerAPIprivate.subscribe,  
+        }   
+
+        for (let layoutItem of this.#responsive) {
+            this.#breakpointDefinition[layoutItem.layout] = layoutItem.breakpoint
+        }
+
+        this.#breakpointManager = new BreakpointManager({registration: (args)=>{
+            this.#responsiveLayoutRegister = args.register
+        }, responsive: this.#responsive});
+
+        // creating main DOM shell
+        this.#kuinuRootShell = await this.#createWorkspace({
+            id: "kuinuRootShell",
+            requestor: this,
+            owner: this,
+            parent: null,
+            parameters: {
+                slots: this.#initialLayout
+            },
+            style: this.#shellStyle
+        })
+
+        if (!this.#kuinuRootShell) {
+            console.error(`⭐️ [kuinu] bootstrap | shell could not be created. Aborting bootstrap process.`)
+            return false
+        }            
+        
+        await this.#materializeFabElement(this.#kuinuRootShell)     
+
+        if (this.#kuinuRootShell.state === "Materialized") {
+            this.#debugLog('log', `⭐️ [kuinu] bootstrap | shell materialized`)
+        }               
+        else {
+            console.error(`⭐️ [kuinu] bootstrap | shell could not be materialized. Aborting bootstrap process. Shell state is: "${this.#kuinuRootShell.state}", should be "Materialized".`)
+            return false            
+        }
+
+        await this.#gate.invoke({
+            entity: this.#registry,
+            service: 'connectRegistry',
+            functionname: 'loadDomainModel',
+            args: {path: this.#domainModelPath}
+        })  
+        
+
+        await this.#gate.invoke({
+            entity: this.#registry,
+            service: 'connectRegistry',
+            functionname: 'loadSystemRegistry',
+            args: {path: this.#componentRegistryPath}
+        }) 
+
+        await this.#gate.invoke({
+            entity: this.#registry,
+            service: 'connectRegistry',
+            functionname: 'loadUserRegistry',
+            args: {path: this.#componentRegistryPath}
+        })  
+
+
+        console.log(`⭐️ [kuinu] bootstrap | domain tree:`, await this.#gate.invoke({
+            entity: this.#registry,
+            service: 'connectRegistry',
+            functionname: 'domainTree',
+            args: {}
+        }))
+        
+        Object.seal(this)
+        Object.freeze(Kuinu.prototype)   
+
+        return true   
+    }
+
+    async #receiveIntent({intent, args}) {
+        // do nothing - kuinu does not need an intent handler because it communicates via Gate.
+    }
+
+    async #boot() {
+        
+        if (this.#css) this.#loadCSSStylesheet();
+        if (this.#icon) this.#loadIcon();
+        
+        this.#debugLog('log', `⭐️ [kuinu] booting | initializing system orchestrator`)
+
+        // Create and start System Orchestrator
+        this.#systemOrchestrator = await this.#createOrchestrator({
+            requestor: this,
+            className: 'SystemOrchestrator',
+            id: "SystemOrchestrator", 
+            owner: this,
+            workspace: this.#kuinuRootShell, 
+            initialize: false
+        })    
+
+        await this.#gate.invoke({
+            entity: this.#systemOrchestrator,
+            service: 'connectOrchestrator',
+            functionname: 'initialize',
+            args: {}
+        })  
+
+        this.#contractHandler.registerFulfiller({requestor: this, entity: this, type: "kuinu", token: this.#contractToken}) 
+        this.#contractHandler.registerContract({fulfiller: this, consumer: this.#systemOrchestrator, contract: {
+            value: {
+                startOrchestrator: this.#entryOrchestratorName
+            }
+        }, token: this.#contractToken})
+
+        await this.#gate.invoke({
+            entity: this.#systemOrchestrator,
+            service: 'connectOrchestrator',
+            functionname: 'activate',
+            args: {}
+        })  
+
+        await this.#gate.invoke({
+            entity: this.#systemOrchestrator,
+            service: 'connectOrchestrator',
+            functionname: 'start',
+            args: {}
+        })  
+
+    }  
+
+    //      Helper Functions
+    // -------------------------------------------------------------------------------------------------------------------------------------        
+
+
+    #loadCSSStylesheet() {
+        const head = document.head
+
+        // Remove all existing CSS definitions
+        document.querySelectorAll('link[rel="stylesheet"], style')
+            .forEach(element => element.remove())
+
+        // Add the single kuinu base stylesheet
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = this.#css
+
+        head.appendChild(link)
+
+        console.log("⭐️ [kuinu] booting | CSS loaded:", this.#css)
+    }   
+
+    #loadIcon() {
+        const head = document.head
+
+        // Remove previous kuinu icon
+        document.querySelector('#kuinuIcon')?.remove()
+
+        // Add new icon
+        const link = document.createElement('link')
+        link.id = 'kuinuIcon'
+        link.rel = 'icon'
+        link.href = this.#icon
+
+        head.appendChild(link)
+
+        console.log("⭐️ [kuinu] booting | icon loaded:", this.#icon)
+    }      
+
+    #setBGPic(path) {
+        // needs to be implemented in the future, for now just log the path
+        console.warn(path)
+    }
+
+    #debugLog(type, msg) {
+        if (this.#debug) {
+            console[type](msg)
+        }
+    }
+
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------------
+//         BreakpointManager - Responsive Layout
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+export class BreakpointManager {
+
+    #debug = true
+    #activeBreakpoint = null;
+    #lastWidth = null;
+    #responsive
+
+    #calculateActiveBreakpoint(width) {
+        const breakpoint = this.#responsive.find(
+            entry => width >= entry.breakpoint
+        );
+
+        return breakpoint?.layout ?? null;
+    }
+
+    constructor({registration, responsive}) {
+        registration({
+            register: ({fabElement, onBreakpointChange})=>{
+                this.#register({fabElement, onBreakpointChange})
+            },
+            unregister: ({fabElement, onBreakpointChange})=>{
+                this.#unregister(fabElement)
+            }                 
+        })
+        this.#responsive = responsive
+        this.fabElements = {}; 
+        this.lastWidth = window.innerWidth;
+        window.addEventListener('resize', this.#breakpointChange.bind(this));
+    }
+
+    #register({fabElement, onBreakpointChange}) {
+        this.fabElements[fabElement.id] = {
+            fabElement: fabElement,
+            onBreakpointChange: onBreakpointChange,
+        };
+    }
+
+    #unregister(fabElement) {
+        delete this.fabElements[fabElement.id];
+    }
+
+    #breakpointChange() {
+        const newWidth = window.innerWidth;
+
+        if (newWidth === this.#lastWidth) return;
+        this.#lastWidth = newWidth;
+
+        const newBreakpoint = this.#calculateActiveBreakpoint(newWidth);
+
+        if (newBreakpoint === this.#activeBreakpoint) return;
+
+        this.#activeBreakpoint = newBreakpoint;
+
+        if (this.#debug) {
+            console.log(
+                `⭐️ [kuinu] BreakpointManager | breakpoint change: ${newBreakpoint} (${newWidth}px)`
+            );
+        }
+
+        for (const fabElement of Object.values(this.fabElements)) {
+            fabElement.onBreakpointChange({
+                breakpoint: newBreakpoint,
+                width: newWidth
+            });
+        }
+    }
+
+}
