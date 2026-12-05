@@ -1,0 +1,45 @@
+{
+    "startup": {
+        "infrastructure": {},
+        "orchestrators": {
+            "EntryOrchestrator": {
+                "path": "../Startup/EntryOrchestrator.js"
+            },
+            "AuthOrchestrator": {
+                "path": "../Startup/AuthOrchestrator.js"
+            }
+        },
+        "interactionComponents": {
+            "EntryInteractionComponent": {
+                "path": "../Startup/EntryInteractionComponent.js"
+            },
+            "EntryInteractionComponent2": {
+                "path": "../Startup/EntryInteractionComponent2.js"
+            },
+            "LayoutComponent": {
+                "path": "../Startup/DemoComponents/LayoutComponent.js"
+            },
+            "NestedComponent": {
+                "path": "../Startup/DemoComponents/NestedComponent.js"
+            },
+            "NestedCollection": {
+                "path": "../Startup/DemoComponents/NestedCollection.js"
+            },
+            "DerivedComponent": {
+                "path": "../Startup/DemoComponents/DerivedComponent.js"
+            },
+            "CollectionComponent": {
+                "path": "../Startup/DemoComponents/CollectionComponent.js"
+            },
+            "DoubleDerivedComponent": {
+                "path": "../Startup/DemoComponents/DoubleDerivedComponent.js"
+            }
+        },
+        "apis": {
+            "appsAPI": {
+                "path": "../domains/apps/APIs/appsAPI.js"
+            }
+        },
+        "domains": {}
+    }
+}

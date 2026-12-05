@@ -1,0 +1,62 @@
+{
+    "infrastructure": {
+        "FabElement": {
+            "path": "../kuinuCore/FabElement.js"
+        },
+        "BasicInteractionComponent": {
+            "path": "../kuinuCore/BasicInteractionComponent.js"
+        },
+        "Workspace": {
+            "path": "../kuinuCore/Workspace.js"
+        }
+    },
+    "orchestrators": {
+        "SystemOrchestrator": {
+            "path": "../kuinuCore/SystemOrchestrator.js"
+        }
+    },
+    "interactionComponents": {
+        "Collection": {
+            "path": "../kuinuCore/Collection.js"
+        },
+        "authCredentialsInteractionComponent": {
+            "path": "../domains/authentication/interactionComponents/authCredentialsInteractionComponent.js"
+        }
+    },
+    "apis": {
+        "UtilsAPI": {
+            "path": "../domains/system/APIs/UtilsAPI.js"
+        },
+        "LogAPI": {
+            "path": "../domains/system/APIs/LogAPI.js"
+        },
+        "AuthenticationAPI": {
+            "path": "../domains/authentication/APIs/AuthenticationAPI.js"
+        }
+    },
+    "domains": {
+        "widgets": {
+            "infrastructure": {},
+            "orchestrators": {},
+            "interactionComponents": {
+                "TextElement": {
+                    "path": "../kuinuWidgets/BasicWidgets.js"
+                },
+                "PicElement": {
+                    "path": "../kuinuWidgets/BasicWidgets.js"
+                },
+                "NavigationInteractionComponent": {
+                    "path": "../kuinuWidgets/navigation/NavigationInteractionComponent.js"
+                },
+                "NavItem": {
+                    "path": "../kuinuWidgets/navigation/NavItem.js"
+                },
+                "NavFafa": {
+                    "path": "../kuinuWidgets/navigation/NavFafa.js"
+                }
+            },
+            "apis": {},
+            "domains": {}
+        }
+    }
+}
