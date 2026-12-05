@@ -20,7 +20,7 @@ export class ContractHandler {
     #consumers = new WeakMap() // registry consumers
     #entityContracts = new WeakMap()  // contracts stored by entity  
     #classContracts = {} // contracts stored by class name
-    #debug = true
+    #debug = false
 
     constructor({parent}) {
         this.#parent = parent
