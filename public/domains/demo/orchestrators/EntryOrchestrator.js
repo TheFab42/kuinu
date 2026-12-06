@@ -68,6 +68,12 @@ export class EntryOrchestrator extends Orchestrator {
                             id: 'AuthOrchestrator'
                         })          
                         
+                        await this.#orchestrator.subscribe({
+                            target: this.#orchestrator.orchestrators('AuthOrchestrator'),
+                            direction: 'outbound',
+                            intents: ['activate']
+                        })
+
                         await this.#orchestrator.sendIntent({
                             recipient: this.#orchestrator.orchestrators('AuthOrchestrator'),
                             intentType: 'activate',
