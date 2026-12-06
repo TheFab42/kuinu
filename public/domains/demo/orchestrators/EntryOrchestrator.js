@@ -117,6 +117,12 @@ export class EntryOrchestrator extends Orchestrator {
                             domain: 'kuinu.demo'
                         })
 
+                        await this.#orchestrator.subscribe({
+                            sender: this.#orchestrator.apis('TestAPI'),
+                            recipient: this.#orchestrator.orchestrators('AuthOrchestrator'),
+                            intents: ['accessDenied']
+                        })
+
                         // The demo remains usable if PHP is unavailable (e.g. static hosting).
                         try {
                             const response = await this.#orchestrator.callApi({
