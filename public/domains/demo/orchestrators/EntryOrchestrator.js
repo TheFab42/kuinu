@@ -121,14 +121,12 @@ export class EntryOrchestrator extends Orchestrator {
 
                         // The demo remains usable if PHP is unavailable (e.g. static hosting).
                         try {
-                            for (const service of ["getEmpty", "getApps"]) {
-                                const response = await this.#orchestrator.callApi({
-                                    api: "TestAPI",
-                                    service,
-                                    inputArgs: {id: "demo"}
-                                })
-                                console.log(`[Demo API] ${service}:`, await response.json())
-                            }
+                            const response = await this.#orchestrator.callApi({
+                                api: "TestAPI",
+                                service: "getPizza",
+                                inputArgs: {}
+                            })
+                            console.log(`[Demo API] ${"getPizza"}:`, await response)
                         } catch (error) {
                             console.warn("[Demo API] Request failed:", error)
                         }

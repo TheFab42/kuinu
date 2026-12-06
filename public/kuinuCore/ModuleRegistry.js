@@ -210,7 +210,7 @@ export class ModuleRegistry {
                 }
             }
         }
-        console.log(domainsById, domainModel, moduleRegistry)
+        
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
@@ -322,7 +322,6 @@ export class ModuleRegistry {
     }
 
     getInstances(parentId, prop) {
-        console.log(parentId, prop, this.#instanceRegistry)
         if (this.#instanceRegistry?.[parentId]) {
             return new Proxy(this.instanceRegistry?.[parentId], {
                 get(target, prop) {
@@ -403,7 +402,6 @@ export class ModuleRegistry {
         // then only if exactly one module exists across the registered tree.
         let metadata
         if (domain !== undefined) {
-            console.log(this.#domainsById.get(domain))
             metadata = this.#domainsById.get(domain)?.modules.get(className)
         } else {
             metadata = this.#moduleRegistry.get(className) ?? this.#domainsById.get(sourceDomain)?.modules.get(className)

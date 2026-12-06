@@ -19,7 +19,7 @@ try {
     ]);
     $handler->handle();
 } catch (\Throwable $error) {
-    error_log('Kuinu demo configuration failure: ' . get_class($error));
+    error_log('Kuinu demo configuration failure: ' . $error->getMessage());
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');

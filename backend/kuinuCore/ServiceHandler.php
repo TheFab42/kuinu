@@ -102,7 +102,7 @@ final class ServiceHandler
             http_response_code($response[0]);
             echo $json;
         } catch (\Throwable $error) {
-            error_log('Kuinu backend failure: ' . get_class($error));
+            error_log('Kuinu backend failure: ' . $error->getMessage());
             http_response_code(500);
             echo '{"error":"Internal server error"}';
         }
