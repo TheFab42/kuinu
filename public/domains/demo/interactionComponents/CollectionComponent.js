@@ -4,10 +4,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class CollectionComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return {
-            layer: 'CollectionComponent', 
-            instantiationPolicy: {scope: 'global', deny: []}
-        }},
+        layer: 'CollectionComponent',
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

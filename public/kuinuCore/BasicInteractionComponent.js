@@ -4,7 +4,7 @@ import { InteractionComponent } from "../kuinuCore/InteractionComponent.js"
 export class BasicInteractionComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return {instantiationPolicy: {scope: 'global', deny: []}}},
+        layer: 'BasicInteractionComponent',
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

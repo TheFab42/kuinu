@@ -7,7 +7,7 @@ export class Collection extends InteractionComponent {
     // Its protected API stays bound to Collection even when subclasses declare
     // their own layers; no implicit contract, UI or state-machine merging.
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => ({layer: 'Collection'}),
+        layer: 'Collection',
         stateMachine: () => {return this.#stateMachine},
         inputContract: () => {return this.#inputContract},
         outputContract: () => {return this.#outputContract},

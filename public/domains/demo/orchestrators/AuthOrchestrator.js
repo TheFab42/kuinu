@@ -7,16 +7,9 @@ export class AuthOrchestrator extends Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
 
-    #registration = {       
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
     
     #orchestrator = this.defineOrchestrator({
-        registration: () => {return this.#registration},
+        layer: 'AuthOrchestrator',
         semantics: () => {return this.#semantics},
         stateMachine: () => {return this.#stateMachine},
         inputContract: () => {return this.#inputContract},

@@ -27,6 +27,7 @@ export class NavFafa extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
+        layer: 'NavFafa',
         inputContract: ()=>{return {
             value: {},
             binding: {

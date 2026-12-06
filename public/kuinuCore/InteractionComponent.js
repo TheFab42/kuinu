@@ -45,8 +45,10 @@ export class InteractionComponent extends FabElement {
     get #layer() { return this.#defaultLayer }
 
     defineInteractionComponent(definition) {
-        const layer = (typeof definition?.registration === 'function'
-            ? definition.registration()?.layer : undefined) ?? this.id ?? 'default'
+        const layer = definition?.layer
+        if (typeof layer !== 'string' || layer.trim().length === 0) {
+            throw new Error(`[${this.id}] layer must be a non-empty string`)
+        }
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate layer '${layer}'`)
         }
@@ -210,12 +212,6 @@ export class InteractionComponent extends FabElement {
 
     // fallback defaults
     #defaults = {
-        registration: ()=>{return {
-            layer: this.id, 
-            instantiationPolicy: {
-                scope: 'global', 
-                deny: []}
-            }},
         semantics: {
             purpose: ' ',
             userGoal: ' ',

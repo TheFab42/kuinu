@@ -4,11 +4,8 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class NestedComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
+        layer: 'NestedComponent',
         muhNested: ()=>{return 'mieh'},
-        registration: () => {return {
-            layer: 'NestedComponent', 
-            instantiationPolicy: {scope: 'global', deny: []}}
-        },
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

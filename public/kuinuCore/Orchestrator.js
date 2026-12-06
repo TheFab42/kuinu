@@ -41,8 +41,10 @@ export class Orchestrator {
     defineOrchestrator(definition) {
         // NADIRA — LAYER MIGRATION: preserve each complete Orchestrator definition.
         // Determine the declaring layer once; do not merge inherited definitions.
-        const layer = (typeof definition?.registration === 'function'
-            ? definition.registration()?.layer : undefined) ?? this.id ?? 'default'
+        const layer = definition?.layer
+        if (typeof layer !== 'string' || layer.trim().length === 0) {
+            throw new Error(`[${this.id}] layer must be a non-empty string`)
+        }
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate Orchestrator layer '${layer}'`)
         }
@@ -159,11 +161,6 @@ export class Orchestrator {
     #instanceStatemachineToken = {}   
     
     #defaults = {
-        registration: ()=>{return {
-            instantiationPolicy: {
-                scope: 'global', 
-                deny: []}
-            }},
         semantics: {
             purpose: ' ',
             userGoal: ' ',
@@ -335,14 +332,6 @@ export class Orchestrator {
             console.error(`▶️ [${this.id}] | activation | validating | orchestrator definition missing`)
             return false
         }
-
-        // Registration
-        if (definition?.registration && typeof(definition?.registration) == 'function') {
-            const myRegistrytion = definition.registration()
-            if (!myRegistrytion?.instantiationPolicy) {errors.push(`registration - instantiationPolicy missing!`)}
-            if (!myRegistrytion?.instantiationPolicy?.scope) {errors.push(`registration - instantiationPolicy scope missing!`)}
-        }
-        else {errors.push(`registration definition missing`)}
 
         // Semantics
         if (definition?.semantics && typeof(definition?.semantics) === 'function') {

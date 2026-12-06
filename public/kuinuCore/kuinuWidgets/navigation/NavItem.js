@@ -6,14 +6,6 @@ export class NavItem extends InteractionComponent {
     #isHovered = false
     #isActive = false
 
-    #registration = {
-        layer: 'NavItem',
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
 
     #intentContract = {
         inbound: {
@@ -169,6 +161,7 @@ export class NavItem extends InteractionComponent {
 
 
     #interactionComponent = this.defineInteractionComponent({
+        layer: 'NavItem',
         inputContract: ()=>{return this.#inputContract},
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},

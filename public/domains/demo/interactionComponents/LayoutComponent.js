@@ -4,10 +4,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class LayoutComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return {
-            layer: 'LayoutComponent', 
-            instantiationPolicy: {scope: 'global', deny: []}
-        }},
+        layer: 'LayoutComponent',
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

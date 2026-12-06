@@ -6,7 +6,7 @@ import { InteractionComponent } from "../InteractionComponent.js"
 export class PicElement extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return {instantiationPolicy: {scope: 'global', deny: []}}},
+        layer: 'PicElement',
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',
@@ -109,6 +109,7 @@ export class TextElement extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
+        layer: 'TextElement',
         inputContract: ()=>{return {
             value: {},
             binding: {
@@ -120,7 +121,6 @@ export class TextElement extends InteractionComponent {
         UIdefinition: ()=>{return this.#UIdefinition},
         outerShellStyle: ()=>{return {}},
         intentContract: () => {return {inbound: {}, outbound: {}}},
-        registration: () => {return {instantiationPolicy: {scope: 'global', deny: []}}},
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

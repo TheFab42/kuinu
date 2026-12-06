@@ -5,17 +5,9 @@ export class EntryInteractionComponent2 extends InteractionComponent {
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
-    #registration = {
-        layer: 'EntryInteractionComponent2',
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
     
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return this.#registration},
+        layer: 'EntryInteractionComponent2',
         semantics: () => {return this.#semantics},
         stateMachine: () => {return this.#stateMachine},
         inputContract: () => {return this.#inputContract},

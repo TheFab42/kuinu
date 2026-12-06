@@ -6,16 +6,9 @@ export class EntryOrchestrator extends Orchestrator {
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #registration = {       
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
 
     #orchestrator = this.defineOrchestrator({
-        registration: () => {return this.#registration},
+        layer: 'EntryOrchestrator',
         semantics: () => {return this.#semantics},
         stateMachine: () => {return this.#stateMachine},
         inputContract: () => {return this.#inputContract},

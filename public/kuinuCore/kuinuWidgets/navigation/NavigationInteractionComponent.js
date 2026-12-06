@@ -8,17 +8,9 @@ export class NavigationInteractionComponent extends InteractionComponent {
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #registration = {
-        layer: 'NavigationInteractionComponent',
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return this.#registration},
+        layer: 'NavigationInteractionComponent',
         semantics: () => {return this.#semantics},
         stateMachine: () => {return this.#stateMachine},
         inputContract: () => {return this.#inputContract},

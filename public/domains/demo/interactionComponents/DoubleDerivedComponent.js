@@ -4,10 +4,7 @@ import { DerivedComponent } from "./DerivedComponent.js"
 export class DoubleDerivedComponent extends DerivedComponent {
 
     #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return {
-            layer: 'DoubleDerivedComponent', 
-            instantiationPolicy: {scope: 'global', deny: []}
-        }},
+        layer: 'DoubleDerivedComponent',
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',

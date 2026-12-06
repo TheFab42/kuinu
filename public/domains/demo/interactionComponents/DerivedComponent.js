@@ -4,11 +4,8 @@ import { NestedComponent } from "./NestedComponent.js"
 export class DerivedComponent extends NestedComponent {
 
     #interactionComponent = this.defineInteractionComponent({
+        layer: 'DerivedComponent',
         muhDerived: "waah",
-        registration: () => {return {
-            layer: 'DerivedComponent', 
-            instantiationPolicy: {scope: 'global', deny: []}
-        }},
         semantics: () => {return {
             purpose: ' ',
             userGoal: ' ',
