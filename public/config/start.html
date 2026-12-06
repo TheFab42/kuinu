@@ -17,7 +17,11 @@
             const myKuinu = new Kuinu({
                 appId: 'kuinuDemo', 
                 version: "2.061",
-                entryOrchestratorName: "EntryOrchestrator",
+                entryOrchestrator: {
+                    className: "EntryOrchestrator",
+                    domain: "demo",
+                    id: "entryOrchestrator",
+                },
                 responsive: [
                     {layout: "screen", breakpoint: 1350},
                     {layout: "laptop", breakpoint: 800},

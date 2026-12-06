@@ -153,7 +153,11 @@ export class ModuleRegistry {
     }
     
     #allowsDomainAccess({sourceDomain, targetDomain, policy}) {
+        
         const valid = domain => typeof domain === "string" && /^kuinu(?:\\.[^.\\s]+)*$/.test(domain)
+        console.log(/^kuinu(?:\\.[^.\\s]+)*$/.test("kuinu.demo"))
+        console.log("▶️ [Registry] checking domain access:", {sourceDomain, targetDomain, policy}, valid(sourceDomain), valid(targetDomain))
+
         if (!valid(sourceDomain) || !valid(targetDomain)) return false
         const within = (domain, ancestor) => domain === ancestor || domain.startsWith(ancestor + ".")
         switch (policy) {

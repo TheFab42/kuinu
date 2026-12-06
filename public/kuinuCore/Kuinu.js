@@ -129,7 +129,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace, domain}) {
         if (!requestor || !className || !id || !owner || !workspace) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
@@ -140,7 +140,7 @@ export class Kuinu {
         }
         else {
 
-            const classDefinition = (await this.#getModule({className, requestor}))?.classDefinition   
+            const classDefinition = (await this.#getModule({className, domain, requestor}))?.classDefinition   
             if (!classDefinition) {
                 console.error(`⭐️ [kuinu] create orchestrator | ${requestor.id} tried to create an orchestrator with the class name '${className}' however such a module does not exist (or has incorrect data in the domainModel)`)
             }
@@ -342,7 +342,7 @@ export class Kuinu {
     //         Constructor
     // ---------------------------------------------------------------------------------------------------------------------------------
     
-    constructor({appId, version, entryOrchestratorName, icon, responsive, initialLayout, domainModel, css}){   
+    constructor({appId, version, entryOrchestrator, icon, responsive, initialLayout, domainModel, css}){   
 
         console.log(`⭐️ [kuinu] initializing | framework version: Kuinu ${this.constructor.releaseName}`);
         this.#id = 'kuinu'
@@ -353,7 +353,7 @@ export class Kuinu {
         })        
         this.#appId = appId || crypto.randomUUID()
         this.#appVersion = version || '1.0'
-        this.#entryOrchestratorName = entryOrchestratorName || null
+        this.#entryOrchestrator = entryOrchestrator
         this.#responsive = responsive || []
         this.#initialLayout = initialLayout || {
                 header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist", "Priority"]},
@@ -550,8 +550,9 @@ export class Kuinu {
         // Create and start first Orchestrator
         this.#entryOrchestrator = await this.#createOrchestrator({
             requestor: this,
-            className: this.#entryOrchestratorName,
-            id: this.#entryOrchestratorName, 
+            className: this.#entryOrchestrator.className,
+            id: this.#entryOrchestrator.id,
+            domain: this.#entryOrchestrator.domain,
             owner: this,
             workspace: this.#kuinuRootShell, 
         })    
