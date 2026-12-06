@@ -103,7 +103,8 @@ export class InteractionComponent extends FabElement {
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
-        subscribe: async ({target, intents, mutual = false, reverseIntents, direction}) => {
+        subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
+                if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
             return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
         },
         unsubscribe: async ({target}) => {
