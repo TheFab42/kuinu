@@ -1,371 +1,222 @@
-// -------------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU v5 | Pub/Sub Messenger
-// -------------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Messenger:
-//  -   handles intent-based communication between entities (orchestrators, FabElements, Workspaces)
-//  -   each entity has a messenger instance, which holds the subscriptions for that entity
-//  -   when emitting an intent, the messenger checks all subscriptions and forwards the intent to the entities with matching intent types
-//
-// -------------------------------------------------------------------------------------------------------------------------------------------
-
 import { Gate } from "./Gate.js"
 
 export class Messenger {
-
-    // ------------------------------------------------------------------------------------------
-    //          Public API
-    // ------------------------------------------------------------------------------------------  
-
-
-    //async emitIntent({sender, recipient, intent}) {return await this.#emitIntent({sender, recipient, intent, token})}
-
-
-
-    // ------------------------------------------------------------------------------------------
-    //          Base attributes
-    // ------------------------------------------------------------------------------------------    
-
-    //#subscriptions = {}
+    static type = "Messenger"
     #kuinu
     #masterToken
+    #registry = new WeakMap()
+    #authorizeIntent
     #resolveTargets
-    #registry = new WeakMap
-    #subscriptions = new WeakMap
-    #debug = true
-
-    #gate 
+    #gate
     #gateToken = {}
 
-    // ------------------------------------------------------------------------------------------
-    //          Constructor & internal functions
-    // ------------------------------------------------------------------------------------------    
-
-    get #kuinuToken() {
-        const token = this.#registry.get(this.#kuinu).token
-        return token
-    }
-
-    constructor({kuinu, masterToken, intentHandler, intentContract, resolveTargets}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets}) {
+        if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
+            throw new Error("Messenger | invalid initialization")
+        }
         this.#kuinu = kuinu
         this.#masterToken = masterToken
+        this.#authorizeIntent = authorizeIntent
         this.#resolveTargets = resolveTargets
-        this.#registry.set(kuinu, {
-            token: masterToken,
-            subscribers: new WeakMap(),
-            intentHandler: intentHandler,
-            intentContract: intentContract
-        })         
-
+        this.#register({entity: kuinu, token: masterToken, intentContract, receiveIntent})
         this.#gate = new Gate({
-            parent: this,
-            parentClass: "Messenger",
-            accessToken: this.#gateToken,
-            expose: {
-                'connectMessenger2Kuinu': {
-                    access: async ()=>{return this.#access()},
-                },
-            },
-            accept: {
-                'connectKuinu2Messenger': {localId: 'connectKuinu', level: 'instance'},
-            }, 
+            parent: this, parentClass: "Messenger", accessToken: this.#gateToken,
+            expose: {connectMessenger2Kuinu: {access: async () => this.#access()}},
+            accept: {connectKuinu2Messenger: {localId: "connectKuinu", level: "instance"}}
         })
-        this.#gate.expose({entity: kuinu, exposeSelf: ()=>{return this}, service: 'connectMessenger2Kuinu', accessToken: this.#gateToken})     
+        this.#gate.expose({entity: kuinu, exposeSelf: () => this, service: "connectMessenger2Kuinu", accessToken: this.#gateToken})
     }
 
-    async #executeActions({sender, token, masterToken, sequence, sourceLayer}) {
-        const senderEntry = this.#registry.get(sender)
-        const trusted = masterToken !== undefined && masterToken === this.#masterToken
-        if (!trusted && (!senderEntry || senderEntry.token !== token)) throw new Error("Messenger | invalid sender")
-        const {execution = "sequential", actions} = Array.isArray(sequence) ? {actions: sequence} : sequence
-        if (!Array.isArray(actions) || !["sequential", "parallel"].includes(execution)) throw new Error("Messenger | invalid sequence")
-        const execute = async ({target, instance = "unique", action, args = {}, targetLayer}) => {
-            if (typeof action !== "string" || !action) throw new Error("Messenger | invalid action")
-            if (!trusted) {
-                const contract = senderEntry.intentContracts ? senderEntry.intentContracts[sourceLayer ?? senderEntry.defaultLayer] : senderEntry.intentContract
-                if (!Object.hasOwn(contract?.outbound ?? {}, action)) throw new Error("Messenger | undeclared outbound action: " + action)
-            }
-            const recipients = await this.#resolveTargets({sender, target, instance})
-            const results = []
-            for (const recipient of recipients) {
-                const entry = this.#registry.get(recipient)
-                const layer = targetLayer ?? entry?.defaultLayer
-                const contract = entry?.intentContracts ? entry.intentContracts[layer] : entry?.intentContract
-                if (!entry || entry.proxy || !Object.hasOwn(contract?.inbound ?? {}, action)) throw new Error("Messenger | undeclared inbound action: " + action)
-                if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
-                results.push(await entry.receiveIntent({intent: action, args, async: true, strict: true, targetLayer: layer, sourceLayer}))
-            }
-            return instance === "all" ? results : results[0]
-        }
-        if (execution === "parallel") return Promise.all(actions.map(execute))
-        const results = []
-        for (const action of actions) results.push(await execute(action))
-        return results
-    }
-
-    #muh(args) {
-        console.log(args)
+    async accept(connector) {
+        this.#gate.accept({accessToken: this.#gateToken, connection: connector})
     }
 
     #access() {
         return {
-            sendIntent: async (args)=>{return await this.#sendIntent(args)},
+            register: args => this.#register(args),
+            unregister: args => this.#unregister(args),
+            subscribe: args => this.#subscribe(args),
+            unsubscribe: args => this.#unsubscribe(args),
+            setConnection: args => this.#setConnection(args),
+            sendIntent: args => this.#sendIntent(args),
             executeActions: args => this.#executeActions(args),
-            broadcast: async (args)=>{await this.#broadcast(args)},      
-            register: async (args)=>{this.#register(args)},    
-            subscribe: async (args)=>{this.#subscribe(args)},   
-            setConnection: async (args)=>{this.#setConnection(args)},                  
+            broadcast: async () => {throw new Error("Messenger | broadcast not implemented")}
         }
     }
 
-    #register({token, entity, owner = entity.owner, intentContract, intentContracts, defaultLayer, receiveIntent, proxy = false, proxyId = ()=>{return null}}) {
-        //console.warn("MUH", entity.id, typeof(intentContract))
-        //console.warn(entity.id, intentHandler)
-       // console.warn(`✉️ [messenger] register | [${level}][${entity.id}] is registered.`, intentContract)
-        if (!entity || !token || !intentContract || !receiveIntent) {
-            if (!entity) {console.error(`✉️ [messenger] register | CRITICAL ERROR: registering entity is missing`)}
-            if (!token) {console.error(`✉️ [messenger] register | [${entity.id}] tries to register, however token is missing`)}
-            if (!intentContract) {console.error(`✉️ [messenger] register | [${entity.id}] tries to register, however intentContract is missing`)}
-            if (!receiveIntent) {console.error(`✉️ [messenger] register | [${entity.id}] tries to register, however receiveIntent is missing`)}
-        }
-
-        this.#registry.set(entity, {
-            token: token,
-            subscribers: new WeakMap(),
-            intentContract: intentContract,
-            intentContracts,
-            defaultLayer,
-            receiveIntent: receiveIntent,
-            proxy: proxy,
-            proxyId: proxyId,
-            owner: owner
-        })      
-    }
-
-    #setConnection({sender, recipient, mutual, masterToken}) {
-        // allows the kuinu master to set default subscription at entity creation
-        console.log(masterToken == this.#kuinuToken)
-        if (masterToken === this.#kuinuToken) {
-            this.#subscribe({
-                subscriber: recipient,
-                target: sender, 
-                token: masterToken
-            })
-            if (mutual === true) {
-                this.#subscribe({
-                    subscriber: sender,
-                    target: recipient, 
-                    token: masterToken
-                })                
+    #validateContract(contract) {
+        if (!contract || typeof contract !== "object" || Array.isArray(contract)) throw new Error("Messenger | invalid intent contract")
+        for (const direction of ["inbound", "outbound"]) {
+            const definition = contract[direction]
+            if (definition !== undefined && (!definition || typeof definition !== "object" || Array.isArray(definition))) {
+                throw new Error("Messenger | invalid " + direction + " contract")
             }
-        }
-        else {
-            console.error(`✉️ [messenger] set connection | [${sender.id}] tried to set a connection, but an invalid master token was presented`)
-        }
-
-
-    }
-
-    #subscribe({subscriber, target, token, mutual = false}) {
-        if (!subscriber || !target || !token) {
-            if (!subscriber) {console.error(`✉️ [messenger] subscribe | subscriber does not exist`)}           
-            if (!target) {console.error(`✉️ [messenger] subscribe | target does not exist`)}
-            if (!token) {console.error(`✉️ [messenger] subscribe | token not provided`)}                              
-            return
-        }
-        else {
-            const entityCheck = this.#registry.get(subscriber)
-            const tokenCheck = (!!entityCheck && (entityCheck.token === token || this.#kuinuToken === token))    
-            if (!entityCheck || !tokenCheck) {
-                if (!entityCheck) {console.error(`✉️ [messenger] subscribe | subscriber is not registered`)}           
-                if (!tokenCheck) {console.error(`✉️ [messenger] subscribe | invalid token`)}                           
-                return
-            }
-            else {
-                const targetRegisterEntry = this.#registry.get(target)
-                if (!targetRegisterEntry) {
-                    console.error(`✉️ [messenger] subscribe | subscriber [${target.id}] is not registered`)
-                    return
-                }
-                targetRegisterEntry.subscribers.set(subscriber, {})
-                //console.warn(subscriber.id, "subscribes to", target.id) 
-                if (mutual === true) {
-                    this.#subscribe({
-                        subscriber: target,
-                        target: subscriber,
-                        token: this.#kuinuToken,
-                        mutual: false
-                })
-                }
-            }      
         }
     }
 
-    async #sendIntent({sender, recipient, intent, intentType, token, async = true, sourceLayer, targetLayer}) {
-        //console.warn("send intent!")
-        if (!sender || !recipient || !intent || !intentType || !token) {
-            if (!sender) {console.error(`✉️ [messenger] send intent | sender does not exist`)}           
-            if (!recipient) {console.error(`✉️ [messenger] send intent | recipient does not exist`)}
-            if (!intent) {console.error(`✉️ [messenger] send intent | intent not provided`)}  
-            if (!intentType) {console.error(`✉️ [messenger] send intent | intentType not provided`)}  
-            if (!token) {console.error(`✉️ [messenger] send intent | token not provided`)}                              
-            return
+    #register({entity, token, owner = entity?.owner, intentContract, intentContracts, defaultLayer, receiveIntent, proxy = false, proxyId = () => null}) {
+        if (!entity || typeof entity !== "object" || !token || typeof token !== "object") throw new Error("Messenger | invalid registration")
+        if (this.#registry.has(entity)) throw new Error("Messenger | duplicate registration")
+        if (!intentContract && !intentContracts) throw new Error("Messenger | missing contract")
+        if (intentContract) this.#validateContract(intentContract)
+        if (intentContracts) {
+            if (!defaultLayer || !Object.hasOwn(intentContracts, defaultLayer)) throw new Error("Messenger | invalid default layer")
+            for (const contract of Object.values(intentContracts)) this.#validateContract(contract)
         }
-        const senderEntry = this.#registry.get(sender)
-        const recipientEntry = this.#registry.get(recipient)
-        const tokenCheck = (!!senderEntry && senderEntry.token === token)
-        //console.log(senderEntry, tokenCheck)
-        if (senderEntry && tokenCheck) {
-            const subscriberCheck = senderEntry.subscribers.get(recipient)
-            //console.log(this.#registry, senderEntry.subscribers)
-            //console.log(subscriberCheck, recipientEntry)
-            if (!subscriberCheck || !recipientEntry) {
-/*                 console.warn(sender.id, recipient.id, recipient, 
-                    senderEntry, this.#registry.get(recipient)
-                ) */
-                console.error(`✉️ [messenger] send intent | [${sender.id}] tried to send an intent to [${recipient.id}], however the recipient is not registered as subscriber.`)
-            }
-            else {
-                //console.warn(sender.id, recipient.id, recipientEntry.intentContract)
-                const recipientHandler = recipientEntry.intentHandler
-                // NADIRA — LAYER MIGRATION: subscriptions remain entity-level; contracts are selected by layer.
-                const resolvedTargetLayer = targetLayer ?? recipientEntry.defaultLayer
-                const resolvedSourceLayer = sourceLayer ?? senderEntry.defaultLayer
-                const recpientContract = recipientEntry.intentContracts ? recipientEntry.intentContracts[resolvedTargetLayer] : (targetLayer === undefined ? recipientEntry.intentContract : undefined)
-                const senderHandler = senderEntry.intentHandler
-                const senderContract = senderEntry.intentContracts ? senderEntry.intentContracts[resolvedSourceLayer] : (sourceLayer === undefined ? senderEntry.intentContract : undefined)
-                if (!senderContract || !recpientContract) {
-                    console.error('Messenger: unknown source or target layer', resolvedSourceLayer, resolvedTargetLayer)
-                    return
-                }
-                //console.log(recipientEntry)
+        const contracts = intentContracts ? Object.values(intentContracts) : [intentContract]
+        if ((proxy || contracts.some(contract => Object.keys(contract.inbound ?? {}).length) || receiveIntent !== undefined) && typeof receiveIntent !== "function") throw new Error("Messenger | invalid receive handler")
+        if (proxy && typeof proxyId !== "function") throw new Error("Messenger | invalid proxy resolver")
+        this.#registry.set(entity, {token, owner, intentContract, intentContracts, defaultLayer, receiveIntent, proxy, proxyId, subscribers: new WeakMap()})
+        return true
+    }
 
-                
-                if (this.#debug) {console.log(`✉️ [messenger] send intent | [${sender.id}] sends intent to [${recipient.id}]`)}
-                //console.log(sender.id, senderContract)
-                if (!senderContract.outbound?.[intentType] && !senderEntry.proxy) {
-                    console.error(`✉️ [messenger] send intent | [${sender.id}] tried to send an intent with the type ${intentType} to [${recipient.id}], however the intent is not defined in the outbound.`)
-                    return
-                }
-                if (!recpientContract.inbound?.[intentType] && !recipientEntry.proxy) {
-                    console.error(`✉️ [messenger] send intent | [${sender.id}] tried to send an intent with the type ${intentType} to [${recipient.id}], however the intent is not defined in the recipient's inbound.`)
-                    return
-                }
-                
-/*                 for (let key in intent) {
-                    if (!senderContract.outbound[intentType]?.[key]) {
-                        console.warn(`✉️ [messenger] send intent | [${sender.id}] sends an intent of type '${intentType}' to [${recipient.id}], with the content: key='${key}', value='${intent[key]}'. However, this key is not defined in the outbound.`)
-                    }
-                } */
-                //console.warn(intentType, recipientEntry)
+    #entry(entity) {
+        const entry = this.#registry.get(entity)
+        if (!entry) throw new Error("Messenger | unregistered entity: " + entity?.id)
+        return entry
+    }
 
-/*                 const endRecipient = recipientEntry.proxy ? this.#registry.get(recipientEntry.owner) : recipientEntry
-                const id = recipientEntry.proxy ? recipientEntry.proxyId(sender).id : sender.id // id mapping in case recipient is proxy / collection */
+    #verifyIdentity(entity, token) {
+        const entry = this.#entry(entity)
+        if (entry.token !== token) throw new Error("Messenger | invalid identity token")
+        return entry
+    }
 
-                const endRecipient = recipientEntry
-                //console.log(sender, recipientEntry)
-                const id = recipientEntry.proxy ? recipientEntry.proxyId(sender)?.id : sender.id // id mapping in case recipient is proxy / collection
-                if (recipientEntry.proxy) {
-                    console.error(intent, id, intentType, async)
-                    //await endRecipient.receiveIntent({intent: 'intent2owner', args: intent, id: id})
-                    if (async) {await endRecipient.receiveIntent({
-                        intent: 'intent2owner', 
-                        args: {id: id, intent: intentType, args: intent},
-                        async: async,
-                        sourceLayer: resolvedSourceLayer,
-                        targetLayer: resolvedTargetLayer
-                    })}
-                    if (!async) {endRecipient.receiveIntent({
-                        intent: 'intent2owner', 
-                        args: {id: id, intent: intentType, args: intent},
-                        async: async,
-                        sourceLayer: resolvedSourceLayer,
-                        targetLayer: resolvedTargetLayer
-                    })}
-                }
-                else {
-                    //await endRecipient.receiveIntent({intent: intentType, args: intent, id: id})
-                    if (async) {await endRecipient.receiveIntent({
-                        intent: intentType, 
-                        args: intent,
-                        async: async,
-                        sourceLayer: resolvedSourceLayer,
-                        targetLayer: resolvedTargetLayer
-                    })}
-                    if (!async) {endRecipient.receiveIntent({
-                        intent: intentType, 
-                        args: intent,
-                        async: async,
-                        sourceLayer: resolvedSourceLayer,
-                        targetLayer: resolvedTargetLayer
-                    })}
-                }
+    #unregister({entity, token, masterToken}) {
+        if (!this.#registry.has(entity)) return false
+        if (entity === this.#kuinu) throw new Error("Messenger | cannot unregister Kuinu")
+        if (masterToken !== this.#masterToken) this.#verifyIdentity(entity, token)
+        return this.#registry.delete(entity)
+    }
 
-                //console.log(recpientContract.inbound[intentType])
+    #contract(entry, layer) {
+        if (entry.intentContracts) {
+            const resolvedLayer = layer ?? entry.defaultLayer
+            if (!Object.hasOwn(entry.intentContracts, resolvedLayer)) throw new Error("Messenger | unknown layer: " + resolvedLayer)
+            return {layer: resolvedLayer, contract: entry.intentContracts[resolvedLayer]}
+        }
+        if (layer !== undefined) throw new Error("Messenger | unexpected layer")
+        return {layer: undefined, contract: entry.intentContract}
+    }
+
+    #layers(entry) {
+        return entry.intentContracts ? Object.entries(entry.intentContracts).map(([layer, contract]) => ({layer, contract})) : [this.#contract(entry)]
+    }
+
+    async #validateDomainAccess(sender, recipient) {
+        if (await this.#authorizeIntent({sender, recipient}) !== true) throw new Error("Messenger | domain access denied")
+    }
+
+    #subscriptionAuthority({subscriber, target, token, masterToken}) {
+        this.#entry(subscriber)
+        this.#entry(target)
+        if (masterToken !== this.#masterToken && token !== this.#masterToken) this.#verifyIdentity(subscriber, token)
+    }
+
+    async #prepareSubscription(sender, recipient, intents) {
+        const senderEntry = this.#entry(sender)
+        const recipientEntry = this.#entry(recipient)
+        await this.#validateDomainAccess(sender, recipient)
+        const compatible = []
+        for (const source of this.#layers(senderEntry)) {
+            for (const target of this.#layers(recipientEntry)) {
+                const outbound = Object.keys(source.contract.outbound ?? {})
+                const inbound = Object.keys(target.contract.inbound ?? {})
+                const candidates = senderEntry.proxy ? inbound : recipientEntry.proxy ? outbound : outbound.filter(intent => inbound.includes(intent))
+                for (const intentType of candidates) compatible.push({intentType, sourceLayer: source.layer, targetLayer: target.layer})
             }
         }
-        else {
-            if (!senderEntry) {console.error(`✉️ [messenger] send intent | the sender is not registered`)} 
-            if (!tokenCheck) {console.error(`✉️ [messenger] send intent | the provided token is not valid`)}   
+        let selected = compatible
+        if (intents !== undefined) {
+            if (!Array.isArray(intents)) throw new Error("Messenger | invalid intent selection")
+            selected = []
+            for (const intent of intents) {
+                const definition = typeof intent === "string" ? {intentType: intent} : intent
+                const matches = compatible.filter(candidate => candidate.intentType === definition?.intentType &&
+                    (definition.sourceLayer === undefined || candidate.sourceLayer === definition.sourceLayer) &&
+                    (definition.targetLayer === undefined || candidate.targetLayer === definition.targetLayer))
+                if (!matches.length) throw new Error("Messenger | incompatible subscription intent")
+                selected.push(...matches)
+            }
+        }
+        if (!selected.length || typeof recipientEntry.receiveIntent !== "function") throw new Error("Messenger | no compatible subscription")
+        return {sender, recipient, senderEntry, recipientEntry, intents: selected}
+    }
+
+    async #subscribe({subscriber, target, token, masterToken, intents, mutual = false, reverseIntents}) {
+        this.#subscriptionAuthority({subscriber, target, token, masterToken})
+        const subscriptions = [await this.#prepareSubscription(target, subscriber, intents)]
+        if (mutual) subscriptions.push(await this.#prepareSubscription(subscriber, target, reverseIntents))
+        for (const {sender, recipient, senderEntry, recipientEntry} of subscriptions) {
+            if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
+        }
+        for (const {senderEntry, recipient, recipientEntry, intents} of subscriptions) {
+            senderEntry.subscribers.set(recipient, {recipientEntry, intents})
         }
         return true
     }
 
-    #broadcast(args) {
-        console.log(args)
-    }            
+    #unsubscribe(args) {
+        this.#subscriptionAuthority(args)
+        return this.#entry(args.target).subscribers.delete(args.subscriber)
+    }
 
-    #debugLog(type, msg) {
-        if (this.#debug) {
-            console[type](msg)
+    async #setConnection({sender, recipient, masterToken, mutual = false, intents, reverseIntents}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        return await this.#subscribe({subscriber: recipient, target: sender, masterToken, mutual, intents, reverseIntents})
+    }
+
+    #validateSubscription(senderEntry, recipientEntry, recipient, intentType, sourceLayer, targetLayer) {
+        const subscription = senderEntry.subscribers.get(recipient)
+        if (!subscription || subscription.recipientEntry !== recipientEntry ||
+            !subscription.intents.some(intent => intent.intentType === intentType && intent.sourceLayer === sourceLayer && intent.targetLayer === targetLayer)) {
+            throw new Error("Messenger | intent not subscribed: " + intentType)
         }
     }
 
-/* 
-    async #emitIntent({sender, recipient, intent, token}) { 
-        console.log(`💬 [Messenger] intent from [${sender.id}] to [${recipient.id}], type "${intent.type}"`, intent)
-        if (sender && recipient && intent && token) {
-                if (!this.#subscriptions[sender.id]) {
-                    console.error(`▶️ Messenger [${sender.id}] tries to send a message but isn't registered as sender in the Messenger`)
-                }
-                if (!this.#subscriptions[recipient.id]) {
-                    console.error(`▶️ Messenger [${sender.id}] tries to send a message to ${recipient.id}, but the recipient is not registered in the Messenger`)
-                }                
-                //console.log(this.#subscriptions, sender.id)
-                if (token === this.#subscriptions[sender.id].token) {
-                    if (recipient) {
-                            //console.log("sending", sender.id, recipient.id, intent, token, this.#subscriptions)
-                            //console.log(this.#subscriptions, recipient.id, this.#subscriptions[recipient.id].intentHandler)
-                            return await this.#subscriptions[recipient.id].intentHandler({sender: sender, intent: intent, token: token})
-                    }
-                    else {
-                        let recipientList = {}
-                        for (let myReceiverName in this.#subscriptions) {
-                            const myAddReceiver = this.#subscriptions[myReceiverName]
-                            //console.log(myReceiverName)
-                            if ((myAddReceiver.intentTypes.indexOf(intent.type) >= 0 || myAddReceiver.intentTypes.indexOf("*") >= 0) && (!intent.recipientClasses || intent.recipientClasses.indexOf(myAddReceiver.type) >= 0 )) {
-                                recipientList[myReceiverName] = myAddReceiver
-                                //console.error(myAddReceiver)
-                                //myAddReceiver.entity.handleIntentInternal(intent)
-                            }
-                        }    
-                        //console.warn(this.parent.id, "emit intent:", intent)
-                    }            
-                }   
-                else {
-                    console.error(`▶️ Messenger [${sender.id}] tried to send a message to [${recipient.id}] but didn't present the right token`)
-                }
+    async #dispatch({sender, recipient, token, intentType, args = {}, async = true, strict = false, sourceLayer, targetLayer}) {
+        const senderEntry = this.#verifyIdentity(sender, token)
+        const recipientEntry = this.#entry(recipient)
+        const source = this.#contract(senderEntry, sourceLayer)
+        const target = this.#contract(recipientEntry, targetLayer)
+        if (typeof intentType !== "string" || !intentType) throw new Error("Messenger | invalid intent")
+        if (!senderEntry.proxy && !Object.hasOwn(source.contract.outbound ?? {}, intentType)) throw new Error("Messenger | undeclared outbound intent")
+        if (!recipientEntry.proxy && !Object.hasOwn(target.contract.inbound ?? {}, intentType)) throw new Error("Messenger | undeclared inbound intent")
+        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer)
+        await this.#validateDomainAccess(sender, recipient)
+        if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
+        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer)
+        const dispatchIntent = recipientEntry.proxy ? "intent2owner" : intentType
+        const dispatchArgs = recipientEntry.proxy ? {id: recipientEntry.proxyId(sender)?.id, intent: intentType, args} : args
+        const result = recipientEntry.receiveIntent({intent: dispatchIntent, args: dispatchArgs, async, strict, sourceLayer: source.layer, targetLayer: target.layer})
+        if (async) return await result
+        Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
+        return true
+    }
+
+    async #sendIntent({intent = {}, ...args}) {
+        await this.#dispatch({...args, args: intent})
+        return true
+    }
+
+    async #executeActions({sender, token, sequence, sourceLayer}) {
+        this.#verifyIdentity(sender, token)
+        const {execution = "sequential", actions} = Array.isArray(sequence) ? {actions: sequence} : sequence ?? {}
+        if (!Array.isArray(actions) || !["sequential", "parallel"].includes(execution)) throw new Error("Messenger | invalid sequence")
+        const execute = async ({target, instance = "unique", action, args = {}, targetLayer}) => {
+            const recipients = await this.#resolveTargets({sender, target, instance})
+            if (!Array.isArray(recipients) || !recipients.length) throw new Error("Messenger | target unavailable")
+            const results = []
+            for (const recipient of recipients) {
+                if (this.#entry(recipient).proxy) throw new Error("Messenger | action target cannot be a proxy")
+                if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
+                results.push(await this.#dispatch({sender, recipient, token, intentType: action, args, strict: true, sourceLayer, targetLayer}))
+            }
+            return instance === "all" ? results : results[0]
         }
-        else {
-            console.error(`▶️ Messenger [${sender.id}] tried to send a message, but mandatory parameters are missing`, sender, recipient, intent, token)
-        }
-
-
-
-
-
-    }    */
-
-
-
+        if (execution === "parallel") return await Promise.all(actions.map(execute))
+        const results = []
+        for (const action of actions) results.push(await execute(action))
+        return results
+    }
 }
