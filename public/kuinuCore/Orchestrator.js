@@ -106,8 +106,8 @@ export class Orchestrator {
             requestPresentation: async (args)=> {return await this.#requestPresentation(args)},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
-            subscribe: async ({target, intents, mutual = false, reverseIntents}) => {
-                return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents})
+            subscribe: async ({target, intents, mutual = false, reverseIntents, direction}) => {
+                return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
             },
             unsubscribe: async ({target}) => {
                 return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
