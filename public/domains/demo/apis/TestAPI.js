@@ -6,6 +6,13 @@ export class TestAPI extends API {
     })
 
     #serviceDefinition = {
+        getPizza: {
+            url: new URL("./pizza.php", import.meta.url).href,
+            method: "POST",
+            inputArgs: {},
+            parameters: {api: "demo_getPizza"},
+            response: {format: "json"}
+        },
         getEmpty: {
             url: new URL("./test.php", import.meta.url).href,
             method: "POST",
