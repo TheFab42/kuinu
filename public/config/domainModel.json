@@ -14,14 +14,14 @@
         "apis": {},
         "domains": {}
     },
-    
     "demo": {
         "infrastructure": {},
         "orchestrators": {
             "EntryOrchestrator": {
                 "path": "../domains/demo/orchestrators/EntryOrchestrator.js",
                 "access": {
-                    "instantiate": "ancestors"
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
                 }
             },
             "AuthOrchestrator": {
