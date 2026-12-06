@@ -7,8 +7,7 @@
 //      - bootstraps the framework:
 //         - initializes kuinuCore capabilities (ModuleRegistry, Gate etc.)
 //         - creates the main Workspace
-//         - starts the system Orchestrator
-//      - starts the first user defined Orchestrator
+//         - starts the first user defined Orchestrator
 //      - provides breakpoint event registration for all FabElements (DOM representation handlers)
 //
 // -------------------------------------------------------------------------------------------------------------------------------------
