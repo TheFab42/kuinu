@@ -220,6 +220,7 @@ export class Kuinu {
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             messenger: this.#messengerAPI})
         await this.#registerInstance(api, requestor)
+        api.initializeMessenger()
         return api
     }
 
@@ -468,6 +469,7 @@ export class Kuinu {
             register: this.#messengerAPIprivate.register,
             unregister: this.#messengerAPIprivate.unregister,
             subscribe: this.#messengerAPIprivate.subscribe,
+            connectOwned: this.#messengerAPIprivate.connectOwned,
             unsubscribe: this.#messengerAPIprivate.unsubscribe,
             sendIntent: this.#messengerAPIprivate.sendIntent,
             executeActions: this.#messengerAPIprivate.executeActions,
