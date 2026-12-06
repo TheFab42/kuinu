@@ -103,6 +103,12 @@ export class InteractionComponent extends FabElement {
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
+        subscribe: async ({target, intents, mutual = false, reverseIntents}) => {
+            return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents})
+        },
+        unsubscribe: async ({target}) => {
+            return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
+        },
         intent2Owner: async (args) => {return await this.#intent2Owner({...args, sourceLayer: layer})},
         setBGPic: (args) => {return this.#setBGPic(args)},
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
@@ -262,7 +268,7 @@ export class InteractionComponent extends FabElement {
                     activate: {interState: "Activating", target: "Activated", action: async () => {
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activating`)}
                         this.#initializeChildStatemachine()
-                        this.#initializeChildMessenger()
+                        await this.#initializeChildMessenger()
                         await this.#initializeContractHandling()  
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activated`)}
                         return true                     
@@ -408,26 +414,22 @@ export class InteractionComponent extends FabElement {
         this.#externalStatemachine = this.#externalStatemachines.get(this.#layer)  
     }
 
-    #initializeChildMessenger() {
-        
-        this.#messenger.register({
-            entity: this, 
-            level: 'InteractionComponent', 
+    async #initializeChildMessenger() {
+        const intentContracts = Object.fromEntries(
+            [...this.#layers.keys()].map(layer => [layer, this.#intentContract(layer)])
+        )
+        await this.#messenger.register({
+            entity: this,
+            owner: this.#owner,
             token: this.#messengerToken,
-            intentContract: this.#intentContract(this.#layer),
-            intentContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#intentContract(layer)])),
+            intentContract: intentContracts[this.#layer],
+            intentContracts,
             defaultLayer: this.#layer,
-            stateMachine: this.#externalStatemachine,
-            mode: this.#config(this.#layer)?.messengerRegistration || 'default',
             proxy: this.#config(this.#layer)?.messengerRegistration === 'proxy',
-            owner: this.owner,
-            receiveIntent: async(args)=>{
-                return await this.#receiveIntent(args)
-            }
+            receiveIntent: async args => await this.#receiveIntent(args)
         })
-        
-        this.#messenger.subscribe({subscriber: this, target: this.#owner, token: this.#messengerToken, mutual: true})           
     }
+
 
    async #initializeContractHandling() {
         
