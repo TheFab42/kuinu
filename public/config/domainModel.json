@@ -1,4 +1,20 @@
 {
+    "test": {
+        "infrastructure": {},
+        "orchestrators": {
+            "AuthOrchestrator": {
+                "path": "../domains/demo/orchestrators/AuthOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "global"
+                }
+            }
+        },
+        "interactionComponents": {},
+        "apis": {},
+        "domains": {}
+    },
+    
     "demo": {
         "infrastructure": {},
         "orchestrators": {

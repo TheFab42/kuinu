@@ -71,6 +71,7 @@ export class EntryOrchestrator extends Orchestrator {
 
                         await this.#orchestrator.instantiateOrchestrator({
                             className: 'AuthOrchestrator',
+                            domain: 'kuinu.demo',
                             id: 'AuthOrchestrator'
                         })          
                         
