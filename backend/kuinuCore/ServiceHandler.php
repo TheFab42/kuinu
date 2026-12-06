@@ -10,7 +10,8 @@ final class ServiceHandler
     public function __construct(
         private readonly ProcedureExecutor $executor,
         private readonly array $services,
-        private readonly array $policies = []
+        private readonly array $policies = [],
+        private readonly bool $debug = false
     ) {}
 
     // Pure request dispatch apart from developer policies and database execution.
@@ -102,7 +103,9 @@ final class ServiceHandler
             http_response_code($response[0]);
             echo $json;
         } catch (\Throwable $error) {
-            error_log('Kuinu backend failure: ' . $error->getMessage());
+            $message = 'Kuinu backend failure: ' . get_class($error);
+            if ($this->debug) $message .= ' | ' . str_replace(["\r", "\n"], ' ', $error->getMessage());
+            error_log($message);
             http_response_code(500);
             echo '{"error":"Internal server error"}';
         }

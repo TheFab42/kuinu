@@ -115,8 +115,7 @@ export class EntryOrchestrator extends Orchestrator {
                         await this.#orchestrator.instantiateAPI({
                             id: 'TestAPI',
                             className: 'TestAPI',
-                            orchestrator: this.#orchestrator.orchestrators('AuthOrchestrator'),
-                            triggerIntent: 'accessDenied'
+                            domain: 'kuinu.demo'
                         })
 
                         // The demo remains usable if PHP is unavailable (e.g. static hosting).
@@ -126,7 +125,13 @@ export class EntryOrchestrator extends Orchestrator {
                                 service: "getPizza",
                                 inputArgs: {}
                             })
-                            console.log(`[Demo API] ${"getPizza"}:`, await response)
+                            console.log("[Demo API] getPizza:", response)
+                            const denied = await this.#orchestrator.callApi({
+                                api: "TestAPI",
+                                service: "getPizzaDenied",
+                                inputArgs: {}
+                            })
+                            console.log("[Demo API] getPizzaDenied:", denied)
                         } catch (error) {
                             console.warn("[Demo API] Request failed:", error)
                         }
