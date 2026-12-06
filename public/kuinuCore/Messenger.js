@@ -143,10 +143,14 @@ export class Messenger {
         return {sender, recipient, senderEntry, recipientEntry, intents: selected}
     }
 
-    async #subscribe({subscriber, target, token, masterToken, intents, mutual = false, reverseIntents}) {
+    async #subscribe({subscriber, target, token, masterToken, intents, mutual = false, reverseIntents, direction = mutual ? "mutual" : "inbound"}) {
         this.#subscriptionAuthority({subscriber, target, token, masterToken})
-        const subscriptions = [await this.#prepareSubscription(target, subscriber, intents)]
-        if (mutual) subscriptions.push(await this.#prepareSubscription(subscriber, target, reverseIntents))
+        if (!["inbound", "outbound", "mutual"].includes(direction)) throw new Error("Messenger | invalid subscription direction")
+        if (direction !== "inbound" && masterToken !== this.#masterToken && token !== this.#masterToken &&
+            this.#entry(target).owner !== subscriber) throw new Error("Messenger | outbound subscription requires target ownership")
+        const subscriptions = []
+        if (direction !== "outbound") subscriptions.push(await this.#prepareSubscription(target, subscriber, intents))
+        if (direction !== "inbound") subscriptions.push(await this.#prepareSubscription(subscriber, target, direction === "mutual" ? reverseIntents : intents))
         for (const {sender, recipient, senderEntry, recipientEntry} of subscriptions) {
             if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
         }
