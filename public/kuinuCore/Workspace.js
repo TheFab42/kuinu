@@ -46,8 +46,6 @@ export class Workspace extends FabElement{
 
        
 
-    #messenger
-    #messengerToken = {}
     #registry_workspace
     #kuinu
     #owner
@@ -56,20 +54,8 @@ export class Workspace extends FabElement{
     #gate 
     #gateToken = {} 
 
-    #intentContract = {
-        outbound: {
-
-        },
-        inbound: {
-            requestPresentation: async (intent)=>{
-                return await this.#handleRequest(intent.claim)
-            }
-        }
-    }
-
-
-    constructor({id, owner, parent, kuinu, messenger, style, events, parameters}) {
-        super({id, owner, parent, kuinu, messenger, style, events});
+    constructor({id, owner, parent, kuinu, style, events, parameters}) {
+        super({id, owner, parent, kuinu, style, events});
 
         this.#gate = new Gate({
             parent: this,
@@ -82,7 +68,7 @@ export class Workspace extends FabElement{
                 'connectWorkspace2Kuinu': {
                     materializeSlots: async ()=>{await this.#materializeSlots()},
                     registerOrchestrator: (orchestrator)=>{
-                        this.#subscribe2Orchestrator(orchestrator)
+                        this.#connectOrchestrator(orchestrator)
                         //this.#gate.expose({entity: orchestrator, service: 'connectOrchestrator2Workspace', accessToken: this.#gateToken}) 
                     },
                     testConnection: ()=>{
@@ -108,38 +94,14 @@ export class Workspace extends FabElement{
 
         this.#gate.expose({entity: this.#kuinu, service: 'connectWorkspace2Kuinu', accessToken: this.#gateToken}) 
         
-        //console.log(safebox)
-        //console.log("MIIIIIIIII", this.id, style)
-        this.#messenger = messenger;
-        this.#messenger.register({
-            entity: this, 
-            evel: 'workspace', 
-            intentContract: this.#intentContract, 
-            receiveIntent: async(args)=>{await this.#receiveIntent(args)}, 
-            token: this.#messengerToken})
-        
-        this.#messenger.subscribe({subscriber: this, target: owner, token: this.#messengerToken})
-        //console.warn(this)
-
-/*         this.#messenger_container.list({
-            entity: this, 
-            intentHandler: async ({sender, intent, token})=>{return await this.#handleIntentInternal({sender: sender, intent: intent, token: ""})
-            }                
-        }) */
-
         this.#resolveParametersWorkspace(parameters)
     }  
-
-    #receiveIntent({intent, args}) {
-        
-    }
 
     #resolveParametersWorkspace(parameters) {
         if (parameters?.slots) {this.#slots = parameters.slots}
     }
 
-    #subscribe2Orchestrator(orchestrator) {
-        this.#messenger.subscribe({subscriber: this, target: orchestrator, token: this.#messengerToken, intentHandler: async(args)=>{await this.#intentHandler(args)}})
+    #connectOrchestrator(orchestrator) {
         this.#gate.expose({entity: orchestrator, service: 'connectOrchestrator2Workspace', accessToken: this.#gateToken})     
     }
 
@@ -439,17 +401,6 @@ export class Workspace extends FabElement{
         const tempResult = {claimId: claim.id, materializedEntities: materializedEntities}
         return tempResult
 
-    }
-
-    //          Intent Handling
-    // ------------------------------------------------------------------------------------------    
-    async #intentHandler(intent) {
-        //console.warn(intent)
-        switch (intent.type) {
-            case "request": {
-                return await this.#handleRequest(intent.claim)
-            }; break;
-        }        
     }
 
     #debugLog(type, msg) {
