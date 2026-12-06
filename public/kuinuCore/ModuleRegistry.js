@@ -20,6 +20,7 @@ explicit	    Specifically declared domains
 
 
 import { Gate } from "./Gate.js"
+import { normalizeAccess } from "./DomainAccess.js"
 
 export class ModuleRegistry {
 
@@ -138,6 +139,7 @@ export class ModuleRegistry {
         const frameworkDomains = kuinuModel.domains ?? {}
         this.#assertObject(frameworkDomains, "framework domains")
         for (const name of Object.keys(userModel)) {
+            if (!name || name.includes(".") || /\s/.test(name)) throw new Error(`Registry | invalid domain name [${name}]`)
             if (Object.hasOwn(frameworkDomains, name)) {
                 throw new Error(`Registry | duplicate root domain [${name}]`)
             }
@@ -179,6 +181,7 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
+                const access = normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
                 const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
                 const module = existing?.url === moduleUrl
@@ -187,7 +190,7 @@ export class ModuleRegistry {
                 if (typeof module[className] !== "function") {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, path: metadata.path, url: moduleUrl, module})
+                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module})
                 if (!moduleIdsByName.has(className)) moduleIdsByName.set(className, [])
                 moduleIdsByName.get(className).push(id)
             }
@@ -195,7 +198,7 @@ export class ModuleRegistry {
         const subDomains = domain.domains ?? {}
         this.#assertObject(subDomains, `subdomains of [${domainId}]`)
         for (const [name, subDomain] of Object.entries(subDomains)) {
-            if (!name || name.includes(".")) {
+            if (!name || name.includes(".") || /\s/.test(name)) {
                 throw new Error(`Registry | invalid domain name [${name}]`)
             }
             await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, moduleIdsByName, domainModelUrl)
@@ -323,7 +326,8 @@ export class ModuleRegistry {
             id: metadata.id,
             type: metadata.type,
             domain: metadata.domain,
-            path: metadata.path
+            path: metadata.path,
+            access: metadata.access
         }
     }
 
