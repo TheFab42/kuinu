@@ -101,6 +101,7 @@ export class Collection extends InteractionComponent {
         value: {
             className: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
             idField: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
+            itemSubscriptions: {dataType: 'object', defaultValue: []},
         },
         binding: {
             items: {dataType: 'function', defaultValue: async()=>{return []}},   
@@ -114,6 +115,10 @@ export class Collection extends InteractionComponent {
     }
 
     #dataModel = {
+        itemSubscriptions: {
+            dataType: 'object',
+            resolve: [{method: 'value', source: 'itemSubscriptions'}]
+        },
         className: {
             dataType: 'string',
             resolve: [{method: 'value', source: 'className'}]
@@ -155,6 +160,7 @@ export class Collection extends InteractionComponent {
                 definition: {id: 0, priority: -1},
                 actions: {
                     render: {interState: "Rendering", target: "Rendered", action: async (args)=>{
+                        const itemSubscriptions = await this.#interactionComponent.data('itemSubscriptions')
                         const items = await this.#interactionComponent.data('items')
                         const idField = await this.#interactionComponent.data('idField')
                         const className = await this.#interactionComponent.data('className')
@@ -175,6 +181,9 @@ export class Collection extends InteractionComponent {
                                 },  
                                 
                             })
+                            for (const subscription of itemSubscriptions ?? []) {
+                                await this.#interactionComponent.subscribe({target: collectionElement, ...subscription})
+                            }
                             this.#collectionItems.push(collectionElement)
                         }
                         //await this.#intent2Owner({type: intent.intent, intent: {id: intent.id, args: intent.args}})
