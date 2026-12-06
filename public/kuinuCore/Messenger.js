@@ -36,6 +36,7 @@ export class Messenger {
             register: args => this.#register(args),
             unregister: args => this.#unregister(args),
             subscribe: args => this.#subscribe(args),
+            connectOwned: args => this.#connectOwned(args),
             unsubscribe: args => this.#unsubscribe(args),
             setConnection: args => this.#setConnection(args),
             sendIntent: args => this.#sendIntent(args),
@@ -157,6 +158,18 @@ export class Messenger {
         for (const {senderEntry, recipient, recipientEntry, intents} of subscriptions) {
             senderEntry.subscribers.set(recipient, {recipientEntry, intents})
         }
+        return true
+    }
+
+    async #connectOwned({owner, token, sender, recipient, intents}) {
+        this.#verifyIdentity(owner, token)
+        if (![sender, recipient].every(entity => entity === owner || this.#entry(entity).owner === owner)) {
+            throw new Error("Messenger | connection requires ownership of both endpoints")
+        }
+        const subscription = await this.#prepareSubscription(sender, recipient, intents)
+        const {senderEntry, recipientEntry} = subscription
+        if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
+        senderEntry.subscribers.set(recipient, {recipientEntry, intents: subscription.intents})
         return true
     }
 
