@@ -106,6 +106,12 @@ export class Orchestrator {
             requestPresentation: async (args)=> {return await this.#requestPresentation(args)},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
+            subscribe: async ({target, intents, mutual = false, reverseIntents}) => {
+                return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents})
+            },
+            unsubscribe: async ({target}) => {
+                return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
+            },
             apis: (id)=>{return this.#registryGetByType({id: id, type: 'api'})},
             InteractionComponents: (id)=>{return this.#registryGetByType({id: id, type: 'interactionComponent'})},
             orchestrators: (id)=>{return this.#registryGetByType({id: id, type: 'orchestrator'})},
@@ -200,7 +206,7 @@ export class Orchestrator {
                     initialize: {interState: "Initializing", target: "Initialized", action: async () => {
                         if (this.#validateDefinition()) {                         
                             await this.#initInstanceStatemachine()
-                            this.#initMessenger()
+                            await this.#initMessenger()
                             this.#initContractHandling()
                             //this.#debugLog('log', `XXX`)
                             this.#debugLog('log', `▶️ [${this.id}] | orchestrator initialized.`)                     
@@ -422,20 +428,19 @@ export class Orchestrator {
         return stateMachine
     }
 
-    #initMessenger() {
-        this.#messenger.register({
-            entity: this, 
-            level: 'orchestrator', 
+    async #initMessenger() {
+        const intentContracts = Object.fromEntries(
+            [...this.#layers].map(([layer, definition]) => [layer, definition.intentContract()])
+        )
+        await this.#messenger.register({
+            entity: this,
+            owner: this.#owner,
             token: this.#messengerToken,
-            // NADIRA — LAYER MIGRATION: Messenger registration remains entity-level,
-            // but resolves inbound/outbound intent contracts by their declared layers.
-            intentContract: this.#layers.get(this.#defaultLayer).intentContract(),
-            intentContracts: Object.fromEntries([...this.#layers].map(([layer, definition]) => [layer, definition.intentContract()])),
+            intentContract: intentContracts[this.#defaultLayer],
+            intentContracts,
             defaultLayer: this.#defaultLayer,
-            stateMachine: this.#instanceStatemachine,
-            receiveIntent: async(args)=>{return await this.#receiveIntent(args)}
+            receiveIntent: async args => await this.#receiveIntent(args)
         })
-        this.#messenger.subscribe({subscriber: this, target: this.#owner, token: this.#messengerToken})    
     }
 
     // NADIRA — LAYER MIGRATION: no implicit inheritance of data or contracts.
@@ -574,7 +579,6 @@ export class Orchestrator {
             console.error(`▶️ [${this.id}] requesting instance of entity [${className}], however the created instance is not a valid entity.`)
         }        
 
-        this.#messenger.subscribe({subscriber: this, target: entityPromise, token: this.#messengerToken, intentHandler: async(args)=>{await this.#intentHandler(args)}})
         this.#contractHandler.registerContract({fulfiller: this, consumer: entityPromise, className, contract: contract, token: this.#contractToken})
         
         return entityPromise  
@@ -612,7 +616,6 @@ export class Orchestrator {
             args: {orchestrator: this, workspace: newWorkspace}
         })        
 
-        this.#messenger.subscribe({subscriber: this, target: newWorkspace, token: this.#messengerToken, intentHandler: async(args)=>{await this.#intentHandler(args)}})
 
         const entityPromise = await newWorkspace
         if (entityPromise?.constructor?.type !== "InteractionComponent" && entityPromise?.constructor?.type !== "Workspace") {
@@ -689,10 +692,7 @@ export class Orchestrator {
         })
     }
 
-    async #intentHandler(intent) {
-        console.warn(intent)
 
-    }
 
 
     //          Helper Functions
