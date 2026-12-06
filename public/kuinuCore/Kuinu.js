@@ -24,7 +24,7 @@ export class Kuinu {
     #debug = false
 
     static type = "Kuinu"
-    static get version() { return "5.0.0-alpha.3"; }
+    static get version() { return "5.0.0-alpha.3.6"; }
     static get codename() { return "Nadira"; }
     static get releaseName() {
         return `${this.codename} v${this.version}`;
@@ -117,7 +117,6 @@ export class Kuinu {
             owner: owner,
             parent: parent,
             kuinu: this,
-            messenger: this.#messengerAPI,
             registry: this.#registry,
             style: style,
             parameters: parameters
@@ -219,7 +218,7 @@ export class Kuinu {
         const module = await this.#getModule({className, domain, requestor, type: "api"})
         if (!module) throw new Error("Kuinu | unknown API: " + className)
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
-            executeActions: sequence => this.#messengerAPIprivate.executeActions({sender: api, sequence, masterToken: this.#messengerToken})})
+            messenger: this.#messengerAPI})
         await this.#registerInstance(api, requestor)
         return api
     }
@@ -450,6 +449,7 @@ export class Kuinu {
         this.#messenger = new Messenger({
             kuinu: this, 
             masterToken: this.#messengerToken,
+            authorizeIntent: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'authorizeIntent', args}),
             resolveTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveTargets', args}), 
             intentContract: {outbound: {
                 start: {}
@@ -464,13 +464,15 @@ export class Kuinu {
             args: {}
         })
 
-        this.#messengerAPI = {
+        this.#messengerAPI = Object.freeze({
+            register: this.#messengerAPIprivate.register,
+            unregister: this.#messengerAPIprivate.unregister,
+            subscribe: this.#messengerAPIprivate.subscribe,
+            unsubscribe: this.#messengerAPIprivate.unsubscribe,
             sendIntent: this.#messengerAPIprivate.sendIntent,
             executeActions: this.#messengerAPIprivate.executeActions,
-            broadcast: this.#messengerAPIprivate.broadcast,   
-            register: this.#messengerAPIprivate.register,    
-            subscribe: this.#messengerAPIprivate.subscribe,  
-        }   
+            broadcast: this.#messengerAPIprivate.broadcast
+        })   
 
         for (let layoutItem of this.#responsive) {
             this.#breakpointDefinition[layoutItem.layout] = layoutItem.breakpoint
@@ -556,11 +558,12 @@ export class Kuinu {
             workspace: this.#kuinuRootShell, 
         })    
 
-        await this.#gate.invoke({
-            entity: this.#entryOrchestrator,
-            service: 'connectOrchestrator',
-            functionname: 'initialize',
-            args: {}
+        if (!this.#entryOrchestrator) throw new Error("Kuinu | entry Orchestrator could not be created")
+        await this.#messengerAPIprivate.setConnection({
+            sender: this,
+            recipient: this.#entryOrchestrator,
+            masterToken: this.#messengerToken,
+            intents: ["start"]
         })  
 
         await this.#gate.invoke({
@@ -570,11 +573,12 @@ export class Kuinu {
             args: {}
         })  
 
-        await this.#gate.invoke({
-            entity: this.#entryOrchestrator,
-            service: 'connectOrchestrator',
-            functionname: 'start',
-            args: {}
+        await this.#messengerAPIprivate.sendIntent({
+            sender: this,
+            recipient: this.#entryOrchestrator,
+            token: this.#messengerToken,
+            intentType: "start",
+            intent: {}
         })  
 
     }  
