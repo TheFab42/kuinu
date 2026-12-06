@@ -473,7 +473,7 @@ export class InteractionComponent extends FabElement {
         })        
     }
 
-    async #receiveIntent({intent, args, async, id, targetLayer = this.#layer}) {
+    async #receiveIntent({intent, args, async, id, targetLayer = this.#layer, strict = false}) {
         if (!this.#externalStatemachines.has(targetLayer)) {
             console.error(`[${this.id}] unknown intent target layer '${targetLayer}'`)
             return
@@ -484,6 +484,7 @@ export class InteractionComponent extends FabElement {
         if (async) {return await this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
             action: intent,
+            strict,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async
@@ -492,6 +493,7 @@ export class InteractionComponent extends FabElement {
         return this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
             action: intent,
+            strict,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async

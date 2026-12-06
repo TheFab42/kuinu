@@ -56,6 +56,8 @@ export class ModuleRegistry {
     #domainModel = {}
     #moduleIdsByName = new Map()
     #moduleIdsByClass = new WeakMap()
+    #live = new Set()
+    #identities = new WeakMap()
     #kuinuDomainModel
     #userDomainModel
     #kuinuDomainModelUrl
@@ -84,6 +86,9 @@ export class ModuleRegistry {
                     loadDomainModel: async (args)=>{await this.#loadDomainModel(args)},
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
+                    registerInstance: args => this.#registerLive(args),
+                    unregisterInstance: ({entity}) => this.#unregisterLive(entity),
+                    resolveTargets: args => this.#resolveTargets(args),
                 }
             },
             accept: {
@@ -338,6 +343,42 @@ export class ModuleRegistry {
         };
     }    
 
+    #registerLive({entity, owner, moduleId}) {
+        const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
+        const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
+        if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
+        const entry = {id, domain, entity: new WeakRef(entity), owner: new WeakRef(owner)}
+        this.#identities.set(entity, entry)
+        this.#live.add(entry)
+    }
+
+    #unregisterLive(entity) {
+        this.#live.delete(this.#identities.get(entity))
+        this.#identities.delete(entity)
+        for (const entry of [...this.#live]) {
+            const child = entry.entity.deref()
+            if (!child) this.#live.delete(entry)
+            else if (entry.owner.deref() === entity) this.#unregisterLive(child)
+        }
+    }
+
+    #sourceDomain(entity) {
+        return entity === this.#parent ? "kuinu" : this.#identities.get(entity)?.domain
+    }
+
+    #resolveTargets({sender, target, instance = "unique"}) {
+        const metadata = this.#moduleRegistry.get(target)
+        if (!metadata || !this.#allowsDomainAccess({sourceDomain: this.#sourceDomain(sender), targetDomain: metadata.domain, policy: metadata.access.receiveIntents})) throw new Error("Registry | intent denied: " + target)
+        const matches = []
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity) { this.#live.delete(entry); continue }
+            if (entry.id === target && (instance === "unique" || instance === "all" || entity.id === instance?.id)) matches.push(entity)
+        }
+        if (!matches.length || (instance !== "all" && matches.length !== 1)) throw new Error("Registry | missing or ambiguous target: " + target)
+        return matches
+    }
+
     #getModule(request) {
         const className = typeof request === "string" ? request : request?.className
         const requestedType = typeof request === "object" ? request?.type : undefined
@@ -353,6 +394,7 @@ export class ModuleRegistry {
             console.error(`Registry | module [${metadata.id}] is not of type [${requestedType}]`)
             return null
         }
+        if (!this.#allowsDomainAccess({sourceDomain: this.#sourceDomain(request?.requestor), targetDomain: metadata.domain, policy: metadata.access.instantiate})) throw new Error("Registry | instantiation denied: " + metadata.id)
         const classDefinition = this.#createSubclass(metadata.module[metadata.className], metadata.className)
         this.#moduleIdsByClass.set(classDefinition, metadata.id)
         return {

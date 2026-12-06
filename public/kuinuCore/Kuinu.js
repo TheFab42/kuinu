@@ -69,7 +69,7 @@ export class Kuinu {
             return
         }
         else {
-            const classDefinition = (await this.#getModule({className}))?.classDefinition   
+            const classDefinition = (await this.#getModule({className, requestor}))?.classDefinition   
             if (!classDefinition) {
                 console.log(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
             }
@@ -87,6 +87,7 @@ export class Kuinu {
                     style: style,
                 });  
                 
+                await this.#registerInstance(newElement, requestor)
                 // initialize post-constructor activities for InteractionComponents
                 if (newElement.constructor.type != 'FabElement') {
                     const isActivated = await this.#gate.invoke({
@@ -123,6 +124,7 @@ export class Kuinu {
             parameters: parameters
         });       
 
+        await this.#registerInstance(myWorkspace, requestor, 'kuinu.Workspace')
         return myWorkspace
     
     }    
@@ -138,7 +140,7 @@ export class Kuinu {
         }
         else {
 
-            const classDefinition = (await this.#getModule({className}))?.classDefinition   
+            const classDefinition = (await this.#getModule({className, requestor}))?.classDefinition   
             if (!classDefinition) {
                 console.error(`⭐️ [kuinu] create orchestrator | ${requestor.id} tried to create an orchestrator with the class name '${className}' however such a module does not exist (or has incorrect data in the domainModel)`)
             }
@@ -153,6 +155,7 @@ export class Kuinu {
             })
 
 
+            await this.#registerInstance(myOrchestrator, requestor)
             await this.#gate.invoke({
                 entity: myOrchestrator,
                 service: 'connectOrchestrator',
@@ -209,12 +212,25 @@ export class Kuinu {
     }
 
 
-    async #getModule({className}) {
+    async #registerInstance(entity, owner, moduleId) {
+        await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId}})
+    }
+
+    async #createAPI({className, id, parentWorkspace, orchestrator, triggerIntent}, requestor) {
+        const module = await this.#getModule({className, requestor, type: "api"})
+        if (!module) throw new Error("Kuinu | unknown API: " + className)
+        const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
+            executeActions: sequence => this.#messengerAPIprivate.executeActions({sender: api, sequence, masterToken: this.#messengerToken})})
+        await this.#registerInstance(api, requestor)
+        return api
+    }
+
+    async #getModule({className, requestor, type}) {
             const myResult = await this.#gate.invoke({
                 entity: this.#registry,
                 service: 'connectRegistry',
                 functionname: 'getModule',
-                args: className
+                args: {className, requestor, type}
             })      
             return myResult
     }    
@@ -363,11 +379,11 @@ export class Kuinu {
             accessToken: this.#gateToken,
             expose: {
                 'connectKuinu2Workspace': {
-                    createElement: async (args)=>{
-                        return await this.#createFabElement(args)
+                    createElement: async (args, caller)=>{
+                        return await this.#createFabElement({...args, requestor: caller})
                     },
-                    createWorkspace: async (args)=>{
-                        const myWorkspace = await this.#createWorkspace(args)
+                    createWorkspace: async (args, caller)=>{
+                        const myWorkspace = await this.#createWorkspace({...args, requestor: caller})
                         await this.#materializeFabElement(myWorkspace)
                         return myWorkspace
                     },
@@ -382,10 +398,11 @@ export class Kuinu {
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                 },
                 'connectKuinu2Orchestrator': {
-                    createElement: async (args)=>{return await this.#createFabElement(args)},
-                    createOrchestrator: async (args)=>{return await this.#createOrchestrator(args)},
-                    createWorkspace: async (args)=>{return await this.#createWorkspace(args)},
-                    getModule: async (args)=>{return await this.#getModule(args)},
+                    createElement: async (args, caller)=>{return await this.#createFabElement({...args, requestor: caller})},
+                    createOrchestrator: async (args, caller)=>{return await this.#createOrchestrator({...args, requestor: caller})},
+                    createAPI: async (args, caller)=>this.#createAPI(args, caller),
+                    createWorkspace: async (args, caller)=>{return await this.#createWorkspace({...args, requestor: caller})},
+                    getModule: async (args, caller)=>{return await this.#getModule({...args, requestor: caller})},
                     connectWorkspace: async (args)=>{return await this.#connectWorkspace(args)},
                 },
                 'connectFabelement2Kuinu': {
@@ -393,8 +410,8 @@ export class Kuinu {
                     getRuntimeContext: ()=>{return this.#runtimeContext},
                 },
                 'connectKuinu2InteractionComponent': {
-                    createElement: async (args)=>{
-                        return await this.#createFabElement(args)
+                    createElement: async (args, caller)=>{
+                        return await this.#createFabElement({...args, requestor: caller})
                     },
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                     setBGPic: async (args)=>{return await this.#setBGPic(args)},
@@ -433,7 +450,8 @@ export class Kuinu {
 
         this.#messenger = new Messenger({
             kuinu: this, 
-            masterToken: this.#messengerToken, 
+            masterToken: this.#messengerToken,
+            resolveTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveTargets', args}), 
             intentContract: {outbound: {
                 start: {}
             }, inbound: {}}, 
@@ -449,6 +467,7 @@ export class Kuinu {
 
         this.#messengerAPI = {
             sendIntent: this.#messengerAPIprivate.sendIntent,
+            executeActions: this.#messengerAPIprivate.executeActions,
             broadcast: this.#messengerAPIprivate.broadcast,   
             register: this.#messengerAPIprivate.register,    
             subscribe: this.#messengerAPIprivate.subscribe,  

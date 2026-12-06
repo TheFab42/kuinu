@@ -3,10 +3,17 @@
         "infrastructure": {},
         "orchestrators": {
             "EntryOrchestrator": {
-                "path": "../domains/demo/orchestrators/EntryOrchestrator.js"
+                "path": "../domains/demo/orchestrators/EntryOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors"
+                }
             },
             "AuthOrchestrator": {
-                "path": "../domains/demo/orchestrators/AuthOrchestrator.js"
+                "path": "../domains/demo/orchestrators/AuthOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "global"
+                }
             }
         },
         "interactionComponents": {

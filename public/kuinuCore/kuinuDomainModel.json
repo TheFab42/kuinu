@@ -1,19 +1,31 @@
 {
     "infrastructure": {
         "FabElement": {
-            "path": "../kuinuCore/FabElement.js"
+            "path": "../kuinuCore/FabElement.js",
+            "access": {
+                "instantiate": "global"
+            }
         },
         "BasicInteractionComponent": {
-            "path": "../kuinuCore/BasicInteractionComponent.js"
+            "path": "../kuinuCore/BasicInteractionComponent.js",
+            "access": {
+                "instantiate": "global"
+            }
         },
         "Workspace": {
-            "path": "../kuinuCore/Workspace.js"
+            "path": "../kuinuCore/Workspace.js",
+            "access": {
+                "instantiate": "global"
+            }
         }
     },
     "orchestrators": {},
     "interactionComponents": {
         "Collection": {
-            "path": "../kuinuCore/Collection.js"
+            "path": "../kuinuCore/Collection.js",
+            "access": {
+                "instantiate": "global"
+            }
         }
     },
     "apis": {},
@@ -23,10 +35,16 @@
             "orchestrators": {},
             "interactionComponents": {
                 "TextElement": {
-                    "path": "./kuinuWidgets/BasicWidgets.js"
+                    "path": "./kuinuWidgets/BasicWidgets.js",
+                    "access": {
+                        "instantiate": "global"
+                    }
                 },
                 "PicElement": {
-                    "path": "./kuinuWidgets/BasicWidgets.js"
+                    "path": "./kuinuWidgets/BasicWidgets.js",
+                    "access": {
+                        "instantiate": "global"
+                    }
                 }
             },
             "apis": {},
@@ -36,13 +54,22 @@
                     "orchestrators": {},
                     "interactionComponents": {
                         "NavigationInteractionComponent": {
-                            "path": "./kuinuWidgets/navigation/NavigationInteractionComponent.js"
+                            "path": "./kuinuWidgets/navigation/NavigationInteractionComponent.js",
+                            "access": {
+                                "instantiate": "global"
+                            }
                         },
                         "NavItem": {
-                            "path": "./kuinuWidgets/navigation/NavItem.js"
+                            "path": "./kuinuWidgets/navigation/NavItem.js",
+                            "access": {
+                                "instantiate": "global"
+                            }
                         },
                         "NavFafa": {
-                            "path": "./kuinuWidgets/navigation/NavFafa.js"
+                            "path": "./kuinuWidgets/navigation/NavFafa.js",
+                            "access": {
+                                "instantiate": "global"
+                            }
                         }
                     },
                     "apis": {},

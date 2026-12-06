@@ -38,7 +38,7 @@ export class API {
 
         return Object.freeze({
             fetch: async (args) => {
-                return await this.#fetch()
+                return await this.#fetch(args)
             },
             getData: async (args) => {
                 //return await this.#dataHandler(args)
@@ -57,6 +57,7 @@ export class API {
     #kuinu
     #orchestrator
     #triggerIntent
+    #executeActions
     #gate
     #gateToken = {}
 
@@ -64,13 +65,14 @@ export class API {
         return this.#definition.serviceDefinition()[id]
     }
 
-    constructor({id, parentOrchestrator, parentWorkspace, kuinu, orchestrator, triggerIntent}) {
+    constructor({id, parentOrchestrator, parentWorkspace, kuinu, orchestrator, triggerIntent, executeActions}) {
         this.#kuinu = kuinu
         this.#parentOrchestrator = parentOrchestrator
         this.#parentWorkspace = parentWorkspace
         this.#id = id
         this.#orchestrator = orchestrator
         this.#triggerIntent = triggerIntent
+        this.#executeActions = executeActions
         this.#gate = new Gate({
             accessToken: this.#gateToken,
             parent: this,
@@ -98,44 +100,65 @@ export class API {
         // connect the orchestrator that instantiated the API
         this.#gate.expose({entity: parentOrchestrator, service: 'connectAPI2Owner', accessToken: this.#gateToken}) 
         // connect the orchestrator that is referred in the API to be triggered in case of an error
-        this.#gate.expose({entity: orchestrator, service: 'connectAPI2Orchestrator', accessToken: this.#gateToken}) 
+        if (orchestrator) this.#gate.expose({entity: orchestrator, service: 'connectAPI2Orchestrator', accessToken: this.#gateToken}) 
         
     }
 
-    async #fetch({
-        service, 
-        inputArgs
-    }) {
-
-        const payload = {
-            ... inputArgs,
-            ... (this.#definition.serviceDefinition())[service].parameters
+    async #fetch({service, inputArgs = {}}) {
+        const definition = this.#service(service)
+        if (!definition) throw new Error("API | unknown service: " + service)
+        const parameters = definition.parameters ?? {}
+        const contract = definition.inputArgs ?? {}
+        for (const key of Object.keys(inputArgs)) {
+            if (Object.hasOwn(parameters, key) || !Object.hasOwn(contract, key)) throw new Error("API | unexpected or reserved argument: " + key)
         }
-        console.log("DEBUG - Try to fetch with:",
-            (this.#definition.serviceDefinition())[service].url,
-            (this.#definition.serviceDefinition())[service].method,
-            payload,
-        )
+        for (const [key, declaration] of Object.entries(contract)) {
+            const type = typeof declaration === "string" ? declaration : declaration.type
+            const value = inputArgs[key]
+            if (value === undefined && declaration?.optional === true) continue
+            const valid = type === "array" ? Array.isArray(value) : type === "integer" ? Number.isInteger(value) : type === "object" ? value !== null && typeof value === "object" && !Array.isArray(value) : typeof value === type
+            if (!valid) throw new Error("API | invalid argument: " + key)
+        }
+        const payload = {...inputArgs, ...parameters}
+        const method = (definition.method ?? "POST").toUpperCase()
+        const url = new URL(definition.url, document.baseURI)
+        const options = {method, headers: {"Content-Type":"application/json", ...definition.headers}}
+        if (method === "GET" || method === "HEAD") {
+            for (const [key, value] of Object.entries(payload)) url.searchParams.set(key, String(value))
+        } else options.body = JSON.stringify(payload)
+        const configuration = definition.response
+        let response, result
         try {
-            const response = await fetch(
-                (this.#definition.serviceDefinition())[service].url, {
-                method: (this.#definition.serviceDefinition())[service].method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
-            });
-            console.log("DEBUG - response:", response)
-            
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+            response = await fetch(url, options)
+            if (!configuration) {
+                if (!response.ok) throw new Error("HTTP " + response.status)
+                return response
             }
-            return response;
-        } catch (err) {
-            console.error(`[API] Request failed:`, err);
-            throw err;
-        }        
-
+            switch (configuration.format ?? "json") {
+                case "json": result = await response.json(); break
+                case "text": result = await response.text(); break
+                case "raw": result = response; break
+                default: throw new Error("API | unknown response format")
+            }
+        } catch (error) {
+            await this.#applyRules(configuration?.errors, error, {error, response, service, inputArgs})
+            throw error
+        }
+        const context = {response, service, inputArgs}
+        const matched = await this.#applyRules(configuration.rules, result, context)
+        if (!response.ok && !matched) throw new Error("HTTP " + response.status)
+        return configuration.transform ? await configuration.transform(result, context) : result
     }
 
-
-
+    async #applyRules(rules = [], result, context) {
+        for (const rule of rules) {
+            if (await rule.when(result, context)) {
+                const sequence = typeof rule.actions === "function" ? await rule.actions(result, context) : rule.actions
+                if (!this.#executeActions) throw new Error("API | action execution unavailable")
+                await this.#executeActions(Array.isArray(sequence) ? {actions: sequence, execution: rule.execution} : sequence)
+                return true
+            }
+        }
+        return false
+    }
 }

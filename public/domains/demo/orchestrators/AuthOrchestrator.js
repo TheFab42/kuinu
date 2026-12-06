@@ -51,6 +51,7 @@ export class AuthOrchestrator extends Orchestrator {
     
     #intentContract = {
         inbound: {
+            accessDenied: {},
             activate: {},
             start: {},
         },

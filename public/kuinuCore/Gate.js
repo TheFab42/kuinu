@@ -173,7 +173,7 @@ export class Gate {
             return
         }        
         if (myConnection[service][functionname]) {
-            const myResult = await myConnection[service][functionname](args)
+            const myResult = await myConnection[service][functionname](args, this.#parent)
             return myResult
         }
     }

@@ -29,6 +29,7 @@ export class Messenger {
     //#subscriptions = {}
     #kuinu
     #masterToken
+    #resolveTargets
     #registry = new WeakMap
     #subscriptions = new WeakMap
     #debug = true
@@ -45,8 +46,10 @@ export class Messenger {
         return token
     }
 
-    constructor({kuinu, masterToken, intentHandler, intentContract}) {
+    constructor({kuinu, masterToken, intentHandler, intentContract, resolveTargets}) {
         this.#kuinu = kuinu
+        this.#masterToken = masterToken
+        this.#resolveTargets = resolveTargets
         this.#registry.set(kuinu, {
             token: masterToken,
             subscribers: new WeakMap(),
@@ -70,6 +73,36 @@ export class Messenger {
         this.#gate.expose({entity: kuinu, exposeSelf: ()=>{return this}, service: 'connectMessenger2Kuinu', accessToken: this.#gateToken})     
     }
 
+    async #executeActions({sender, token, masterToken, sequence, sourceLayer}) {
+        const senderEntry = this.#registry.get(sender)
+        const trusted = masterToken !== undefined && masterToken === this.#masterToken
+        if (!trusted && (!senderEntry || senderEntry.token !== token)) throw new Error("Messenger | invalid sender")
+        const {execution = "sequential", actions} = Array.isArray(sequence) ? {actions: sequence} : sequence
+        if (!Array.isArray(actions) || !["sequential", "parallel"].includes(execution)) throw new Error("Messenger | invalid sequence")
+        const execute = async ({target, instance = "unique", action, args = {}, targetLayer}) => {
+            if (typeof action !== "string" || !action) throw new Error("Messenger | invalid action")
+            if (!trusted) {
+                const contract = senderEntry.intentContracts ? senderEntry.intentContracts[sourceLayer ?? senderEntry.defaultLayer] : senderEntry.intentContract
+                if (!Object.hasOwn(contract?.outbound ?? {}, action)) throw new Error("Messenger | undeclared outbound action: " + action)
+            }
+            const recipients = await this.#resolveTargets({sender, target, instance})
+            const results = []
+            for (const recipient of recipients) {
+                const entry = this.#registry.get(recipient)
+                const layer = targetLayer ?? entry?.defaultLayer
+                const contract = entry?.intentContracts ? entry.intentContracts[layer] : entry?.intentContract
+                if (!entry || entry.proxy || !Object.hasOwn(contract?.inbound ?? {}, action)) throw new Error("Messenger | undeclared inbound action: " + action)
+                if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
+                results.push(await entry.receiveIntent({intent: action, args, async: true, strict: true, targetLayer: layer, sourceLayer}))
+            }
+            return instance === "all" ? results : results[0]
+        }
+        if (execution === "parallel") return Promise.all(actions.map(execute))
+        const results = []
+        for (const action of actions) results.push(await execute(action))
+        return results
+    }
+
     #muh(args) {
         console.log(args)
     }
@@ -77,6 +110,7 @@ export class Messenger {
     #access() {
         return {
             sendIntent: async (args)=>{return await this.#sendIntent(args)},
+            executeActions: args => this.#executeActions(args),
             broadcast: async (args)=>{await this.#broadcast(args)},      
             register: async (args)=>{this.#register(args)},    
             subscribe: async (args)=>{this.#subscribe(args)},   

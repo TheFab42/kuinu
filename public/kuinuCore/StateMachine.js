@@ -78,15 +78,17 @@ export class StateMachine {
     //      Internal Functions
     // ------------------------------------------------------------------------------------------
 
-    async #transition({requestor, action, parameters = {}, token, async = true}) {
+    async #transition({requestor, action, parameters = {}, token, async = true, strict = false}) {
 
         if (!requestor) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | no requestor defined.`)
+            if (strict) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
         if (!this.#verifyToken(token)) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid token was presented!`)
+            if (strict) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
@@ -96,12 +98,14 @@ export class StateMachine {
 
         if (!action || !targetAction) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
+            if (strict) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
         // Prevent duplicate running actions
         if (this.#runningActions.has(action)) {
             console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is already running`)
+            if (strict) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
@@ -114,12 +118,14 @@ export class StateMachine {
         if (hasTransition) {
             if (!interState || !targetState || !this.#rules[interState] || !this.#rules[targetState]) {
                 console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid transition definition for action "${action}"`)
+                if (strict) throw new Error("StateMachine | action rejected: " + action)
                 return
             }
         }
 
         if (targetFunction !== null && targetFunction !== undefined && typeof targetFunction !== "function") {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid action function for "${action}"`)
+            if (strict) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 

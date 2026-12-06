@@ -96,6 +96,7 @@ export class Orchestrator {
                 
             },                     
             callApi: async (args)=> {return await this.#callApi(args)},
+            executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
@@ -503,12 +504,13 @@ export class Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #receiveIntent({intent, args, targetLayer = this.#defaultLayer}) {
+    async #receiveIntent({intent, args, targetLayer = this.#defaultLayer, strict = false}) {
         // NADIRA — LAYER MIGRATION: an explicit target layer must exist;
         // never silently route an unknown layer to the default machine.
         return this.#stateMachineForLayer(targetLayer).transition({
             requestor: this,
             action: intent,
+            strict,
             parameters: args,
             token: this.#instanceStatemachineToken
         })
@@ -630,35 +632,10 @@ export class Orchestrator {
 
     async #instantiateAPI({id, className, orchestrator, triggerIntent}) {  
 
-        const myModule = await this.#gate.invoke({
-            entity: this.#kuinu,
-            service: 'accessKuinu',
-            functionname: 'getModule',
-            args: {className}
-        })   
-
-        const classDefinition = myModule?.classDefinition
-        if (classDefinition === null) {
-            console.error(`▶️ [${this.id}] requesting instance of API [${className}], however such an API does not exist.`)
-        }
-        else {
-            const myAPI = new classDefinition({
-                id: id,
-                parentOrchestrator: this,
-                parentWorkspace: this.#workspace,
-                kuinu: this.#kuinu,
-                orchestrator: orchestrator,
-                triggerIntent: triggerIntent
-            })
-
-            this.#registryAdd({
-                id: id,
-                type: 'api',
-                entity: myAPI
-            })
-            return myAPI
-        }            
-    }    
+        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, parentWorkspace: this.#workspace, orchestrator, triggerIntent}})
+        this.#registryAdd({id, type: "api", entity: myAPI})
+        return myAPI
+    }
 
     //         Instance Registry
     // -------------------------------------------------------------------------------------------------------------------------------------
