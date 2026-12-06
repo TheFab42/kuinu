@@ -57,6 +57,9 @@ export class API {
     #kuinu
     #orchestrator
     #triggerIntent
+    #messenger
+    #messengerToken = {}
+    #messengerRegistered = false
     #executeActions
     #gate
     #gateToken = {}
@@ -65,14 +68,15 @@ export class API {
         return this.#definition.serviceDefinition()[id]
     }
 
-    constructor({id, parentOrchestrator, parentWorkspace, kuinu, orchestrator, triggerIntent, executeActions}) {
+    constructor({id, parentOrchestrator, parentWorkspace, kuinu, orchestrator, triggerIntent, messenger}) {
         this.#kuinu = kuinu
         this.#parentOrchestrator = parentOrchestrator
         this.#parentWorkspace = parentWorkspace
         this.#id = id
         this.#orchestrator = orchestrator
         this.#triggerIntent = triggerIntent
-        this.#executeActions = executeActions
+        this.#messenger = messenger
+        this.#executeActions = sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence})
         this.#gate = new Gate({
             accessToken: this.#gateToken,
             parent: this,
@@ -104,7 +108,24 @@ export class API {
         
     }
 
+    // Register after subclass construction and before the first service call.
+    #registerMessenger() {
+        if (this.#messengerRegistered) return
+        const outbound = {...(this.#definition.outboundContract?.() ?? {})}
+        for (const service of Object.values(this.#definition.serviceDefinition())) {
+            for (const rule of [...(service.response?.rules ?? []), ...(service.response?.errors ?? [])]) {
+                const actions = Array.isArray(rule.actions) ? rule.actions : rule.actions?.actions
+                if (Array.isArray(actions)) {
+                    for (const action of actions) outbound[action.action] ??= {}
+                }
+            }
+        }
+        this.#messenger.register({entity: this, owner: this.#parentOrchestrator, token: this.#messengerToken, intentContract: {outbound, inbound: {}}})
+        this.#messengerRegistered = true
+    }
+
     async #fetch({service, inputArgs = {}}) {
+        this.#registerMessenger()
         const definition = this.#service(service)
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
