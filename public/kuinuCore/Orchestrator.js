@@ -520,7 +520,7 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateOrchestrator({id, className}) {
+    async #instantiateOrchestrator({id, className, domain}) {
 
         const newOrchestrator = await this.#gate.invoke({
             entity: this.#kuinu,
@@ -528,7 +528,8 @@ export class Orchestrator {
             functionname: 'createOrchestrator',
             args: {
                 requestor: this,
-                className: className, 
+                className: className,
+                domain,
                 id: id, 
                 owner: this,
                 workspace: this.#workspace, 
@@ -549,7 +550,7 @@ export class Orchestrator {
 
 
 
-    async #instantiateInteractionComponent({id, className, contract}) {
+    async #instantiateInteractionComponent({id, className, domain, contract}) {
 
         if (!id || !className || !contract) {
             if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
@@ -563,7 +564,8 @@ export class Orchestrator {
             functionname: 'createElement',
             args: {
                 requestor: this,
-                className: className, 
+                className: className,
+                domain,
                 id: id, 
                 owner: this,
                 contractHandler: this.#contractHandler,
@@ -630,9 +632,9 @@ export class Orchestrator {
         return entityPromise          
     }    
 
-    async #instantiateAPI({id, className, orchestrator, triggerIntent}) {  
+    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent}) {  
 
-        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, parentWorkspace: this.#workspace, orchestrator, triggerIntent}})
+        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent}})
         this.#registryAdd({id, type: "api", entity: myAPI})
         return myAPI
     }

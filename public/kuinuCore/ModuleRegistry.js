@@ -54,7 +54,7 @@ export class ModuleRegistry {
     #instanceRegistry = {}
     #moduleRegistry = new Map()
     #domainModel = {}
-    #moduleIdsByName = new Map()
+    #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
     #moduleIdsByClass = new WeakMap()
     #live = new Set()
     #identities = new WeakMap()
@@ -140,7 +140,7 @@ export class ModuleRegistry {
         const normalize = policy => {
             if (typeof policy === "string" && scopes.includes(policy) && policy !== "explicit") return policy
             if (policy && policy.scope === "explicit" && Array.isArray(policy.domains) &&
-                policy.domains.length && policy.domains.every(domain => typeof domain === "string" && /^kuinu(?:\\.[^.\\s]+)*$/.test(domain)) &&
+                policy.domains.length && policy.domains.every(domain => typeof domain === "string" && domain.length > 0) &&
                 Object.keys(policy).every(key => ["scope", "domains"].includes(key))) {
                 return Object.freeze({scope: "explicit", domains: Object.freeze([...new Set(policy.domains)])})
             }
@@ -152,21 +152,24 @@ export class ModuleRegistry {
         })
     }
     
-    #allowsDomainAccess({sourceDomain, targetDomain, policy}) {
-        
-        const valid = domain => typeof domain === "string" && /^kuinu(?:\\.[^.\\s]+)*$/.test(domain)
-        console.log(/^kuinu(?:\\.[^.\\s]+)*$/.test("kuinu.demo"))
-        console.log("▶️ [Registry] checking domain access:", {sourceDomain, targetDomain, policy}, valid(sourceDomain), valid(targetDomain))
+    #isAncestorOrSelf({ancestor, domain}) {
+        for (let current = domain; current; current = current.parent) {
+            if (current === ancestor) return true
+        }
+        return false
+    }
 
-        if (!valid(sourceDomain) || !valid(targetDomain)) return false
-        const within = (domain, ancestor) => domain === ancestor || domain.startsWith(ancestor + ".")
+    #allowsDomainAccess({sourceDomain, targetDomain, policy}) {
+        const source = this.#domainsById.get(sourceDomain)
+        const target = this.#domainsById.get(targetDomain)
+        if (!source || !target) return false
         switch (policy) {
-            case "self": return sourceDomain === targetDomain
-            case "descendants": return within(sourceDomain, targetDomain)
-            case "ancestors": return within(targetDomain, sourceDomain)
-            case "branch": return within(sourceDomain, targetDomain.split(".").slice(0, -1).join(".") || "kuinu")
+            case "self": return source === target
+            case "descendants": return this.#isAncestorOrSelf({ancestor: target, domain: source})
+            case "ancestors": return this.#isAncestorOrSelf({ancestor: source, domain: target})
+            case "branch": return this.#isAncestorOrSelf({ancestor: target.parent ?? target, domain: source})
             case "global": return true
-            default: return policy?.scope === "explicit" && Array.isArray(policy.domains) && policy.domains.includes(sourceDomain)
+            default: return policy?.scope === "explicit" && policy.domains.some(id => this.#domainsById.get(id) === source)
         }
     }
 
@@ -195,18 +198,28 @@ export class ModuleRegistry {
             }
         }
         const moduleRegistry = new Map()
-        const moduleIdsByName = new Map()
-        await this.#registerDomain(kuinuModel, "kuinu", moduleRegistry, moduleIdsByName, kuinuUrl)
+        const domainsById = new Map()
+        await this.#registerDomain(kuinuModel, "kuinu", moduleRegistry, domainsById, kuinuUrl, null)
         for (const [name, domain] of Object.entries(userModel)) {
-            await this.#registerDomain(domain, `kuinu.${name}`, moduleRegistry, moduleIdsByName, userUrl)
+            await this.#registerDomain(domain, `kuinu.${name}`, moduleRegistry, domainsById, userUrl, domainsById.get("kuinu"))
+        }
+        if (userUrl) {
+            for (const metadata of moduleRegistry.values()) {
+                for (const policy of Object.values(metadata.access)) {
+                    if (policy?.scope === "explicit" && policy.domains.some(id => !domainsById.has(id))) throw new Error("Registry | unknown explicit domain: " + metadata.id)
+                }
+            }
         }
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
-        this.#moduleIdsByName = moduleIdsByName
+        this.#domainsById = domainsById
     }
 
-    async #registerDomain(domain, domainId, moduleRegistry, moduleIdsByName, domainModelUrl) {
+    async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
         this.#assertObject(domain, `domain [${domainId}]`)
+        const node = {id: domainId, parent, domains: new Map(), modules: new Map()}
+        domainsById.set(domainId, node)
+        if (parent) parent.domains.set(domainId, node)
         for (const category of Object.keys(domain)) {
             if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
                 throw new Error(`Registry | unknown category [${domainId}.${category}]`)
@@ -234,8 +247,7 @@ export class ModuleRegistry {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
                 moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module})
-                if (!moduleIdsByName.has(className)) moduleIdsByName.set(className, [])
-                moduleIdsByName.get(className).push(id)
+                node.modules.set(className, moduleRegistry.get(id))
             }
         }
         const subDomains = domain.domains ?? {}
@@ -244,7 +256,7 @@ export class ModuleRegistry {
             if (!name || name.includes(".") || /\s/.test(name)) {
                 throw new Error(`Registry | invalid domain name [${name}]`)
             }
-            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, moduleIdsByName, domainModelUrl)
+            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, domainsById, domainModelUrl, node)
         }
     }
 
@@ -384,16 +396,21 @@ export class ModuleRegistry {
     }
 
     #getModule(request) {
-        const className = typeof request === "string" ? request : request?.className
-        const requestedType = typeof request === "object" ? request?.type : undefined
-        const matchingIds = this.#moduleRegistry.has(className)
-            ? [className]
-            : this.#moduleIdsByName.get(className) ?? []
-        if (matchingIds.length !== 1) {
-            console.warn(`Registry | module [${className}] is missing or ambiguous`, matchingIds)
-            return null
+        const {className, domain, type: requestedType, requestor} = request
+        const sourceDomain = this.#sourceDomain(requestor)
+        // Transitional compatibility: unqualified names resolve locally first,
+        // then only if exactly one module exists across the registered tree.
+        let metadata
+        if (domain !== undefined) {
+            metadata = this.#domainsById.get(domain)?.modules.get(className)
+        } else {
+            metadata = this.#moduleRegistry.get(className) ?? this.#domainsById.get(sourceDomain)?.modules.get(className)
+            if (!metadata) {
+                const matches = [...this.#moduleRegistry.values()].filter(module => module.className === className)
+                if (matches.length === 1) metadata = matches[0]
+            }
         }
-        const metadata = this.#moduleRegistry.get(matchingIds[0])
+        if (!metadata) throw new Error("Registry | missing or ambiguous module: " + (domain ?? "(unspecified)") + " / " + className)
         if (requestedType && metadata.type !== requestedType) {
             console.error(`Registry | module [${metadata.id}] is not of type [${requestedType}]`)
             return null

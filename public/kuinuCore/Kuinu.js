@@ -58,7 +58,7 @@ export class Kuinu {
         this.#responsiveLayoutRegister(args)     
     }
 
-    async #createFabElement({requestor, className, id, owner, parent, contractHandler, events, parameters, style}) {
+    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style}) {
 
         if (!requestor || !className ||!id || !owner || !parent) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
@@ -69,7 +69,7 @@ export class Kuinu {
             return
         }
         else {
-            const classDefinition = (await this.#getModule({className, requestor}))?.classDefinition   
+            const classDefinition = (await this.#getModule({className, domain, requestor}))?.classDefinition   
             if (!classDefinition) {
                 console.log(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
             }
@@ -216,8 +216,8 @@ export class Kuinu {
         await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId}})
     }
 
-    async #createAPI({className, id, parentWorkspace, orchestrator, triggerIntent}, requestor) {
-        const module = await this.#getModule({className, requestor, type: "api"})
+    async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent}, requestor) {
+        const module = await this.#getModule({className, domain, requestor, type: "api"})
         if (!module) throw new Error("Kuinu | unknown API: " + className)
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             executeActions: sequence => this.#messengerAPIprivate.executeActions({sender: api, sequence, masterToken: this.#messengerToken})})
@@ -225,12 +225,12 @@ export class Kuinu {
         return api
     }
 
-    async #getModule({className, requestor, type}) {
+    async #getModule({className, domain, requestor, type}) {
             const myResult = await this.#gate.invoke({
                 entity: this.#registry,
                 service: 'connectRegistry',
                 functionname: 'getModule',
-                args: {className, requestor, type}
+                args: {className, domain, requestor, type}
             })      
             return myResult
     }    
