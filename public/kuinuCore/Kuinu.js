@@ -25,7 +25,7 @@ export class Kuinu {
     #debug = false
 
     static type = "Kuinu"
-    static get version() { return "5.0.0-alpha.1"; }
+    static get version() { return "5.0.0-alpha.2"; }
     static get codename() { return "Nadira"; }
     static get releaseName() {
         return `${this.codename} v${this.version}`;
