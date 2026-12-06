@@ -1,4 +1,14 @@
-import { normalizeAccess, allowsDomainAccess } from "../public/kuinuCore/DomainAccess.js"
+// White-box unit checks: expose private methods only in an isolated test copy.
+// Replace with Gate-level integration tests when enforcement is implemented.
+import { readFile } from "node:fs/promises"
+const source = await readFile(new URL("../public/kuinuCore/ModuleRegistry.js", import.meta.url), "utf8")
+const testSource = source.replace(/import \{ Gate \} from "\.\/Gate\.js"/, "class Gate { expose() {} }")
+    .replaceAll("#normalizeAccess", "normalizeAccess")
+    .replaceAll("#allowsDomainAccess", "allowsDomainAccess")
+const { ModuleRegistry } = await import("data:text/javascript;base64," + Buffer.from(testSource).toString("base64"))
+const registry = new ModuleRegistry({kuinu: {}})
+const normalizeAccess = registry.normalizeAccess.bind(registry)
+const allowsDomainAccess = registry.allowsDomainAccess.bind(registry)
 const targetDomain = "kuinu.demo.auth"
 let count = 0
 function check(condition) { if (!condition) throw new Error("Failed check " + (count + 1)); count++ }

@@ -20,7 +20,6 @@ explicit	    Specifically declared domains
 
 
 import { Gate } from "./Gate.js"
-import { normalizeAccess } from "./DomainAccess.js"
 
 export class ModuleRegistry {
 
@@ -127,6 +126,41 @@ export class ModuleRegistry {
         this.#userDomainModel = model
     }
 
+    #normalizeAccess(access = {}) {
+        if (!access || typeof access !== "object" || Array.isArray(access)) throw new Error("Registry | invalid access policy")
+        const scopes = ["self", "descendants", "ancestors", "branch", "global", "explicit"]
+        for (const key of Object.keys(access)) {
+            if (!["instantiate", "receiveIntents"].includes(key)) throw new Error("Registry | unknown access operation: " + key)
+        }
+        const normalize = policy => {
+            if (typeof policy === "string" && scopes.includes(policy) && policy !== "explicit") return policy
+            if (policy && policy.scope === "explicit" && Array.isArray(policy.domains) &&
+                policy.domains.length && policy.domains.every(domain => typeof domain === "string" && /^kuinu(?:\\.[^.\\s]+)*$/.test(domain)) &&
+                Object.keys(policy).every(key => ["scope", "domains"].includes(key))) {
+                return Object.freeze({scope: "explicit", domains: Object.freeze([...new Set(policy.domains)])})
+            }
+            throw new Error("Registry | invalid domain access scope")
+        }
+        return Object.freeze({
+            instantiate: normalize(Object.hasOwn(access, "instantiate") ? access.instantiate : "self"),
+            receiveIntents: normalize(Object.hasOwn(access, "receiveIntents") ? access.receiveIntents : "self")
+        })
+    }
+    
+    #allowsDomainAccess({sourceDomain, targetDomain, policy}) {
+        const valid = domain => typeof domain === "string" && /^kuinu(?:\\.[^.\\s]+)*$/.test(domain)
+        if (!valid(sourceDomain) || !valid(targetDomain)) return false
+        const within = (domain, ancestor) => domain === ancestor || domain.startsWith(ancestor + ".")
+        switch (policy) {
+            case "self": return sourceDomain === targetDomain
+            case "descendants": return within(sourceDomain, targetDomain)
+            case "ancestors": return within(targetDomain, sourceDomain)
+            case "branch": return within(sourceDomain, targetDomain.split(".").slice(0, -1).join(".") || "kuinu")
+            case "global": return true
+            default: return policy?.scope === "explicit" && Array.isArray(policy.domains) && policy.domains.includes(sourceDomain)
+        }
+    }
+
     #assertObject(value, description) {
         if (!value || typeof value !== "object" || Array.isArray(value)) {
             throw new Error(`Registry | invalid ${description}`)
@@ -181,7 +215,7 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
-                const access = normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
+                const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
                 const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
                 const module = existing?.url === moduleUrl
