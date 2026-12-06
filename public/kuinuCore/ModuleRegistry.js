@@ -89,6 +89,7 @@ export class ModuleRegistry {
                     registerInstance: args => this.#registerLive(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     resolveTargets: args => this.#resolveTargets(args),
+                    authorizeIntent: args => this.#authorizeIntent(args),
                 }
             },
             accept: {
@@ -380,6 +381,20 @@ export class ModuleRegistry {
 
     #sourceDomain(entity) {
         return entity === this.#parent ? "kuinu" : this.#identities.get(entity)?.domain
+    }
+
+    #authorizeIntent({sender, recipient}) {
+        if (!sender || !recipient) return false
+        const sourceDomain = this.#sourceDomain(sender)
+        if (!sourceDomain) return false
+        if (recipient === this.#parent) {
+            return this.#allowsDomainAccess({sourceDomain, targetDomain: "kuinu", policy: "self"})
+        }
+        const recipientIdentity = this.#identities.get(recipient)
+        if (!recipientIdentity) return false
+        const metadata = this.#moduleRegistry.get(recipientIdentity.id)
+        if (!metadata) return false
+        return this.#allowsDomainAccess({sourceDomain, targetDomain: metadata.domain, policy: metadata.access.receiveIntents})
     }
 
     #resolveTargets({sender, target, instance = "unique"}) {
