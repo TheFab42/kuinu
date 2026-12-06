@@ -24,7 +24,8 @@
         "Collection": {
             "path": "../kuinuCore/Collection.js",
             "access": {
-                "instantiate": "global"
+                "instantiate": "global",
+                "receiveIntents": "descendants"
             }
         }
     },
@@ -56,19 +57,22 @@
                         "NavigationInteractionComponent": {
                             "path": "./kuinuWidgets/navigation/NavigationInteractionComponent.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
                             }
                         },
                         "NavItem": {
                             "path": "./kuinuWidgets/navigation/NavItem.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
                             }
                         },
                         "NavFafa": {
                             "path": "./kuinuWidgets/navigation/NavFafa.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
                             }
                         }
                     },
