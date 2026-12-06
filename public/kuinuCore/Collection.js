@@ -145,6 +145,12 @@ export class Collection extends InteractionComponent {
 
 
 #collectionItems = []
+    #onItemCreated
+
+    constructor(args) {
+        super(args)
+        this.#onItemCreated = args.parameters?.onItemCreated
+    }
 
 #stateMachine = {
         //InteractionComponentinitialization: async (args)=>(this.#initialize(args)),
@@ -175,6 +181,7 @@ export class Collection extends InteractionComponent {
                                 },  
                                 
                             })
+                            if (this.#onItemCreated) await this.#onItemCreated(collectionElement)
                             this.#collectionItems.push(collectionElement)
                         }
                         //await this.#intent2Owner({type: intent.intent, intent: {id: intent.id, args: intent.args}})
