@@ -109,7 +109,7 @@ export class API {
     }
 
     // Register after subclass construction and before the first service call.
-    #registerMessenger() {
+    initializeMessenger() {
         if (this.#messengerRegistered) return
         const outbound = {...(this.#definition.outboundContract?.() ?? {})}
         for (const service of Object.values(this.#definition.serviceDefinition())) {
@@ -125,7 +125,6 @@ export class API {
     }
 
     async #fetch({service, inputArgs = {}}) {
-        this.#registerMessenger()
         const definition = this.#service(service)
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
