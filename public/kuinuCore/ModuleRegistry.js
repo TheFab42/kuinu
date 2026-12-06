@@ -9,12 +9,14 @@
 // -------------------------------------------------------------------------------------------------------------------------------------------
 
 /* Future feature 'usage': 
-self
-descendants
-ancestors
-branch
-global
-explicit */
+self	        Same domain
+descendants	    Same domain and its subdomains
+ancestors	    Same domain and its parent domains
+branch	        Subtree of the immediate parent domain
+global	        All domains
+explicit	    Specifically declared domains
+
+*/
 
 
 import { Gate } from "./Gate.js"
