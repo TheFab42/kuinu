@@ -87,3 +87,11 @@ API serviceContract declares parameters and outbound intent promises; serviceDef
 ## Verification status
 
 The user confirmed the NavItem click flow works on 8 December 2026 after proxy removal and subscription consolidation. This is a smoke test, not full regression evidence. Independent navigation trees, automatic direct-owner delivery, authorization failures, lifecycle cleanup, nested collections, inheritance and Kindergruppe integration still need explicit verification.
+
+## Nadira release scope update — 8 December 2026
+
+Workspace settings and dynamic enums are the final functional extensions for Nadira. Session handling is deferred to Kindergruppe; agent gateway, structured presentation and persistence are later releases.
+
+Implemented: Workspace settings are immutable recursive merges of parent Workspace settings and local settings supplied through instantiateWorkspace. IC and Orchestrator protected setting(name) checks the layer settingsContract. IC reads the nearest presentation Workspace through its parent chain. SettingsDemo in the demo footer exercises inherited color and local fontSize.
+
+Implemented: static dataContract entries may contain enum arrays or enum: {resolve: "resolverName"}. Instance enumResolvers contains async or synchronous functions. Protected enumOptions({direction,type,name,context}) resolves options; validateEnum({direction,type,name,value,context}) re-resolves and checks membership. Defaults are input/value. Validation is explicit at the call site, not yet automatically enforced by all data/intent/API execution paths. Resolver context is supplied by the caller. SettingsDemo exercises output enum discovery and validation. Browser smoke testing, reparenting behavior, invalid-value tests and release hardening remain outstanding.
