@@ -3,20 +3,41 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 
 export class NavItem extends InteractionComponent {
 
+    static declaration = {
+        layer: 'NavItem',
+        semantics: {},
+        dataContract: {
+            input: {
+                value: {
+                    hasMarker: {dataType: 'boolean', defaultValue: null},
+                    markerSize: {dataType: 'number', defaultValue: null},
+                    markerColorActive: {dataType: 'string', defaultValue: null},
+                    markerColorInactive: {dataType: 'string', defaultValue: null},
+                    itemHeight: {dataType: 'number', defaultValue: null},
+                },
+                binding: {
+                    label: {dataType: 'string', defaultValue: null},
+                },
+                callback: {}
+            }
+        },
+        intentContract: {
+            inbound: {
+                activate: {},
+                inactivate: {}
+            }, 
+            outbound: {
+                itemClick: {}
+            }
+            
+        }
+    }
+
+
     #isHovered = false
     #isActive = false
 
 
-    #intentContract = {
-        inbound: {
-            activate: {},
-            inactivate: {}
-        }, 
-        outbound: {
-            itemClick: {}
-        }
-        
-    }
 
     #stateMachine = {
         defaultState: "Inactive",
@@ -128,19 +149,6 @@ export class NavItem extends InteractionComponent {
         }
     }
 
-    #inputContract = {
-        value: {
-            hasMarker: {dataType: 'boolean', defaultValue: null},
-            markerSize: {dataType: 'number', defaultValue: null},
-            markerColorActive: {dataType: 'string', defaultValue: null},
-            markerColorInactive: {dataType: 'string', defaultValue: null},
-            itemHeight: {dataType: 'number', defaultValue: null},
-        },
-        binding: {
-            label: {dataType: 'string', defaultValue: null},
-        },
-        callback: {}
-    }
 
     #dataModel = {
         itemLabel: {
@@ -161,13 +169,10 @@ export class NavItem extends InteractionComponent {
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'NavItem',
-        inputContract: ()=>{return this.#inputContract},
+        layer: NavItem.declaration.layer,
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         stateMachine: () => {return this.#stateMachine},
-        intentContract: () => {return this.#intentContract},
-        semanticDescription: () => {},
     }); 
 
 
