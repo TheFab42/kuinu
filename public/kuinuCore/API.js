@@ -178,6 +178,10 @@ export class API {
         const method = (definition.method ?? "POST").toUpperCase()
         const url = new URL(definition.url, document.baseURI)
         const options = {method, headers: {"Content-Type":"application/json", ...definition.headers}}
+        if (url.origin === window.location.origin) {
+            options.headers["X-Kuinu-Request"] = "1"
+            options.credentials = "same-origin"
+        }
         if (method === "GET" || method === "HEAD") {
             for (const [key, value] of Object.entries(payload)) url.searchParams.set(key, String(value))
         } else options.body = JSON.stringify(payload)
