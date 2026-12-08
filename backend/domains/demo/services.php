@@ -1,6 +1,9 @@
 <?php
 return [
     'serviceContract' => [
+        'demo_getAuthenticatedIdentity' => [
+            'parameters' => [], 'result' => ['dataType' => 'array'],
+        ],
         'demo_getPizza' => [
             'semantics' => ['purpose' => 'Return demo pizza rows'],
             'parameters' => [],
@@ -13,6 +16,10 @@ return [
         ],
     ],
     'serviceDefinition' => [
+        'demo_getAuthenticatedIdentity' => [
+            'method' => 'POST', 'database' => 'demo', 'procedure' => 'demo_getAuthenticatedIdentity',
+            'arguments' => [['context' => 'identity.userId']], 'access' => 'authenticated',
+        ],
         'demo_getPizza' => [
             'method' => 'POST', 'database' => 'demo', 'procedure' => 'demo_getPizza',
             'arguments' => [], 'access' => 'public', 'policies' => ['demoEnabled'], 'resultMode' => 'first',
