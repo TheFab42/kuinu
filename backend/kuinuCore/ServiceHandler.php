@@ -89,7 +89,7 @@ final class ServiceHandler
             'boolean' => is_bool($value),
             'null' => $value === null,
             'array' => is_array($value) && array_is_list($value),
-            'object' => $value instanceof \\stdClass,
+            'object' => $value instanceof \stdClass,
             default => throw new \LogicException('Unknown input type'),
         };
     }
