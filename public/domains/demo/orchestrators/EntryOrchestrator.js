@@ -37,6 +37,10 @@ export class EntryOrchestrator extends Orchestrator {
 
     #orchestrator = this.defineOrchestrator({
         layer: EntryOrchestrator.declaration.layer,
+        intentMapping: () => ({inbound: {
+            start: [{action: "start"}],
+            activate: [{action: "activate"}]
+        }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
     });      
