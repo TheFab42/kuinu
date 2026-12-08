@@ -2,38 +2,51 @@ import { Orchestrator } from "kuinu/Orchestrator.js";
 
 export class EntryOrchestrator extends Orchestrator {
 
+    static declaration = {
+        layer: 'EntryOrchestrator',
+        semantics: {
+            purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
+            userGoal: "...XYZ",
+            guidance: "..."
+        },
+        dataContract: {
+            input: {
+                value: {
+                    version: {dataType: 'string', defaultValue: 'default'}
+                },
+                binding: {},
+                callback: {}        
+            }
+        },
+        intentContract: {
+            inbound: {
+                start: {},
+                activate: {},
+            },
+            outbound: {
+                activate: {},
+            }
+        }
+    }
+
+
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
 
 
     #orchestrator = this.defineOrchestrator({
-        layer: 'EntryOrchestrator',
-        semantics: () => {return this.#semantics},
+        layer: EntryOrchestrator.declaration.layer,
         stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        intentContract: () => {return this.#intentContract},
         dataModel: () => {return this.#dataModel},
     });      
   
 
-    #semantics = {
-        purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-        userGoal: "...XYZ",
-        guidance: "..."
-    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Data Contract & Internal Data Model
     // -------------------------------------------------------------------------------------------------------------------------------------
         
-    #inputContract = {
-        value: {
-            version: {dataType: 'string', defaultValue: 'default'}
-        },
-        binding: {},
-        callback: {}        
-    }      
 
     #dataModel = {}
 
@@ -41,15 +54,6 @@ export class EntryOrchestrator extends Orchestrator {
     //         Intent Contract
     // -------------------------------------------------------------------------------------------------------------------------------------
     
-    #intentContract = {
-        inbound: {
-            start: {},
-            activate: {},
-        },
-        outbound: {
-            activate: {},
-        }
-    }     
       
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         State Machine
