@@ -1,0 +1,45 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+export class SettingsDemo extends InteractionComponent {
+    static declaration = {
+        layer: "SettingsDemo",
+        semantics: {purpose: "Demonstrate inherited settings and runtime enum constraints"},
+        settingsContract: {
+            color: {dataType: "string"},
+            fontSize: {dataType: "number"}
+        },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
+        },
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+    #bondTypes = ["parent", "sibling", "guardian"]
+    #interactionComponent = this.defineInteractionComponent({
+        layer: SettingsDemo.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
+        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}}),
+        dataModel: () => ({}),
+        enumResolvers: {
+            availableBondTypes: async () => [...this.#bondTypes]
+        },
+        outputFulfillment: () => ({value: {bondType: "parent"}}),
+        UIdefinition: () => ({
+            default: {
+                label: {
+                    parent: this,
+                    className: "TextElement",
+                    contractFulfillment: {binding: {value: async () => {
+                        const color = this.#interactionComponent.setting("color")
+                        const fontSize = this.#interactionComponent.setting("fontSize")
+                        const options = await this.#interactionComponent.enumOptions({direction: "output", name: "bondType"})
+                        await this.#interactionComponent.validateEnum({direction: "output", name: "bondType", value: "parent"})
+                        return `Settings: color=${color}, fontSize=${fontSize}; enum: ${options.join(", ")}`
+                    }}},
+                    style: [{when: {breakpoint: "screen"}, style: {fontSize: "18px", color: "#333333"}}]
+                }
+            }
+        })
+    })
+}
