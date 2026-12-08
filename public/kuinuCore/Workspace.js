@@ -14,6 +14,7 @@
 
 import { FabElement } from "./FabElement.js";
 import { Gate } from "./Gate.js";
+import { resolvePresentations } from "./PresentationResolver.js";
 import { mergeSettings } from "./RuntimeConstraints.js";
 
 const safebox = {}
@@ -77,7 +78,8 @@ export class Workspace extends FabElement{
                     }
                 },
                 'connectOrchestrator2Workspace': {
-                    requestPresentation: async (args)=>{await this.#handleRequest(args)},
+                    requestPresentation: async (args, caller)=>{return await this.#handleRequest(args, caller)},
+                    refreshPresentations: async ()=>{return await this.#resolvePresentationSlots()},
                     testConnection: ()=>{
                         console.warn(`[${this.id}] Workspace | connection successful`)
                     }                    
@@ -358,57 +360,81 @@ export class Workspace extends FabElement{
         }          
     }
 
-    async #handleRequest(claim) {
-        //console.log(`🔲 [${this.id}] presentation request received`)
-        const materializedEntities = {}
-        this.#claims[claim.id] = claim
-        for (let claimItem of claim.claims) {
-            console.log(`🔲 [${this.id}] presentation request | present [${claimItem.id}] on slot '${claimItem.slot}' by policy '${claimItem.policy}', prio ${claim.priority}`)
-            if (claimItem.entity) {
-                if (this.#slots?.[claimItem.slot]) {
-                    // check if the parent changes
-                    const entityCheck = this.#slots?.[claimItem.slot].materializedEntities.get(claimItem.entity)
-                    if (!entityCheck) {
-                        await this.#gate.invoke({
-                            entity: this.#kuinu,
-                            service: 'connectKuinu',
-                            functionname: 'setParent',
-                            args: {entity: claimItem.entity, parent: this.#slots?.[claimItem.slot].entity}
-                        })
-                    }                              
-                }
-                else {
-                    console.error(`🔲 [${this.id}] received claim to present [${claimItem.id}] on slot '${claimItem.slot}', however there is no such slot!`)
-                    return
-                }
+    #presentations = new Map()
+    #presentationSequence = 0
+    #presentationQueue = Promise.resolve()
+
+    #enqueuePresentation(operation) {
+        const result = this.#presentationQueue.then(operation)
+        this.#presentationQueue = result.catch(() => {})
+        return result
+    }
+
+    async #resolvePresentationSlots() {
+        return this.#enqueuePresentation(() => this.#resolvePresentationSlotsNow())
+    }
+
+    async #resolvePresentationSlotsNow() {
+        for (const slot of Object.keys(this.#slots)) {
+            const records = [...this.#presentations.values()].filter(record => record.slot === slot)
+            const {visible, parked} = resolvePresentations(records)
+            for (const record of [...parked, ...visible]) {
                 await this.#gate.invoke({
                     entity: this.#kuinu,
                     service: 'connectKuinu',
-                    functionname: 'materializeElement',
-                    args: claimItem.entity
+                    functionname: 'movePresentation',
+                    args: {entity: record.entity, parked: parked.includes(record)}
                 })
-
-                materializedEntities[claimItem.id] = {
-                    entity: claimItem.entity,
-                    state: claimItem.entity.state,
-                }
-
-                this.#slots?.[claimItem.slot].materializedEntities.set(claimItem.entity, {
-                    muh: 'miehj',
-                    id: claimItem.entity.id
-                })
-                this.#debugLog('log', `🔲 [${this.id}] presentation request | resolution: [${claimItem.id}] has been presented on [${this.#slots?.[claimItem.slot].entity.id}]`)
-                
             }
-            else {
-                console.error(`🔲 [${this.id}] received claim for an entity that does not exist!`, claimItem)
-            }
-            //const parent
-
         }
-        const tempResult = {claimId: claim.id, materializedEntities: materializedEntities}
-        return tempResult
+    }
 
+    async #handleRequest(claim, caller) {
+        return this.#enqueuePresentation(async () => {
+            if (claim.ownerOrchestrator !== caller) throw new Error("Invalid presentation owner")
+            const materializedEntities = {}
+            for (const item of claim.claims) {
+                const existing = this.#presentations.get(item.entity)
+                if (existing && existing.owner !== caller) throw new Error("Presentation owner mismatch")
+                const action = item.action ?? "present"
+                if (action !== "present") {
+                    if (!existing) throw new Error("Unknown presentation")
+                    if (action === "withdraw") {
+                        await this.#gate.invoke({
+                            entity: this.#kuinu, service: 'connectKuinu',
+                            functionname: 'movePresentation',
+                            args: {entity: item.entity, parked: true}
+                        })
+                        this.#presentations.delete(item.entity)
+                    } else if (action === "show" || action === "hide") {
+                        existing.visible = action === "show"
+                    } else throw new Error("Invalid presentation action")
+                    continue
+                }
+                const slot = this.#slots[item.slot]
+                if (!item.entity || !slot?.entity) throw new Error("Invalid presentation slot or entity")
+                const policy = (item.policy ?? "coexist").toLowerCase()
+                if (!["coexist", "replace"].includes(policy)) throw new Error("Invalid presentation policy")
+                if (existing && existing.slot !== item.slot) throw new Error("Withdraw presentation before changing slots")
+                await this.#gate.invoke({
+                    entity: this.#kuinu, service: 'connectKuinu',
+                    functionname: 'setParent',
+                    args: {entity: item.entity, parent: slot.entity}
+                })
+                await this.#gate.invoke({
+                    entity: this.#kuinu, service: 'connectKuinu',
+                    functionname: 'materializeElement', args: item.entity
+                })
+                this.#presentations.set(item.entity, {
+                    entity: item.entity, owner: caller, slot: item.slot, policy,
+                    visible: true, sequence: ++this.#presentationSequence,
+                    resolvePriority: claim.resolvePriority ?? (() => claim.priority)
+                })
+                materializedEntities[item.id] = {entity: item.entity, state: item.entity.state}
+            }
+            await this.#resolvePresentationSlotsNow()
+            return {claimId: claim.id, materializedEntities}
+        })
     }
 
     #debugLog(type, msg) {
