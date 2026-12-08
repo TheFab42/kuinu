@@ -52,6 +52,14 @@ export class InteractionComponent extends FabElement {
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate layer '${layer}'`)
         }
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) {
+            for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "presentationContract", "settingsContract"]) {
+                if (Object.hasOwn(definition, property)) {
+                    throw new Error(`[${this.id}] layer '${layer}' declares '${property}' at class and instance level`)
+                }
+            }
+        }
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 
@@ -268,6 +276,7 @@ export class InteractionComponent extends FabElement {
                 actions: {
                     activate: {interState: "Activating", target: "Activated", action: async () => {
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activating`)}
+                        this.#validateDeclaredLayers()
                         this.#initializeChildStatemachine()
                         await this.#initializeChildMessenger()
                         await this.#initializeContractHandling()  
@@ -297,6 +306,17 @@ export class InteractionComponent extends FabElement {
         return this.#layers.get(layer)
     }
 
+    #classDeclaration(layer) {
+        const declarations = this.constructor.kuinuDeclarations
+        return declarations && Object.hasOwn(declarations, layer) ? declarations[layer] : undefined
+    }
+
+    #validateDeclaredLayers() {
+        for (const layer of Object.keys(this.constructor.kuinuDeclarations ?? {})) {
+            if (!this.#layers.has(layer)) throw new Error(`[${this.id}] missing instance definition for declared layer '${layer}'`)
+        }
+    }
+
     #dataModel(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
         return typeof definition.dataModel === 'function' ? definition.dataModel() : this.#defaults.dataModel
@@ -304,16 +324,22 @@ export class InteractionComponent extends FabElement {
 
     #inputContract(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
         return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
     }
 
     #outputContract(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
         return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
     }
 
     #intentContract(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.intentContract, ...declaration.intentContract}
         return typeof definition.intentContract === 'function' ? definition.intentContract() : this.#defaults.intentContract
     }
 
