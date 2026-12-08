@@ -1,3 +1,6 @@
 .DS_Store
 
 /backend/config/database.local.php
+
+# Local backend environment (credentials)
+/backend/config/environment.local.php
