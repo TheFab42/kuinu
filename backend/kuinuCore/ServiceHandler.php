@@ -17,7 +17,7 @@ final class ServiceHandler
 
     // Pure request dispatch apart from developer policies and database execution.
     // Returns HTTP status and response body; no global request state is required.
-    public function dispatch(string $method, array $payload): array
+    public function dispatch(string $method, array $payload, ?array $identity = null): array
     {
         $name = $payload['api'] ?? null;
         if (!is_string($name) || !array_key_exists($name, $this->services)) {
@@ -39,8 +39,9 @@ final class ServiceHandler
             }
             $arguments[$key] = $payload[$key];
         }
-        // Authentication infrastructure is not installed yet: protected services fail closed.
-        if (($service['access'] ?? null) === 'authenticated') {
+        // Identity is supplied exclusively by trusted backend code, never by the payload.
+        if (($service['access'] ?? null) === 'authenticated' &&
+            (!is_string($identity['userId'] ?? null) || $identity['userId'] === '')) {
             return [401, ['error' => 'Authentication required']];
         }
         foreach ($service['policies'] ?? [] as $policy) {
@@ -48,7 +49,7 @@ final class ServiceHandler
                 throw new \LogicException('Undefined service policy');
             }
             // A policy must explicitly allow access or return a denial response.
-            $decision = ($this->policies[$policy])($arguments, $name);
+            $decision = ($this->policies[$policy])($arguments, $name, $identity);
             if ($decision === true) continue;
             if (is_array($decision) && isset($decision['status'], $decision['body'])
                 && is_int($decision['status']) && $decision['status'] >= 400 && $decision['status'] <= 499) {
@@ -60,7 +61,14 @@ final class ServiceHandler
         if (isset($service['arguments'])) {
             $procedureArguments = [];
             foreach ($service['arguments'] as $mapping) {
-                $procedureArguments[] = $arguments[$mapping['parameter']];
+                if (array_keys($mapping) === ['parameter']) {
+                    $procedureArguments[] = $arguments[$mapping['parameter']];
+                } elseif ($mapping === ['context' => 'identity.userId']
+                    && ($service['access'] ?? null) === 'authenticated') {
+                    $procedureArguments[] = $identity['userId'];
+                } else {
+                    throw new \LogicException('Invalid trusted argument mapping');
+                }
             }
         }
         $executor = isset($service['database']) ? ($this->executors[$service['database']] ?? null) : $this->executor;
@@ -94,7 +102,7 @@ final class ServiceHandler
         };
     }
 
-    public function handle(): void
+    public function handle(?array $identity = null): void
     {
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
@@ -111,7 +119,7 @@ final class ServiceHandler
                     try {
                         $payload = json_decode($raw, false, 64, JSON_THROW_ON_ERROR);
                         $response = $payload instanceof \stdClass
-                            ? $this->dispatch($method, (array) $payload)
+                            ? $this->dispatch($method, (array) $payload, $identity)
                             : [400, ['error' => 'Expected a JSON object']];
                     } catch (\JsonException $error) {
                         $response = [400, ['error' => 'Invalid JSON']];
@@ -123,7 +131,6 @@ final class ServiceHandler
             echo $json;
         } catch (\Throwable $error) {
             $message = 'Kuinu backend failure: ' . get_class($error);
-            if ($this->debug) $message .= ' | ' . str_replace(["\r", "\n"], ' ', $error->getMessage());
             error_log($message);
             http_response_code(500);
             echo '{"error":"Internal server error"}';
