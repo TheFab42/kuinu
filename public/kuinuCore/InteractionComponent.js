@@ -522,7 +522,28 @@ export class InteractionComponent extends FabElement {
         })        
     }
 
-    async #receiveIntent({intent, args, async, id, targetLayer = this.#layer, strict = false}) {
+    #resolveInboundAction({mapping, intent, senderId, senderClass}) {
+        // Transitional compatibility: unmigrated mappings retain direct routing.
+        if (mapping === undefined) return intent
+        const rules = mapping.inbound?.[intent] ?? []
+        if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
+        for (const rule of rules) {
+            if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
+            if (rule.instances !== undefined && !Array.isArray(rule.instances)) throw new Error("Invalid instance selector: " + intent)
+            if (rule.classes !== undefined && !Array.isArray(rule.classes)) throw new Error("Invalid class selector: " + intent)
+            if (rule.instances !== undefined && rule.classes !== undefined) throw new Error("Ambiguous intent selector: " + intent)
+        }
+        const instance = rules.find(rule => rule.instances?.includes(senderId) && senderId !== undefined)
+        const componentClass = rules.find(rule => rule.classes?.some(selector =>
+            senderClass !== undefined && senderClass === `${selector.domain}.${selector.className}`))
+        const generic = rules.find(rule => rule.instances === undefined && rule.classes === undefined)
+        return (instance ?? componentClass ?? generic)?.action
+    }
+
+    async #receiveIntent({intent, args, senderId, senderClass, async, id, targetLayer = this.#layer, strict = false}) {
+        const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
+        const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
+        if (action === undefined) return
         if (!this.#externalStatemachines.has(targetLayer)) {
             console.error(`[${this.id}] unknown intent target layer '${targetLayer}'`)
             return
@@ -532,7 +553,7 @@ export class InteractionComponent extends FabElement {
         }
         if (async) {return await this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
             parameters: args,
             token: this.#externalStatemachineToken,
@@ -541,7 +562,7 @@ export class InteractionComponent extends FabElement {
         {
         return this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
             parameters: args,
             token: this.#externalStatemachineToken,
