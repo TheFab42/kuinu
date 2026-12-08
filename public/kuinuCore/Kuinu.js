@@ -96,7 +96,8 @@ export class Kuinu {
                         args: {}
                     })  
                 }
-                await this.#applyInstantiationSubscriptions(newElement, requestor, subscriptions)
+                if (newElement.constructor.type !== 'FabElement') await this.#applyInstantiationSubscriptions(newElement, owner, subscriptions)
+                else if (subscriptions !== undefined) throw new Error("Kuinu | FabElement does not support subscriptions")
                 return newElement                 
             }    
 
@@ -161,7 +162,7 @@ export class Kuinu {
                 functionname: 'initialize',
                 args: {}
             })
-            await this.#applyInstantiationSubscriptions(myOrchestrator, requestor, subscriptions)
+            await this.#applyInstantiationSubscriptions(myOrchestrator, owner, subscriptions)
             // connect the orchestrator with its workspace
             await this.#gate.invoke({
                 entity: workspace,
@@ -228,9 +229,19 @@ export class Kuinu {
     }
 
     async #applyInstantiationSubscriptions(entity, owner, subscriptions) {
-        if (subscriptions === undefined) return
         try {
-            if (!Array.isArray(subscriptions)) throw new Error("Kuinu | invalid subscriptions")
+            const connect = args => this.#messengerAPIprivate.connectInstantiation({owner, masterToken: this.#messengerToken, ...args})
+            await connect({sender: entity, recipient: owner, automatic: true})
+            if (subscriptions === undefined) return
+            if (!Array.isArray(subscriptions)) {
+                if (!subscriptions || typeof subscriptions !== "object" || Object.keys(subscriptions).some(key => !["outbound", "connections"].includes(key))) throw new Error("Kuinu | invalid subscriptions")
+                if (subscriptions.outbound !== undefined) {
+                    if (!Array.isArray(subscriptions.outbound) || !subscriptions.outbound.length) throw new Error("Kuinu | invalid outbound subscriptions")
+                    await connect({sender: owner, recipient: entity, intents: subscriptions.outbound})
+                }
+                subscriptions = subscriptions.connections ?? []
+                if (!Array.isArray(subscriptions)) throw new Error("Kuinu | invalid subscription connections")
+            }
             const recipients = new Set()
             for (const subscription of subscriptions) {
                 if (!subscription || !subscription.recipient || !Array.isArray(subscription.intents) || !subscription.intents.length ||
