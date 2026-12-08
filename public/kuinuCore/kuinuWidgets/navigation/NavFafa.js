@@ -2,6 +2,16 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 // test
 export class NavFafa extends InteractionComponent {
 
+    static declaration = {
+        layer: 'NavFafa',
+        semantics: {},
+        dataContract: {
+            input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}}
+        },
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+
     #UIdefinition = {
         default: {
             textSpan: {
@@ -27,18 +37,10 @@ export class NavFafa extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'NavFafa',
-        inputContract: ()=>{return {
-            value: {},
-            binding: {
-                value: {dataType: 'function', defaultValue: null}
-            }
-        }},
+        layer: NavFafa.declaration.layer,
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         stateMachine: () => {},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
-        semanticDescription: () => {},
     }); 
 
 
