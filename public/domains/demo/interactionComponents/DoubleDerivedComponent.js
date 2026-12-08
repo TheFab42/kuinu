@@ -32,6 +32,7 @@ export class DoubleDerivedComponent extends DerivedComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: DoubleDerivedComponent.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
         }))},
