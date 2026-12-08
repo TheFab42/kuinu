@@ -6,11 +6,13 @@ export class Messenger {
     #masterToken
     #registry = new WeakMap()
     #authorizeIntent
+    #resolveClassIdentity
+    #classSubscriptions = new Map()
     #resolveTargets
     #gate
     #gateToken = {}
 
-    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
@@ -18,6 +20,7 @@ export class Messenger {
         this.#masterToken = masterToken
         this.#authorizeIntent = authorizeIntent
         this.#resolveTargets = resolveTargets
+        this.#resolveClassIdentity = resolveClassIdentity
         this.#register({entity: kuinu, token: masterToken, intentContract, receiveIntent})
         this.#gate = new Gate({
             parent: this, parentClass: "Messenger", accessToken: this.#gateToken,
@@ -37,6 +40,7 @@ export class Messenger {
             unregister: args => this.#unregister(args),
             subscribe: args => this.#subscribe(args),
             connectOwned: args => this.#connectOwned(args),
+            subscribeClasses: args => this.#subscribeClasses(args),
             unsubscribe: args => this.#unsubscribe(args),
             setConnection: args => this.#setConnection(args),
             sendIntent: args => this.#sendIntent(args),
@@ -183,12 +187,55 @@ export class Messenger {
         return await this.#subscribe({subscriber: recipient, target: sender, masterToken, mutual, intents, reverseIntents})
     }
 
-    #validateSubscription(senderEntry, recipientEntry, recipient, intentType, sourceLayer, targetLayer) {
-        const subscription = senderEntry.subscribers.get(recipient)
-        if (!subscription || subscription.recipientEntry !== recipientEntry ||
-            !subscription.intents.some(intent => intent.intentType === intentType && intent.sourceLayer === sourceLayer && intent.targetLayer === targetLayer)) {
-            throw new Error("Messenger | intent not subscribed: " + intentType)
+    #isAncestor(ancestor, entity) {
+        const visited = new Set()
+        let current = this.#registry.get(entity)?.owner
+        while (current && !visited.has(current)) {
+            if (!this.#registry.has(current)) return false
+            if (current === ancestor) return true
+            visited.add(current)
+            current = this.#registry.get(current)?.owner
         }
+        return false
+    }
+
+    async #classKey(sender, recipient) {
+        if (typeof this.#resolveClassIdentity !== "function") return null
+        const senderClass = await this.#resolveClassIdentity(sender)
+        const recipientClass = await this.#resolveClassIdentity(recipient)
+        if (typeof senderClass !== "string" || !senderClass ||
+            typeof recipientClass !== "string" || !recipientClass) return null
+        return JSON.stringify([senderClass, recipientClass])
+    }
+
+    // Transitional API: validate a class declaration using registered representatives.
+    // Only Kuinu may establish class-wide declarations until scoped authority is wired.
+    async #subscribeClasses({sender, recipient, intents, masterToken}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        if (!Array.isArray(intents) || !intents.length) throw new Error("Messenger | explicit class intents required")
+        const subscription = await this.#prepareSubscription(sender, recipient, intents)
+        const {senderEntry, recipientEntry} = subscription
+        if (senderEntry.proxy || recipientEntry.proxy) throw new Error("Messenger | class subscription cannot involve a proxy")
+        const key = await this.#classKey(sender, recipient)
+        if (!key) throw new Error("Messenger | class identity unavailable")
+        if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
+        const declared = this.#classSubscriptions.get(key) ?? []
+        for (const intent of subscription.intents) {
+            if (!declared.some(existing => existing.intentType === intent.intentType &&
+                existing.sourceLayer === intent.sourceLayer && existing.targetLayer === intent.targetLayer)) declared.push(intent)
+        }
+        this.#classSubscriptions.set(key, declared)
+        return true
+    }
+
+    #validateSubscription(senderEntry, recipientEntry, recipient, intentType, sourceLayer, targetLayer, classKey, sender) {
+        const subscription = senderEntry.subscribers.get(recipient)
+        const matches = intent => intent.intentType === intentType && intent.sourceLayer === sourceLayer && intent.targetLayer === targetLayer
+        if (subscription?.recipientEntry === recipientEntry && subscription.intents.some(matches)) return
+        if (classKey && !senderEntry.proxy && !recipientEntry.proxy &&
+            (this.#isAncestor(sender, recipient) || this.#isAncestor(recipient, sender)) &&
+            this.#classSubscriptions.get(classKey)?.some(matches)) return
+        throw new Error("Messenger | intent not subscribed: " + intentType)
     }
 
     async #dispatch({sender, recipient, token, intentType, args = {}, async = true, strict = false, sourceLayer, targetLayer}) {
@@ -199,10 +246,11 @@ export class Messenger {
         if (typeof intentType !== "string" || !intentType) throw new Error("Messenger | invalid intent")
         if (!senderEntry.proxy && !Object.hasOwn(source.contract.outbound ?? {}, intentType)) throw new Error("Messenger | undeclared outbound intent")
         if (!recipientEntry.proxy && !Object.hasOwn(target.contract.inbound ?? {}, intentType)) throw new Error("Messenger | undeclared inbound intent")
-        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer)
+        const classKey = this.#classSubscriptions.size ? await this.#classKey(sender, recipient) : null
+        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         await this.#validateDomainAccess(sender, recipient)
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
-        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer)
+        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         const dispatchIntent = recipientEntry.proxy ? "intent2owner" : intentType
         const dispatchArgs = recipientEntry.proxy ? {id: recipientEntry.proxyId(sender)?.id, intent: intentType, args} : args
         const result = recipientEntry.receiveIntent({intent: dispatchIntent, args: dispatchArgs, async, strict, sourceLayer: source.layer, targetLayer: target.layer})
