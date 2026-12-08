@@ -39,6 +39,11 @@ export class AuthOrchestrator extends Orchestrator {
     
     #orchestrator = this.defineOrchestrator({
         layer: AuthOrchestrator.declaration.layer,
+        intentMapping: () => ({inbound: {
+            accessDenied: [{action: "accessDenied"}],
+            activate: [{action: "activate"}],
+            start: [{action: "start"}]
+        }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
     });      
