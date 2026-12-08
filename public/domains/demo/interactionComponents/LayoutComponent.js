@@ -3,14 +3,22 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class LayoutComponent extends InteractionComponent {
 
-    #interactionComponent = this.defineInteractionComponent({
+    static declaration = {
         layer: 'LayoutComponent',
-        semantics: () => {return {
+        semantics: {
             purpose: ' ',
             userGoal: ' ',
             guidance: ' '
-        }},
-        inputContract: ()=>{return {value: {}, binding: {}, callback: {}}},
+        },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}}
+        },
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: LayoutComponent.declaration.layer,
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
@@ -22,7 +30,6 @@ export class LayoutComponent extends InteractionComponent {
             }     
         }},
         dataModel: ()=>{return {}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
         UIdefinition: ()=>{return {default: {
             title: {
                 parent: this, className: 'TextElement', 
