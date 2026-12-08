@@ -84,7 +84,8 @@ export class EntryOrchestrator extends Orchestrator {
                         })
                 
 
-                        await this.#orchestrator.instantiateWorkspace({id: "EntryWorkspace", 
+                        await this.#orchestrator.instantiateWorkspace({id: "EntryWorkspace",
+                            settings: {fontSize: 24}, 
                             slots: {
                                 header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist", "Priority"]},
                                 main: { max: 1, gridArea: "main", policies: ["Invisible", "Replace", "Coexist", "Priority"]},
@@ -113,6 +114,8 @@ export class EntryOrchestrator extends Orchestrator {
                             value: {version: 'default'},
                             binding: {}
                         }})  
+
+                        await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
                         await this.#orchestrator.instantiateAPI({
                             id: 'TestAPI',
@@ -190,6 +193,7 @@ export class EntryOrchestrator extends Orchestrator {
                         await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
                             {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"},
                             {id: "NavigationInteractionComponent", slot: "header", policy: "Replace"},
+                            {id: "SettingsDemo", slot: "footer", policy: "Replace"},
                         ]})
 
                     }},
