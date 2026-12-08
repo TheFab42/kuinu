@@ -59,6 +59,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
+        onInitialize: async () => await this.#initialize(),
     }); 
 
 
@@ -115,9 +116,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
             Default: {
                 definition: {id: 0, priority: -1},
                 actions: {
-                    instantiate: {interState: "Default", target: "Instantiated", action: async ()=>{
-                        await this.#initialize()
-                    }},
                     itemClick: {interState: "Default", target: "Default", action: async (args)=>{
                         const navItems = await this.#interactionComponent.callContract({
                             fulfiller: this.#interactionComponent.getInteractionComponent('navItemCollection'),
@@ -160,7 +158,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
             recipient: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
             intents: ["itemClick"]
         })
-        console.warn(await this.#interactionComponent.data('height'))
     }  
 
     // -------------------------------------------------------------------------------------------------------------------------------------
