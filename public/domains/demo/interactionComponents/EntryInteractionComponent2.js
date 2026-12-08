@@ -2,39 +2,47 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class EntryInteractionComponent2 extends InteractionComponent {
 
+    static declaration = {
+        layer: 'EntryInteractionComponent2',
+        semantics: {
+        purpose: "startscreen that is shown when the application is started",
+        userGoal: "...",
+        guidance: "..."
+    },
+        dataContract: {
+            input: {
+        value: {
+            version: {dataType: 'string', defaultValue: 'default'}
+        },
+        binding: {},
+        callback: {}      
+    }
+        },
+        intentContract: {
+        inbound: {},
+        outbound: {}
+    }
+    }
+
+
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
     
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'EntryInteractionComponent2',
-        semantics: () => {return this.#semantics},
+        layer: EntryInteractionComponent2.declaration.layer,
         stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        intentContract: () => {return this.#intentContract},
         dataModel: () => {return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
     });  
 
 
     
-    #semantics = {
-        purpose: "startscreen that is shown when the application is started",
-        userGoal: "...",
-        guidance: "..."
-    }   
     
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Data Contract & Internal Data Model
     // -------------------------------------------------------------------------------------------------------------------------------------
         
-    #inputContract = {
-        value: {
-            version: {dataType: 'string', defaultValue: 'default'}
-        },
-        binding: {},
-        callback: {}      
-    }    
 
     #dataModel = {
         data: {}
@@ -44,10 +52,6 @@ export class EntryInteractionComponent2 extends InteractionComponent {
     //         Intent Contract
     // -------------------------------------------------------------------------------------------------------------------------------------
     
-    #intentContract = {
-        inbound: {},
-        outbound: {}
-    }    
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         State Machine
