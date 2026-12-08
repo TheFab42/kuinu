@@ -73,13 +73,8 @@ export class EntryOrchestrator extends Orchestrator {
                         await this.#orchestrator.instantiateOrchestrator({
                             className: 'AuthOrchestrator',
                             domain: 'kuinu.demo',
-                            id: 'AuthOrchestrator'
-                        })          
-                        
-                        await this.#orchestrator.subscribe({
-                            target: this.#orchestrator.orchestrators('AuthOrchestrator'),
-                            direction: 'outbound',
-                            intents: ['activate']
+                            id: 'AuthOrchestrator',
+                             subscriptions: {outbound: ['activate']}
                         })
 
                         await this.#orchestrator.sendIntent({
