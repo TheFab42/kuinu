@@ -19,6 +19,7 @@ export class NestedCollection extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NestedCollection.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         outerShellStyle: ()=>{return []},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
