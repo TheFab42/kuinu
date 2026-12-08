@@ -19,6 +19,7 @@ export class LayoutComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: LayoutComponent.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
