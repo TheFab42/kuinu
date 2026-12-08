@@ -336,6 +336,28 @@ export class InteractionComponent extends FabElement {
         return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
     }
 
+    // Output declarations describe the interface; fulfillment stays on the instance.
+    #outputFulfillment(layer = this.#layer) {
+        const definition = this.#layerDefinition(layer)
+        if (!this.#classDeclaration(layer)) return this.#outputContract(layer)
+        const contract = this.#outputContract(layer)
+        const fulfillment = definition.outputFulfillment?.() ?? {}
+        for (const type of ["value", "binding", "callback"]) {
+            for (const name of Object.keys(contract[type])) {
+                if (!Object.hasOwn(fulfillment[type] ?? {}, name)) {
+                    throw new Error(`[${this.id}] missing output fulfillment '${layer}.${type}.${name}'`)
+                }
+                if (type !== "value" && typeof fulfillment[type][name] !== "function") {
+                    throw new Error(`[${this.id}] invalid output fulfillment '${layer}.${type}.${name}'`)
+                }
+            }
+            for (const name of Object.keys(fulfillment[type] ?? {})) {
+                if (!Object.hasOwn(contract[type], name)) throw new Error(`[${this.id}] undeclared output fulfillment '${layer}.${type}.${name}'`)
+            }
+        }
+        return fulfillment
+    }
+
     #intentContract(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
         const declaration = this.#classDeclaration(layer)
@@ -463,7 +485,7 @@ export class InteractionComponent extends FabElement {
         this.#ownerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
         this.#consumerContractHandler.registerConsumer({requestor: this, entity: this, type: "interactionComponent", contractDefinition: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#inputContract(layer)])), defaultLayer: this.#layer, token: this.#contractToken})   
         this.#consumerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
-        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: this.#outputContract(this.#layer), outputContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputContract(layer)])), defaultLayer: this.#layer, token: this.#contractToken})
+        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: this.#outputFulfillment(this.#layer), outputContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)])), defaultLayer: this.#layer, token: this.#contractToken})
 
         this.#dataResolver = new DataResolver({
             parent: this,
