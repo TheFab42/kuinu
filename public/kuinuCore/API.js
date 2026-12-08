@@ -74,7 +74,7 @@ export class API {
 
     #classDeclaration() {
         const declarations = Object.values(this.constructor.kuinuDeclarations ?? {})
-        if (declarations.length > 1) throw new Error("API | multiple declaration layers are not supported")
+        if (declarations.length !== 1) throw new Error("API | exactly one class declaration layer required")
         return declarations[0]
     }
 
@@ -153,22 +153,8 @@ export class API {
     initializeMessenger() {
         if (this.#messengerRegistered) return
         const declaration = this.#classDeclaration()
-        if (declaration) {
-            this.#validateServices(declaration)
-            this.#messenger.register({entity: this, owner: this.#parentOrchestrator, token: this.#messengerToken, intentContract: {outbound: declaration.intentContract?.outbound ?? {}, inbound: {}}, defaultLayer: declaration.layer})
-            this.#messengerRegistered = true
-            return
-        }
-        const outbound = {...(this.#definition.outboundContract?.() ?? {})}
-        for (const service of Object.values(this.#definition.serviceDefinition())) {
-            for (const rule of [...(service.response?.rules ?? []), ...(service.response?.errors ?? [])]) {
-                const actions = Array.isArray(rule.actions) ? rule.actions : rule.actions?.actions
-                if (Array.isArray(actions)) {
-                    for (const action of actions) outbound[action.action] ??= {}
-                }
-            }
-        }
-        this.#messenger.register({entity: this, owner: this.#parentOrchestrator, token: this.#messengerToken, intentContract: {outbound, inbound: {}}})
+        this.#validateServices(declaration)
+        this.#messenger.register({entity: this, owner: this.#parentOrchestrator, token: this.#messengerToken, intentContracts: {[declaration.layer]: {outbound: declaration.intentContract?.outbound ?? {}, inbound: {}}}, defaultLayer: declaration.layer})
         this.#messengerRegistered = true
     }
 
@@ -177,7 +163,7 @@ export class API {
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
         const declaration = this.#classDeclaration()
-        const contract = declaration ? declaration.serviceContract[service].parameters ?? {} : definition.inputArgs ?? {}
+        const contract = declaration.serviceContract[service].parameters ?? {}
         for (const key of Object.keys(inputArgs)) {
             if (Object.hasOwn(parameters, key) || !Object.hasOwn(contract, key)) throw new Error("API | unexpected or reserved argument: " + key)
         }
