@@ -368,6 +368,9 @@ export class ModuleRegistry {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
                 const declarations = this.#resolveDeclarations(module[className])
+                if (["interactionComponent", "orchestrator", "api"].includes(type) && !Object.keys(declarations).length) {
+                    throw new Error("Registry | missing class declaration: " + id)
+                }
                 for (const declaration of Object.values(declarations)) {
                     this.#validateDeclaration(declaration, type, id)
                 }
