@@ -121,7 +121,8 @@ export class Workspace extends FabElement{
             for (let mySlot in this.#slots) {
                 const slot = this.#slots[mySlot]
                 // requestor, className, id, owner, parent, parameters
-                if (!slot.entity && slot.gridArea != 'modal') {
+                if (!slot.entity) {
+                    const modal = slot.gridArea === 'modal'
                     const myElement = await this.#gate.invoke({
                         entity: this.#kuinu,
                         service: 'connectKuinu',
@@ -132,18 +133,19 @@ export class Workspace extends FabElement{
                             id: `${this.id}-${mySlot}`,
                             owner: this.#owner,
                             parent: this,
+                            parameters: modal ? {tag: "dialog", accessibleLabel: slot.accessibleLabel ?? "Dialog"} : {},
                             style: [ // apply slot definition layout  
                                 {
                                 when: {breakpoint: "screen"},  
-                                style: {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
                                 },       
                                 {
                                 when: {breakpoint: "laptop"},  
-                                style: {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
                                 },      
                                 {
                                 when: {breakpoint: "mobile"},  
-                                style: {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
                                 },                      
                             ]   
                         }
@@ -378,12 +380,20 @@ export class Workspace extends FabElement{
         for (const slot of Object.keys(this.#slots)) {
             const records = [...this.#presentations.values()].filter(record => record.slot === slot)
             const {visible, parked} = resolvePresentations(records)
+            const modal = this.#slots[slot].gridArea === "modal"
             for (const record of [...parked, ...visible]) {
                 await this.#gate.invoke({
                     entity: this.#kuinu,
                     service: 'connectKuinu',
                     functionname: 'movePresentation',
                     args: {entity: record.entity, parked: parked.includes(record)}
+                })
+            }
+            if (modal && this.#slots[slot].entity) {
+                await this.#gate.invoke({
+                    entity: this.#kuinu, service: "connectKuinu",
+                    functionname: "setModalActive",
+                    args: {entity: this.#slots[slot].entity, active: visible.length > 0}
                 })
             }
         }
