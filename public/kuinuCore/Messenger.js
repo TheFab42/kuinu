@@ -211,12 +211,20 @@ export class Messenger {
     }
 
     // Class subscriptions use immutable Registry declarations, not live representatives.
-    // Only Kuinu may establish them until component-scoped authority is wired.
-    async #subscribeClasses({sender, recipient, intents, masterToken}) {
-        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+    // Component callers may declare only relationships involving their own class.
+    async #subscribeClasses({sender, recipient, intents, masterToken, requestor, token}) {
+        const privileged = masterToken === this.#masterToken
+        const requestorEntry = privileged ? undefined : this.#verifyIdentity(requestor, token)
         if (!Array.isArray(intents) || !intents.length) throw new Error("Messenger | explicit class intents required")
         if (typeof this.#resolveClassSubscription !== "function") throw new Error("Messenger | class subscription resolver unavailable")
         const resolved = await this.#resolveClassSubscription({sender, recipient})
+        if (!privileged) {
+            const requestorClass = await this.#resolveClassIdentity(requestor)
+            if (this.#registry.get(requestor) !== requestorEntry ||
+                ![resolved.sender.id, resolved.recipient.id].includes(requestorClass)) {
+                throw new Error("Messenger | class subscription requires endpoint authority")
+            }
+        }
         const compatible = []
         for (const [sourceLayer, source] of Object.entries(resolved.sender.declarations)) {
             for (const [targetLayer, target] of Object.entries(resolved.recipient.declarations)) {
@@ -236,6 +244,7 @@ export class Messenger {
             if (!matches.length) throw new Error("Messenger | incompatible class subscription intent")
             selected.push(...matches)
         }
+        if (!privileged && this.#registry.get(requestor) !== requestorEntry) throw new Error("Messenger | subscription requestor unavailable")
         const key = JSON.stringify([resolved.sender.id, resolved.recipient.id])
         const declared = this.#classSubscriptions.get(key) ?? []
         for (const intent of selected) {
