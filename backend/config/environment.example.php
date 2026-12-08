@@ -2,6 +2,7 @@
 // Copy to environment.local.php outside the document root. Never commit credentials.
 return [
     'environment' => 'development',
+    'authentication' => ['origin' => 'http://localhost:8080', 'secure' => false],
     'databases' => [
         'demo' => [
             'databaseName' => 'kuinu_demo',
