@@ -53,6 +53,9 @@
             },
             "DoubleDerivedComponent": {
                 "path": "../domains/demo/interactionComponents/DoubleDerivedComponent.js"
+            },
+            "SettingsDemo": {
+                "path": "../domains/demo/interactionComponents/SettingsDemo.js"
             }
         },
         "apis": {
