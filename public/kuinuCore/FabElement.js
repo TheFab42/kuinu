@@ -203,6 +203,13 @@ export class FabElement {
                     stateTransition: async (args)=>{
                         await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
                     },
+                    setModalActive: ({active})=>{
+                        const dialog = this.#shell
+                        if (!(dialog instanceof HTMLDialogElement)) throw new Error("Invalid modal shell")
+                        if (active && !dialog.open) dialog.showModal()
+                        else if (!active && dialog.open) dialog.close()
+                        else if (active && !dialog.contains(document.activeElement)) dialog.focus()
+                    },
                     movePresentation: ({workspace, parked})=>{
                         if (!this.#shell || !this.#parent?.#shell || !workspace?.#shell) {
                             throw new Error("Presentation shell is not materialized")
@@ -514,6 +521,10 @@ export class FabElement {
         }
         const myNewElement = document.createElement(this.#tag);
             myNewElement.id = `[${this.#id}]`;
+            if (myNewElement instanceof HTMLDialogElement) {
+                myNewElement.addEventListener("cancel", event => event.preventDefault())
+                myNewElement.setAttribute("aria-label", this.#parameters?.accessibleLabel ?? "Dialog")
+            }
             parentShell.appendChild(myNewElement); 
             //console.log(`⬜️ [${this.id}] create DOM element | fabElement has been materialized.`)        
     
