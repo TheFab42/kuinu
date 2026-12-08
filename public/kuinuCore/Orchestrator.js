@@ -48,6 +48,11 @@ export class Orchestrator {
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate Orchestrator layer '${layer}'`)
         }
+        if (this.#classDeclaration(layer)) {
+            for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "settingsContract"]) {
+                if (Object.hasOwn(definition, property)) throw new Error(`[${this.id}] '${property}' belongs to class declaration '${layer}'`)
+            }
+        }
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 
@@ -330,6 +335,9 @@ export class Orchestrator {
     #validateDefinition() {
         //console.log(`▶️ [${this.id}] | activation | validating...`)  
         if (this.#layers.size === 0) return false
+        for (const layer of Object.keys(this.constructor.kuinuDeclarations ?? {})) {
+            if (!this.#layers.has(layer)) throw new Error(`[${this.id}] missing instance definition for declared layer '${layer}'`)
+        }
         let valid = true
         // NADIRA — LAYER MIGRATION: validate every independently declared layer.
         for (const [layer, definition] of this.#layers) {
@@ -341,8 +349,8 @@ export class Orchestrator {
         }
 
         // Semantics
-        if (definition?.semantics && typeof(definition?.semantics) === 'function') {
-            const semantics = definition.semantics()
+        if (this.#classDeclaration(layer) || typeof definition.semantics === 'function') {
+            const semantics = this.#classDeclaration(layer)?.semantics ?? definition.semantics?.()
             if (!semantics?.purpose) {errors.push(`semantics - purpose missing!`)}
             if (!semantics?.userGoal) {warnings.push(`semantics - userGoal missing!`)}
             if (!semantics?.guidance) {warnings.push(`semantics - guidance missing!`)}
@@ -367,8 +375,8 @@ export class Orchestrator {
 
 
         // Input Contract
-        if (definition?.inputContract && typeof(definition?.inputContract) === 'function') {
-            const inputContract = definition.inputContract()
+        if (this.#classDeclaration(layer) || typeof definition.inputContract === 'function') {
+            const inputContract = this.#inputContract(layer)
             if (!inputContract?.value) {warnings.push(`inputContract - value missing!`)}
             if (!inputContract?.binding) {warnings.push(`inputContract - binding missing!`)}
             if (!inputContract?.callback) {warnings.push(`inputContract - callback missing!`)}
@@ -376,8 +384,8 @@ export class Orchestrator {
         else {errors.push(`inputContract definition missing`)}
 
         // Intent Contract
-        if (definition?.intentContract && typeof(definition?.intentContract) === 'function') {
-            const intentContract = definition.intentContract()
+        if (this.#classDeclaration(layer) || typeof definition.intentContract === 'function') {
+            const intentContract = this.#declaredIntentContract(layer)
             if (!intentContract?.inbound) {errors.push(`intentContract - inbound missing!`)}
             if (!intentContract?.outbound) {errors.push(`intentContract - outbound missing!`)}
         }
@@ -431,7 +439,7 @@ export class Orchestrator {
 
     async #initMessenger() {
         const intentContracts = Object.fromEntries(
-            [...this.#layers].map(([layer, definition]) => [layer, definition.intentContract()])
+            [...this.#layers.keys()].map(layer => [layer, this.#declaredIntentContract(layer)])
         )
         await this.#messenger.register({
             entity: this,
@@ -456,28 +464,59 @@ export class Orchestrator {
         return typeof definition.dataModel === 'function' ? definition.dataModel() : this.#defaults.dataModel
     }
 
+    #classDeclaration(layer = this.#defaultLayer) {
+        const declarations = this.constructor.kuinuDeclarations
+        return declarations && Object.hasOwn(declarations, layer) ? declarations[layer] : undefined
+    }
+
+    #declaredIntentContract(layer = this.#defaultLayer) {
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.intentContract, ...declaration.intentContract}
+        return this.#layerDefinition(layer).intentContract?.() ?? this.#defaults.intentContract
+    }
+
     #inputContract(layer = this.#defaultLayer) {
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
         const definition = this.#layerDefinition(layer)
         return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
     }
 
     #outputContract(layer = this.#defaultLayer) {
+        const declaration = this.#classDeclaration(layer)
+        if (declaration) return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
         const definition = this.#layerDefinition(layer)
         return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
+    }
+
+    #outputFulfillment(layer = this.#defaultLayer) {
+        if (!this.#classDeclaration(layer)) return this.#outputContract(layer)
+        const contract = this.#outputContract(layer)
+        const fulfillment = this.#layerDefinition(layer).outputFulfillment?.() ?? {}
+        for (const type of ["value", "binding", "callback"]) {
+            for (const name of Object.keys(contract[type])) {
+                if (!Object.hasOwn(fulfillment[type] ?? {}, name)) throw new Error(`[${this.id}] missing output fulfillment '${layer}.${type}.${name}'`)
+                if (type !== "value" && typeof fulfillment[type][name] !== "function") throw new Error(`[${this.id}] invalid output fulfillment '${layer}.${type}.${name}'`)
+            }
+            for (const name of Object.keys(fulfillment[type] ?? {})) {
+                if (!Object.hasOwn(contract[type], name)) throw new Error(`[${this.id}] undeclared output fulfillment '${layer}.${type}.${name}'`)
+            }
+        }
+        return fulfillment
     }
 
     #initContractHandling() {
         // NADIRA — LAYER MIGRATION: ContractHandler expects a map of layer
         // contracts and an explicit default layer, not a merged contract.
         const inputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#inputContract(layer)]))
-        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputContract(layer)]))
+        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)]))
         this.#consumerContractHandler.registerConsumer({requestor: this, entity: this, type: "orchestrator", contractDefinition: inputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
         this.#contractHandler.registerFulfiller({requestor: this, entity: this, type: "orchestrator", token: this.#contractToken})
         // The owner-side handler already knows this Orchestrator as a consumer;
         // output registration uses the same owner/child direction as ICs.
         this.#consumerContractHandler.registerFulfiller({requestor: this, entity: this, type: "orchestrator", token: this.#contractToken})
         if (this.#owner) {
-            this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.#owner, contract: this.#outputContract(), outputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
+            this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.#owner, contract: outputContracts[this.#defaultLayer], outputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
         }
 
         this.#dataResolver = new DataResolver({
