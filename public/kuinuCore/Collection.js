@@ -3,16 +3,40 @@ import { InteractionComponent } from "./InteractionComponent.js"
 
 export class Collection extends InteractionComponent {
 
+    static declaration = {
+        layer: 'Collection',
+        semantics: {description: "muh"},
+        dataContract: {
+            input: {
+                value: {
+                    className: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
+                    idField: {dataType: 'string', defaultValue: {value: {}, binding: {}}}
+                },
+                binding: {
+                    items: {dataType: 'function'},
+                    contractFulfillment: {dataType: 'function'}
+                },
+                callback: {}
+            },
+            output: {
+                value: {muh: {dataType: 'function'}},
+                binding: {collectionItems: {dataType: 'array'}},
+                callback: {}
+            }
+        },
+        intentContract: {
+            inbound: {intent: {}},
+            outbound: {intent: {}}
+        }
+    }
+
     // NADIRA — LAYER MIGRATION: Collection is a regular autonomous IC layer.
     // Its protected API stays bound to Collection even when subclasses declare
     // their own layers; no implicit contract, UI or state-machine merging.
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'Collection',
+        layer: Collection.declaration.layer,
         stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        outputContract: () => {return this.#outputContract},
-        intentContract: () => {return this.#intentContract},
-        semanticDescription: () => {return this.#semanticDescription},
+        outputFulfillment: () => {return this.#outputFulfillment},
         UIdefinition: ()=>{return this.#UIdefinition},
         dataModel: ()=>{return this.#dataModel},
         onRender: async ()=>{
@@ -28,19 +52,8 @@ export class Collection extends InteractionComponent {
     //         Public API & Interaction Contract
     // -------------------------------------------------------------------------------------------------------------------------------------
     
-    #semanticDescription = {
-        description: "muh"
-    }    
 
 
-    #intentContract = {
-        inbound: {
-            intent: {}
-        }, 
-        outbound: {
-            intent: {}
-        }
-    }
 
     
 
@@ -85,7 +98,7 @@ export class Collection extends InteractionComponent {
     //         Data Model
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #outputContract = {
+    #outputFulfillment = {
         value: {
             muh: ()=>{return "wawawawa!"}
         },
@@ -97,21 +110,6 @@ export class Collection extends InteractionComponent {
         callback: {}          
     }
 
-    #inputContract = {
-        value: {
-            className: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
-            idField: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
-        },
-        binding: {
-            items: {dataType: 'function', defaultValue: async()=>{return []}},   
-            contractFulfillment: {dataType: 'function', defaultValue: async()=>{return []}},
-            
-        },
-        callback: {
-            
-            // contractFulfillment: {dataType: 'function', defaultValue: async()=>{return []}},            
-        }  
-    }
 
     #dataModel = {
         className: {
