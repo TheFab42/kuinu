@@ -538,12 +538,33 @@ export class Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #receiveIntent({intent, args, targetLayer = this.#defaultLayer, strict = false}) {
+    #resolveInboundAction({mapping, intent, senderId, senderClass}) {
+        // Transitional compatibility: unmigrated mappings retain direct routing.
+        if (mapping === undefined) return intent
+        const rules = mapping.inbound?.[intent] ?? []
+        if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
+        for (const rule of rules) {
+            if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
+            if (rule.instances !== undefined && !Array.isArray(rule.instances)) throw new Error("Invalid instance selector: " + intent)
+            if (rule.classes !== undefined && !Array.isArray(rule.classes)) throw new Error("Invalid class selector: " + intent)
+            if (rule.instances !== undefined && rule.classes !== undefined) throw new Error("Ambiguous intent selector: " + intent)
+        }
+        const instance = rules.find(rule => rule.instances?.includes(senderId) && senderId !== undefined)
+        const componentClass = rules.find(rule => rule.classes?.some(selector =>
+            senderClass !== undefined && senderClass === `${selector.domain}.${selector.className}`))
+        const generic = rules.find(rule => rule.instances === undefined && rule.classes === undefined)
+        return (instance ?? componentClass ?? generic)?.action
+    }
+
+    async #receiveIntent({intent, args, senderId, senderClass, targetLayer = this.#defaultLayer, strict = false}) {
+        const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
+        const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
+        if (action === undefined) return
         // NADIRA — LAYER MIGRATION: an explicit target layer must exist;
         // never silently route an unknown layer to the default machine.
         return this.#stateMachineForLayer(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
             parameters: args,
             token: this.#instanceStatemachineToken
