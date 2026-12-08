@@ -19,6 +19,7 @@ export class CollectionComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: CollectionComponent.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         outerShellStyle: ()=>{return []},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
