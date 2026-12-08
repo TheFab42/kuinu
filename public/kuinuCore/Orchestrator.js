@@ -48,7 +48,8 @@ export class Orchestrator {
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate Orchestrator layer '${layer}'`)
         }
-        if (this.#classDeclaration(layer)) {
+        if (!this.#classDeclaration(layer)) throw new Error(`[${this.id}] missing class declaration for layer '${layer}'`)
+        {
             for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "settingsContract"]) {
                 if (Object.hasOwn(definition, property)) throw new Error(`[${this.id}] '${property}' belongs to class declaration '${layer}'`)
             }
@@ -358,8 +359,8 @@ export class Orchestrator {
         }
 
         // Semantics
-        if (this.#classDeclaration(layer) || typeof definition.semantics === 'function') {
-            const semantics = this.#classDeclaration(layer)?.semantics ?? definition.semantics?.()
+        if (this.#classDeclaration(layer)) {
+            const semantics = this.#classDeclaration(layer).semantics
             if (!semantics?.purpose) {errors.push(`semantics - purpose missing!`)}
             if (!semantics?.userGoal) {warnings.push(`semantics - userGoal missing!`)}
             if (!semantics?.guidance) {warnings.push(`semantics - guidance missing!`)}
@@ -384,7 +385,7 @@ export class Orchestrator {
 
 
         // Input Contract
-        if (this.#classDeclaration(layer) || typeof definition.inputContract === 'function') {
+        if (this.#classDeclaration(layer)) {
             const inputContract = this.#inputContract(layer)
             if (!inputContract?.value) {warnings.push(`inputContract - value missing!`)}
             if (!inputContract?.binding) {warnings.push(`inputContract - binding missing!`)}
@@ -393,7 +394,7 @@ export class Orchestrator {
         else {errors.push(`inputContract definition missing`)}
 
         // Intent Contract
-        if (this.#classDeclaration(layer) || typeof definition.intentContract === 'function') {
+        if (this.#classDeclaration(layer)) {
             const intentContract = this.#declaredIntentContract(layer)
             if (!intentContract?.inbound) {errors.push(`intentContract - inbound missing!`)}
             if (!intentContract?.outbound) {errors.push(`intentContract - outbound missing!`)}
@@ -480,26 +481,23 @@ export class Orchestrator {
 
     #declaredIntentContract(layer = this.#defaultLayer) {
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.intentContract, ...declaration.intentContract}
-        return this.#layerDefinition(layer).intentContract?.() ?? this.#defaults.intentContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.intentContract, ...declaration.intentContract}
     }
 
     #inputContract(layer = this.#defaultLayer) {
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
     }
 
     #outputContract(layer = this.#defaultLayer) {
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
     }
 
     #outputFulfillment(layer = this.#defaultLayer) {
-        if (!this.#classDeclaration(layer)) return this.#outputContract(layer)
         const contract = this.#outputContract(layer)
         const fulfillment = this.#layerDefinition(layer).outputFulfillment?.() ?? {}
         for (const type of ["value", "binding", "callback"]) {
@@ -548,9 +546,7 @@ export class Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     #resolveInboundAction({mapping, intent, senderId, senderClass}) {
-        // Transitional compatibility: unmigrated mappings retain direct routing.
-        if (mapping === undefined) return intent
-        const rules = mapping.inbound?.[intent] ?? []
+        const rules = mapping?.inbound && Object.hasOwn(mapping.inbound, intent) ? mapping.inbound[intent] : []
         if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
         for (const rule of rules) {
             if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
