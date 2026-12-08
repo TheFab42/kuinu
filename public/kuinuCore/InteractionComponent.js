@@ -174,7 +174,7 @@ export class InteractionComponent extends FabElement {
                     contractFulfillment: await definition.contractFulfillment,
                     outputContractFulfillment: await definition.outputContract,
                     id: component,
-                    owner: (this.#config(layer)?.messengerRegistration === 'proxy') ? this.owner : this
+                    owner: this
                 })
                 interactionComponents.push(collectionElement)
                 this.#UIdefinition(layer)[version][component] = definition
@@ -203,7 +203,7 @@ export class InteractionComponent extends FabElement {
             contractFulfillment: await definition.contractFulfillment,
             outputContractFulfillment: await definition.outputContract,
             id: id,
-            owner: (this.#config(layer)?.messengerRegistration === 'proxy') ? this.owner : this
+            owner: this
         })
         this.#UIdefinition(layer)[version][id] = definition
         
@@ -483,7 +483,6 @@ export class InteractionComponent extends FabElement {
             intentContract: intentContracts[this.#layer],
             intentContracts,
             defaultLayer: this.#layer,
-            proxy: this.#config(this.#layer)?.messengerRegistration === 'proxy',
             receiveIntent: async args => await this.#receiveIntent(args)
         })
     }
@@ -717,14 +716,15 @@ export class InteractionComponent extends FabElement {
     //         Intent Handling
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #sendIntent({recipient, intentType, intent, asynch, sourceLayer, targetLayer}) {
+    async #sendIntent({recipient, ancestor, intentType, intent, asynch, async: asynchronous, sourceLayer, targetLayer}) {
         return await this.#messenger.sendIntent({
             sender: this, 
-            recipient: recipient, 
+            recipient: recipient,
+            ancestor,
             intentType: intentType,
             intent: intent, 
             token: this.#messengerToken,
-            async: asynch,
+            async: asynchronous ?? asynch,
             sourceLayer,
             targetLayer
         })
