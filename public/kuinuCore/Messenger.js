@@ -120,10 +120,9 @@ export class Messenger {
         if (masterToken !== this.#masterToken && token !== this.#masterToken) this.#verifyIdentity(subscriber, token)
     }
 
-    async #prepareSubscription(sender, recipient, intents) {
+    async #prepareSubscription(sender, recipient, intents, automatic = false) {
         const senderEntry = this.#entry(sender)
         const recipientEntry = this.#entry(recipient)
-        await this.#validateDomainAccess(sender, recipient)
         const compatible = []
         for (const source of this.#layers(senderEntry)) {
             for (const target of this.#layers(recipientEntry)) {
@@ -133,6 +132,9 @@ export class Messenger {
                 for (const intentType of candidates) compatible.push({intentType, sourceLayer: source.layer, targetLayer: target.layer})
             }
         }
+        if (automatic && !compatible.length) return null
+        if (automatic && await this.#authorizeIntent({sender, recipient}) !== true) return null
+        await this.#validateDomainAccess(sender, recipient)
         let selected = compatible
         if (intents !== undefined) {
             if (!Array.isArray(intents)) throw new Error("Messenger | invalid intent selection")
@@ -162,23 +164,34 @@ export class Messenger {
             if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
         }
         for (const {senderEntry, recipient, recipientEntry, intents} of subscriptions) {
-            senderEntry.subscribers.set(recipient, {recipientEntry, intents})
+            this.#storeSubscription({senderEntry, recipient, recipientEntry, intents})
         }
         return true
     }
 
-    async #connectInstantiation({owner, sender, recipient, intents, masterToken}) {
+    #storeSubscription({senderEntry, recipient, recipientEntry, intents}) {
+        const previous = senderEntry.subscribers.get(recipient)
+        const merged = previous?.recipientEntry === recipientEntry ? [...previous.intents] : []
+        for (const intent of intents) {
+            if (!merged.some(existing => existing.intentType === intent.intentType && existing.sourceLayer === intent.sourceLayer && existing.targetLayer === intent.targetLayer)) merged.push(intent)
+        }
+        senderEntry.subscribers.set(recipient, {recipientEntry, intents: merged})
+    }
+
+    async #connectInstantiation({owner, sender, recipient, intents, masterToken, automatic = false}) {
         if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
         const ownerEntry = this.#entry(owner)
-        if (this.#entry(sender).owner !== owner || (recipient !== owner && this.#entry(recipient).owner !== owner)) {
+        if (automatic && (recipient !== owner || intents !== undefined)) throw new Error("Messenger | invalid automatic subscription")
+        if (![sender, recipient].every(entity => entity === owner || this.#entry(entity).owner === owner) || sender === recipient) {
             throw new Error("Messenger | instantiation subscription requires owned endpoints")
         }
-        const subscription = await this.#prepareSubscription(sender, recipient, intents)
+        const subscription = await this.#prepareSubscription(sender, recipient, intents, automatic)
+        if (!subscription) return false
         const {senderEntry, recipientEntry} = subscription
         if (this.#registry.get(owner) !== ownerEntry || this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) {
             throw new Error("Messenger | subscription entity unavailable")
         }
-        senderEntry.subscribers.set(recipient, {recipientEntry, intents: subscription.intents})
+        this.#storeSubscription(subscription)
         return true
     }
 
@@ -190,7 +203,7 @@ export class Messenger {
         const subscription = await this.#prepareSubscription(sender, recipient, intents)
         const {senderEntry, recipientEntry} = subscription
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
-        senderEntry.subscribers.set(recipient, {recipientEntry, intents: subscription.intents})
+        this.#storeSubscription(subscription)
         return true
     }
 
