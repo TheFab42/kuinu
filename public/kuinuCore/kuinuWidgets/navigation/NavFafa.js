@@ -38,6 +38,7 @@ export class NavFafa extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NavFafa.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         stateMachine: () => {},
