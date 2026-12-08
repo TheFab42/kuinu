@@ -31,6 +31,7 @@ export class EntryInteractionComponent2 extends InteractionComponent {
     
     #interactionComponent = this.defineInteractionComponent({
         layer: EntryInteractionComponent2.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
