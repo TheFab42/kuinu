@@ -170,6 +170,10 @@ export class NavItem extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NavItem.declaration.layer,
+        intentMapping: () => ({inbound: {
+            activate: [{action: "activate"}],
+            inactivate: [{action: "inactivate"}]
+        }}),
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         stateMachine: () => {return this.#stateMachine},
