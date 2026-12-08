@@ -52,8 +52,8 @@ export class InteractionComponent extends FabElement {
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate layer '${layer}'`)
         }
-        const declaration = this.#classDeclaration(layer)
-        if (declaration) {
+        if (!this.#classDeclaration(layer)) throw new Error(`[${this.id}] missing class declaration for layer '${layer}'`)
+        {
             for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "presentationContract", "settingsContract"]) {
                 if (Object.hasOwn(definition, property)) {
                     throw new Error(`[${this.id}] layer '${layer}' declares '${property}' at class and instance level`)
@@ -332,23 +332,20 @@ export class InteractionComponent extends FabElement {
     }
 
     #inputContract(layer = this.#layer) {
-        const definition = this.#layerDefinition(layer)
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
-        return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
     }
 
     #outputContract(layer = this.#layer) {
-        const definition = this.#layerDefinition(layer)
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
-        return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
     }
 
     // Output declarations describe the interface; fulfillment stays on the instance.
     #outputFulfillment(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
-        if (!this.#classDeclaration(layer)) return this.#outputContract(layer)
         const contract = this.#outputContract(layer)
         const fulfillment = definition.outputFulfillment?.() ?? {}
         for (const type of ["value", "binding", "callback"]) {
@@ -368,10 +365,9 @@ export class InteractionComponent extends FabElement {
     }
 
     #intentContract(layer = this.#layer) {
-        const definition = this.#layerDefinition(layer)
         const declaration = this.#classDeclaration(layer)
-        if (declaration) return {...this.#defaults.intentContract, ...declaration.intentContract}
-        return typeof definition.intentContract === 'function' ? definition.intentContract() : this.#defaults.intentContract
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.intentContract, ...declaration.intentContract}
     }
 
     #config(layer = this.#layer) {
@@ -531,9 +527,7 @@ export class InteractionComponent extends FabElement {
     }
 
     #resolveInboundAction({mapping, intent, senderId, senderClass}) {
-        // Transitional compatibility: unmigrated mappings retain direct routing.
-        if (mapping === undefined) return intent
-        const rules = mapping.inbound?.[intent] ?? []
+        const rules = mapping?.inbound && Object.hasOwn(mapping.inbound, intent) ? mapping.inbound[intent] : []
         if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
         for (const rule of rules) {
             if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
