@@ -31,6 +31,14 @@ export class API {
 
     defineAPI(definition) {
 
+        if (this.#defined) throw new Error("API | duplicate instance definition")
+        const declaration = this.#classDeclaration()
+        if (declaration) {
+            if (definition.layer !== declaration.layer) throw new Error("API | instance layer does not match declaration")
+            for (const property of ["semantics", "serviceContract", "intentContract", "outboundContract"]) {
+                if (Object.hasOwn(definition, property)) throw new Error("API | class-level property in instance definition: " + property)
+            }
+        }
         this.#defined = true;
 
         // retain child's capabilities privately
@@ -63,6 +71,39 @@ export class API {
     #executeActions
     #gate
     #gateToken = {}
+
+    #classDeclaration() {
+        const declarations = Object.values(this.constructor.kuinuDeclarations ?? {})
+        if (declarations.length > 1) throw new Error("API | multiple declaration layers are not supported")
+        return declarations[0]
+    }
+
+    #validateServices(declaration) {
+        const services = this.#definition.serviceDefinition()
+        const contracts = declaration.serviceContract ?? {}
+        for (const name of Object.keys(contracts)) {
+            if (!Object.hasOwn(services, name)) throw new Error("API | missing service implementation: " + name)
+        }
+        for (const [name, service] of Object.entries(services)) {
+            if (!Object.hasOwn(contracts, name)) throw new Error("API | undeclared service: " + name)
+            if (Object.hasOwn(service, "inputArgs")) throw new Error("API | inputArgs belongs to service contract: " + name)
+            for (const key of Object.keys(contracts[name].parameters ?? {})) {
+                if (Object.hasOwn(service.parameters ?? {}, key)) throw new Error("API | reserved service parameter: " + key)
+            }
+            for (const rule of [...(service.response?.rules ?? []), ...(service.response?.errors ?? [])]) {
+                const actions = Array.isArray(rule.actions) ? rule.actions : rule.actions?.actions
+                if (Array.isArray(actions)) this.#validateActions(actions, declaration)
+            }
+        }
+    }
+
+    #validateActions(actions, declaration) {
+        for (const action of actions) {
+            if (!Object.hasOwn(declaration.intentContract?.outbound ?? {}, action.action)) {
+                throw new Error("API | undeclared outbound intent: " + action.action)
+            }
+        }
+    }
 
     #service(id) {
         return this.#definition.serviceDefinition()[id]
@@ -111,6 +152,13 @@ export class API {
     // Register after subclass construction and before the first service call.
     initializeMessenger() {
         if (this.#messengerRegistered) return
+        const declaration = this.#classDeclaration()
+        if (declaration) {
+            this.#validateServices(declaration)
+            this.#messenger.register({entity: this, owner: this.#parentOrchestrator, token: this.#messengerToken, intentContract: {outbound: declaration.intentContract?.outbound ?? {}, inbound: {}}, defaultLayer: declaration.layer})
+            this.#messengerRegistered = true
+            return
+        }
         const outbound = {...(this.#definition.outboundContract?.() ?? {})}
         for (const service of Object.values(this.#definition.serviceDefinition())) {
             for (const rule of [...(service.response?.rules ?? []), ...(service.response?.errors ?? [])]) {
@@ -128,12 +176,13 @@ export class API {
         const definition = this.#service(service)
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
-        const contract = definition.inputArgs ?? {}
+        const declaration = this.#classDeclaration()
+        const contract = declaration ? declaration.serviceContract[service].parameters ?? {} : definition.inputArgs ?? {}
         for (const key of Object.keys(inputArgs)) {
             if (Object.hasOwn(parameters, key) || !Object.hasOwn(contract, key)) throw new Error("API | unexpected or reserved argument: " + key)
         }
         for (const [key, declaration] of Object.entries(contract)) {
-            const type = typeof declaration === "string" ? declaration : declaration.type
+            const type = typeof declaration === "string" ? declaration : (declaration.dataType ?? declaration.type)
             const value = inputArgs[key]
             if (value === undefined && declaration?.optional === true) continue
             const valid = type === "array" ? Array.isArray(value) : type === "integer" ? Number.isInteger(value) : type === "object" ? value !== null && typeof value === "object" && !Array.isArray(value) : typeof value === type
@@ -174,6 +223,12 @@ export class API {
         for (const rule of rules) {
             if (await rule.when(result, context)) {
                 const sequence = typeof rule.actions === "function" ? await rule.actions(result, context) : rule.actions
+                const declaration = this.#classDeclaration()
+                if (declaration) {
+                    const actions = Array.isArray(sequence) ? sequence : sequence?.actions
+                    if (!Array.isArray(actions)) throw new Error("API | invalid action sequence")
+                    this.#validateActions(actions, declaration)
+                }
                 if (!this.#executeActions) throw new Error("API | action execution unavailable")
                 await this.#executeActions(Array.isArray(sequence) ? {actions: sequence, execution: rule.execution} : sequence)
                 return true
