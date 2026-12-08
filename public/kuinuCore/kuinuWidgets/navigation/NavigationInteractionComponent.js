@@ -4,51 +4,67 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 
 export class NavigationInteractionComponent extends InteractionComponent {
 
+    static declaration = {
+        layer: 'NavigationInteractionComponent',
+        semantics: {
+    purpose: "Provides navigation between the primary destinations of the current application context.",
+    userGoal: "Allows the user to discover available destinations, select one, or return to the home context.",
+    guidance: "Use this capability when the user wants to move to another area rather than perform an operation within the current area."
+    },
+        dataContract: {
+            input: {
+                value: {
+                    hasBar: {dataType: 'boolean', defaultValue: true},
+                    barWidth: {dataType: 'number', defaultValue: 3},
+                    barColor: {dataType: 'string', defaultValue: "#F50000"},
+                    height: {dataType: 'number', defaultValue: 50},  
+                    hasHomeButton: {dataType: 'boolean', defaultValue: true},      
+                },
+                binding: {
+                    homePicURL: {dataType: 'function', dataType: 'string', defaultValue: null},
+                    items: {dataType: 'array', format: 'object', defaultValue: []},
+                    active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+                    inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+                    activeHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+                    inactiveHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+                },
+                callback: {}        
+            }
+        },
+        intentContract: {
+            inbound: {
+                itemClick: {
+    
+                },            
+            },
+            outbound: {
+                event: {action: 'string', element: 'entity'},
+                activate: {},
+                inactivate: {}
+            }
+        }
+    }
+
+
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'NavigationInteractionComponent',
-        semantics: () => {return this.#semantics},
+        layer: NavigationInteractionComponent.declaration.layer,
         stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        intentContract: () => {return this.#intentContract},
         dataModel: () => {return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
     }); 
 
 
 
-    #semantics = {
-    purpose: "Provides navigation between the primary destinations of the current application context.",
-    userGoal: "Allows the user to discover available destinations, select one, or return to the home context.",
-    guidance: "Use this capability when the user wants to move to another area rather than perform an operation within the current area."
-    }     
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Data Contract & Internal Data Model
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #inputContract = {
-        value: {
-            hasBar: {dataType: 'boolean', defaultValue: true},
-            barWidth: {dataType: 'number', defaultValue: 3},
-            barColor: {dataType: 'string', defaultValue: "#F50000"},
-            height: {dataType: 'number', defaultValue: 50},  
-            hasHomeButton: {dataType: 'boolean', defaultValue: true},      
-        },
-        binding: {
-            homePicURL: {dataType: 'function', dataType: 'string', defaultValue: null},
-            items: {dataType: 'array', format: 'object', defaultValue: []},
-            active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            activeHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            inactiveHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-        },
-        callback: {}        
-    }
     
 
     #dataModel = {
@@ -83,18 +99,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
     //         Intent Contract
     // -------------------------------------------------------------------------------------------------------------------------------------
     
-    #intentContract = {
-        inbound: {
-            itemClick: {
-
-            },            
-        },
-        outbound: {
-            event: {action: 'string', element: 'entity'},
-            activate: {},
-            inactivate: {}
-        }
-    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         State Machine
