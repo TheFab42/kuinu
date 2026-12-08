@@ -57,7 +57,7 @@ export class Kuinu {
         this.#responsiveLayoutRegister(args)     
     }
 
-    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style}) {
+    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions}) {
 
         if (!requestor || !className ||!id || !owner || !parent) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
@@ -96,6 +96,7 @@ export class Kuinu {
                         args: {}
                     })  
                 }
+                await this.#applyInstantiationSubscriptions(newElement, requestor, subscriptions)
                 return newElement                 
             }    
 
@@ -127,7 +128,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace, domain}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions}) {
         if (!requestor || !className || !id || !owner || !workspace) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
@@ -160,6 +161,7 @@ export class Kuinu {
                 functionname: 'initialize',
                 args: {}
             })
+            await this.#applyInstantiationSubscriptions(myOrchestrator, requestor, subscriptions)
             // connect the orchestrator with its workspace
             await this.#gate.invoke({
                 entity: workspace,
@@ -214,14 +216,36 @@ export class Kuinu {
         await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId}})
     }
 
-    async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent}, requestor) {
+    async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions}, requestor) {
         const module = await this.#getModule({className, domain, requestor, type: "api"})
         if (!module) throw new Error("Kuinu | unknown API: " + className)
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             messenger: this.#messengerAPI})
         await this.#registerInstance(api, requestor)
-        api.initializeMessenger()
+        await api.initializeMessenger()
+        await this.#applyInstantiationSubscriptions(api, requestor, subscriptions)
         return api
+    }
+
+    async #applyInstantiationSubscriptions(entity, owner, subscriptions) {
+        if (subscriptions === undefined) return
+        try {
+            if (!Array.isArray(subscriptions)) throw new Error("Kuinu | invalid subscriptions")
+            const recipients = new Set()
+            for (const subscription of subscriptions) {
+                if (!subscription || !subscription.recipient || !Array.isArray(subscription.intents) || !subscription.intents.length ||
+                    Object.keys(subscription).some(key => !["recipient", "intents"].includes(key))) {
+                    throw new Error("Kuinu | invalid instantiation subscription")
+                }
+                if (recipients.has(subscription.recipient)) throw new Error("Kuinu | duplicate subscription recipient")
+                recipients.add(subscription.recipient)
+                await this.#messengerAPIprivate.connectInstantiation({owner, sender: entity, recipient: subscription.recipient, intents: subscription.intents, masterToken: this.#messengerToken})
+            }
+        } catch (error) {
+            await this.#messengerAPIprivate.unregister({entity, masterToken: this.#messengerToken})
+            await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "unregisterInstance", args: {entity}})
+            throw error
+        }
     }
 
     async #getModule({className, domain, requestor, type}) {
