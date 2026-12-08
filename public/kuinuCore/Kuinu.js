@@ -472,6 +472,7 @@ export class Kuinu {
             unregister: this.#messengerAPIprivate.unregister,
             subscribe: this.#messengerAPIprivate.subscribe,
             connectOwned: this.#messengerAPIprivate.connectOwned,
+            subscribeClasses: this.#messengerAPIprivate.subscribeClasses,
             unsubscribe: this.#messengerAPIprivate.unsubscribe,
             sendIntent: this.#messengerAPIprivate.sendIntent,
             executeActions: this.#messengerAPIprivate.executeActions,
