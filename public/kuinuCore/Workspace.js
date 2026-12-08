@@ -57,7 +57,7 @@ export class Workspace extends FabElement{
     #gateToken = {} 
 
     constructor({id, owner, parent, kuinu, style, events, parameters}) {
-        super({id, owner, parent, kuinu, style, events});
+        super({id, owner, parent, kuinu, style, events, parameters});
 
         this.#gate = new Gate({
             parent: this,
