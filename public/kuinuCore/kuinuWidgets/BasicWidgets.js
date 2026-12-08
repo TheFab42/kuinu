@@ -14,6 +14,7 @@ export class PicElement extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: PicElement.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         outerShellStyle: ()=>{return {}},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
@@ -110,6 +111,7 @@ export class TextElement extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: TextElement.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         outerShellStyle: ()=>{return {}},
