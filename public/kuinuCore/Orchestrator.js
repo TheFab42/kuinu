@@ -14,7 +14,8 @@
 
 import { StateMachine } from "./StateMachine.js";
 import { Gate } from "./Gate.js";
-import { DataResolver } from "./DataResolver.js" 
+import { DataResolver } from "./DataResolver.js"
+import { readSetting, resolveEnum, validateEnum } from "./RuntimeConstraints.js" 
 import { ContractHandler } from "./ContractHandler.js";
 
 
@@ -64,6 +65,18 @@ export class Orchestrator {
         this.#definition = this.#layers.get(layer)
         return Object.freeze({
             // NADIRA — LAYER MIGRATION: each protected API retains its declaring layer.
+        setting: name => {
+            const workspace = this.#workspace
+            return readSetting(workspace?.settings ?? {}, this.#classDeclaration(layer).settingsContract, name)
+        },
+        enumOptions: async ({direction = "input", type = "value", name, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await resolveEnum(rule, this.#layerDefinition(layer).enumResolvers, context)
+        },
+        validateEnum: async ({direction = "input", type = "value", name, value, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await validateEnum(rule, this.#layerDefinition(layer).enumResolvers, value, context)
+        },
             data: async(args, targetLayer = layer) => {
                 return await this.#dataResolver.resolveInputContract({
                     attribute: args,
@@ -653,7 +666,7 @@ export class Orchestrator {
             
     }    
 
-    async #instantiateWorkspace({id, style, slots}) {
+    async #instantiateWorkspace({id, style, slots, settings}) {
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
@@ -666,7 +679,8 @@ export class Orchestrator {
                 owner: this,
                 parent: this.#workspace,
                 parameters: {
-                    slots: slots
+                    slots: slots,
+                    settings
                 }
             }
         })
