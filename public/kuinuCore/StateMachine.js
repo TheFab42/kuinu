@@ -20,6 +20,8 @@ export class StateMachine {
     }
 
 
+    get priority() {return this.#rules?.[this.#current]?.definition?.priority ?? 0}
+
     is(state) {
         return this.#current === state
     }
@@ -46,6 +48,7 @@ export class StateMachine {
     #token
     #parent
     #rules
+    #onStateChanged
 
     #revision = 0
     #runningActions = new Set()   
@@ -54,11 +57,12 @@ export class StateMachine {
     //      Constructor
     // -------------------------------------------------------------------------------------------------------------------------------------            
 
-    constructor({parent, token, lifecycleDefinition, layer}) {
+    constructor({parent, token, lifecycleDefinition, layer, onStateChanged}) {
         if (!parent) {console.error(`[Lifecycle] | no parent defined!`)}
         if (!token) {console.error(`[Lifecycle] ${parent.id} | token is missing!`)}
         if (!lifecycleDefinition) {console.error(`[Lifecycle] ${parent.id} | no lifecycleDefinition defined!`)}
 
+        this.#onStateChanged = onStateChanged
         this.#parent = parent
         this.#layer = layer
         this.#token = token
@@ -158,6 +162,7 @@ export class StateMachine {
         finally {
             //console.warn("StateMachine - killing", action)
             this.#runningActions.delete(action)
+            if (hasTransition && revision !== undefined) await this.#onStateChanged?.()
         }
 
 
