@@ -96,6 +96,8 @@ final class Backend
                 $inputArgs[$parameter] = $rule['dataType'];
             }
             foreach ($implementation['arguments'] as $argument) {
+                if ($argument === ['context' => 'identity.userId']
+                    && $implementation['access'] === 'authenticated') continue;
                 if (!is_array($argument) || array_keys($argument) !== ['parameter']
                     || !is_string($argument['parameter']) || !array_key_exists($argument['parameter'], $inputArgs)) {
                     throw new \InvalidArgumentException('Invalid procedure argument mapping');
