@@ -32,6 +32,7 @@ export class NestedComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NestedComponent.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         muhNested: ()=>{return 'mieh'},
         outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
