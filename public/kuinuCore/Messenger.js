@@ -7,12 +7,13 @@ export class Messenger {
     #registry = new WeakMap()
     #authorizeIntent
     #resolveClassIdentity
+    #resolveClassSubscription
     #classSubscriptions = new Map()
     #resolveTargets
     #gate
     #gateToken = {}
 
-    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
@@ -21,6 +22,7 @@ export class Messenger {
         this.#authorizeIntent = authorizeIntent
         this.#resolveTargets = resolveTargets
         this.#resolveClassIdentity = resolveClassIdentity
+        this.#resolveClassSubscription = resolveClassSubscription
         this.#register({entity: kuinu, token: masterToken, intentContract, receiveIntent})
         this.#gate = new Gate({
             parent: this, parentClass: "Messenger", accessToken: this.#gateToken,
@@ -208,19 +210,35 @@ export class Messenger {
         return JSON.stringify([senderClass, recipientClass])
     }
 
-    // Transitional API: validate a class declaration using registered representatives.
-    // Only Kuinu may establish class-wide declarations until scoped authority is wired.
+    // Class subscriptions use immutable Registry declarations, not live representatives.
+    // Only Kuinu may establish them until component-scoped authority is wired.
     async #subscribeClasses({sender, recipient, intents, masterToken}) {
         if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
         if (!Array.isArray(intents) || !intents.length) throw new Error("Messenger | explicit class intents required")
-        const subscription = await this.#prepareSubscription(sender, recipient, intents)
-        const {senderEntry, recipientEntry} = subscription
-        if (senderEntry.proxy || recipientEntry.proxy) throw new Error("Messenger | class subscription cannot involve a proxy")
-        const key = await this.#classKey(sender, recipient)
-        if (!key) throw new Error("Messenger | class identity unavailable")
-        if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | subscription entity unavailable")
+        if (typeof this.#resolveClassSubscription !== "function") throw new Error("Messenger | class subscription resolver unavailable")
+        const resolved = await this.#resolveClassSubscription({sender, recipient})
+        const compatible = []
+        for (const [sourceLayer, source] of Object.entries(resolved.sender.declarations)) {
+            for (const [targetLayer, target] of Object.entries(resolved.recipient.declarations)) {
+                for (const intentType of Object.keys(source.intentContract?.outbound ?? {})) {
+                    if (Object.hasOwn(target.intentContract?.inbound ?? {}, intentType)) {
+                        compatible.push({intentType, sourceLayer, targetLayer})
+                    }
+                }
+            }
+        }
+        const selected = []
+        for (const intent of intents) {
+            const definition = typeof intent === "string" ? {intentType: intent} : intent
+            const matches = compatible.filter(candidate => candidate.intentType === definition?.intentType &&
+                (definition.sourceLayer === undefined || candidate.sourceLayer === definition.sourceLayer) &&
+                (definition.targetLayer === undefined || candidate.targetLayer === definition.targetLayer))
+            if (!matches.length) throw new Error("Messenger | incompatible class subscription intent")
+            selected.push(...matches)
+        }
+        const key = JSON.stringify([resolved.sender.id, resolved.recipient.id])
         const declared = this.#classSubscriptions.get(key) ?? []
-        for (const intent of subscription.intents) {
+        for (const intent of selected) {
             if (!declared.some(existing => existing.intentType === intent.intentType &&
                 existing.sourceLayer === intent.sourceLayer && existing.targetLayer === intent.targetLayer)) declared.push(intent)
         }
