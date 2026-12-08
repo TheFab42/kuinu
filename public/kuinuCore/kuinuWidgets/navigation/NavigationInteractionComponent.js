@@ -230,9 +230,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
             },            
             navItemCollection: {
                 parent: 'navElements', className: 'Collection',
-                parameters: {
-                    onItemCreated: async item => await this.#interactionComponent.subscribe({target: item, direction: 'inbound', intents: ['itemClick']})
-                }, 
                 contractFulfillment: {
                     value: {
                         className: 'NavItem',
