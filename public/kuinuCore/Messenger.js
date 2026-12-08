@@ -62,7 +62,7 @@ export class Messenger {
         }
     }
 
-    #register({entity, token, owner = entity?.owner, intentContract, intentContracts, defaultLayer, receiveIntent, proxy = false, proxyId = () => null}) {
+    #register({entity, token, owner = entity?.owner, intentContract, intentContracts, defaultLayer, receiveIntent}) {
         if (!entity || typeof entity !== "object" || !token || typeof token !== "object") throw new Error("Messenger | invalid registration")
         if (this.#registry.has(entity)) throw new Error("Messenger | duplicate registration")
         if (!intentContract && !intentContracts) throw new Error("Messenger | missing contract")
@@ -72,9 +72,8 @@ export class Messenger {
             for (const contract of Object.values(intentContracts)) this.#validateContract(contract)
         }
         const contracts = intentContracts ? Object.values(intentContracts) : [intentContract]
-        if ((proxy || contracts.some(contract => Object.keys(contract.inbound ?? {}).length) || receiveIntent !== undefined) && typeof receiveIntent !== "function") throw new Error("Messenger | invalid receive handler")
-        if (proxy && typeof proxyId !== "function") throw new Error("Messenger | invalid proxy resolver")
-        this.#registry.set(entity, {token, owner, intentContract, intentContracts, defaultLayer, receiveIntent, proxy, proxyId, subscribers: new WeakMap()})
+        if ((contracts.some(contract => Object.keys(contract.inbound ?? {}).length) || receiveIntent !== undefined) && typeof receiveIntent !== "function") throw new Error("Messenger | invalid receive handler")
+        this.#registry.set(entity, {token, owner, intentContract, intentContracts, defaultLayer, receiveIntent, subscribers: new WeakMap()})
         return true
     }
 
@@ -130,7 +129,7 @@ export class Messenger {
             for (const target of this.#layers(recipientEntry)) {
                 const outbound = Object.keys(source.contract.outbound ?? {})
                 const inbound = Object.keys(target.contract.inbound ?? {})
-                const candidates = senderEntry.proxy ? inbound : recipientEntry.proxy ? outbound : outbound.filter(intent => inbound.includes(intent))
+                const candidates = outbound.filter(intent => inbound.includes(intent))
                 for (const intentType of candidates) compatible.push({intentType, sourceLayer: source.layer, targetLayer: target.layer})
             }
         }
@@ -275,7 +274,7 @@ export class Messenger {
         const subscription = senderEntry.subscribers.get(recipient)
         const matches = intent => intent.intentType === intentType && intent.sourceLayer === sourceLayer && intent.targetLayer === targetLayer
         if (subscription?.recipientEntry === recipientEntry && subscription.intents.some(matches)) return
-        if (classKey && !senderEntry.proxy && !recipientEntry.proxy &&
+        if (classKey &&
             (this.#isAncestor(sender, recipient) || this.#isAncestor(recipient, sender)) &&
             this.#classSubscriptions.get(classKey)?.some(matches)) return
         throw new Error("Messenger | intent not subscribed: " + intentType)
@@ -287,8 +286,8 @@ export class Messenger {
         const source = this.#contract(senderEntry, sourceLayer)
         const target = this.#contract(recipientEntry, targetLayer)
         if (typeof intentType !== "string" || !intentType) throw new Error("Messenger | invalid intent")
-        if (!senderEntry.proxy && !Object.hasOwn(source.contract.outbound ?? {}, intentType)) throw new Error("Messenger | undeclared outbound intent")
-        if (!recipientEntry.proxy && !Object.hasOwn(target.contract.inbound ?? {}, intentType)) throw new Error("Messenger | undeclared inbound intent")
+        if (!Object.hasOwn(source.contract.outbound ?? {}, intentType)) throw new Error("Messenger | undeclared outbound intent")
+        if (!Object.hasOwn(target.contract.inbound ?? {}, intentType)) throw new Error("Messenger | undeclared inbound intent")
         const classKey = this.#classSubscriptions.size ? await this.#classKey(sender, recipient) : null
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         await this.#validateDomainAccess(sender, recipient)
@@ -297,15 +296,30 @@ export class Messenger {
         const senderClass = await this.#resolveClassIdentity?.(sender)
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
-        const dispatchIntent = recipientEntry.proxy ? "intent2owner" : intentType
-        const dispatchArgs = recipientEntry.proxy ? {id: recipientEntry.proxyId(sender)?.id, intent: intentType, args} : args
-        const result = recipientEntry.receiveIntent({intent: dispatchIntent, args: dispatchArgs, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
+        const result = recipientEntry.receiveIntent({intent: intentType, args, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
         if (async) return await result
         Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
         return true
     }
 
-    async #sendIntent({intent = {}, ...args}) {
+    async #sendIntent({intent = {}, ancestor, ...args}) {
+        if (ancestor !== undefined) {
+            this.#verifyIdentity(args.sender, args.token)
+            if (args.recipient !== undefined || typeof ancestor?.domain !== "string" || typeof ancestor?.className !== "string") throw new Error("Messenger | invalid ancestor selector")
+            const classId = ancestor.domain + "." + ancestor.className
+            const visited = new Set()
+            let current = this.#entry(args.sender).owner
+            while (current && !visited.has(current) && this.#registry.has(current)) {
+                visited.add(current)
+                if (await this.#resolveClassIdentity(current) === classId) {
+                    if (!this.#isAncestor(current, args.sender)) throw new Error("Messenger | ancestor unavailable")
+                    args.recipient = current
+                    break
+                }
+                current = this.#registry.get(current)?.owner
+            }
+            if (!args.recipient) throw new Error("Messenger | ancestor not found: " + classId)
+        }
         await this.#dispatch({...args, args: intent})
         return true
     }
@@ -319,7 +333,6 @@ export class Messenger {
             if (!Array.isArray(recipients) || !recipients.length) throw new Error("Messenger | target unavailable")
             const results = []
             for (const recipient of recipients) {
-                if (this.#entry(recipient).proxy) throw new Error("Messenger | action target cannot be a proxy")
                 if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
                 results.push(await this.#dispatch({sender, recipient, token, intentType: action, args, strict: true, sourceLayer, targetLayer}))
             }
