@@ -584,13 +584,14 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateOrchestrator({id, className, domain}) {
+    async #instantiateOrchestrator({id, className, domain, subscriptions}) {
 
         const newOrchestrator = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
             functionname: 'createOrchestrator',
             args: {
+                subscriptions,
                 requestor: this,
                 className: className,
                 domain,
@@ -614,7 +615,7 @@ export class Orchestrator {
 
 
 
-    async #instantiateInteractionComponent({id, className, domain, contract}) {
+    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions}) {
 
         if (!id || !className || !contract) {
             if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
@@ -627,6 +628,7 @@ export class Orchestrator {
             service: 'accessKuinu',
             functionname: 'createElement',
             args: {
+                subscriptions,
                 requestor: this,
                 className: className,
                 domain,
@@ -694,9 +696,9 @@ export class Orchestrator {
         return entityPromise          
     }    
 
-    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent}) {  
+    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions}) {  
 
-        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent}})
+        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions}})
         this.#registryAdd({id, type: "api", entity: myAPI})
         return myAPI
     }
