@@ -35,6 +35,10 @@ export class Collection extends InteractionComponent {
     // their own layers; no implicit contract, UI or state-machine merging.
     #interactionComponent = this.defineInteractionComponent({
         layer: Collection.declaration.layer,
+        intentMapping: () => ({inbound: {
+            intent: [{action: "intent"}],
+            intent2owner: [{action: "intent2owner"}]
+        }}),
         stateMachine: () => {return this.#stateMachine},
         outputFulfillment: () => {return this.#outputFulfillment},
         UIdefinition: ()=>{return this.#UIdefinition},
