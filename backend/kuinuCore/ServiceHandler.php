@@ -8,10 +8,11 @@ require_once __DIR__ . '/ProcedureExecutor.php';
 final class ServiceHandler
 {
     public function __construct(
-        private readonly ProcedureExecutor $executor,
+        private readonly ?ProcedureExecutor $executor,
         private readonly array $services,
         private readonly array $policies = [],
-        private readonly bool $debug = false
+        private readonly bool $debug = false,
+        private readonly array $executors = []
     ) {}
 
     // Pure request dispatch apart from developer policies and database execution.
@@ -38,6 +39,10 @@ final class ServiceHandler
             }
             $arguments[$key] = $payload[$key];
         }
+        // Authentication infrastructure is not installed yet: protected services fail closed.
+        if (($service['access'] ?? null) === 'authenticated') {
+            return [401, ['error' => 'Authentication required']];
+        }
         foreach ($service['policies'] ?? [] as $policy) {
             if (!isset($this->policies[$policy]) || !is_callable($this->policies[$policy])) {
                 throw new \LogicException('Undefined service policy');
@@ -51,7 +56,16 @@ final class ServiceHandler
             }
             return [403, ['error' => 'Access denied']];
         }
-        $resultSets = $this->executor->execute($service['procedure'], $arguments);
+        $procedureArguments = $arguments;
+        if (isset($service['arguments'])) {
+            $procedureArguments = [];
+            foreach ($service['arguments'] as $mapping) {
+                $procedureArguments[] = $arguments[$mapping['parameter']];
+            }
+        }
+        $executor = isset($service['database']) ? ($this->executors[$service['database']] ?? null) : $this->executor;
+        if (!$executor instanceof ProcedureExecutor) throw new \LogicException('Missing procedure executor');
+        $resultSets = $executor->execute($service['procedure'], $procedureArguments);
         $result = match ($service['result'] ?? 'first') {
             'first' => $resultSets[0] ?? [],
             'all' => $resultSets,
@@ -59,6 +73,9 @@ final class ServiceHandler
         };
         if (isset($service['transform'])) {
             $result = ($service['transform'])($result, $arguments);
+        }
+        if (isset($service['resultType']) && !$this->valid($result, $service['resultType'])) {
+            throw new \LogicException('Service result does not match contract');
         }
         return [200, $result];
     }
@@ -71,6 +88,8 @@ final class ServiceHandler
             'number' => is_int($value) || is_float($value),
             'boolean' => is_bool($value),
             'null' => $value === null,
+            'array' => is_array($value) && array_is_list($value),
+            'object' => $value instanceof \\stdClass,
             default => throw new \LogicException('Unknown input type'),
         };
     }
