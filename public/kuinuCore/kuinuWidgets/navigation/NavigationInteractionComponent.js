@@ -116,7 +116,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 definition: {id: 0, priority: -1},
                 actions: {
                     instantiate: {interState: "Default", target: "Instantiated", action: async ()=>{
-                        this.#initialize()
+                        await this.#initialize()
                     }},
                     itemClick: {interState: "Default", target: "Default", action: async (args)=>{
                         const navItems = await this.#interactionComponent.callContract({
@@ -150,6 +150,16 @@ export class NavigationInteractionComponent extends InteractionComponent {
     }    
 
     async #initialize() {
+        await this.#interactionComponent.subscribe({
+            sender: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
+            recipient: {className: "NavItem", domain: "kuinu.widgets.navigation"},
+            intents: ["activate", "inactivate"]
+        })
+        await this.#interactionComponent.subscribe({
+            sender: {className: "NavItem", domain: "kuinu.widgets.navigation"},
+            recipient: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
+            intents: ["itemClick"]
+        })
         console.warn(await this.#interactionComponent.data('height'))
     }  
 
