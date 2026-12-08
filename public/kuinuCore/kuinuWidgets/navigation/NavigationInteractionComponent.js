@@ -53,6 +53,9 @@ export class NavigationInteractionComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NavigationInteractionComponent.declaration.layer,
+        intentMapping: () => ({inbound: {
+            itemClick: [{action: "itemClick"}]
+        }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
