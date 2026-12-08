@@ -168,6 +168,7 @@ export class InteractionComponent extends FabElement {
                     layer,
                     className: definition.className,
                     domain: definition.domain,
+                    subscriptions: definition.subscriptions,
                     parameters: {}, 
                     style: [],
                     parent: parent,
@@ -197,6 +198,7 @@ export class InteractionComponent extends FabElement {
             layer,
             className: definition.className,
                     domain: definition.domain,
+                    subscriptions: definition.subscriptions,
             parameters: {}, 
             style: [],
             parent: parent,
@@ -636,6 +638,7 @@ export class InteractionComponent extends FabElement {
                         layer,
                         className: elDefinition.className,
                         domain: elDefinition.domain,
+                        subscriptions: elDefinition.subscriptions,
                         parameters: elDefinition.parameters,
                         events: elDefinition.events,
                         style: elDefinition.style,
@@ -657,7 +660,7 @@ export class InteractionComponent extends FabElement {
 
 
 
-    async #createFabElement({className, domain, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
+    async #createFabElement({className, domain, subscriptions, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
 
         if (!id || !className || !contractFulfillment) {
             if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
@@ -674,6 +677,7 @@ export class InteractionComponent extends FabElement {
                 owner: owner,
                 className: className,
                 domain,
+                subscriptions,
                 events: events,
                 id: id,
                 parent: parent,
