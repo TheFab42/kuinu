@@ -92,6 +92,7 @@ export class ModuleRegistry {
                     resolveTargets: args => this.#resolveTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
                     resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
+                    resolveClassSubscription: args => this.#resolveClassSubscription(args),
                 }
             },
             accept: {
@@ -503,6 +504,27 @@ export class ModuleRegistry {
 
     #sourceDomain(entity) {
         return entity === this.#parent ? "kuinu" : this.#identities.get(entity)?.domain
+    }
+
+    #resolveClassSubscription({sender, recipient}) {
+        const resolve = descriptor => {
+            if (typeof descriptor?.domain !== "string" || typeof descriptor?.className !== "string") {
+                throw new Error("Registry | explicit class and domain required")
+            }
+            const metadata = this.#domainsById.get(descriptor.domain)?.modules.get(descriptor.className)
+            if (!metadata) throw new Error("Registry | unknown subscription class")
+            if (!Object.keys(metadata.declarations ?? {}).length) throw new Error("Registry | class declaration unavailable: " + metadata.id)
+            return metadata
+        }
+        const source = resolve(sender)
+        const target = resolve(recipient)
+        if (!this.#allowsDomainAccess({sourceDomain: source.domain, targetDomain: target.domain, policy: target.access.receiveIntents})) {
+            throw new Error("Registry | class intent denied: " + target.id)
+        }
+        return Object.freeze({
+            sender: Object.freeze({id: source.id, declarations: source.declarations}),
+            recipient: Object.freeze({id: target.id, declarations: target.declarations})
+        })
     }
 
     #authorizeIntent({sender, recipient}) {
