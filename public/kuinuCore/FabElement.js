@@ -70,6 +70,7 @@ export class FabElement {
     #initializeInteractionComponent = null
     
     #shell = null
+    #presentationParking = null
     #runtimeContext
     #style = []
     #defaultStyle 
@@ -201,6 +202,20 @@ export class FabElement {
                 'connectFabelement2Kuinu': {
                     stateTransition: async (args)=>{
                         await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
+                    },
+                    movePresentation: ({workspace, parked})=>{
+                        if (!this.#shell || !this.#parent?.#shell || !workspace?.#shell) {
+                            throw new Error("Presentation shell is not materialized")
+                        }
+                        if (parked && !workspace.#presentationParking) {
+                            const parking = document.createElement("div")
+                            parking.hidden = true
+                            parking.style.display = "none"
+                            workspace.#shell.appendChild(parking)
+                            workspace.#presentationParking = parking
+                        }
+                        const destination = parked ? workspace.#presentationParking : this.#parent.#shell
+                        if (this.#shell.parentNode !== destination) destination.appendChild(this.#shell)
                     },
                     setParent: (args)=>{
                         this.#setParent(args)
