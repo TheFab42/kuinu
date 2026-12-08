@@ -1,7 +1,22 @@
 import { API } from "kuinu/API.js"
 
 export class TestAPI extends API {
+
+    static declaration = {
+        layer: "TestAPI",
+        serviceContract: {
+            getPizzaDenied: {parameters: {}},
+            getPizza: {parameters: {}},
+            getEmpty: {parameters: {id: {dataType: "string"}}},
+            getApps: {parameters: {id: {dataType: "string"}}}
+        },
+        intentContract: {
+            outbound: {accessDenied: {}}
+        }
+    }
+
     #api = this.defineAPI({
+        layer: TestAPI.declaration.layer,
         serviceDefinition: () => this.#serviceDefinition
     })
 
@@ -9,7 +24,6 @@ export class TestAPI extends API {
         getPizzaDenied: {
             url: new URL("./pizza.php", import.meta.url).href,
             method: "POST",
-            inputArgs: {},
             parameters: {api: "demo_getPizzaDenied"},
             response: {
                 format: "json",
@@ -27,20 +41,17 @@ export class TestAPI extends API {
         getPizza: {
             url: new URL("./pizza.php", import.meta.url).href,
             method: "POST",
-            inputArgs: {},
             parameters: {api: "demo_getPizza"},
             response: {format: "json"}
         },
         getEmpty: {
             url: new URL("./test.php", import.meta.url).href,
             method: "POST",
-            inputArgs: {id: "string"},
             parameters: {api: "demo_getEmpty"}
         },
         getApps: {
             url: new URL("./test.php", import.meta.url).href,
             method: "POST",
-            inputArgs: {id: "string"},
             parameters: {api: "demo_getApps"}
         }
     }
