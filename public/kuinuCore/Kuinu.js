@@ -419,6 +419,12 @@ export class Kuinu {
                         await this.#materializeFabElement(myWorkspace)
                         return myWorkspace
                     },
+                    setModalActive: async ({entity, active})=>{
+                        return await this.#gate.invoke({
+                            entity, service: 'connectFabelement',
+                            functionname: 'setModalActive', args: {active}
+                        })
+                    },
                     movePresentation: async ({entity, parked}, caller)=>{
                         return await this.#gate.invoke({
                             entity,
