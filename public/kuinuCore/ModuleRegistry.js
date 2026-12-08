@@ -90,6 +90,7 @@ export class ModuleRegistry {
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     resolveTargets: args => this.#resolveTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
+                    resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
                 }
             },
             accept: {
