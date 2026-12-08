@@ -3,15 +3,23 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class CollectionComponent extends InteractionComponent {
 
-    #interactionComponent = this.defineInteractionComponent({
+    static declaration = {
         layer: 'CollectionComponent',
-        semantics: () => {return {
+        semantics: {
             purpose: ' ',
             userGoal: ' ',
             guidance: ' '
-        }},
+        },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}}
+        },
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: CollectionComponent.declaration.layer,
         outerShellStyle: ()=>{return []},
-        inputContract: ()=>{return {value: {}, binding: {}, callback: {}}},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
@@ -23,7 +31,6 @@ export class CollectionComponent extends InteractionComponent {
             }     
         }},
         dataModel: ()=>{return {}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
         UIdefinition: ()=>{return {default: {}}},
 
         
