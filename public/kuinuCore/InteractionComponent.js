@@ -289,6 +289,12 @@ export class InteractionComponent extends FabElement {
                         this.#initializeChildStatemachine()
                         await this.#initializeChildMessenger()
                         await this.#initializeContractHandling()  
+                        for (const definition of this.#layers.values()) {
+                            if (definition.onInitialize !== undefined) {
+                                if (typeof definition.onInitialize !== "function") throw new Error("InteractionComponent | invalid onInitialize hook")
+                                await definition.onInitialize()
+                            }
+                        }
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activated`)}
                         return true                     
                     }},    
