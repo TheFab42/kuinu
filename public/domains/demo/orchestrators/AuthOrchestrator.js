@@ -2,6 +2,35 @@ import { Orchestrator } from "kuinu/Orchestrator.js";
 
 export class AuthOrchestrator extends Orchestrator {
 
+    static declaration = {
+        layer: 'AuthOrchestrator',
+        semantics: {
+            purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
+            userGoal: "...",
+            guidance: "..."
+        },
+        dataContract: {
+            input: {
+                value: {
+                    version: {dataType: 'string', defaultValue: 'default'}
+                },
+                binding: {},
+                callback: {}        
+            }
+        },
+        intentContract: {
+            inbound: {
+                accessDenied: {},
+                activate: {},
+                start: {},
+            },
+            outbound: {
+                
+            }
+        }
+    }
+
+
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
@@ -9,32 +38,17 @@ export class AuthOrchestrator extends Orchestrator {
 
     
     #orchestrator = this.defineOrchestrator({
-        layer: 'AuthOrchestrator',
-        semantics: () => {return this.#semantics},
+        layer: AuthOrchestrator.declaration.layer,
         stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        intentContract: () => {return this.#intentContract},
         dataModel: () => {return this.#dataModel},
     });      
   
 
-    #semantics = {
-        purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-        userGoal: "...",
-        guidance: "..."
-    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Data Contract & Internal Data Model
     // -------------------------------------------------------------------------------------------------------------------------------------
         
-    #inputContract = {
-        value: {
-            version: {dataType: 'string', defaultValue: 'default'}
-        },
-        binding: {},
-        callback: {}        
-    }      
 
     #dataModel = {}
 
@@ -42,16 +56,6 @@ export class AuthOrchestrator extends Orchestrator {
     //         Intent Contract
     // -------------------------------------------------------------------------------------------------------------------------------------
     
-    #intentContract = {
-        inbound: {
-            accessDenied: {},
-            activate: {},
-            start: {},
-        },
-        outbound: {
-            
-        }
-    }     
       
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         State Machine
