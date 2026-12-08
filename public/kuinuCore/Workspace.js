@@ -14,6 +14,7 @@
 
 import { FabElement } from "./FabElement.js";
 import { Gate } from "./Gate.js";
+import { mergeSettings } from "./RuntimeConstraints.js";
 
 const safebox = {}
 
@@ -99,6 +100,7 @@ export class Workspace extends FabElement{
 
     #resolveParametersWorkspace(parameters) {
         if (parameters?.slots) {this.#slots = parameters.slots}
+        this.#localSettings = mergeSettings({}, parameters?.settings ?? {})
     }
 
     #connectOrchestrator(orchestrator) {
@@ -159,7 +161,13 @@ export class Workspace extends FabElement{
 
     #presentationClaims = {}
 
-    #settings = Object.create(parent?.settings || { color: "red" });
+    #localSettings = Object.freeze({})
+    get localSettings() {return this.#localSettings}
+    get settings() {
+        let parent = this.parent
+        while (parent && !(parent instanceof Workspace)) parent = parent.parent
+        return mergeSettings(parent?.settings ?? {color: "red"}, this.#localSettings)
+    }
 
     
     // ------------------------------------------------------------------------------------------
