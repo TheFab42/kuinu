@@ -25,8 +25,8 @@ export class Collection extends InteractionComponent {
             }
         },
         intentContract: {
-            inbound: {intent: {}},
-            outbound: {intent: {}}
+            inbound: {},
+            outbound: {}
         }
     }
 
@@ -35,21 +35,13 @@ export class Collection extends InteractionComponent {
     // their own layers; no implicit contract, UI or state-machine merging.
     #interactionComponent = this.defineInteractionComponent({
         layer: Collection.declaration.layer,
-        intentMapping: () => ({inbound: {
-            intent: [{action: "intent"}],
-            intent2owner: [{action: "intent2owner"}]
-        }}),
+        intentMapping: () => ({inbound: {}}),
         stateMachine: () => {return this.#stateMachine},
         outputFulfillment: () => {return this.#outputFulfillment},
         UIdefinition: ()=>{return this.#UIdefinition},
         dataModel: ()=>{return this.#dataModel},
         onRender: async ()=>{
             await this.#interactionComponent.stateChange({action: 'render', args: {}})
-        },
-        configuration: () => {
-            return {
-                messengerRegistration: 'proxy'
-            }
         }
     });   
     // -------------------------------------------------------------------------------------------------------------------------------------
@@ -147,12 +139,6 @@ export class Collection extends InteractionComponent {
 
 
 #collectionItems = []
-    #onItemCreated
-
-    constructor(args) {
-        super(args)
-        this.#onItemCreated = args.parameters?.onItemCreated
-    }
 
 #stateMachine = {
         //InteractionComponentinitialization: async (args)=>(this.#initialize(args)),
@@ -183,19 +169,9 @@ export class Collection extends InteractionComponent {
                                 },  
                                 
                             })
-                            if (this.#onItemCreated) await this.#onItemCreated(collectionElement)
                             this.#collectionItems.push(collectionElement)
                         }
-                        //await this.#intent2Owner({type: intent.intent, intent: {id: intent.id, args: intent.args}})
-                    }},                    
-                    intent2owner: {interState: "Sending", target: "Default", action: async (intent)=>{
-                        console.log("COLLECTION intent:", intent)
-                        //await this.#intent2Owner({type: intent.intent, intent: {id: intent.id, args: intent.args}})
                     }},
-                    intent2item: {interState: "Sending", target: "Default", action: async (intent)=>{
-                        console.log("COLLECTION intent:", intent)
-                        //await this.#sendIntent({type: intent.intent, intent: {id: intent.id, args: intent.args}})
-                    }},                    
                 },
             },  
             Rendering: {
