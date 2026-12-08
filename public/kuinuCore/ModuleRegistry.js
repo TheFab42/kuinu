@@ -251,6 +251,66 @@ export class ModuleRegistry {
         return Object.freeze(Object.fromEntries(entries))
     }
 
+    // Transitional schema: declarations are optional until all components migrate.
+    // Future contract sections are reserved, not executable runtime capabilities.
+    #validateDeclaration(declaration, type, moduleId) {
+        const common = ["layer", "semantics"]
+        const sectionsByType = {
+            interactionComponent: ["dataContract", "intentContract", "presentationContract", "settingsContract"],
+            orchestrator: ["dataContract", "intentContract", "settingsContract"],
+            api: ["serviceContract", "intentContract"],
+            workspace: ["presentationContract", "settingsContract"]
+        }
+        const sections = sectionsByType[type]
+        const fail = message => {throw new Error("Registry | declaration [" + moduleId + "/" + declaration.layer + "]: " + message)}
+        const assertRecord = (value, name) => {
+            if (!value || typeof value !== "object" || Array.isArray(value)) fail("invalid " + name)
+        }
+        const assertKeys = (value, allowed, name) => {
+            assertRecord(value, name)
+            for (const key of Object.keys(value)) {
+                if (!allowed.includes(key)) fail("unsupported " + name + " property: " + key)
+            }
+        }
+        const assertEntries = (value, name) => {
+            assertRecord(value, name)
+            for (const [key, entry] of Object.entries(value)) {
+                if (!key.trim()) fail("empty entry name in " + name)
+                assertRecord(entry, name + "." + key)
+            }
+        }
+        for (const [key, value] of Object.entries(declaration)) {
+            if (key === "layer") continue
+            if (sections && ![...common, ...sections].includes(key)) fail("unsupported section: " + key)
+            if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
+            assertRecord(value, key)
+        }
+        if (declaration.dataContract) {
+            assertKeys(declaration.dataContract, ["input", "output"], "dataContract")
+            for (const [direction, contract] of Object.entries(declaration.dataContract)) {
+                assertKeys(contract, ["value", "binding", "callback"], "dataContract." + direction)
+                for (const [category, entries] of Object.entries(contract)) {
+                    assertEntries(entries, "dataContract." + direction + "." + category)
+                }
+            }
+        }
+        if (declaration.intentContract) {
+            assertKeys(declaration.intentContract, type === "api" ? ["outbound"] : ["inbound", "outbound"], "intentContract")
+            for (const [direction, entries] of Object.entries(declaration.intentContract)) {
+                assertEntries(entries, "intentContract." + direction)
+            }
+        }
+        if (declaration.serviceContract) assertEntries(declaration.serviceContract, "serviceContract")
+        if (declaration.settingsContract) assertEntries(declaration.settingsContract, "settingsContract")
+        if (declaration.presentationContract) {
+            assertKeys(declaration.presentationContract, ["modalities"], "presentationContract")
+            const modalities = declaration.presentationContract.modalities
+            if (!Array.isArray(modalities) || !modalities.length ||
+                modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
+                new Set(modalities).size !== modalities.length) fail("invalid presentation modalities")
+        }
+    }
+
     #resolveDeclarations(componentClass) {
         if (this.#declarationsByClass.has(componentClass)) return this.#declarationsByClass.get(componentClass)
         const layers = new Map()
@@ -307,6 +367,9 @@ export class ModuleRegistry {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
                 const declarations = this.#resolveDeclarations(module[className])
+                for (const declaration of Object.values(declarations)) {
+                    this.#validateDeclaration(declaration, type, id)
+                }
                 moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module, declarations})
                 node.modules.set(className, moduleRegistry.get(id))
             }
