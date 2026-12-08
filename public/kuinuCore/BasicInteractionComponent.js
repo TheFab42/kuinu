@@ -12,6 +12,7 @@ export class BasicInteractionComponent extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: BasicInteractionComponent.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
