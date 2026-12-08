@@ -251,9 +251,12 @@ export class Messenger {
         await this.#validateDomainAccess(sender, recipient)
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
+        const senderClass = await this.#resolveClassIdentity?.(sender)
+        if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
+        this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         const dispatchIntent = recipientEntry.proxy ? "intent2owner" : intentType
         const dispatchArgs = recipientEntry.proxy ? {id: recipientEntry.proxyId(sender)?.id, intent: intentType, args} : args
-        const result = recipientEntry.receiveIntent({intent: dispatchIntent, args: dispatchArgs, async, strict, sourceLayer: source.layer, targetLayer: target.layer})
+        const result = recipientEntry.receiveIntent({intent: dispatchIntent, args: dispatchArgs, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
         if (async) return await result
         Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
         return true
