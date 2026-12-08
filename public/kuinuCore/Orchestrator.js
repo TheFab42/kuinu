@@ -122,7 +122,7 @@ export class Orchestrator {
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
             instantiateWorkspace: async (args)=> {return await this.#instantiateWorkspace(args)},
-            requestPresentation: async (args)=> {return await this.#requestPresentation(args)},
+            requestPresentation: async (args)=> {return await this.#requestPresentation({...args, layer})},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
             subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
@@ -446,6 +446,8 @@ export class Orchestrator {
                 parent: this,
                 token: this.#instanceStatemachineToken,
                 lifecycleDefinition: definition.stateMachine(),
+                layer,
+                onStateChanged: () => this.#refreshPresentationPriorities(),
             }))
         }
         // Compatibility for existing Kuinu Gate entry points without a layer.
@@ -888,7 +890,20 @@ export class Orchestrator {
 
 
 
-    async #requestPresentation({targetWorkspace = this.#workspace, claims = []}) { 
+    #presentationWorkspaces = new Set()
+
+    async #refreshPresentationPriorities() {
+        for (const workspace of this.#presentationWorkspaces) {
+            await this.#gate.invoke({
+                entity: workspace,
+                service: 'accessWorkspace',
+                functionname: 'refreshPresentations',
+                args: {}
+            })
+        }
+    }
+
+    async #requestPresentation({targetWorkspace = this.#workspace, claims = [], layer = this.#defaultLayer}) { 
         if (typeof(targetWorkspace) === "string") {
            targetWorkspace = this.#instanceRegistry[targetWorkspace]?.entity
         }
@@ -911,6 +926,7 @@ export class Orchestrator {
                 }
                 const claim = new PresentationClaim({
                         ownerOrchestrator: this,
+                        resolvePriority: () => this.#stateMachineForLayer(layer).priority,
                     claims: verifiedClaims
                 })                
                 
@@ -920,6 +936,7 @@ export class Orchestrator {
                     functionname: 'requestPresentation',
                     args: claim
                 })                   
+                this.#presentationWorkspaces.add(targetWorkspace)
                 return myResult
             }
     }
@@ -955,16 +972,14 @@ export class PresentationClaim {
 
     id
     ownerOrchestrator
-    priority
-    orchestratorstate
+    resolvePriority
     claims
     createdAt
 
-    constructor({ ownerOrchestrator, claims }) {
+    constructor({ ownerOrchestrator, claims, resolvePriority }) {
         this.id = crypto.randomUUID()
         this.ownerOrchestrator = ownerOrchestrator
-        this.priority = ownerOrchestrator.state.priority || 0  // snapshot
-        this.orchestratorstate = ownerOrchestrator.state   // optional snapshot
+        this.resolvePriority = resolvePriority
         this.claims = claims
         this.createdAt = Date.now()
 
