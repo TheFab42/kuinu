@@ -42,6 +42,7 @@ export class Messenger {
             unregister: args => this.#unregister(args),
             subscribe: args => this.#subscribe(args),
             connectOwned: args => this.#connectOwned(args),
+            connectInstantiation: args => this.#connectInstantiation(args),
             subscribeClasses: args => this.#subscribeClasses(args),
             unsubscribe: args => this.#unsubscribe(args),
             setConnection: args => this.#setConnection(args),
@@ -164,6 +165,21 @@ export class Messenger {
         for (const {senderEntry, recipient, recipientEntry, intents} of subscriptions) {
             senderEntry.subscribers.set(recipient, {recipientEntry, intents})
         }
+        return true
+    }
+
+    async #connectInstantiation({owner, sender, recipient, intents, masterToken}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        const ownerEntry = this.#entry(owner)
+        if (this.#entry(sender).owner !== owner || (recipient !== owner && this.#entry(recipient).owner !== owner)) {
+            throw new Error("Messenger | instantiation subscription requires owned endpoints")
+        }
+        const subscription = await this.#prepareSubscription(sender, recipient, intents)
+        const {senderEntry, recipientEntry} = subscription
+        if (this.#registry.get(owner) !== ownerEntry || this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) {
+            throw new Error("Messenger | subscription entity unavailable")
+        }
+        senderEntry.subscribers.set(recipient, {recipientEntry, intents: subscription.intents})
         return true
     }
 
