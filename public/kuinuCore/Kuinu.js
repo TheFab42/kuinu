@@ -21,8 +21,6 @@ import { StateMachine } from "./StateMachine.js";
 
 export class Kuinu {
 
-    #debug = false
-
     static type = "Kuinu"
     static get version() { return "5.0.0-alpha.3.6"; }
     static get codename() { return "Nadira"; }
@@ -273,6 +271,7 @@ export class Kuinu {
     //         Internal Properties
     // ---------------------------------------------------------------------------------------------------------------------------------
 
+    #debug = false
     #gate
     #gateToken = {}
 
@@ -302,7 +301,6 @@ export class Kuinu {
         },                      
     ]
     #entryOrchestrator
-    #entryOrchestratorName
 
     #breakpointManager
     #registry
