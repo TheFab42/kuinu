@@ -112,6 +112,15 @@ export class InteractionComponent extends FabElement {
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
         subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
+                if (sender !== undefined || recipient !== undefined) {
+                    const isClass = endpoint => endpoint && Object.hasOwn(endpoint, "className") && Object.hasOwn(endpoint, "domain")
+                    if (isClass(sender) || isClass(recipient)) {
+                        if (!isClass(sender) || !isClass(recipient) || target !== undefined || mutual || reverseIntents !== undefined || direction !== undefined) {
+                            throw new Error("Invalid class subscription arguments")
+                        }
+                        return await this.#messenger.subscribeClasses({requestor: this, token: this.#messengerToken, sender, recipient, intents})
+                    }
+                }
                 if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
             return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
         },
