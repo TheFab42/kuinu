@@ -1,0 +1,55 @@
+// Runtime helpers for immutable settings and declarative enum constraints.
+export function mergeSettings(base = {}, local = {}) {
+    const isRecord = value => value !== null && typeof value === "object" &&
+        [Object.prototype, null].includes(Object.getPrototypeOf(value))
+    const copy = value => {
+        if (Array.isArray(value)) return Object.freeze(value.map(copy))
+        if (isRecord(value)) return mergeSettings({}, value)
+        if (value === null || ["string", "boolean"].includes(typeof value) ||
+            (typeof value === "number" && Number.isFinite(value))) return value
+        throw new Error("Settings | expected serializable value")
+    }
+    if (!isRecord(base) || !isRecord(local)) throw new Error("Settings | expected object")
+    const result = Object.create(null)
+    for (const [key, value] of Object.entries(base)) result[key] = copy(value)
+    for (const [key, value] of Object.entries(local)) {
+        result[key] = isRecord(value) && isRecord(result[key]) ? mergeSettings(result[key], value) : copy(value)
+    }
+    return Object.freeze(result)
+}
+
+export function readSetting(settings, contract, name) {
+    if (!Object.hasOwn(contract ?? {}, name)) throw new Error("Settings | undeclared setting: " + name)
+    const rule = contract[name]
+    const value = Object.hasOwn(settings, name) ? settings[name] : rule.defaultValue
+    if (value === undefined) throw new Error("Settings | missing setting: " + name)
+    if (rule.dataType && (rule.dataType === "array" ? !Array.isArray(value) :
+        rule.dataType === "object" ? !value || typeof value !== "object" || Array.isArray(value) :
+        typeof value !== rule.dataType)) throw new Error("Settings | invalid type: " + name)
+    return value
+}
+
+export async function resolveEnum(rule, resolvers, context = {}) {
+    const constraint = rule?.enum
+    if (constraint === undefined) throw new Error("Enum | constraint not declared")
+    let values = constraint
+    if (!Array.isArray(constraint)) {
+        const name = constraint?.resolve
+        if (typeof name !== "string" || !Object.hasOwn(resolvers ?? {}, name) || typeof resolvers[name] !== "function")
+            throw new Error("Enum | missing resolver: " + name)
+        values = await resolvers[name](context)
+    }
+    if (!Array.isArray(values) || values.some(value => value !== null &&
+        !["string", "boolean"].includes(typeof value) && !(typeof value === "number" && Number.isFinite(value))))
+        throw new Error("Enum | expected array of scalar values")
+    if (new Set(values).size !== values.length) throw new Error("Enum | duplicate values")
+    if (rule.dataType && values.some(value => typeof value !== rule.dataType))
+        throw new Error("Enum | option type mismatch")
+    return Object.freeze([...values])
+}
+
+export async function validateEnum(rule, resolvers, value, context) {
+    const values = await resolveEnum(rule, resolvers, context)
+    if (!values.includes(value)) throw new Error("Enum | value is not currently permitted")
+    return value
+}
