@@ -554,6 +554,11 @@ export class ModuleRegistry {
         }
         if (!this.#allowsDomainAccess({sourceDomain: this.#sourceDomain(request?.requestor), targetDomain: metadata.domain, policy: metadata.access.instantiate})) throw new Error("Registry | instantiation denied: " + metadata.id)
         const classDefinition = this.#createSubclass(metadata.module[metadata.className], metadata.className)
+        Object.defineProperty(classDefinition, "kuinuDeclarations", {
+            value: metadata.declarations,
+            writable: false,
+            configurable: false
+        })
         this.#moduleIdsByClass.set(classDefinition, metadata.id)
         return {
             classDefinition,
