@@ -56,6 +56,7 @@ export class ModuleRegistry {
     #domainModel = {}
     #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
     #moduleIdsByClass = new WeakMap()
+    #declarationsByClass = new WeakMap()
     #live = new Set()
     #identities = new WeakMap()
     #kuinuDomainModel
@@ -218,6 +219,62 @@ export class ModuleRegistry {
         this.#domainsById = domainsById
     }
 
+    // Class declarations are plain, serializable metadata, never instance code.
+    #snapshotDeclaration(value, location, ancestors = new Set()) {
+        if (value === null || typeof value === "string" || typeof value === "boolean" ||
+            (typeof value === "number" && Number.isFinite(value))) return value
+        if (typeof value !== "object" || ancestors.has(value)) {
+            throw new Error("Registry | invalid declaration value at " + location)
+        }
+        const prototype = Object.getPrototypeOf(value)
+        if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+            throw new Error("Registry | declaration must contain plain data at " + location)
+        }
+        ancestors.add(value)
+        const entries = []
+        for (const key of Reflect.ownKeys(value)) {
+            if (Array.isArray(value) && key === "length") continue
+            const descriptor = Object.getOwnPropertyDescriptor(value, key)
+            if (typeof key !== "string" || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+                throw new Error("Registry | invalid declaration property at " + location)
+            }
+            if (Array.isArray(value) && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length)) {
+                throw new Error("Registry | invalid declaration array at " + location)
+            }
+            entries.push([key, this.#snapshotDeclaration(descriptor.value, location + "." + key, ancestors)])
+        }
+        ancestors.delete(value)
+        if (Array.isArray(value)) {
+            if (entries.length !== value.length) throw new Error("Registry | sparse declaration array at " + location)
+            return Object.freeze(entries.map(([, item]) => item))
+        }
+        return Object.freeze(Object.fromEntries(entries))
+    }
+
+    #resolveDeclarations(componentClass) {
+        if (this.#declarationsByClass.has(componentClass)) return this.#declarationsByClass.get(componentClass)
+        const layers = new Map()
+        const hierarchy = []
+        for (let current = componentClass; current && current !== Function.prototype; current = Object.getPrototypeOf(current)) {
+            hierarchy.unshift(current)
+        }
+        for (const declaringClass of hierarchy) {
+            const descriptor = Object.getOwnPropertyDescriptor(declaringClass, "declaration")
+            if (!descriptor) continue
+            if (!Object.hasOwn(descriptor, "value")) throw new Error("Registry | declaration must be a static data property")
+            const declaration = this.#snapshotDeclaration(descriptor.value, declaringClass.name)
+            const layer = declaration?.layer
+            if (!declaration || Array.isArray(declaration) || typeof layer !== "string" || !layer.trim()) {
+                throw new Error("Registry | missing declaration layer: " + declaringClass.name)
+            }
+            if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
+            layers.set(layer, declaration)
+        }
+        const declarations = Object.freeze(Object.fromEntries(layers))
+        this.#declarationsByClass.set(componentClass, declarations)
+        return declarations
+    }
+
     async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
         this.#assertObject(domain, `domain [${domainId}]`)
         const node = {id: domainId, parent, domains: new Map(), modules: new Map()}
@@ -249,7 +306,8 @@ export class ModuleRegistry {
                 if (typeof module[className] !== "function") {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module})
+                const declarations = this.#resolveDeclarations(module[className])
+                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module, declarations})
                 node.modules.set(className, moduleRegistry.get(id))
             }
         }
@@ -440,7 +498,8 @@ export class ModuleRegistry {
             type: metadata.type,
             domain: metadata.domain,
             path: metadata.path,
-            access: metadata.access
+            access: metadata.access,
+            declarations: metadata.declarations
         }
     }
 
