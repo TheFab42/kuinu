@@ -451,6 +451,7 @@ export class Kuinu {
             kuinu: this, 
             masterToken: this.#messengerToken,
             authorizeIntent: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'authorizeIntent', args}),
+            resolveClassIdentity: entity => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveClassIdentity', args: {entity}}),
             resolveTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveTargets', args}), 
             intentContract: {outbound: {
                 start: {}
