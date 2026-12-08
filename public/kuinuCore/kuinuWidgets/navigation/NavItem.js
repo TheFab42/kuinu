@@ -105,8 +105,9 @@ export class NavItem extends InteractionComponent {
                         //await this.#interactionComponent.refreshInteractionComponent('navBar')
                     }},
                     {event: 'click', function: async ()=>{
-                        this.#interactionComponent.intent2Owner({
-                            type: 'itemClick', intent: {miiiieh: 'wuh', id: this.id, interactionComponent: this}, async: false
+                        await this.#interactionComponent.sendIntent({
+                            ancestor: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
+                            intentType: 'itemClick', intent: {miiiieh: 'wuh', id: this.id, interactionComponent: this}, async: false
                         })
                     }}
                 ]              
