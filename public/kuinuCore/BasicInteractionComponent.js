@@ -3,14 +3,15 @@ import { InteractionComponent } from "../kuinuCore/InteractionComponent.js"
 
 export class BasicInteractionComponent extends InteractionComponent {
 
-    #interactionComponent = this.defineInteractionComponent({
+    static declaration = {
         layer: 'BasicInteractionComponent',
-        semantics: () => {return {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
-        }},
-        inputContract: ()=>{return {value: {}, binding: {}, callback: {}}},
+        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        dataContract: {input: {value: {}, binding: {}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: BasicInteractionComponent.declaration.layer,
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
@@ -22,7 +23,6 @@ export class BasicInteractionComponent extends InteractionComponent {
             }     
         }},
         dataModel: ()=>{return {}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
         UIdefinition: ()=>{return {default: {}}},
     });     
 
