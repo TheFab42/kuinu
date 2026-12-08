@@ -16,7 +16,8 @@
 import { FabElement } from "./FabElement.js"
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
-import { DataResolver } from "./DataResolver.js" 
+import { DataResolver } from "./DataResolver.js"
+import { readSetting, resolveEnum, validateEnum } from "./RuntimeConstraints.js" 
 import { StateMachine } from "./StateMachine.js"
 
 export class InteractionComponent extends FabElement {
@@ -65,6 +66,19 @@ export class InteractionComponent extends FabElement {
 
     // retain child's capabilities privately
     return Object.freeze({
+        setting: name => {
+            let workspace = this.parent
+            while (workspace && workspace.constructor.type !== 'Workspace') workspace = workspace.parent
+            return readSetting(workspace?.settings ?? {}, this.#classDeclaration(layer).settingsContract, name)
+        },
+        enumOptions: async ({direction = "input", type = "value", name, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await resolveEnum(rule, this.#layerDefinition(layer).enumResolvers, context)
+        },
+        validateEnum: async ({direction = "input", type = "value", name, value, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await validateEnum(rule, this.#layerDefinition(layer).enumResolvers, value, context)
+        },
         data: async(args, targetLayer = layer) => {
             
             if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
