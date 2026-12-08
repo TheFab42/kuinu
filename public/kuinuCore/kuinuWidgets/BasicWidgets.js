@@ -5,21 +5,16 @@ import { InteractionComponent } from "../InteractionComponent.js"
 
 export class PicElement extends InteractionComponent {
 
-    #interactionComponent = this.defineInteractionComponent({
+    static declaration = {
         layer: 'PicElement',
-        semantics: () => {return {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
-        }},
+        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: PicElement.declaration.layer,
         outerShellStyle: ()=>{return {}},
-        inputContract: ()=>{return {
-            value: {},
-            binding: {
-                value: {dataType: 'function', defaultValue: null}
-            },
-            callback: {}
-        }},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
@@ -31,7 +26,6 @@ export class PicElement extends InteractionComponent {
             }     
         }},
         dataModel: ()=>{return {}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
         UIdefinition: ()=>{return {default: {}}},
         dataModel: ()=>{return {
             picturePath: {
@@ -74,7 +68,6 @@ export class PicElement extends InteractionComponent {
                             }
                         ]}
         }}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
     });     
 
 
@@ -83,6 +76,13 @@ export class PicElement extends InteractionComponent {
 // 
 
 export class TextElement extends InteractionComponent {
+
+    static declaration = {
+        layer: 'TextElement',
+        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}}
+    }
 
     #UIdefinition = {
         default: {
@@ -109,23 +109,10 @@ export class TextElement extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: 'TextElement',
-        inputContract: ()=>{return {
-            value: {},
-            binding: {
-                value: {dataType: 'function', defaultValue: null}
-            },
-            callback: {}
-        }},
+        layer: TextElement.declaration.layer,
         dataModel: ()=>{return this.#dataModel},
         UIdefinition: ()=>{return this.#UIdefinition},
         outerShellStyle: ()=>{return {}},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
-        semantics: () => {return {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
-        }},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
