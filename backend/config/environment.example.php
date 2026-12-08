@@ -8,6 +8,7 @@ return [
             'connection' => ['host' => 'localhost'],
             'accounts' => [
                 'runtime' => ['username' => 'kuinu_demo_app', 'password' => getenv('KUINU_DB_PASSWORD')],
+                'migration' => ['username' => 'kuinu_demo_admin'],
             ],
             'migration' => ['enabled' => false, 'client' => 'mariadb'],
         ],
