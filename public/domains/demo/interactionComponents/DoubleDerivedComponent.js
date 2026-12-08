@@ -3,17 +3,15 @@ import { DerivedComponent } from "./DerivedComponent.js"
 
 export class DoubleDerivedComponent extends DerivedComponent {
 
-    #interactionComponent = this.defineInteractionComponent({
+    static declaration = {
         layer: 'DoubleDerivedComponent',
-        semantics: () => {return {
+        semantics: {
             purpose: ' ',
             userGoal: ' ',
             guidance: ' '
-        }},
-        outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
-            when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
-        }))},
-        inputContract: ()=>{return {
+        },
+        dataContract: {
+            input: {
             value: {
                 heightDoubleDerived: {dataType: 'number', defaultValue: null},
                 width: {dataType: 'number', defaultValue: null}
@@ -26,7 +24,17 @@ export class DoubleDerivedComponent extends DerivedComponent {
                 callbackDoubleDerived: {dataType: 'function', defaultValue: null},
                 calculate: {dataType: 'function', defaultValue: null}
             }
-        }},
+        }
+        },
+        intentContract: {inbound: {}, outbound: {}}
+    }
+
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: DoubleDerivedComponent.declaration.layer,
+        outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
+            when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
+        }))},
         stateMachine: () => {return {
             defaultState: "Default", initialAction: "activate",
             rules: { 
@@ -58,7 +66,6 @@ export class DoubleDerivedComponent extends DerivedComponent {
             callbackDoubleDerived: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'callbackDoubleDerived'}]},
             calculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'calculate'}]}
         }},
-        intentContract: () => {return {inbound: {}, outbound: {}}},
         UIdefinition: ()=>{return {default: {
             pocHeadingDoubleDerived: {
                 parent: this, className: 'TextElement',
