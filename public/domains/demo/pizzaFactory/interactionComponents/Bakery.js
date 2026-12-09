@@ -6,10 +6,11 @@ export class Bakery extends InteractionComponent {
         semantics: {purpose: "Display bakery state and request available supplier actions"},
         intentContract: {
             inbound: {showBakeryState: {}},
-            outbound: {createPizza: {}, bakePizza: {}, feedConsumer: {}}
+            outbound: {pause: {}, resume: {}, createPizza: {}, bakePizza: {}, feedConsumer: {}}
         }
     }
     #state = "Idle"
+    #paused = false
     #actions = {Idle: "createPizza", PizzaCreated: "bakePizza", PizzaBaked: "feedConsumer"}
     #interactionComponent = this.defineInteractionComponent({
         layer: Bakery.declaration.layer,
@@ -17,9 +18,10 @@ export class Bakery extends InteractionComponent {
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Default", rules: {
             Default: {definition: {id: 0, priority: 0}, actions: {
-                showBakeryState: {action: async ({state}) => {
+                showBakeryState: {action: async ({state, paused = false}) => {
                     this.#state = state
-                    for (const id of ["illustration", "status", "createPizza", "bakePizza", "feedConsumer"]) {
+                    this.#paused = paused
+                    for (const id of ["pause", "resume", "illustration", "status", "createPizza", "bakePizza", "feedConsumer"]) {
                         await this.#interactionComponent.refreshInteractionComponent(id)
                     }
                 }}
@@ -57,16 +59,25 @@ export class Bakery extends InteractionComponent {
             title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: Bakery.js"}},
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => ({"Idle":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><text x=\"120\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#686257\">awaiting dough...</text></svg>","PizzaCreated":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><g transform=\"translate(120 100)\"><ellipse rx=\"65\" ry=\"24\" fill=\"#e8d3a8\" stroke=\"#292923\" stroke-width=\"3\"/><ellipse rx=\"56\" ry=\"18\" fill=\"#e6a18a\" stroke=\"#292923\" stroke-width=\"1.5\"/><g fill=\"#b84b38\" stroke=\"#292923\"><ellipse cx=\"-26\" cy=\"-5\" rx=\"8\" ry=\"4\"/><ellipse cx=\"17\" cy=\"7\" rx=\"8\" ry=\"4\"/><ellipse cx=\"32\" cy=\"-8\" rx=\"7\" ry=\"4\"/><ellipse cx=\"-8\" cy=\"9\" rx=\"7\" ry=\"4\"/></g></g></svg>","PizzaBaked":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><g transform=\"translate(120 100)\"><ellipse rx=\"65\" ry=\"24\" fill=\"#c78b42\" stroke=\"#292923\" stroke-width=\"3\"/><ellipse rx=\"56\" ry=\"18\" fill=\"#efb94c\" stroke=\"#292923\" stroke-width=\"1.5\"/><g fill=\"#b84b38\" stroke=\"#292923\"><ellipse cx=\"-26\" cy=\"-5\" rx=\"8\" ry=\"4\"/><ellipse cx=\"17\" cy=\"7\" rx=\"8\" ry=\"4\"/><ellipse cx=\"32\" cy=\"-8\" rx=\"7\" ry=\"4\"/><ellipse cx=\"-8\" cy=\"9\" rx=\"7\" ry=\"4\"/></g></g></svg>"})[this.#state]}},
             status: {parent: "shell", className: "FabElement", parameters: {tag: "span",
-                innerHTML: () => "STATE · " + this.#state},
+                innerHTML: () => (this.#paused ? "Paused" : "Started") + " · " + this.#state},
                 style: [{when: {}, style: {fontWeight: "bold", padding: "12px"}}]},
-            ...Object.fromEntries(Object.entries({createPizza: "Create pizza", bakePizza: "Bake pizza", feedConsumer: "Feed consumer"}).map(([id, label]) => [id, {
-                parent: "shell", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => (this.#actions[this.#state] === id ? "▶ " : "— ") + label},
+            ...Object.fromEntries(["pause", "resume"].map(id => [id, {
+                parent: "orchestratorShell", className: "FabElement",
+                parameters: {tag: "button", innerHTML: id === "pause" ? "Pause" : "Resume"},
                 events: [{event: "click", function: async () => {
-                    if (this.#actions[this.#state] !== id) return
+                    if (this.#paused !== (id === "resume")) return
                     await this.#interactionComponent.intent2Owner({type: id, intent: {}})
                 }}],
-                style: [{when: {}, style: {padding: "10px", cursor: () => this.#actions[this.#state] === id ? "pointer" : "default", border: "1px solid #292923", borderRadius: "8px", backgroundColor: () => this.#actions[this.#state] === id ? "#C7F000" : "#dddddd", color: () => this.#actions[this.#state] === id ? "#252923" : "#888888"}}]
+                style: [{when: {}, style: {padding: "10px", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
+            }])),
+            ...Object.fromEntries(Object.entries({createPizza: "Create pizza", bakePizza: "Bake pizza", feedConsumer: "Feed consumer"}).map(([id, label]) => [id, {
+                parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML: () => (!this.#paused && this.#actions[this.#state] === id ? "▶ " : "— ") + label},
+                events: [{event: "click", function: async () => {
+                    if (this.#paused || this.#actions[this.#state] !== id) return
+                    await this.#interactionComponent.intent2Owner({type: id, intent: {}})
+                }}],
+                style: [{when: {}, style: {padding: "10px", cursor: () => !this.#paused && this.#actions[this.#state] === id ? "pointer" : "default", border: "1px solid #292923", borderRadius: "8px", backgroundColor: () => !this.#paused && this.#actions[this.#state] === id ? "#C7F000" : "#dddddd", color: () => !this.#paused && this.#actions[this.#state] === id ? "#252923" : "#888888"}}]
             }]))
         }})
     })
