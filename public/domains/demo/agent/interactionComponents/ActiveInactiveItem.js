@@ -32,10 +32,10 @@ export class ActiveInactiveItem extends InteractionComponent {
                 events: [{event: "click", function: async () => await this.#interactionComponent.sendIntent({
                     ancestor: await this.#interactionComponent.data("clickRecipient"), intentType: "clicked", intent: {id: this.id}, async: false
                 })}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
+                style: [false, true].map(active => ({when: () => this.#isActive === active, style: {
                     display: "grid", padding: "12px", margin: "4px 0", borderRadius: "8px", cursor: "pointer",
                     border: "1px solid #aeb5a7", color: "#252923",
-                    backgroundColor: async () => await this.#interactionComponent.data(this.#isActive ? "backgroundColorActive" : "backgroundColorInactive")
+                    backgroundColor: async () => await this.#interactionComponent.data(active ? "backgroundColorActive" : "backgroundColorInactive")
                 }}))}
         }})
     })
