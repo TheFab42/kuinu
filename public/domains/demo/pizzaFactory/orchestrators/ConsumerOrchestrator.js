@@ -18,9 +18,9 @@ export class ConsumerOrchestrator extends Orchestrator {
                 activate: {},
                 receivePizza: {result: {dataType: "boolean"}},
                 getConsumerState: {result: {dataType: "string", enum: ["Idle", "Eating"]}},
-                eatingCompleted: {}
+                eatingCompleted: {}, requestPizza: {}
             },
-            outbound: {startEating: {}, showIdle: {}}
+            outbound: {startEating: {}, showIdle: {}, showFeedback: {}}
         }
     }
 
@@ -29,7 +29,7 @@ export class ConsumerOrchestrator extends Orchestrator {
     #orchestrator = this.defineOrchestrator({
         layer: ConsumerOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(
-            ["activate", "receivePizza", "getConsumerState", "eatingCompleted"].map(action => [action, [{action}]])
+            ["activate", "receivePizza", "getConsumerState", "eatingCompleted", "requestPizza"].map(action => [action, [{action}]])
         )}),
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
@@ -37,7 +37,7 @@ export class ConsumerOrchestrator extends Orchestrator {
                 activate: {interState: "Activating", target: "Idle", action: async () => {
                     this.#consumer = await this.#orchestrator.instantiateInteractionComponent({
                         id: "HungryKuinu", className: "HungryKuinu", domain: "kuinu.demo",
-                        contract: {}, subscriptions: {outbound: ["startEating", "showIdle"]}
+                        contract: {}, subscriptions: {outbound: ["startEating", "showIdle", "showFeedback"]}
                     })
                     await this.#orchestrator.requestPresentation({claims: [{id: "HungryKuinu", slot: "consumer", policy: "Replace"}]})
                 }}
@@ -45,9 +45,10 @@ export class ConsumerOrchestrator extends Orchestrator {
             Activating: {definition: {id: 1, priority: 0}, actions: {}},
             Idle: {definition: {id: 2, priority: 0}, actions: {
                 getConsumerState: {action: () => "Idle"},
-                receivePizza: {interState: "Eating", target: "Eating", action: async () => {
+                requestPizza: {action: async () => await this.#feedback("No pizza supplied. Ask the bakery!")},
+                receivePizza: {interState: "Eating", target: "Eating", action: async ({pizza}) => {
                     const response = await this.#orchestrator.sendIntent({
-                        recipient: this.#consumer, intentType: "startEating", intent: {duration: this.#eatingDuration}
+                        recipient: this.#consumer, intentType: "startEating", intent: {duration: this.#eatingDuration, pizza}
                     })
                     if (response.outcome !== "executed") throw new Error("Consumer | could not start eating")
                     return true
@@ -55,7 +56,8 @@ export class ConsumerOrchestrator extends Orchestrator {
             }},
             Eating: {definition: {id: 3, priority: 0}, actions: {
                 getConsumerState: {action: () => "Eating"},
-                receivePizza: {action: () => false},
+                receivePizza: {action: async () => {await this.#feedback("Cannot receive pizza while eating."); return false}},
+                requestPizza: {action: async () => await this.#feedback("Cannot receive pizza while eating.")},
                 eatingCompleted: {interState: "Eating", target: "Idle", action: async () => {
                     const response = await this.#orchestrator.sendIntent({
                         recipient: this.#consumer, intentType: "showIdle", intent: {}
@@ -65,4 +67,7 @@ export class ConsumerOrchestrator extends Orchestrator {
             }}
         }})
     })
+    async #feedback(message) {
+        await this.#orchestrator.sendIntent({recipient: this.#consumer, intentType: "showFeedback", intent: {message}})
+    }
 }
