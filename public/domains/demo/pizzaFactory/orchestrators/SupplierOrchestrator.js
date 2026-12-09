@@ -8,6 +8,11 @@ export class SupplierOrchestrator extends Orchestrator {
             userGoal: "Supply pizza to the consumer",
             guidance: "Create before baking, bake before delivery. A rejected delivery retains the baked pizza."
         },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {
             inbound: {
                 activate: {}, createPizza: {}, bakePizza: {},
