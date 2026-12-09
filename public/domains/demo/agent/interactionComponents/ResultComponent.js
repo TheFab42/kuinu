@@ -19,7 +19,7 @@ export class ResultComponent extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({default: {
             result: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#result.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},
-                style: [{when: {breakpoint: "screen"}, style: {display: "block", whiteSpace: "pre-wrap", fontFamily: "monospace", padding: "16px"}}]}
+                style: [{when: {breakpoint: "screen"}, style: {display: "block", whiteSpace: "pre-wrap", fontFamily: "monospace", fontSize: "13px", overflowWrap: "anywhere", padding: "8px"}}]}
         }})
     })
 }
