@@ -48,11 +48,11 @@ export class PizzaSelector extends InteractionComponent {
             ...Object.fromEntries(this.#options.map(option => [option.value, {
                 parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: option.value},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "pizzaRequested", intent: {pizza: option.value}})}],
-                ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", padding: "12px", cursor: "pointer", border: "1px solid #aeb5a7", borderRadius: "8px", backgroundColor: "white"}}))
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", padding: "12px", cursor: "pointer", border: "1px solid #aeb5a7", borderRadius: "8px", backgroundColor: "white"}}))
             }])),
             faubi: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "faubiTimeRequested", intent: {}})}],
-                ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))}
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))}
         }})
     })
     #queries(state) {
