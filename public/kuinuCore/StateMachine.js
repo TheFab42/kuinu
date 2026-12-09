@@ -160,6 +160,11 @@ export class StateMachine {
             }
 
         }
+        catch (error) {
+            if (!response || strict) throw error
+            console.error(`[${this.#diagnosticId}-Lifecycle] action execution failed`, error)
+            return {outcome: "failed", context: {reason: "executionFailed", previousState: currentState, currentState: this.#current}}
+        }
         finally {
             //console.warn("StateMachine - killing", action)
             this.#runningActions.delete(action)
