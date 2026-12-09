@@ -22,6 +22,7 @@ export class EntryOrchestrator extends Orchestrator {
             inbound: {
                 start: {},
                 activate: {},
+                event: {},
             },
             outbound: {
                 activate: {},
@@ -39,7 +40,8 @@ export class EntryOrchestrator extends Orchestrator {
         layer: EntryOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: {
             start: [{action: "start"}],
-            activate: [{action: "activate"}]
+            activate: [{action: "activate"}],
+            event: [{action: "navigate"}]
         }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
@@ -158,9 +160,8 @@ export class EntryOrchestrator extends Orchestrator {
                                     //return "./resources/witikon.svg"
                                 },
                                 items: ()=>{ return [
-                                    {id: 'A', type: "item", label: "Start"},
-                                    {id: 'B', type: "item", label: "Action1"},
-                                    {id: 'MUH', type: "item", label: "Action2"}
+                                    {id: 'agent', type: "item", label: "Agent & Intent PoC"},
+                                    {id: 'classic', type: "item", label: "Classic Demo"}
                                 ]},
                                 active: ()=>{ 
                                     return {breakpoint: 'screen', color: "#F30000"}
@@ -203,7 +204,7 @@ export class EntryOrchestrator extends Orchestrator {
             Started: {
                 definition: {id: 0, priority: -1},
                 actions: {
-
+                    navigate: {interState: "Started", target: "Started", action: async args => await this.#navigate(args)},
                 },
             },         
       
@@ -213,6 +214,25 @@ export class EntryOrchestrator extends Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
+
+    #agentDemoOrchestrator
+
+    async #navigate({id, element}) {
+        if (id === "agent") {
+            if (!this.#agentDemoOrchestrator) {
+                this.#agentDemoOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                    id: "AgentDemoOrchestrator", className: "AgentDemoOrchestrator", domain: "kuinu.demo",
+                    subscriptions: {outbound: ["activate"]}
+                })
+            }
+            return await this.#orchestrator.sendIntent({recipient: this.#agentDemoOrchestrator, intentType: "activate", intent: {}})
+        }
+        if (id === "classic" || element === "homeButton") {
+            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
+                {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"}
+            ]})
+        }
+    }
 
     async #initialize() {  
 
