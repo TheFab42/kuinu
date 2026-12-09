@@ -206,9 +206,12 @@ export class FabElement {
                     setModalActive: ({active})=>{
                         const dialog = this.#shell
                         if (!(dialog instanceof HTMLDialogElement)) throw new Error("Invalid modal shell")
+                        dialog.hidden = !active
                         if (active && !dialog.open) dialog.showModal()
                         else if (!active && dialog.open) dialog.close()
                         else if (active && !dialog.contains(document.activeElement)) dialog.focus()
+                        if (active) dialog.style.removeProperty("display")
+                        else dialog.style.setProperty("display", "none", "important")
                     },
                     movePresentation: ({workspace, parked})=>{
                         if (!this.#shell || !this.#parent?.#shell || !workspace?.#shell) {
@@ -520,6 +523,8 @@ export class FabElement {
         const myNewElement = document.createElement(this.#tag);
             myNewElement.id = `[${this.#id}]`;
             if (myNewElement instanceof HTMLDialogElement) {
+                myNewElement.hidden = true
+                myNewElement.style.setProperty("display", "none", "important")
                 myNewElement.addEventListener("cancel", event => event.preventDefault())
                 myNewElement.setAttribute("aria-label", this.#parameters?.accessibleLabel ?? "Dialog")
             }
