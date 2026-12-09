@@ -5,6 +5,11 @@ export class HungryKuinu extends InteractionComponent {
     static declaration = {
         layer: "HungryKuinu",
         semantics: {purpose: "Present the consumer and report completion of its eating animation"},
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {eatingCompleted: {}}}
     }
 
