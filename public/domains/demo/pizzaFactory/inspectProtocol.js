@@ -20,6 +20,37 @@ function extractSections(source, marker) {
     return new Map([...sections].map(([name, lines]) => [name, lines.join("\n").trim().replace(/,$/, "")]))
 }
 
+// Collapse multiline action bodies while retaining significant messaging calls.
+// This projection follows the indentation conventions of the demo.
+function summarizeStateMachine(value) {
+    const lines = value.split("\n")
+    const output = []
+    for (let index = 0; index < lines.length; index++) {
+        const line = lines[index]
+        const action = line.match(/action:\s*async\s*\([^)]*\)\s*=>\s*\{\s*$/)
+        if (!action) {
+            output.push(line)
+            continue
+        }
+        const indent = line.match(/^\s*/)[0]
+        let end = index + 1
+        while (end < lines.length && !(lines[end].startsWith(indent + "}") && lines[end].match(/^\s*/)[0] === indent)) end++
+        if (end === lines.length) {
+            output.push(line)
+            continue
+        }
+        output.push(line, indent + "    ...")
+        for (const bodyLine of lines.slice(index + 1, end)) {
+            if (/\b(?:sendIntent|intent2Owner)\s*\(|this\.\#(?:send|show)\s*\(/.test(bodyLine)) {
+                output.push(indent + "    " + bodyLine.trim())
+            }
+        }
+        output.push(indent + "    ...", lines[end])
+        index = end
+    }
+    return output.join("\n")
+}
+
 function isEmpty(name, value) {
     if (value === undefined) return true
     const compact = value.replace(/\s/g, "")
@@ -87,7 +118,7 @@ export async function inspectProtocol(sourceURL) {
                 const code = document.createElement("pre")
                 code.style.cssText = "font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0 16px;color:" + (empty ? "#858980" : "#dce0d5")
                 // UI markup is implementation detail; retain the declaration's presence.
-                code.textContent = value === undefined ? "— not declared" : name === "UIdefinition" ? "Declared — UI implementation omitted" : value
+                code.textContent = value === undefined ? "— not declared" : name === "UIdefinition" ? "Declared — UI implementation omitted" : name === "stateMachine" ? summarizeStateMachine(value) : value
                 section.append(key, code)
                 body.append(section)
             }
