@@ -10,9 +10,9 @@ export class SupplierOrchestrator extends Orchestrator {
         },
         intentContract: {
             inbound: {
-                activate: {}, createPizza: {}, bakePizza: {},
+                activate: {}, pause: {}, resume: {}, createPizza: {}, bakePizza: {},
                 feedConsumer: {result: {dataType: "boolean"}},
-                getSupplierState: {result: {dataType: "string", enum: ["Idle", "PizzaCreated", "PizzaBaked"]}},
+                getSupplierState: {result: {dataType: "string", enum: ["Idle", "PizzaCreated", "PizzaBaked", "PausedIdle", "PausedPizzaCreated", "PausedPizzaBaked"]}},
                 deliveryAccepted: {}
             },
             outbound: {showBakeryState: {}, deliverPizza: {result: {dataType: "boolean"}}}
@@ -23,7 +23,7 @@ export class SupplierOrchestrator extends Orchestrator {
     #orchestrator = this.defineOrchestrator({
         layer: SupplierOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(
-            ["activate", "createPizza", "bakePizza", "feedConsumer", "getSupplierState", "deliveryAccepted"].map(action => [action, [{action}]])
+            ["activate", "pause", "resume", "createPizza", "bakePizza", "feedConsumer", "getSupplierState", "deliveryAccepted"].map(action => [action, [{action}]])
         )}),
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
@@ -38,16 +38,31 @@ export class SupplierOrchestrator extends Orchestrator {
                     await this.#orchestrator.requestPresentation({claims: [{id: "Bakery", slot: "supplier", policy: "Replace"}]})
                 }}
             }},
+            PausedIdle: {definition: {id: 5, priority: 0}, actions: {
+                getSupplierState: {action: () => "PausedIdle"},
+                resume: {interState: "Idle", target: "Idle", action: async () => await this.#show("Idle", false)}
+            }},
+            PausedPizzaCreated: {definition: {id: 6, priority: 0}, actions: {
+                getSupplierState: {action: () => "PausedPizzaCreated"},
+                resume: {interState: "PizzaCreated", target: "PizzaCreated", action: async () => await this.#show("PizzaCreated", false)}
+            }},
+            PausedPizzaBaked: {definition: {id: 7, priority: 0}, actions: {
+                getSupplierState: {action: () => "PausedPizzaBaked"},
+                resume: {interState: "PizzaBaked", target: "PizzaBaked", action: async () => await this.#show("PizzaBaked", false)}
+            }},
             Activating: {definition: {id: 1, priority: 0}, actions: {}},
             Idle: {definition: {id: 2, priority: 0}, actions: {
+                pause: {interState: "PausedIdle", target: "PausedIdle", action: async () => await this.#show("Idle", true)},
                 getSupplierState: {action: () => "Idle"},
                 createPizza: {interState: "PizzaCreated", target: "PizzaCreated", action: async () => {await this.#show("PizzaCreated")}}
             }},
             PizzaCreated: {definition: {id: 3, priority: 0}, actions: {
+                pause: {interState: "PausedPizzaCreated", target: "PausedPizzaCreated", action: async () => await this.#show("PizzaCreated", true)},
                 getSupplierState: {action: () => "PizzaCreated"},
                 bakePizza: {interState: "PizzaBaked", target: "PizzaBaked", action: async () => {await this.#show("PizzaBaked")}}
             }},
             PizzaBaked: {definition: {id: 4, priority: 0}, actions: {
+                pause: {interState: "PausedPizzaBaked", target: "PausedPizzaBaked", action: async () => await this.#show("PizzaBaked", true)},
                 getSupplierState: {action: () => "PizzaBaked"},
                 feedConsumer: {action: async () => {
                     const response = await this.#orchestrator.sendIntent({
@@ -60,9 +75,9 @@ export class SupplierOrchestrator extends Orchestrator {
             }}
         }})
     })
-    async #show(state) {
+    async #show(state, paused = false) {
         const response = await this.#orchestrator.sendIntent({
-            recipient: this.#bakery, intentType: "showBakeryState", intent: {state}
+            recipient: this.#bakery, intentType: "showBakeryState", intent: {state, paused}
         })
         if (response.outcome !== "executed") throw new Error("Supplier | bakery update failed")
     }
