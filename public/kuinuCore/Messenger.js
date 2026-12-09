@@ -346,16 +346,8 @@ export class Messenger {
         const senderClass = await this.#resolveClassIdentity?.(sender)
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
-        const result = recipientEntry.receiveIntent({intent: intentType, args, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
-        if (async) {
-            let response
-            try {
-                response = await result
-            } catch (error) {
-                if (strict) throw error
-                console.error("Messenger | intent execution failed", error)
-                return {outcome: "failed", context: {reason: "executionFailed"}}
-            }
+        const execute = async () => {
+            const response = await recipientEntry.receiveIntent({intent: intentType, args, async: true, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
             if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
                 throw new Error("Messenger | invalid execution response: " + intentType)
             }
@@ -369,7 +361,8 @@ export class Messenger {
             }
             return response
         }
-        Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
+        if (async) return await execute()
+        execute().catch(error => console.error("Messenger | asynchronous intent failed", error))
         return {outcome: "accepted"}
     }
 
@@ -404,7 +397,8 @@ export class Messenger {
             const results = []
             for (const recipient of recipients) {
                 if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
-                results.push(await this.#dispatch({sender, recipient, token, intentType: action, args, strict: true, sourceLayer, targetLayer}))
+                const response = await this.#dispatch({sender, recipient, token, intentType: action, args, strict: true, sourceLayer, targetLayer})
+                results.push(instance === "all" ? {recipientId: recipient.id, response} : response)
             }
             return instance === "all" ? results : results[0]
         }
