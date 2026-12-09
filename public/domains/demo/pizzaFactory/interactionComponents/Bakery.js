@@ -41,6 +41,7 @@ export class Bakery extends InteractionComponent {
                 display: "grid", gap: "12px", padding: "20px", border: "1px solid #c4d4e2",
                 borderRadius: "18px", backgroundColor: "#e7f0f8", color: "#252923"
             }}]},
+            flightAnchor: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: '<span data-pizza-flight-source style="display:block;width:1px;height:1px;margin:auto"></span>'}},
             icHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px"}}]},
             title: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: Bakery.js"}},
             protocolCode: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
