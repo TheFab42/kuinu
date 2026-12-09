@@ -30,6 +30,13 @@
                     "instantiate": "ancestors",
                     "receiveIntents": "global"
                 }
+            },
+            "AgentDemoOrchestrator": {
+                "path": "../domains/demo/agent/orchestrators/AgentDemoOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
             }
         },
         "interactionComponents": {
@@ -56,6 +63,18 @@
             },
             "SettingsDemo": {
                 "path": "../domains/demo/interactionComponents/SettingsDemo.js"
+            },
+            "AgentDemoPage": {
+                "path": "../domains/demo/agent/interactionComponents/AgentDemoPage.js"
+            },
+            "PromptComponent": {
+                "path": "../domains/demo/agent/interactionComponents/PromptComponent.js"
+            },
+            "PizzaSelector": {
+                "path": "../domains/demo/agent/interactionComponents/PizzaSelector.js"
+            },
+            "ResultComponent": {
+                "path": "../domains/demo/agent/interactionComponents/ResultComponent.js"
             }
         },
         "apis": {
