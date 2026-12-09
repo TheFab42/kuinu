@@ -75,6 +75,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     await this.#show("Started", "Consumer started.")
                 }},
                 deliverPizza: {action: async ({pizza}) => {
+                    if (pizza?.type !== "pizza" || pizza.baked !== true) {
+                        await this.#show("Started", "Delivery rejected: no baked pizza supplied.")
+                        return false
+                    }
                     if (!this.#supplier || !this.#consumer) {
                         await this.#show("Started", "Start both Orchestrators before delivering pizza.")
                         return false
