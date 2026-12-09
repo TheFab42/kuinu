@@ -152,7 +152,7 @@ export class EntryOrchestrator extends Orchestrator {
                                 height: 65,
                                 hasBar: true,
                                 barWidth: 2,
-                                barColor: "#F30000",
+                                barColor: "#C7F000",
                                 hasHomeButton: true
                             },
                             binding: {
@@ -163,18 +163,10 @@ export class EntryOrchestrator extends Orchestrator {
                                     {id: 'agent', type: "item", label: "Agent & Intent PoC"},
                                     {id: 'classic', type: "item", label: "Classic Demo"}
                                 ]},
-                                active: ()=>{ 
-                                    return {breakpoint: 'screen', color: "#F30000"}
-                                },
-                                inactive: ()=>{ 
-                                    return {breakpoint: 'screen', color: "#F30000"}
-                                },
-                                activeHover: ()=>{ 
-                                    return {breakpoint: 'screen', color: "#F30000"}
-                                },
-                                inactiveHover: ()=>{ 
-                                    return {breakpoint: 'screen', color: "#F30000"}
-                                },
+                                active: ()=>{return "#C7F000"},
+                                inactive: ()=>{return "transparent"},
+                                activeHover: ()=>{return "#C7F000"},
+                                inactiveHover: ()=>{return "transparent"},
                             }
                         }})
                         await this.#orchestrator.subscribe({

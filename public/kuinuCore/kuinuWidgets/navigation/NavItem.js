@@ -11,12 +11,12 @@ export class NavItem extends InteractionComponent {
                 value: {
                     hasMarker: {dataType: 'boolean', defaultValue: null},
                     markerSize: {dataType: 'number', defaultValue: null},
-                    markerColorActive: {dataType: 'string', defaultValue: null},
-                    markerColorInactive: {dataType: 'string', defaultValue: null},
                     itemHeight: {dataType: 'number', defaultValue: null},
                 },
                 binding: {
                     label: {dataType: 'string', defaultValue: null},
+                    markerColorActive: {dataType: 'string', defaultValue: null},
+                    markerColorInactive: {dataType: 'string', defaultValue: null},                    
                 },
                 callback: {}
             }
@@ -139,11 +139,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: ()=>{if (!this.#isActive) {return true}}, 
-                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: "#4476a7"}
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: async ()=>{return await this.#interactionComponent.data('markerColorInactive')}}
                     },
                     {
                         when: ()=>{if (this.#isActive) {return true}},  
-                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: "#f30000"}
+                        style: { display: "inline-block", gridArea: "navBar", clear: "none", float: "left", width: "100%", height: "3px", backgroundColor: async ()=>{return await this.#interactionComponent.data('markerColorActive')}}
                     },
                 ],       
             },                           
@@ -163,6 +163,16 @@ export class NavItem extends InteractionComponent {
             dataType: 'boolean',
             defaultValue: true,
             resolve: [{method: 'value', source: 'hasMarker'}],
+        },
+        markerColorActive: {
+            dataType: 'string',
+            defaultValue: "#175c81",
+            resolve: [{method: 'binding', source: 'markerColorActive'}],
+        },
+        markerColorInactive: {
+            dataType: 'string',
+            defaultValue: "#8c7c1d",
+            resolve: [{method: 'binding', source: 'markerColorInactive'}],
         }
     }
 

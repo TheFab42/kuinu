@@ -198,11 +198,11 @@ export class Collection extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline-block", width: "fit-content", height: "fit-content"}
+                    style: {display: "inline", width: "100%", height: "fit-content"}
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline-block", width: "fit-content", height: "fit-content"}
+                    style: {display: "inline", width: "100%", height: "fit-content"}
                     },
                     {
                     when: {breakpoint: "mobile"},

@@ -91,7 +91,19 @@ export class NavigationInteractionComponent extends InteractionComponent {
                     return input.toString() + "px"
                 }}
             ],
-        },     
+        },    
+        activeColor: {
+            dataType: 'string', defaultValue: "",
+            resolve: [
+                {method: 'binding', source: 'active'}
+            ],
+        },           
+        inactiveColor: {
+            dataType: 'string', defaultValue: "",
+            resolve: [
+                {method: 'binding', source: 'inactive'}
+            ],
+        },
         navItems: {dataType: 'object', defaultValue: "no value passed",
             resolve: [
               {method: 'binding', source: 'items'}
@@ -242,8 +254,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
                                 value: {
                                     hasMarker: true,
                                     markerSize: 28,
-                                    markerColorActive: '#F70000',
-                                    markerColorInactive: '#808080',
                                     itemHeight: 35,
                                 },
 
@@ -252,6 +262,13 @@ export class NavigationInteractionComponent extends InteractionComponent {
                                         const items = await this.#interactionComponent.data('navItems');
                                         return items.find(item => item.id === id)?.label;
                                     },
+                                    markerColorActive: async () => {
+                                        
+                                        const myStyle = await this.#interactionComponent.data('activeColor')
+                                        console.warn("muh", myStyle)
+                                        return this.#interactionComponent.data('activeColor')
+                                    },
+                                    markerColorInactive: () => this.#interactionComponent.data('inactiveColor'),
                                 },
                                 callback: {}
                             }
