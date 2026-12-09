@@ -42,6 +42,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     })
                     await this.#send(supplier, "activate", {factory: this})
                     this.#supplier = supplier
+                    await this.#show("Started", "Supplier started.")
                 }},
                 startConsumer: {action: async () => {
                     if (this.#consumer) return
@@ -51,6 +52,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     })
                     await this.#send(consumer, "activate")
                     this.#consumer = consumer
+                    await this.#show("Started", "Consumer started.")
                 }},
                 deliverPizza: {action: async () => {
                     if (!this.#supplier || !this.#consumer) {
@@ -78,7 +80,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         }})
     })
     async #show(state, message) {
-        await this.#send(this.#page, "showFactoryStatus", {state, message})
+        await this.#send(this.#page, "showFactoryStatus", {state, message, supplierStarted: Boolean(this.#supplier), consumerStarted: Boolean(this.#consumer)})
     }
     async #present() {
         await this.#orchestrator.requestPresentation({claims: [{id: "FactoryWorkspace", slot: "main", policy: "Replace"}]})
