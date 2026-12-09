@@ -5,6 +5,11 @@ export class Bakery extends InteractionComponent {
     static declaration = {
         layer: "Bakery",
         semantics: {purpose: "Display bakery state and request available supplier actions"},
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {
             inbound: {showBakeryState: {}},
             outbound: {createPizza: {}, bakePizza: {}, feedConsumer: {}}
