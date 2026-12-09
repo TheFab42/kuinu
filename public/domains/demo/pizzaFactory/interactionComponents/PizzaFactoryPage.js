@@ -1,0 +1,25 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+export class PizzaFactoryPage extends InteractionComponent {
+    static declaration = {
+        layer: "PizzaFactoryPage",
+        semantics: {purpose: "Start independent pizza factory workflows"},
+        intentContract: {inbound: {}, outbound: {startSupplier: {}, startConsumer: {}}}
+    }
+    #interactionComponent = this.defineInteractionComponent({
+        layer: PizzaFactoryPage.declaration.layer,
+        intentMapping: () => ({inbound: {}}),
+        dataModel: () => ({}),
+        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}}),
+        UIdefinition: () => ({default: {
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#fafaf5"}}]},
+            title: {parent: "shell", className: "FabElement", parameters: {tag: "h1", innerHTML: "Feed the kuinu."}},
+            intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
+            ...Object.fromEntries(Object.entries({startSupplier: "Start bakery", startConsumer: "Wake the kuinu"}).map(([id, label]) => [id, {
+                parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: label},
+                events: [{event: "click", function: async () => await this.#interactionComponent.intent2Owner({type: id, intent: {}})}],
+                style: [{style: {padding: "12px", backgroundColor: "#C7F000", cursor: "pointer"}}]
+            }]))
+        }})
+    })
+}
