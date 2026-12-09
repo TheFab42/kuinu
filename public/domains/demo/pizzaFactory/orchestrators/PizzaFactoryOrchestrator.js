@@ -30,9 +30,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: -1}, actions: {
                 activate: {interState: "Started", target: "Started", action: async () => {
-                    await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer", "agent"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", borderRadius: "18px", backgroundColor: "transparent", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr) minmax(280px, 0.95fr)", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer" "agent"' : '"controls controls agent" "supplier consumer agent"'}}))})
-                    this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
-                    for (const id of ["SupplierPreview", "ConsumerPreview", "AgentPanel"]) {
+                    await this.#orchestrator.instantiateWorkspace({id: "FactoryLayout", settings: {}, slots: Object.fromEntries(["visual", "agent"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "minmax(0, 2fr) minmax(280px, 1fr)", gridTemplateAreas: breakpoint === "mobile" ? '"visual" "agent"' : '"visual agent"'}}))})
+                    await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer", "footer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "12px", padding: "16px", border: "1px solid #d4cbb9", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer" "footer"' : '"controls controls" "supplier consumer" "footer footer"'}}))})
+                    this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "FactoryFooter", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
+                    for (const id of ["PizzaFactoryPage", "SupplierPreview", "ConsumerPreview", "AgentPanel"]) {
                         await this.#orchestrator.instantiateInteractionComponent({id, className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
                     }
                     await this.#present()
@@ -40,8 +41,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         {id: "PizzaFactoryPage", slot: "controls", policy: "Replace"},
                         {id: "SupplierPreview", slot: "supplier", policy: "Replace"},
                         {id: "ConsumerPreview", slot: "consumer", policy: "Replace"},
-                        {id: "AgentPanel", slot: "agent", policy: "Replace"}
+                        {id: "FactoryFooter", slot: "footer", policy: "Replace"}
                     ]})
+                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryLayout", claims: [{id: "FactoryWorkspace", slot: "visual", policy: "Replace"}, {id: "AgentPanel", slot: "agent", policy: "Replace"}]})
                 }}
             }},
             Started: {definition: {id: 1, priority: -1}, actions: {
@@ -108,7 +110,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         await this.#send(this.#page, "showFactoryStatus", {state, message, supplierStarted: Boolean(this.#supplier), consumerStarted: Boolean(this.#consumer)})
     }
     async #present() {
-        await this.#orchestrator.requestPresentation({claims: [{id: "FactoryWorkspace", slot: "main", policy: "Replace"}]})
+        await this.#orchestrator.requestPresentation({claims: [{id: "FactoryLayout", slot: "main", policy: "Replace"}]})
     }
     async #send(recipient, intentType, intent = {}) {
         const response = await this.#orchestrator.sendIntent({recipient, intentType, intent})
