@@ -10,16 +10,17 @@ export class HungryKuinu extends InteractionComponent {
             output: {value: {}, binding: {mouthPosition: {dataType: "object"}}, callback: {}}
         },
         settingsContract: {},
-        intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {eatingCompleted: {}}}
+        intentContract: {inbound: {startEating: {}, showIdle: {}, showFeedback: {}}, outbound: {eatingCompleted: {}, requestPizza: {}}}
     }
 
     #eating = false
+    #message = ""
     #timer
     #interactionComponent = this.defineInteractionComponent({
         layer: HungryKuinu.declaration.layer,
         intentMapping: () => ({inbound: {
             startEating: [{action: "startEating"}],
-            showIdle: [{action: "showIdle"}]
+            showIdle: [{action: "showIdle"}], showFeedback: [{action: "showFeedback"}]
         }}),
         dataModel: () => ({}),
         outputFulfillment: () => ({binding: {mouthPosition: () => {
@@ -30,8 +31,11 @@ export class HungryKuinu extends InteractionComponent {
         }}}),
         stateMachine: () => ({defaultState: "Idle", rules: {
             Idle: {definition: {id: 0, priority: 0}, actions: {
+                showFeedback: {action: async ({message}) => {this.#message = message; await this.#interactionComponent.refreshInteractionComponent("feedback")}},
                 startEating: {interState: "Eating", target: "Eating", action: async ({duration}) => {
                     this.#eating = true
+                    this.#message = "Pizza received!"
+                    await this.#refreshActions()
                     await this.#interactionComponent.refreshInteractionComponent("illustration")
                     await this.#interactionComponent.refreshInteractionComponent("status")
                     this.#timer = setTimeout(async () => {
@@ -44,9 +48,12 @@ export class HungryKuinu extends InteractionComponent {
                 }}
             }},
             Eating: {definition: {id: 1, priority: 0}, actions: {
+                showFeedback: {action: async ({message}) => {this.#message = message; await this.#interactionComponent.refreshInteractionComponent("feedback")}},
                 showIdle: {interState: "Idle", target: "Idle", action: async () => {
                     clearTimeout(this.#timer)
                     this.#eating = false
+                    this.#message = "Eating completed. Ready for more!"
+                    await this.#refreshActions()
                     await this.#interactionComponent.refreshInteractionComponent("illustration")
                     await this.#interactionComponent.refreshInteractionComponent("status")
                 }}
@@ -73,9 +80,21 @@ export class HungryKuinu extends InteractionComponent {
             }}},
             footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", gap: "10px", borderTop: "1px solid #c4d4e2", paddingTop: "12px"}}]},
             actions: {parent: "footer", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px", gridColumn: "1", gridRow: "1", minWidth: "0"}}]},
+            ...Object.fromEntries(Object.entries({requestPizza: "Receive pizza", eatingCompleted: "Eating completed"}).map(([id, label]) => [id, {
+                parent: "actions", className: "FabElement", parameters: {tag: "span", innerHTML: label},
+                events: [{event: "click", function: async () => {
+                    if (id === "eatingCompleted" && !this.#eating) return
+                    await this.#interactionComponent.intent2Owner({type: id, intent: {}})
+                }}],
+                style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", borderRadius: "8px", cursor: () => id === "eatingCompleted" && !this.#eating ? "default" : "pointer", backgroundColor: () => id === "eatingCompleted" && !this.#eating ? "#dddddd" : "#C7F000"}}]
+            }])),
+            feedback: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {fontSize: "14px", color: "#59452c", minHeight: "18px"}}]},
             status: {parent: "footer", className: "FabElement", parameters: {tag: "span",
                 innerHTML: () => this.#eating ? "State · Eating" : "State · Idle"},
                 style: [{when: {}, style: {fontWeight: "bold", padding: "8px 12px", backgroundColor: "#dce3d0", borderRadius: "4px", gridColumn: "2", gridRow: "1", justifySelf: "end", fontSize: "14px", textAlign: "right"}}]}
         }})
     })
+    async #refreshActions() {
+        for (const id of ["requestPizza", "eatingCompleted", "feedback"]) await this.#interactionComponent.refreshInteractionComponent(id)
+    }
 }
