@@ -312,7 +312,7 @@ export class Messenger {
         const result = recipientEntry.receiveIntent({intent: intentType, args, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
         if (async) return await result
         Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
-        return true
+        return {outcome: "accepted"}
     }
 
     async #sendIntent({intent = {}, ancestor, ...args}) {
@@ -333,8 +333,7 @@ export class Messenger {
             }
             if (!args.recipient) throw new Error("Messenger | ancestor not found: " + classId)
         }
-        await this.#dispatch({...args, args: intent})
-        return true
+        return await this.#dispatch({...args, args: intent})
     }
 
     async #executeActions({sender, token, sequence, sourceLayer}) {
