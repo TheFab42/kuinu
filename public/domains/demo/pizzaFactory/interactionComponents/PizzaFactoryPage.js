@@ -4,8 +4,9 @@ export class PizzaFactoryPage extends InteractionComponent {
     static declaration = {
         layer: "PizzaFactoryPage",
         semantics: {purpose: "Start independent pizza factory workflows"},
-        intentContract: {inbound: {}, outbound: {startSupplier: {}, startConsumer: {}}}
+        intentContract: {inbound: {}, outbound: {startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
     }
+    #paused = false
     #started = new Set()
     #starting = new Set()
     #interactionComponent = this.defineInteractionComponent({
@@ -38,6 +39,18 @@ export class PizzaFactoryPage extends InteractionComponent {
                 dialog.showModal()
             }}], style: [{when: {}, style: {justifySelf: "end", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
             title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "▶ Main Orchestrator",}, style: [{when: {}, style: {fontSize: "24px", fontWeight: "bold"}}]},
+            lifecycle: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "STATE · Paused" : "STATE · Started"}},
+            ...Object.fromEntries(["pause", "resume"].map(id => [id, {
+                parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: id === "pause" ? "Pause" : "Resume"},
+                events: [{event: "click", function: async () => {
+                    if (this.#paused !== (id === "resume")) return
+                    const response = await this.#interactionComponent.intent2Owner({type: id, intent: {}})
+                    if (response?.outcome !== "executed") return
+                    this.#paused = id === "pause"
+                    for (const item of ["lifecycle", "pause", "resume"]) await this.#interactionComponent.refreshInteractionComponent(item)
+                }}],
+                style: [{when: {}, style: {padding: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
+            }])),
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
             ...Object.fromEntries(Object.entries({startSupplier: "Supplier Orchestrator", startConsumer: "Consumer Orchestrator"}).flatMap(([id, label]) => [[id + "Container", {
                 parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]
