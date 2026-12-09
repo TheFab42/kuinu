@@ -23,10 +23,11 @@ export class PizzaFactoryPage extends InteractionComponent {
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
                 this.#message = message
+                if (message === "Pizza delivered!") this.#animateDelivery()
                 for (const id of ["lifecycle", "pause", "resume", "message"]) await this.#interactionComponent.refreshInteractionComponent(id)
             }}
         }}}}),
-        UIdefinition: () => ({default: this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
+        UIdefinition: () => ({default: this.id === "FactoryFooter" ? this.#footerPanel() : this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
             sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
             orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
@@ -35,6 +36,32 @@ export class PizzaFactoryPage extends InteractionComponent {
             protocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
             }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
             title: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "24px", fontWeight: "bold"}}]},
+            intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
+
+        }})
+    })
+    #animateDelivery() {
+        const source = document.querySelector('[data-pizza-flight-source]')
+        const target = document.querySelector('[data-pizza-flight-target]')
+        if (!source || !target || typeof source.animate !== "function") return
+        const from = source.getBoundingClientRect()
+        const to = target.getBoundingClientRect()
+        const pizza = document.createElement("span")
+        pizza.textContent = "🍕"
+        pizza.style.cssText = "position:fixed;pointer-events:none;z-index:9999;font-size:44px;line-height:1;left:" + (from.left + from.width / 2 - 22) + "px;top:" + (from.top + from.height / 2 - 22) + "px"
+        document.body.append(pizza)
+        const dx = to.left + to.width / 2 - from.left - from.width / 2
+        const dy = to.top + to.height / 2 - from.top - from.height / 2
+        const animation = pizza.animate([
+            {transform: "translate(0,0) rotate(0deg)"},
+            {transform: "translate(" + dx / 2 + "px," + (dy / 2 - 100) + "px) rotate(180deg)"},
+            {transform: "translate(" + dx + "px," + dy + "px) rotate(360deg) scale(.25)"}
+        ], {duration: 850, easing: "ease-in-out"})
+        animation.finished.then(() => pizza.remove(), () => pizza.remove())
+    }
+    #footerPanel() {
+        return {
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0"}}]},
             footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", borderTop: "1px solid #d4cbb9", paddingTop: "12px"}}]},
             lifecycle: {parent: "footer", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "State · Paused" : "State · Started"}, style: [{when: {}, style: {order: "2", marginLeft: "auto", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]},
             ...Object.fromEntries(["pause", "resume"].map(id => [id, {
@@ -46,10 +73,8 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: [{when: {}, style: {padding: "8px 12px", maxWidth: "120px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),
             message: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {color: "#59452c", fontWeight: "bold"}}]},
-            intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
-
-        }})
-    })
+        }
+    }
     #agentPanel() {
         return {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "16px", borderRadius: "18px", backgroundColor: "#F4EFE4", minWidth: "0"}}]},
