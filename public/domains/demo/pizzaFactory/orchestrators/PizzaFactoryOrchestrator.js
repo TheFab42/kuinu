@@ -8,6 +8,11 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             userGoal: "Feed the kuinu",
             guidance: "Start both workflows before delivering pizza. Only acknowledge accepted deliveries."
         },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {
             inbound: {activate: {}, pause: {}, resume: {}, startSupplier: {}, startConsumer: {}, deliverPizza: {result: {dataType: "boolean"}}},
             outbound: {activate: {}, receivePizza: {result: {dataType: "boolean"}}, deliveryAccepted: {}, showFactoryStatus: {}}
