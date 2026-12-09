@@ -227,6 +227,7 @@ export class EntryOrchestrator extends Orchestrator {
             if (!this.#agentDemoOrchestrator) {
                 this.#agentDemoOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                     id: "AgentDemoOrchestrator", className: "AgentDemoOrchestrator", domain: "kuinu.demo",
+                    targetWorkspace: "EntryWorkspace",
                     subscriptions: {outbound: ["activate"]}
                 })
             }
