@@ -14,8 +14,6 @@ export class PizzaFactoryPage extends InteractionComponent {
     }
     #paused = false
     #message = ""
-    #started = new Set()
-    #starting = new Set()
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaFactoryPage.declaration.layer,
         intentMapping: () => ({inbound: {promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
@@ -25,11 +23,10 @@ export class PizzaFactoryPage extends InteractionComponent {
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
                 this.#message = message
-                this.#started = new Set([...(supplierStarted ? ["startSupplier"] : []), ...(consumerStarted ? ["startConsumer"] : [])])
-                for (const id of ["lifecycle", "pause", "resume", "message", "startSupplierContainer", "startConsumerContainer", "startSupplier", "startConsumer"]) await this.#interactionComponent.refreshInteractionComponent(id)
+                for (const id of ["lifecycle", "pause", "resume", "message"]) await this.#interactionComponent.refreshInteractionComponent(id)
             }}
         }}}}),
-        UIdefinition: () => ({default: {
+        UIdefinition: () => ({default: this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
             prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
             agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
@@ -50,27 +47,26 @@ export class PizzaFactoryPage extends InteractionComponent {
             }])),
             message: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {color: "#59452c", fontWeight: "bold"}}]},
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
-            ...Object.fromEntries(Object.entries({startSupplier: "Supplier Orchestrator", startConsumer: "Consumer Orchestrator"}).flatMap(([id, label]) => [[id + "Container", {
-                parent: "shell", className: "FabElement", parameters: {tag: "div", visible: () => !this.#started.has(id)}, style: [{when: {}, style: {display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]
-            }], [id + "Title", {
-                parent: id + "Container", className: "FabElement", parameters: {tag: "span", visible: () => !this.#started.has(id), innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> ' + label}
-            }], [id, {
-                parent: id + "Container", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#started.has(id) ? "Started" : this.#starting.has(id) ? "Starting…" : "Start"},
-                events: [{event: "click", function: async () => {
-                    if (this.#paused || this.#started.has(id) || this.#starting.has(id)) return
-                    this.#starting.add(id)
-                    try {
-                        await this.#interactionComponent.refreshInteractionComponent(id)
-                        await this.#interactionComponent.intent2Owner({type: id, intent: {}})
-                    } finally {
-                        this.#starting.delete(id)
-                        await this.#interactionComponent.refreshInteractionComponent(id)
-                    }
-                }}],
-                style: [{when: {}, style: {padding: "12px", backgroundColor: () => this.#paused || this.#started.has(id) || this.#starting.has(id) ? "#dddddd" : "#C7F000", cursor: () => this.#paused || this.#started.has(id) || this.#starting.has(id) ? "default" : "pointer", border: "0", borderRadius: "8px"}}]
-            }]]))
+
         }})
     })
+    #preview() {
+        const supplier = this.id === "SupplierPreview"
+        const action = supplier ? "startSupplier" : "startConsumer"
+        const name = supplier ? "SupplierOrchestrator" : "ConsumerOrchestrator"
+        return {
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", padding: "14px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]},
+            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> ' + (supplier ? "Supplier Orchestrator" : "Consumer Orchestrator")}, style: [{when: {}, style: {flex: "1", fontWeight: "bold", fontSize: "18px"}}]},
+            protocol: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => await inspectProtocol(new URL("../orchestrators/" + name + ".js", import.meta.url))}], style: [{when: {}, style: {cursor: "pointer", padding: "8px", borderRadius: "6px", backgroundColor: "#E7F0F8"}}]},
+            start: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Start"}, events: [{event: "click", function: async () => {
+                if (this.#startingPreview) return
+                this.#startingPreview = true
+                try {await this.#interactionComponent.intent2Owner({type: action, intent: {}})}
+                finally {this.#startingPreview = false}
+            }}], style: [{when: {}, style: {cursor: "pointer", padding: "10px 16px", borderRadius: "8px", backgroundColor: "#C7F000"}}]}
+        }
+    }
+    #startingPreview = false
     #agentBusy = false
     async #interpret(prompt) {
         if (this.#agentBusy || typeof prompt !== "string" || !prompt.trim()) return
