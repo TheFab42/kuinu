@@ -21,7 +21,7 @@ export class AgentResponseComponent extends InteractionComponent {
             innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f5f6f2", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
             heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Agent response"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "18px", fontWeight: "bold"}}))},
             message: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},
-                ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", whiteSpace: "pre-wrap", lineHeight: "1.5", fontSize: "16px"}}))}
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", whiteSpace: "pre-wrap", lineHeight: "1.5", fontSize: "16px"}}))}
         }})
     })
 }
