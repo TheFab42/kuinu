@@ -15,6 +15,28 @@ export class PizzaFactoryPage extends InteractionComponent {
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
+            protocolCode: {parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Protocol"}, events: [{event: "click", function: () => {
+                const dialog = document.createElement("dialog")
+                dialog.style.cssText = "background:#000;color:#C7F000;border:1px solid #666;border-radius:12px;padding:24px;max-width:85vw;max-height:80vh"
+                const title = document.createElement("h2")
+                title.textContent = "PizzaFactoryPage.js — protocol declaration"
+                const code = document.createElement("pre")
+                code.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere"
+                const declaration = PizzaFactoryPage.declaration
+                for (const [key, value] of Object.entries(declaration)) {
+                    const line = document.createElement("span")
+                    line.style.color = key === "semantics" ? "#999" : "#C7F000"
+                    line.textContent = key + ": " + JSON.stringify(value, null, 2) + "\n\n"
+                    code.append(line)
+                }
+                const close = document.createElement("button")
+                close.textContent = "Close"
+                close.onclick = () => dialog.close()
+                dialog.addEventListener("close", () => dialog.remove(), {once: true})
+                dialog.append(title, code, close)
+                document.body.append(dialog)
+                dialog.showModal()
+            }}], style: [{when: {}, style: {justifySelf: "end", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
             title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "▶ Main Orchestrator",}, style: [{when: {}, style: {fontSize: "24px", fontWeight: "bold"}}]},
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
             ...Object.fromEntries(Object.entries({startSupplier: "Supplier Orchestrator", startConsumer: "Consumer Orchestrator"}).flatMap(([id, label]) => [[id + "Container", {
