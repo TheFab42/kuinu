@@ -42,16 +42,17 @@ export class PizzaSelector extends InteractionComponent {
             }
         }),
         UIdefinition: () => ({default: {
-            shell: {parent: this, className: "BasicInteractionComponent", style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px"}}]},
-            selection: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#selected}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
+            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f5f6f2", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
+            heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Choose your pizza"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "18px", fontWeight: "bold"}}))},
+            selection: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#selected}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
             ...Object.fromEntries(this.#options.map(option => [option.value, {
-                parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: option.value},
+                parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: option.value},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "pizzaRequested", intent: {pizza: option.value}})}],
-                style: [{when: {breakpoint: "screen"}, style: {display: "inline-block", padding: "12px", cursor: "pointer", border: "1px solid #888", borderRadius: "8px", margin: "4px"}}]
+                ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", padding: "12px", cursor: "pointer", border: "1px solid #aeb5a7", borderRadius: "8px", backgroundColor: "white"}}))
             }])),
-            faubi: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
+            faubi: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "faubiTimeRequested", intent: {}})}],
-                style: [{when: {breakpoint: "screen"}, style: {display: "block", cursor: "pointer", padding: "12px"}}]}
+                ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))}
         }})
     })
     #queries(state) {
