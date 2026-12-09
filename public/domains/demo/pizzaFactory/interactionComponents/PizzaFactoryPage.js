@@ -24,7 +24,37 @@ export class PizzaFactoryPage extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
-            protocolCode: {parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Protocol"}, events: [{event: "click", function: () => {
+            orchestratorProtocolCode: {parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {
+                const dialog = document.createElement("dialog")
+                dialog.style.cssText = "background:#000;color:#C7F000;border:1px solid #666;border-radius:12px;padding:24px;max-width:85vw;max-height:80vh"
+                const title = document.createElement("h2")
+                title.textContent = "PizzaFactoryOrchestrator.js — actual source"
+                const code = document.createElement("pre")
+                code.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere"
+                code.textContent = "Loading source…"
+                const close = document.createElement("button")
+                close.textContent = "Close"
+                close.onclick = () => dialog.close()
+                dialog.addEventListener("close", () => dialog.remove(), {once: true})
+                dialog.append(title, code, close)
+                document.body.append(dialog)
+                dialog.showModal()
+                try {
+                    const response = await fetch(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
+                    if (!response.ok) throw new Error("HTTP " + response.status)
+                    const source = await response.text()
+                    code.textContent = ""
+                    for (const sourceLine of source.split("\n")) {
+                        const line = document.createElement("span")
+                        line.style.color = /^\s*(?:\/\/|\/\*|\*)/.test(sourceLine) || /:\s*\(\)\s*=>\s*\(\{\}\)/.test(sourceLine) || /:\s*\{\s*\}\s*,?\s*$/.test(sourceLine) ? "#999" : "#C7F000"
+                        line.textContent = sourceLine + "\n"
+                        code.append(line)
+                    }
+                } catch (error) {
+                    code.textContent = "Source unavailable: " + error.message
+                }
+            }}], style: [{when: {}, style: {justifySelf: "end", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            protocolCode: {parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: () => {
                 const dialog = document.createElement("dialog")
                 dialog.style.cssText = "background:#000;color:#C7F000;border:1px solid #666;border-radius:12px;padding:24px;max-width:85vw;max-height:80vh"
                 const title = document.createElement("h2")
