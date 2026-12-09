@@ -48,16 +48,18 @@ export class HungryKuinu extends InteractionComponent {
         }}),
         UIdefinition: () => ({default: {
             orchestratorShell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "14px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]},
-            orchestratorProtocolCode: {parent: "orchestratorShell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/ConsumerOrchestrator.js", import.meta.url))
-            }}], style: [{when: {}, style: {justifySelf: "end", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
-            protocolCode: {parent: "orchestratorShell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
-            }}], style: [{when: {}, style: {justifySelf: "end", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
-            orchestratorTitle: {parent: "orchestratorShell", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Consumer Orchestrator'}, style: [{when: {}, style: {fontWeight: "bold", fontSize: "18px"}}]},
+            orchestratorHeader: {parent: "orchestratorShell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
+            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/ConsumerOrchestrator.js", import.meta.url))
+            }}], style: [{when: {}, style: {order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            orchestratorTitle: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Consumer Orchestrator'}, style: [{when: {}, style: {fontWeight: "bold", fontSize: "18px"}}]},
             shell: {parent: "orchestratorShell", className: "BasicInteractionComponent", style: [{when: {}, style: {
                 display: "grid", gap: "12px", padding: "20px", border: "1px solid #c4d4e2",
                 borderRadius: "18px", backgroundColor: "#e7f0f8", color: "#252923"
             }}]},
-            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: HungryKuinu.js"}},
+            icHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px"}}]},
+            title: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: HungryKuinu.js"}},
+            protocolCode: {parent: "icHeader", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
+            }}], style: [{when: {}, style: {order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const filename = this.#eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                 const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
