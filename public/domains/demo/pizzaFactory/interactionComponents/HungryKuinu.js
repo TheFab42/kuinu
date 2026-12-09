@@ -63,7 +63,7 @@ export class HungryKuinu extends InteractionComponent {
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const filename = this.#eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                 const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
-                return '<img src="' + url + '" alt="' + (this.#eating ? "Kuinu eating pizza" : "Hungry kuinu") + '" style="display:block;width:100%;height:220px;object-fit:contain">'
+                return '<img data-pizza-flight-target src="' + url + '" alt="' + (this.#eating ? "Kuinu eating pizza" : "Hungry kuinu") + '" style="display:block;width:100%;height:220px;object-fit:contain">'
             }}},
             footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", borderTop: "1px solid #c4d4e2", paddingTop: "12px"}}]},
             status: {parent: "footer", className: "FabElement", parameters: {tag: "span",
