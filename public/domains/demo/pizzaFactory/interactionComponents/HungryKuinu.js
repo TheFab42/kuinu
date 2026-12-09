@@ -7,7 +7,7 @@ export class HungryKuinu extends InteractionComponent {
         semantics: {purpose: "Present the consumer and report completion of its eating animation"},
         dataContract: {
             input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+            output: {value: {}, binding: {mouthPosition: {dataType: "object"}}, callback: {}}
         },
         settingsContract: {},
         intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {eatingCompleted: {}}}
@@ -22,6 +22,12 @@ export class HungryKuinu extends InteractionComponent {
             showIdle: [{action: "showIdle"}]
         }}),
         dataModel: () => ({}),
+        outputFulfillment: () => ({binding: {mouthPosition: () => {
+            const anchor = document.querySelector("[data-pizza-flight-target]")
+            if (!anchor) return {available: false}
+            const rect = anchor.getBoundingClientRect()
+            return {available: true, x: rect.left + rect.width * 0.25, y: rect.top + rect.height * 0.5}
+        }}}),
         stateMachine: () => ({defaultState: "Idle", rules: {
             Idle: {definition: {id: 0, priority: 0}, actions: {
                 startEating: {interState: "Eating", target: "Eating", action: async ({duration}) => {
