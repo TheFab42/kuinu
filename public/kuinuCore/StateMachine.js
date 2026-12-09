@@ -86,13 +86,13 @@ export class StateMachine {
 
         if (!requestor) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | no requestor defined.`)
-            if (strict) throw new Error("StateMachine | action rejected: " + action)
+            if (strict || response) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
         if (!this.#verifyToken(token)) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid token was presented!`)
-            if (strict) throw new Error("StateMachine | action rejected: " + action)
+            if (strict || response) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
@@ -123,14 +123,14 @@ export class StateMachine {
         if (hasTransition) {
             if (!interState || !targetState || !this.#rules[interState] || !this.#rules[targetState]) {
                 console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid transition definition for action "${action}"`)
-                if (strict) throw new Error("StateMachine | action rejected: " + action)
+                if (strict || response) throw new Error("StateMachine | action rejected: " + action)
                 return
             }
         }
 
         if (targetFunction !== null && targetFunction !== undefined && typeof targetFunction !== "function") {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid action function for "${action}"`)
-            if (strict) throw new Error("StateMachine | action rejected: " + action)
+            if (strict || response) throw new Error("StateMachine | action rejected: " + action)
             return
         }
 
