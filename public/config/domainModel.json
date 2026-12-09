@@ -88,6 +88,12 @@
             },
             "IconButton": {
                 "path": "../domains/demo/agent/interactionComponents/IconButton.js"
+            },
+            "ActiveInactiveItem": {
+                "path": "../domains/demo/agent/interactionComponents/ActiveInactiveItem.js",
+                "access": {
+                    "instantiate": "global"
+                }
             }
         },
         "apis": {
