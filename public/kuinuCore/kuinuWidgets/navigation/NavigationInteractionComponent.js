@@ -189,7 +189,19 @@ export class NavigationInteractionComponent extends InteractionComponent {
     #UIdefinition = {
         default: {
             innerShell: {
-                parent: this, className: 'BasicInteractionComponent'
+                parent: this, className: 'BasicInteractionComponent',
+                style: [
+                    {
+                        when: {breakpoint: "screen", isHovered: false},  
+                        style: { display: "inline-block", clear: "none", float: "left", width: "100%", height: 'fit-content', marginLeft: "10px", marginTop: "10px"}},
+                    {
+                        when: {breakpoint: "laptop"},
+                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                    {
+                        when: {breakpoint: "mobile"},
+                        style: {display: "inline-block", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    }
+                ],                 
             },
             homeButton: {
                 parent: 'innerShell', className: 'PicElement', 
@@ -213,7 +225,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: "screen", isHovered: false},  
-                        style: { display: "inline-block", clear: "none", float: "left", backgroundSize: "100% 100%", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: { display: "inline-block", clear: "none", float: "left", marginRight: "15px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "laptop"},
                         style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
@@ -228,7 +240,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", width: "100%"}
+                    style: {display: "inline", width: "100%", height: async ()=>{return await this.#interactionComponent.data('height')}}
                     },
                     {
                     when: {breakpoint: "laptop"},
@@ -241,7 +253,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 ],
             },            
             navItemCollection: {
-                parent: 'navElements', className: 'Collection',
+                parent: 'innerShell', className: 'Collection',
                 contractFulfillment: {
                     value: {
                         className: 'NavItem',
@@ -249,12 +261,12 @@ export class NavigationInteractionComponent extends InteractionComponent {
                     },
                     binding: {
                         items: () => this.#interactionComponent.data('navItems'),
-                        contractFulfillment: () => {
+                        contractFulfillment: async () => {
                             return {
                                 value: {
                                     hasMarker: true,
                                     markerSize: 28,
-                                    itemHeight: 35,
+                                    itemHeight: await this.#interactionComponent.data('height')
                                 },
 
                                 binding: {
@@ -281,11 +293,11 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: async ()=>{return await this.#interactionComponent.data('height')}, backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "block", placeSelf: "left center", marginTop: "25px", width: "100%", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    style: {display: "block", placeSelf: "left center", marginTop: "25px", width: "100%", height: async ()=>{return await this.#interactionComponent.data('height')}, backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "mobile"},

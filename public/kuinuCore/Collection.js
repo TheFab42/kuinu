@@ -164,7 +164,20 @@ export class Collection extends InteractionComponent {
                                 id: id, 
                                 definition: {
                                     parent: 'innerShell', className: className,   
-                                    style: [],    
+                                    style: [
+                                        {
+                                        when: {breakpoint: "screen"},  
+                                        style: {display: "inline", width: "100%", height: "100%"}
+                                        },
+                                        {
+                                        when: {breakpoint: "laptop"},
+                                        style: {display: "inline", width: "100%", height: "100%"}
+                                        },
+                                        {
+                                        when: {breakpoint: "mobile"},
+                                        style: {display: "inline-block", width: "100%", height: "100%"}
+                                        } 
+                                    ],
                                     contractFulfillment: scopedFulfillment,    
                                 },  
                                 
@@ -198,11 +211,11 @@ export class Collection extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", width: "100%", height: "fit-content"}
+                    style: {display: "inline", width: "100%", height: "100%"}
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", width: "100%", height: "fit-content"}
+                    style: {display: "inline", width: "100%", height: "100%"}
                     },
                     {
                     when: {breakpoint: "mobile"},

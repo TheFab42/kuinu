@@ -214,7 +214,7 @@ export class InteractionComponent extends FabElement {
                     domain: definition.domain,
                     subscriptions: definition.subscriptions,
             parameters: {}, 
-            style: [],
+            style: definition.style || [],
             parent: parent,
             contractFulfillment: await definition.contractFulfillment,
             outputContractFulfillment: await definition.outputContract,

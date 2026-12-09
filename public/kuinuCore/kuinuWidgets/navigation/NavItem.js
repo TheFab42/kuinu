@@ -11,7 +11,7 @@ export class NavItem extends InteractionComponent {
                 value: {
                     hasMarker: {dataType: 'boolean', defaultValue: null},
                     markerSize: {dataType: 'number', defaultValue: null},
-                    itemHeight: {dataType: 'number', defaultValue: null},
+                    itemHeight: {dataType: 'string', defaultValue: null},
                 },
                 binding: {
                     label: {dataType: 'string', defaultValue: null},
@@ -88,11 +88,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, placeSelf: "center left", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: "fit-content", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
+                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                 ],    
                 events: [
@@ -117,11 +117,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "25px", marginRight: "25px"}
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", marginTop: "15px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "25px", marginRight: "25px"}
+                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px"}
                     },
                 ],    
                 contractFulfillment: {
@@ -159,6 +159,13 @@ export class NavItem extends InteractionComponent {
               {method: 'binding', source: 'label'}
             ],            
         },
+        itemHeight: {
+            dataType: 'string',
+            defaultValue: "35px",
+            resolve: [
+              {method: 'value', source: 'itemHeight'}
+            ],            
+        },        
         hasMarker: {
             dataType: 'boolean',
             defaultValue: true,
