@@ -44,6 +44,13 @@
                     "instantiate": "ancestors",
                     "receiveIntents": "ancestors"
                 }
+            },
+            "LandingPageOrchestrator": {
+                "path": "../domains/demo/landing/orchestrators/LandingPageOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
             }
         },
         "interactionComponents": {
@@ -100,6 +107,9 @@
                 "access": {
                     "instantiate": "global"
                 }
+            },
+            "LandingPage": {
+                "path": "../domains/demo/landing/interactionComponents/LandingPage.js"
             }
         },
         "apis": {
