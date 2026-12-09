@@ -24,7 +24,7 @@ export class IconButton extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid", width: "48px", height: "48px", border: "0", borderRadius: "10px", cursor: "pointer",
                     backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"),
-                    backgroundImage: async () => "url(" + await this.#interactionComponent.data("picture") + ")",
+                    backgroundImage: async () => 'url("' + await this.#interactionComponent.data("picture") + '")',
                     backgroundSize: "24px 24px", backgroundPosition: "center", backgroundRepeat: "no-repeat"
                 }}))}
         }})
