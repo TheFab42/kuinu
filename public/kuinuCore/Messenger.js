@@ -310,7 +310,15 @@ export class Messenger {
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         const result = recipientEntry.receiveIntent({intent: intentType, args, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
-        if (async) return await result
+        if (async) {
+            try {
+                return await result
+            } catch (error) {
+                if (strict) throw error
+                console.error("Messenger | intent execution failed", error)
+                return {outcome: "failed", context: {reason: "executionFailed"}}
+            }
+        }
         Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
         return {outcome: "accepted"}
     }
