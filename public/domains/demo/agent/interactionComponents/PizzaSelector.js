@@ -15,7 +15,7 @@ export class PizzaSelector extends InteractionComponent {
         {value: "Margherita", semantics: "Vegetarian, tomato, mozzarella"},
         {value: "Diavola", semantics: "Spicy, salami"},
         {value: "Prosciutto", semantics: "Ham, mild"},
-        {value: "Hawaii", semantics: "special pizza without any meat. vegan. pineapple, sweet"}
+        {value: "Hawaii", semantics: "Ham, pineapple, sweet"}
     ]
     #selected = 0
     #interactionComponent = this.defineInteractionComponent({
