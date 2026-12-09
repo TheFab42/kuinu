@@ -22,7 +22,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         )}),
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
-            Instantiated: {definition: {id: 0, priority: 0}, actions: {
+            Instantiated: {definition: {id: 0, priority: -1}, actions: {
                 activate: {interState: "Running", target: "Running", action: async () => {
                     await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer"' : '"controls controls" "supplier consumer"'}}))})
                     await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}})
@@ -30,7 +30,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [{id: "PizzaFactoryPage", slot: "controls", policy: "Replace"}]})
                 }}
             }},
-            Running: {definition: {id: 1, priority: 0}, actions: {
+            Running: {definition: {id: 1, priority: -1}, actions: {
                 activate: {action: async () => await this.#present()},
                 startSupplier: {action: async () => {
                     if (this.#supplier) return
