@@ -176,7 +176,12 @@ export class EntryOrchestrator extends Orchestrator {
                                     return {breakpoint: 'screen', color: "#F30000"}
                                 },
                             }
-                        }})     
+                        }})
+                        await this.#orchestrator.subscribe({
+                            target: this.#orchestrator.InteractionComponents("NavigationInteractionComponent"),
+                            direction: "inbound",
+                            intents: ["event"]
+                        })
 
                     }},                     
                 },
