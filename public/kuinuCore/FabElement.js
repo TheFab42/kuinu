@@ -246,8 +246,8 @@ export class FabElement {
                     getShell: ()=>{
                         return this.#shell
                     },
-                    refresh: ()=>{
-                        this.#refresh()
+                    refresh: async ()=>{
+                        await this.#refresh()
                     }
                 }
             },  
@@ -371,7 +371,7 @@ export class FabElement {
         const styles = await this.validStyle();
         const myShell = this.#shell
         
-        if (!!myShell && this.#activeStyle != styles && Object.keys(styles).length > 0) {
+        if (!!myShell && Object.keys(styles).length > 0) {
             
             for (let key in styles) {
                 if (key !== "display") {
@@ -386,7 +386,6 @@ export class FabElement {
             }
             this.#shell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
         }
-        this.#activeStyle = styles
     }    
 
     #disableSelectActivate() {
@@ -399,7 +398,6 @@ export class FabElement {
         style['user-select'] = "none";
     }    
 
-    #activeStyle
     async validStyle() {
         const validStyle = await this.getValidSet(this.#style)
         return validStyle.style
