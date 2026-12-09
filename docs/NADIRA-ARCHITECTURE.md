@@ -47,7 +47,7 @@ Data contracts distinguish values, bindings and callbacks. Output fulfillment su
 
 Intent names are external promises; actions are internal state-machine operations. Explicit inbound intentMapping selects an action by instance selector, then class selector, then generic rule. No match means ignore; no implicit intent-name-to-action fallback. Messenger provides verified sender identity separately from the payload. State machines decide whether the mapped action is allowed in the current state.
 
-Class identity is the registered domain plus class name, not a caller-supplied assertion. Instance identity is verified by private tokens. Domain policy determines whether communication is allowed; subscription determines whether a permitted relationship is actually established. Dispatch checks identity, declared outbound/inbound intent, subscription and domain authorization. Current compatibility checks primarily match intent names and layers; full payload schema validation remains open.
+Class identity is the registered domain plus class name, not a caller-supplied assertion. Instance identity is verified by private tokens. Domain policy determines whether communication is allowed; subscription determines whether a permitted relationship is actually established. Dispatch checks identity, declared outbound/inbound intent, subscription and domain authorization. Compatibility checks match intent names and layers, and the protocol-response branch adds optional result compatibility checks described below; full payload schema validation remains open.
 
 ### Subscription model
 
@@ -95,3 +95,39 @@ Workspace settings and dynamic enums are the final functional extensions for Nad
 Implemented: Workspace settings are immutable recursive merges of parent Workspace settings and local settings supplied through instantiateWorkspace. IC and Orchestrator protected setting(name) checks the layer settingsContract. IC reads the nearest presentation Workspace through its parent chain. SettingsDemo in the demo footer exercises inherited color and local fontSize.
 
 Implemented: static dataContract entries may contain enum arrays or enum: {resolve: "resolverName"}. Instance enumResolvers contains async or synchronous functions. Protected enumOptions({direction,type,name,context}) resolves options; validateEnum({direction,type,name,value,context}) re-resolves and checks membership. Defaults are input/value. Validation is explicit at the call site, not yet automatically enforced by all data/intent/API execution paths. Resolver context is supplied by the caller. SettingsDemo exercises output enum discovery and validation. Browser smoke testing, reparenting behavior, invalid-value tests and release hardening remain outstanding.
+
+
+## Intent responses — protocol-response development branch
+
+Awaited intent dispatch returns an execution envelope rather than a boolean. Internal lifecycle transitions retain their raw return values unless response reporting is explicitly requested.
+
+| Outcome | Meaning |
+| --- | --- |
+| executed | Action completed; result contains its return value, if any. |
+| ignored | No mapped or currently applicable action, or action already running. |
+| accepted | Detached dispatch accepted; completion is not reported to the caller. |
+| failed | Non-strict state-machine action threw; partial effects may remain. |
+
+Context is diagnostic information, not an instruction to the sender. State-machine responses may include previousState, currentState and reason. Authorization, identity and result validation errors remain exceptions. Strict action sequences retain existing exception behavior for state-machine rejection and execution errors; an unmapped intent currently returns ignored even in strict mode. No retry, rollback or workflow-completion guarantee is implied.
+
+Optional result declarations use the existing intent contract:
+
+```js
+intentContract: {
+    inbound: {
+        selectFood: {
+            result: {dataType: "string", enum: ["Pizza", "Pasta", "Salad"]}
+        }
+    }
+}
+```
+
+Outbound declarations may specify the expected result using the same syntax. Subscription checks compare declared result types, optionality, nullability, formats and static enum subsets. An outbound result expectation requires an inbound result declaration. Successful results are validated against both declarations using ContractHandler.validateValue. Optional undefined results and defaultValue: null follow existing value validation conventions. Dynamic enum resolvers are not integrated into intent result validation.
+
+Detached dispatch returns accepted immediately after dispatch initiation; the recipient action is awaited internally and its result validated on completion. Detached exceptions are logged. This changes the former non-awaited state-machine execution timing.
+
+executeActions retains its outer sequence array and strict execution policy. For instance: "all", each action returns an array of {recipientId, response} entries; unique targets return the response directly. No aggregate business outcome is inferred. Missing targets still throw.
+
+### Verification and migration
+
+Development branch only; no release tag or Kindergruppe migration. Source review found no direct dependency on the former boolean response in the inspected core, navigation and principal demo call sites. External applications and uninspected callers may require migration. Full browser/framework testing is pending; no automated regression tests were added at the user's request. Verify existing navigation, lifecycle, inheritance, nested collections, API/authentication, strict sequences, detached timing, result validation and class/instance subscriptions before release. In particular, verify failure context and lifecycle callback exceptions, and check that custom Messenger recipients return valid envelopes.
