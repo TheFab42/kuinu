@@ -25,12 +25,14 @@ export class AgentDemoPage extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({
             default: {
-                shell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "8px", padding: breakpoint === "mobile" ? "8px" : "24px", maxWidth: "1100px", margin: "auto"}}))},
-                title: {parent: "shell", className: "TextElement", contractFulfillment: {binding: {value: () => "Agent & Intent PoC"}}, style: [{style: {fontSize: "28px", fontWeight: "bold", gridColumn: "1 / -1"}}]},
-                prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
-                selector: {parent: "shell", className: "PizzaSelector", domain: "kuinu.demo", subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}},
-                agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
-                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showResult"]}}
+                shell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", maxWidth: "1200px", margin: "auto", alignItems: "start", gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "selector" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "selector prompt" "selector response" "result result"'}}))},
+                eyebrow: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "KUINU NADIRA / DEMONSTRATION 01"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))},
+                title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "One protocol. Two ways to interact."}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "title", fontSize: breakpoint === "mobile" ? "28px" : "40px", fontWeight: "bold", margin: "6px", color: "#252923"}}))},
+                intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))},
+                prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "prompt", minWidth: "0"}}))},
+                selector: {parent: "shell", className: "PizzaSelector", domain: "kuinu.demo", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "selector", minWidth: "0"}})), subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}},
+                agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "response", minWidth: "0"}})), subscriptions: {outbound: ["showAgentResponse"]}},
+                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "result", minWidth: "0"}})), subscriptions: {outbound: ["showResult"]}}
             }
         })
     })
