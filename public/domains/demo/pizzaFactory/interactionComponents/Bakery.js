@@ -7,7 +7,7 @@ export class Bakery extends InteractionComponent {
         semantics: {purpose: "Display bakery state and request available supplier actions"},
         dataContract: {
             input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+            output: {value: {}, binding: {pizzaPosition: {dataType: "object"}}, callback: {}}
         },
         settingsContract: {},
         intentContract: {
@@ -21,6 +21,12 @@ export class Bakery extends InteractionComponent {
         layer: Bakery.declaration.layer,
         intentMapping: () => ({inbound: {showBakeryState: [{action: "showBakeryState"}]}}),
         dataModel: () => ({}),
+        outputFulfillment: () => ({binding: {pizzaPosition: () => {
+            const anchor = document.querySelector("[data-pizza-flight-source]")
+            if (!anchor) return {available: false}
+            const rect = anchor.getBoundingClientRect()
+            return {available: true, x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5}
+        }}}),
         stateMachine: () => ({defaultState: "Default", rules: {
             Default: {definition: {id: 0, priority: 0}, actions: {
                 showBakeryState: {action: async ({state}) => {
