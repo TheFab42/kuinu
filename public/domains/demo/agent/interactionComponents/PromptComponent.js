@@ -20,7 +20,7 @@ export class PromptComponent extends InteractionComponent {
                 events: [{event: "input", function: event => {this.#prompt = event.target.value}}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: breakpoint === "mobile" ? "120px" : "100px", padding: "12px", borderRadius: "8px", fontSize: "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))},
             submit: {parent: "innerShell", className: "IconButton", domain: "kuinu.demo",
-                contractFulfillment: {binding: {picture: () => "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23252923' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 11l18-8-8 18-2-8-8-2zm8 2L21 3'/%3E%3C/svg%3E", backgroundColor: () => "#C7F000"}},
+                contractFulfillment: {binding: {picture: () => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2zm8 2L21 3"/></svg>'), backgroundColor: () => "#C7F000"}},
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end"}}))}
         }})
     })
