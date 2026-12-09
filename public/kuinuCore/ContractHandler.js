@@ -272,6 +272,8 @@ export class ContractHandler {
         } = definition
 
 
+        if (definition.enum !== undefined && (!Array.isArray(definition.enum) || !definition.enum.includes(value))) return false
+
         // null is explicitly permitted when null is the declared default
         if (value === null && defaultValue === null) {
             return true
