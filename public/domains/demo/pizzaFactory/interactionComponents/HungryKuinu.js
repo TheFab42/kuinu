@@ -42,10 +42,10 @@ export class HungryKuinu extends InteractionComponent {
         }}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {
-                display: "grid", gap: "12px", padding: "20px", border: "2px solid #68724c",
-                borderRadius: "18px", backgroundColor: "#fafaf5", color: "#252923"
+                display: "grid", gap: "12px", padding: "20px", border: "1px solid #c4d4e2",
+                borderRadius: "18px", backgroundColor: "#e7f0f8", color: "#252923"
             }}]},
-            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "The hungry kuinu"}},
+            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: HungryKuinu.js"}},
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const filename = this.#eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                 const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
