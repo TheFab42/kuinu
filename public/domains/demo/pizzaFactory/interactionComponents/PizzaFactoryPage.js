@@ -10,7 +10,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             output: {value: {}, binding: {}, callback: {}}
         },
         settingsContract: {},
-        intentContract: {inbound: {showFactoryStatus: {}}, outbound: {startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
+        intentContract: {inbound: {promptSubmitted: {}, showFactoryStatus: {}}, outbound: {showAgentResponse: {}, getFactoryState: {result: {dataType: "object"}}, createPizza: {result: {dataType: "object"}}, bakePizza: {result: {dataType: "object"}}, feedConsumer: {result: {dataType: "object"}},startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
     }
     #paused = false
     #message = ""
@@ -18,9 +18,10 @@ export class PizzaFactoryPage extends InteractionComponent {
     #starting = new Set()
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaFactoryPage.declaration.layer,
-        intentMapping: () => ({inbound: {showFactoryStatus: [{action: "showFactoryStatus"}]}}),
+        intentMapping: () => ({inbound: {promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+            promptSubmitted: {action: async ({prompt}) => await this.#interpret(prompt)},
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
                 this.#message = message
@@ -30,6 +31,8 @@ export class PizzaFactoryPage extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
+            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
+            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
             orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
             orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
             }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
@@ -68,4 +71,45 @@ export class PizzaFactoryPage extends InteractionComponent {
             }]]))
         }})
     })
+    #agentBusy = false
+    async #interpret(prompt) {
+        if (this.#agentBusy || typeof prompt !== "string" || !prompt.trim()) return
+        this.#agentBusy = true
+        const input = [{role: "user", content: prompt}]
+        const showMessage = async message => await this.#interactionComponent.sendIntent({
+            recipient: this.#interactionComponent.getInteractionComponent("agentResponse"),
+            intentType: "showAgentResponse", intent: {message}
+        })
+        try {
+            await showMessage("Thinking...")
+            for (let round = 0; round < 10; round++) {
+                const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
+                    method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({demo: "pizzaFactory", input})
+                })
+                const response = await http.json()
+                if (!http.ok) throw new Error(response.error ?? "Agent request failed")
+                if (response.status !== "completed" || !Array.isArray(response.output)) throw new Error("Incomplete agent response")
+                input.push(...response.output)
+                const calls = response.output.filter(item => item.type === "function_call")
+                if (!calls.length) {
+                    const message = response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n")
+                    await showMessage(message || "No text response received.")
+                    return
+                }
+                for (const call of calls) {
+                    if (!["getFactoryState", "startSupplier", "startConsumer", "pause", "resume", "createPizza", "bakePizza", "feedConsumer"].includes(call.name)) throw new Error("Unknown agent tool")
+                    const args = JSON.parse(call.arguments)
+                    if (Object.keys(args).length) throw new Error("Unexpected tool arguments")
+                    const result = await this.#interactionComponent.intent2Owner({type: call.name, intent: {}})
+                    input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result ?? {outcome: "unknown", message: "No intent response received"})})
+                }
+            }
+            throw new Error("Agent reached its tool-call limit")
+        } catch (error) {
+            await showMessage("Agent error: " + error.message)
+        } finally {
+            this.#agentBusy = false
+        }
+    }
 }
