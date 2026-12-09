@@ -94,6 +94,12 @@
                 "access": {
                     "instantiate": "global"
                 }
+            },
+            "ArchitecturePillar": {
+                "path": "../domains/demo/landing/interactionComponents/ArchitecturePillar.js",
+                "access": {
+                    "instantiate": "global"
+                }
             }
         },
         "apis": {
