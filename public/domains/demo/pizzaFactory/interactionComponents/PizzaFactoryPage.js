@@ -30,12 +30,10 @@ export class PizzaFactoryPage extends InteractionComponent {
         UIdefinition: () => ({default: this.id === "FactoryFooter" ? this.#footerPanel() : this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
             sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
-            orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
+            orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: "10px", minWidth: "0"}}]},
             orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
-            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
-            protocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
-            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
-            title: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "24px", fontWeight: "bold"}}]},
+            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", justifyContent: "center", gridColumn: "2", gridRow: "1", width: "36px", height: "30px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
+            title: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]},
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
 
         }})
@@ -62,15 +60,16 @@ export class PizzaFactoryPage extends InteractionComponent {
     #footerPanel() {
         return {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0"}}]},
-            footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", borderTop: "1px solid #d4cbb9", paddingTop: "12px"}}]},
-            lifecycle: {parent: "footer", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "State · Paused" : "State · Started"}, style: [{when: {}, style: {order: "2", marginLeft: "auto", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]},
+            footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", gap: "10px", borderTop: "1px solid #d4cbb9", paddingTop: "12px"}}]},
+            actions: {parent: "footer", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px", gridColumn: "1", gridRow: "1", minWidth: "0"}}]},
+            lifecycle: {parent: "footer", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "State · Paused" : "State · Started"}, style: [{when: {}, style: {gridColumn: "2", gridRow: "1", justifySelf: "end", fontSize: "14px", textAlign: "right", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]},
             ...Object.fromEntries(["pause", "resume"].map(id => [id, {
-                parent: "footer", className: "FabElement", parameters: {tag: "span", innerHTML: id === "pause" ? "Pause" : "Resume"},
+                parent: "actions", className: "FabElement", parameters: {tag: "span", innerHTML: id === "pause" ? "Pause" : "Resume"},
                 events: [{event: "click", function: async () => {
                     if (this.#paused !== (id === "resume")) return
                     await this.#interactionComponent.intent2Owner({type: id, intent: {}})
                 }}],
-                style: [{when: {}, style: {padding: "8px 12px", maxWidth: "120px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
+                style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", maxWidth: "150px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),
             message: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {color: "#59452c", fontWeight: "bold"}}]},
         }
@@ -88,15 +87,15 @@ export class PizzaFactoryPage extends InteractionComponent {
         const action = supplier ? "startSupplier" : "startConsumer"
         const name = supplier ? "SupplierOrchestrator" : "ConsumerOrchestrator"
         return {
-            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", padding: "14px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]},
-            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> ' + (supplier ? "Supplier Orchestrator" : "Consumer Orchestrator")}, style: [{when: {}, style: {flex: "1", fontWeight: "bold", fontSize: "18px"}}]},
-            protocol: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => await inspectProtocol(new URL("../orchestrators/" + name + ".js", import.meta.url))}], style: [{when: {}, style: {cursor: "pointer", padding: "8px", borderRadius: "6px", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold"}}]},
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: "10px", padding: "14px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]},
+            title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span> ' + (supplier ? "Supplier Orchestrator" : "Consumer Orchestrator")}, style: [{when: {}, style: {flex: "1", fontWeight: "bold", fontSize: "18px", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]},
+            protocol: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => await inspectProtocol(new URL("../orchestrators/" + name + ".js", import.meta.url))}], style: [{when: {}, style: {cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gridColumn: "2", gridRow: "1", width: "36px", height: "30px", boxSizing: "border-box", fontSize: "14px", borderRadius: "6px", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold"}}]},
             start: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Start"}, events: [{event: "click", function: async () => {
                 if (this.#startingPreview) return
                 this.#startingPreview = true
                 try {await this.#interactionComponent.intent2Owner({type: action, intent: {}})}
                 finally {this.#startingPreview = false}
-            }}], style: [{when: {}, style: {cursor: "pointer", padding: "10px 16px", borderRadius: "8px", backgroundColor: "#C7F000"}}]}
+            }}], style: [{when: {}, style: {cursor: "pointer", gridColumn: "1", gridRow: "2", justifySelf: "start", fontSize: "14px", padding: "8px 12px", maxWidth: "150px", borderRadius: "8px", backgroundColor: "#C7F000"}}]}
         }
     }
     #startingPreview = false
