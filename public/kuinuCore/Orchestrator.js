@@ -106,7 +106,7 @@ export class Orchestrator {
                                 type: type,
                                 name: attribute,
                                 fulfiller: args.fulfiller,
-                                layer: args.layer ?? layer,
+                                layer: args.layer,
                                 inputOutput: 'output'
                             })
                             return fulfilmnent
@@ -548,11 +548,12 @@ export class Orchestrator {
         })
     }
 
-    async #callContract({type, name, inputOutput = 'input', fulfiller, layer = this.#defaultLayer}) {
-        this.#layerDefinition(layer)
+    async #callContract({type, name, inputOutput = 'input', fulfiller, layer}) {
         if (inputOutput === 'output') {
-            return await this.#consumerContractHandler.callContract2({consumer: this, fulfiller, type, name, layer, token: this.#contractToken})
+            return await this.#contractHandler.callContract2({consumer: this, fulfiller, type, name, layer, token: this.#contractToken})
         }
+        layer ??= this.#defaultLayer
+        this.#layerDefinition(layer)
         return await this.#consumerContractHandler.callContract({consumer: this, type, name, layer, token: this.#contractToken})
     }
 
