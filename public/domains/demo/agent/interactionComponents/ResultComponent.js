@@ -18,10 +18,11 @@ export class ResultComponent extends InteractionComponent {
             }}
         }}}}),
         UIdefinition: () => ({default: {
-            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f5f6f2", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
-            heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Protocol inspector"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "18px", fontWeight: "bold"}}))},
+            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#242822", color: "#e5e9de", borderRadius: "12px", minWidth: "0"}}))},
+            eyebrow: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "03 / PROTOCOL INSPECTOR"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#C7F000"}}))},
+            heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Protocol inspector"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))},
             result: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#result.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", whiteSpace: "pre-wrap", fontFamily: "monospace", fontSize: "13px", overflowWrap: "anywhere", padding: "8px"}}))}
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", whiteSpace: "pre-wrap", fontFamily: "monospace", fontSize: "13px", overflowWrap: "anywhere", padding: "12px", backgroundColor: "#30362e", borderRadius: "8px", maxHeight: "360px", overflow: "auto", color: "#e5e9de"}}))}
         }})
     })
 }
