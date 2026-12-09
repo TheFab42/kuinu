@@ -23,6 +23,7 @@ export class EntryOrchestrator extends Orchestrator {
                 start: {},
                 activate: {},
                 event: {},
+                explore: {},
             },
             outbound: {
                 activate: {},
@@ -41,7 +42,8 @@ export class EntryOrchestrator extends Orchestrator {
         intentMapping: () => ({inbound: {
             start: [{action: "start"}],
             activate: [{action: "activate"}],
-            event: [{action: "navigate"}]
+            event: [{action: "navigate"}],
+            explore: [{action: "navigate"}]
         }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {return this.#dataModel},
@@ -189,10 +191,10 @@ export class EntryOrchestrator extends Orchestrator {
                         ]}) 
 
                         await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                            {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"},
                             {id: "NavigationInteractionComponent", slot: "header", policy: "Replace"},
                             {id: "SettingsDemo", slot: "footer", policy: "Replace"},
                         ]})
+                        await this.#showLanding()
 
                     }},
                 },
@@ -212,6 +214,14 @@ export class EntryOrchestrator extends Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
+    #landingPageOrchestrator
+    async #showLanding() {
+        if (!this.#landingPageOrchestrator) {
+            this.#landingPageOrchestrator = await this.#orchestrator.instantiateOrchestrator({id: "LandingPageOrchestrator", className: "LandingPageOrchestrator", domain: "kuinu.demo", targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}})
+        }
+        return await this.#orchestrator.sendIntent({recipient: this.#landingPageOrchestrator, intentType: "activate", intent: {}})
+    }
+
     #agentDemoOrchestrator
 
     async #navigate({id, element}) {
@@ -225,7 +235,8 @@ export class EntryOrchestrator extends Orchestrator {
             }
             return await this.#orchestrator.sendIntent({recipient: this.#agentDemoOrchestrator, intentType: "activate", intent: {}})
         }
-        if (id === "classic" || element === "homeButton") {
+        if (element === "homeButton" || id === "home") return await this.#showLanding()
+        if (id === "classic") {
             return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
                 {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"}
             ]})
