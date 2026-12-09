@@ -10,7 +10,7 @@ export class AgentDemoPage extends InteractionComponent {
                 getPizzaOptions: {result: {dataType: "array", format: "object"}},
                 getSelectedPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
                 selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
-                toggleFaubiTime: {}, showResult: {}
+                toggleFaubiTime: {}, showResult: {}, showAgentResponse: {}
             }
         }
     }
@@ -25,11 +25,12 @@ export class AgentDemoPage extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({
             default: {
-                shell: {parent: this, className: "BasicInteractionComponent", style: [{style: {display: "grid", gap: "20px", padding: "24px"}}]},
-                title: {parent: "shell", className: "TextElement", contractFulfillment: {binding: {value: () => "Agent & Intent PoC"}}, style: [{style: {fontSize: "28px"}}]},
+                shell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "20px", padding: "24px", maxWidth: "1100px", margin: "auto"}}))},
+                title: {parent: "shell", className: "TextElement", contractFulfillment: {binding: {value: () => "Agent & Intent PoC"}}, style: [{style: {fontSize: "28px", fontWeight: "bold", gridColumn: "1 / -1"}}]},
                 prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
                 selector: {parent: "shell", className: "PizzaSelector", domain: "kuinu.demo", subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}},
-                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showResult"]}}
+                agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}, style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px"}}]},
+                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showResult"]}, style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px", minWidth: "0"}}]}
             }
         })
     })
@@ -37,7 +38,11 @@ export class AgentDemoPage extends InteractionComponent {
         return await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("selector"), intentType, intent})
     }
     async #show(source, response, message) {
-        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("result"), intentType: "showResult", intent: {source, message, response}})
+        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("result"), intentType: "showResult", intent: {source, response}})
+        if (source === "simulated agent") {
+            const answer = message ?? (response.outcome === "executed" ? "Pizza: " + response.result : "The request could not be completed: " + response.outcome)
+            await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("agentResponse"), intentType: "showAgentResponse", intent: {message: answer}})
+        }
         return response
     }
     async #interpret(prompt) {
