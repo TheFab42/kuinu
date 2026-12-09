@@ -8,6 +8,11 @@ export class ConsumerOrchestrator extends Orchestrator {
             userGoal: "Feed the kuinu",
             guidance: "Query getConsumerState before delivery. receivePizza returns true when accepted and false when busy."
         },
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {
             inbound: {
                 activate: {},
