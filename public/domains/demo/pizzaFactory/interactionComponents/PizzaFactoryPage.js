@@ -4,16 +4,23 @@ export class PizzaFactoryPage extends InteractionComponent {
     static declaration = {
         layer: "PizzaFactoryPage",
         semantics: {purpose: "Start independent pizza factory workflows"},
-        intentContract: {inbound: {}, outbound: {startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
+        intentContract: {inbound: {showFactoryStatus: {}}, outbound: {startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
     }
     #paused = false
+    #message = ""
     #started = new Set()
     #starting = new Set()
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaFactoryPage.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        intentMapping: () => ({inbound: {showFactoryStatus: [{action: "showFactoryStatus"}]}}),
         dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}}),
+        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+            showFactoryStatus: {action: async ({state, message}) => {
+                this.#paused = state === "Paused"
+                this.#message = message
+                for (const id of ["lifecycle", "pause", "resume", "message", "startSupplier", "startConsumer"]) await this.#interactionComponent.refreshInteractionComponent(id)
+            }}
+        }}}}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
             protocolCode: {parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Protocol"}, events: [{event: "click", function: () => {
@@ -44,13 +51,11 @@ export class PizzaFactoryPage extends InteractionComponent {
                 parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: id === "pause" ? "Pause" : "Resume"},
                 events: [{event: "click", function: async () => {
                     if (this.#paused !== (id === "resume")) return
-                    const response = await this.#interactionComponent.intent2Owner({type: id, intent: {}})
-                    if (response?.outcome !== "executed") return
-                    this.#paused = id === "pause"
-                    for (const item of ["lifecycle", "pause", "resume"]) await this.#interactionComponent.refreshInteractionComponent(item)
+                    await this.#interactionComponent.intent2Owner({type: id, intent: {}})
                 }}],
                 style: [{when: {}, style: {padding: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),
+            message: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {color: "#59452c", fontWeight: "bold"}}]},
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
             ...Object.fromEntries(Object.entries({startSupplier: "Supplier Orchestrator", startConsumer: "Consumer Orchestrator"}).flatMap(([id, label]) => [[id + "Container", {
                 parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]
@@ -59,7 +64,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             }], [id, {
                 parent: id + "Container", className: "FabElement", parameters: {tag: "button", innerHTML: () => this.#started.has(id) ? "Started" : this.#starting.has(id) ? "Starting…" : "Start"},
                 events: [{event: "click", function: async () => {
-                    if (this.#started.has(id) || this.#starting.has(id)) return
+                    if (this.#paused || this.#started.has(id) || this.#starting.has(id)) return
                     this.#starting.add(id)
                     try {
                         await this.#interactionComponent.refreshInteractionComponent(id)
@@ -70,7 +75,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                         await this.#interactionComponent.refreshInteractionComponent(id)
                     }
                 }}],
-                style: [{when: {}, style: {padding: "12px", backgroundColor: () => this.#started.has(id) || this.#starting.has(id) ? "#dddddd" : "#C7F000", cursor: () => this.#started.has(id) || this.#starting.has(id) ? "default" : "pointer", border: "0", borderRadius: "8px"}}]
+                style: [{when: {}, style: {padding: "12px", backgroundColor: () => this.#paused || this.#started.has(id) || this.#starting.has(id) ? "#dddddd" : "#C7F000", cursor: () => this.#paused || this.#started.has(id) || this.#starting.has(id) ? "default" : "pointer", border: "0", borderRadius: "8px"}}]
             }]]))
         }})
     })
