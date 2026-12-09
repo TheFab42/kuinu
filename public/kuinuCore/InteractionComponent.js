@@ -567,10 +567,10 @@ export class InteractionComponent extends FabElement {
     async #receiveIntent({intent, args, senderId, senderClass, async, id, targetLayer = this.#layer, strict = false}) {
         const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
         const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
-        if (action === undefined) return
+        if (action === undefined) return {outcome: "ignored", context: {reason: "intentNotMapped"}}
         if (!this.#externalStatemachines.has(targetLayer)) {
             console.error(`[${this.id}] unknown intent target layer '${targetLayer}'`)
-            return
+            throw new Error("InteractionComponent | unknown intent target layer: " + targetLayer)
         }
         if (intent === 'start') {
             console.log(`✴️ [${this.id}] | starting...`)
@@ -579,6 +579,7 @@ export class InteractionComponent extends FabElement {
             requestor: this,
             action,
             strict,
+            response: true,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async
@@ -588,6 +589,7 @@ export class InteractionComponent extends FabElement {
             requestor: this,
             action,
             strict,
+            response: true,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async
