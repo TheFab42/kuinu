@@ -1,4 +1,5 @@
 import { Gate } from "./Gate.js"
+import { ContractHandler } from "./ContractHandler.js"
 
 export class Messenger {
     static type = "Messenger"
@@ -311,13 +312,26 @@ export class Messenger {
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
         const result = recipientEntry.receiveIntent({intent: intentType, args, async, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
         if (async) {
+            let response
             try {
-                return await result
+                response = await result
             } catch (error) {
                 if (strict) throw error
                 console.error("Messenger | intent execution failed", error)
                 return {outcome: "failed", context: {reason: "executionFailed"}}
             }
+            if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
+                throw new Error("Messenger | invalid execution response: " + intentType)
+            }
+            if (response.outcome === "executed") {
+                for (const definition of [target.contract.inbound[intentType]?.result, source.contract.outbound[intentType]?.result]) {
+                    if (definition === undefined) continue
+                    if (!definition || typeof definition.dataType !== "string") throw new Error("Messenger | invalid result contract: " + intentType)
+                    if (response.result === undefined && definition.optional === true) continue
+                    if (!ContractHandler.validateValue(response.result, definition)) throw new Error("Messenger | invalid intent result: " + intentType)
+                }
+            }
+            return response
         }
         Promise.resolve(result).catch(error => console.error("Messenger | asynchronous intent failed", error))
         return {outcome: "accepted"}
