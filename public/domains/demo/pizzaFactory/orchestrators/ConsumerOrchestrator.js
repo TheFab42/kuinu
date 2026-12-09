@@ -32,8 +32,9 @@ export class ConsumerOrchestrator extends Orchestrator {
                 activate: {interState: "Activating", target: "Idle", action: async () => {
                     this.#consumer = await this.#orchestrator.instantiateInteractionComponent({
                         id: "HungryKuinu", className: "HungryKuinu", domain: "kuinu.demo",
-                        contract: {}, subscriptions: {outbound: ["startEating", "showIdle"], inbound: ["eatingCompleted"]}
+                        contract: {}, subscriptions: {outbound: ["startEating", "showIdle"]}
                     })
+                    await this.#orchestrator.requestPresentation({claims: [{id: "HungryKuinu", slot: "consumer", policy: "Replace"}]})
                 }}
             }},
             Activating: {definition: {id: 1, priority: 0}, actions: {}},
