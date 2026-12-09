@@ -14,8 +14,8 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {activate: {}, pause: {}, resume: {}, startSupplier: {}, startConsumer: {}, deliverPizza: {result: {dataType: "boolean"}}},
-            outbound: {activate: {}, receivePizza: {result: {dataType: "boolean"}}, deliveryAccepted: {}, showFactoryStatus: {}}
+            inbound: {getFactoryState: {result: {dataType: "object"}}, createPizza: {result: {dataType: "object"}}, bakePizza: {result: {dataType: "object"}}, feedConsumer: {result: {dataType: "object"}}, activate: {}, pause: {}, resume: {}, startSupplier: {}, startConsumer: {}, deliverPizza: {result: {dataType: "boolean"}}},
+            outbound: {getSupplierState: {result: {dataType: "string", enum: ["Idle", "PizzaCreated", "PizzaBaked"]}}, getConsumerState: {result: {dataType: "string", enum: ["Idle", "Eating"]}}, createPizza: {}, bakePizza: {}, feedConsumer: {result: {dataType: "boolean"}}, activate: {}, receivePizza: {result: {dataType: "boolean"}}, deliveryAccepted: {}, showFactoryStatus: {}}
         }
     }
     #page
@@ -24,7 +24,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     #orchestrator = this.defineOrchestrator({
         layer: PizzaFactoryOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(
-            ["activate", "pause", "resume", "startSupplier", "startConsumer", "deliverPizza"].map(action => [action, [{action}]])
+            ["getFactoryState", "createPizza", "bakePizza", "feedConsumer", "activate", "pause", "resume", "startSupplier", "startConsumer", "deliverPizza"].map(action => [action, [{action}]])
         )}),
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
@@ -37,13 +37,17 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }}
             }},
             Started: {definition: {id: 1, priority: -1}, actions: {
+                getFactoryState: {action: async () => ({main: "Started", supplier: this.#supplier ? (await this.#send(this.#supplier, "getSupplierState")).result : "NotStarted", consumer: this.#consumer ? (await this.#send(this.#consumer, "getConsumerState")).result : "NotStarted"})},
+                createPizza: {action: async () => await this.#supplierAction("createPizza")},
+                bakePizza: {action: async () => await this.#supplierAction("bakePizza")},
+                feedConsumer: {action: async () => await this.#supplierAction("feedConsumer")},
                 activate: {action: async () => await this.#present()},
                 pause: {interState: "Paused", target: "Paused", action: async () => await this.#show("Paused", "Delivery paused.")},
                 startSupplier: {action: async () => {
                     if (this.#supplier) return
                     const supplier = await this.#orchestrator.instantiateOrchestrator({
                         id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
-                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "deliveryAccepted"]}
+                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "deliveryAccepted", "getSupplierState", "createPizza", "bakePizza", "feedConsumer"]}
                     })
                     await this.#send(supplier, "activate", {factory: this})
                     this.#supplier = supplier
@@ -53,7 +57,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     if (this.#consumer) return
                     const consumer = await this.#orchestrator.instantiateOrchestrator({
                         id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
-                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "receivePizza"]}
+                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "receivePizza", "getConsumerState"]}
                     })
                     await this.#send(consumer, "activate")
                     this.#consumer = consumer
@@ -75,6 +79,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }}
             }},
             Paused: {definition: {id: 2, priority: -1}, actions: {
+                getFactoryState: {action: async () => ({main: "Paused", supplier: this.#supplier ? (await this.#send(this.#supplier, "getSupplierState")).result : "NotStarted", consumer: this.#consumer ? (await this.#send(this.#consumer, "getConsumerState")).result : "NotStarted"})},
+                createPizza: {action: async () => await this.#supplierAction("createPizza")},
+                bakePizza: {action: async () => await this.#supplierAction("bakePizza")},
+                feedConsumer: {action: async () => await this.#supplierAction("feedConsumer")},
                 activate: {action: async () => await this.#present()},
                 resume: {interState: "Started", target: "Started", action: async () => await this.#show("Started", "")},
                 deliverPizza: {action: async () => {
@@ -84,6 +92,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             }}
         }})
     })
+    async #supplierAction(intentType) {
+        if (!this.#supplier) return {outcome: "rejected", message: "Supplier not started"}
+        return await this.#orchestrator.sendIntent({recipient: this.#supplier, intentType, intent: {}})
+    }
     async #show(state, message) {
         await this.#send(this.#page, "showFactoryStatus", {state, message, supplierStarted: Boolean(this.#supplier), consumerStarted: Boolean(this.#consumer)})
     }
