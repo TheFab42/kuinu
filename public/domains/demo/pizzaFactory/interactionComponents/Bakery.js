@@ -1,5 +1,6 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { inspectProtocol } from "../inspectProtocol.js"
+import { formatIntentFeedback } from "../formatIntentFeedback.js"
 
 export class Bakery extends InteractionComponent {
     static declaration = {
@@ -66,7 +67,12 @@ export class Bakery extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: () => (this.#actions[this.#state] === id ? "▶ " : "— ") + label},
                 events: [{event: "click", function: async () => {
                     if (this.#actions[this.#state] !== id) return
-                    await this.#interactionComponent.intent2Owner({type: id, intent: {}})
+                    const response = await this.#interactionComponent.intent2Owner({type: id, intent: {}})
+                    const feedback = formatIntentFeedback(id, response)
+                    if (feedback) {
+                        this.#message = feedback
+                        await this.#interactionComponent.refreshInteractionComponent("feedback")
+                    }
                 }}],
                 style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", maxWidth: "150px", cursor: () => this.#actions[this.#state] === id ? "pointer" : "default", border: "1px solid #292923", borderRadius: "8px", backgroundColor: () => this.#actions[this.#state] === id ? "#C7F000" : "#dddddd", color: () => this.#actions[this.#state] === id ? "#252923" : "#888888"}}]
             }]))
