@@ -21,7 +21,14 @@
                 "path": "../domains/demo/orchestrators/EntryOrchestrator.js",
                 "access": {
                     "instantiate": "ancestors",
-                    "receiveIntents": "ancestors"
+                    "receiveIntents": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu",
+                            "kuinu.demo",
+                            "kuinu.widgets.navigation"
+                        ]
+                    }
                 }
             },
             "AuthOrchestrator": {
