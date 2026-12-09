@@ -20,7 +20,7 @@ export class SupplierOrchestrator extends Orchestrator {
                 getSupplierState: {result: {dataType: "string", enum: ["Idle", "PizzaCreated", "PizzaBaked"]}},
                 deliveryAccepted: {}
             },
-            outbound: {showBakeryState: {}, deliverPizza: {result: {dataType: "boolean"}}}
+            outbound: {showBakeryState: {}, showFeedback: {}, deliverPizza: {result: {dataType: "boolean"}}}
         }
     }
     #bakery
@@ -38,7 +38,7 @@ export class SupplierOrchestrator extends Orchestrator {
                     this.#factory = factory
                     this.#bakery = await this.#orchestrator.instantiateInteractionComponent({
                         id: "Bakery", className: "Bakery", domain: "kuinu.demo", contract: {},
-                        subscriptions: {outbound: ["showBakeryState"]}
+                        subscriptions: {outbound: ["showBakeryState", "showFeedback"]}
                     })
                     await this.#orchestrator.requestPresentation({claims: [{id: "Bakery", slot: "supplier", policy: "Replace"}]})
                 }}
@@ -58,8 +58,9 @@ export class SupplierOrchestrator extends Orchestrator {
                     const response = await this.#orchestrator.sendIntent({
                         recipient: this.#factory, intentType: "deliverPizza", intent: {pizza: {type: "pizza", baked: true}}
                     })
-                    if (response.outcome !== "executed") throw new Error("Supplier | delivery request failed")
-                    return response.result === true
+                    const accepted = response.outcome === "executed" && response.result === true
+                    await this.#orchestrator.sendIntent({recipient: this.#bakery, intentType: "showFeedback", intent: {message: accepted ? "Pizza delivered!" : "Delivery rejected. Baked pizza retained."}})
+                    return accepted
                 }},
                 deliveryAccepted: {interState: "Idle", target: "Idle", action: async () => {await this.#show("Idle")}}
             }}
@@ -67,7 +68,7 @@ export class SupplierOrchestrator extends Orchestrator {
     })
     async #show(state) {
         const response = await this.#orchestrator.sendIntent({
-            recipient: this.#bakery, intentType: "showBakeryState", intent: {state}
+            recipient: this.#bakery, intentType: "showBakeryState", intent: {state, message: {Idle: "Ready for another pizza.", PizzaCreated: "Pizza created.", PizzaBaked: "Pizza baked. Ready for delivery."}[state]}
         })
         if (response.outcome !== "executed") throw new Error("Supplier | bakery update failed")
     }
