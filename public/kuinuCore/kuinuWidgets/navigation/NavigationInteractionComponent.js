@@ -141,6 +141,9 @@ export class NavigationInteractionComponent extends InteractionComponent {
                             }
 
                         }
+                        return await this.#interactionComponent.intent2Owner({
+                            type: "event", intent: {action: "click", element: "navItem", id: args.id}
+                        })
                     }},          
                 },
             },  
