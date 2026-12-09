@@ -23,15 +23,20 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         dataModel: () => ({}),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: 0}, actions: {
-                activate: {interState: "Running", target: "Running", action: async () => {}}
+                activate: {interState: "Running", target: "Running", action: async () => {
+                    await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer"' : '"controls controls" "supplier consumer"'}}))})
+                    await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}})
+                    await this.#present()
+                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [{id: "PizzaFactoryPage", slot: "controls", policy: "Replace"}]})
+                }}
             }},
             Running: {definition: {id: 1, priority: 0}, actions: {
-                activate: {action: async () => {}},
+                activate: {action: async () => await this.#present()},
                 startSupplier: {action: async () => {
                     if (this.#supplier) return
                     const supplier = await this.#orchestrator.instantiateOrchestrator({
                         id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
-                        subscriptions: {outbound: ["activate", "deliveryAccepted"], inbound: ["deliverPizza"]}
+                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "deliveryAccepted"]}
                     })
                     await this.#send(supplier, "activate", {factory: this})
                     this.#supplier = supplier
@@ -40,7 +45,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     if (this.#consumer) return
                     const consumer = await this.#orchestrator.instantiateOrchestrator({
                         id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
-                        subscriptions: {outbound: ["activate", "receivePizza"]}
+                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "receivePizza"]}
                     })
                     await this.#send(consumer, "activate")
                     this.#consumer = consumer
@@ -55,6 +60,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             }}
         }})
     })
+    async #present() {
+        await this.#orchestrator.requestPresentation({claims: [{id: "FactoryWorkspace", slot: "main", policy: "Replace"}]})
+    }
     async #send(recipient, intentType, intent = {}) {
         const response = await this.#orchestrator.sendIntent({recipient, intentType, intent})
         if (response.outcome !== "executed") throw new Error("PizzaFactory | intent failed: " + intentType)
