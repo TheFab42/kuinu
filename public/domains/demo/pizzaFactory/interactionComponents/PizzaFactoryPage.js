@@ -26,10 +26,9 @@ export class PizzaFactoryPage extends InteractionComponent {
                 for (const id of ["lifecycle", "pause", "resume", "message"]) await this.#interactionComponent.refreshInteractionComponent(id)
             }}
         }}}}),
-        UIdefinition: () => ({default: this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
+        UIdefinition: () => ({default: this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
-            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
-            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
+            sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
             orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
             orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
             }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
@@ -50,6 +49,14 @@ export class PizzaFactoryPage extends InteractionComponent {
 
         }})
     })
+    #agentPanel() {
+        return {
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "16px", borderRadius: "18px", backgroundColor: "#F4EFE4", minWidth: "0"}}]},
+            sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "02 / AGENTIC WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
+            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
+            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
+        }
+    }
     #preview() {
         const supplier = this.id === "SupplierPreview"
         const action = supplier ? "startSupplier" : "startConsumer"
