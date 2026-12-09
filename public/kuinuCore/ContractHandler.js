@@ -243,7 +243,7 @@ export class ContractHandler {
                 }
 
 
-                if (type === 'value' && !this.#validateValue(value, rule)) {
+                if (type === 'value' && !ContractHandler.validateValue(value, rule)) {
 
                     errors.push(
                         `${type} fulfillment [${name}] does not match ` +
@@ -263,7 +263,7 @@ export class ContractHandler {
     //      Value Validation
     // ---------------------------------------------------------------------------------------------------------------------------------
 
-    #validateValue(value, definition) {
+    static validateValue(value, definition) {
 
         const {
             dataType,
@@ -291,7 +291,7 @@ export class ContractHandler {
                 }
 
                 return value.every(
-                    entry => this.#validateFormat(entry, format)
+                    entry => ContractHandler.#validateFormat(entry, format)
                 )
 
 
@@ -309,7 +309,7 @@ export class ContractHandler {
                     return true
                 }
 
-                return this.#validateFormat(value, format)
+                return ContractHandler.#validateFormat(value, format)
 
 
             case 'function':
@@ -324,7 +324,7 @@ export class ContractHandler {
     }
 
 
-    #validateFormat(value, format) {
+    static #validateFormat(value, format) {
 
         /*
          * Array of primitives:
