@@ -49,8 +49,8 @@ export class HungryKuinu extends InteractionComponent {
         UIdefinition: () => ({default: {
             orchestratorShell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "14px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]},
             orchestratorHeader: {parent: "orchestratorShell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
-            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/ConsumerOrchestrator.js", import.meta.url))
-            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/ConsumerOrchestrator.js", import.meta.url))
+            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
             orchestratorTitle: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Consumer Orchestrator'}, style: [{when: {}, style: {fontWeight: "bold", fontSize: "18px"}}]},
             shell: {parent: "orchestratorShell", className: "BasicInteractionComponent", style: [{when: {}, style: {
                 display: "grid", gap: "12px", padding: "20px", border: "1px solid #c4d4e2",
@@ -58,16 +58,17 @@ export class HungryKuinu extends InteractionComponent {
             }}]},
             icHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px"}}]},
             title: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "InteractionComponent: HungryKuinu.js"}},
-            protocolCode: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
-            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            protocolCode: {parent: "icHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
+            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const filename = this.#eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                 const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
                 return '<img src="' + url + '" alt="' + (this.#eating ? "Kuinu eating pizza" : "Hungry kuinu") + '" style="display:block;width:100%;height:220px;object-fit:contain">'
             }}},
-            status: {parent: "shell", className: "FabElement", parameters: {tag: "span",
-                innerHTML: () => this.#eating ? "Eating pizza!" : "Idle — waiting for pizza"},
-                style: [{when: {}, style: {fontWeight: "bold", padding: "12px", backgroundColor: "#C7F000"}}]}
+            footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", borderTop: "1px solid #c4d4e2", paddingTop: "12px"}}]},
+            status: {parent: "footer", className: "FabElement", parameters: {tag: "span",
+                innerHTML: () => this.#eating ? "State · Eating" : "State · Idle"},
+                style: [{when: {}, style: {fontWeight: "bold", padding: "8px 12px", backgroundColor: "#dce3d0", borderRadius: "4px", marginLeft: "auto", order: "2"}}]}
         }})
     })
 }
