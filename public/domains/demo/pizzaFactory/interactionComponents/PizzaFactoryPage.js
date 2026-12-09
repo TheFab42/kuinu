@@ -41,12 +41,12 @@ export class PizzaFactoryPage extends InteractionComponent {
     #animateDelivery() {
         const source = document.querySelector('[data-pizza-flight-source]')
         const target = document.querySelector('[data-pizza-flight-target]')
-        if (!source || !target || typeof source.animate !== "function") return
+        if (!source || !target) return
         const from = source.getBoundingClientRect()
         const to = target.getBoundingClientRect()
         const pizza = document.createElement("span")
-        pizza.textContent = "🍕"
-        pizza.style.cssText = "position:fixed;pointer-events:none;z-index:9999;font-size:44px;line-height:1;left:" + (from.left + from.width / 2 - 22) + "px;top:" + (from.top + from.height / 2 - 22) + "px"
+        pizza.innerHTML = '<svg viewBox="0 0 140 140" width="66" height="66" aria-hidden="true"><circle cx="70" cy="70" r="65" fill="#c78b42" stroke="#292923" stroke-width="3"/><circle cx="70" cy="70" r="55" fill="#efb94c" stroke="#292923" stroke-width="1.5"/><g fill="#b84b38" stroke="#292923" stroke-width="1.5"><circle cx="43" cy="42" r="10"/><circle cx="92" cy="39" r="9"/><circle cx="70" cy="70" r="10"/><circle cx="39" cy="88" r="9"/><circle cx="98" cy="91" r="10"/><circle cx="70" cy="111" r="8"/></g></svg>'
+        pizza.style.cssText = "position:fixed;pointer-events:none;z-index:9999;width:66px;height:66px;line-height:1;left:" + (from.left + from.width / 2 - 33) + "px;top:" + (from.top + from.height / 2 - 33) + "px"
         document.body.append(pizza)
         const dx = to.left + to.width / 2 - from.left - from.width / 2
         const dy = to.top + to.height / 2 - from.top - from.height / 2
@@ -54,7 +54,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             {transform: "translate(0,0) rotate(0deg)"},
             {transform: "translate(" + dx / 2 + "px," + (dy / 2 - 100) + "px) rotate(180deg)"},
             {transform: "translate(" + dx + "px," + dy + "px) rotate(360deg) scale(.25)"}
-        ], {duration: 850, easing: "ease-in-out"})
+        ], {duration: 1500, easing: "ease-in-out"})
         animation.finished.then(() => pizza.remove(), () => pizza.remove())
     }
     #footerPanel() {
