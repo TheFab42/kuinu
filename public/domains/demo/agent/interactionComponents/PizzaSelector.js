@@ -42,12 +42,12 @@ export class PizzaSelector extends InteractionComponent {
             }
         }),
         UIdefinition: () => ({default: {
-            shell: {parent: this, className: "BasicInteractionComponent"},
-            selection: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#selected}},
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px"}}]},
+            selection: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#selected}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
             ...Object.fromEntries(this.#options.map(option => [option.value, {
                 parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: option.value},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "pizzaRequested", intent: {pizza: option.value}})}],
-                style: [{when: {breakpoint: "screen"}, style: {display: "inline-block", padding: "12px", cursor: "pointer", border: "1px solid #888"}}]
+                style: [{when: {breakpoint: "screen"}, style: {display: "inline-block", padding: "12px", cursor: "pointer", border: "1px solid #888", borderRadius: "8px", margin: "4px"}}]
             }])),
             faubi: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "faubiTimeRequested", intent: {}})}],
