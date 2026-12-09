@@ -30,16 +30,17 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: -1}, actions: {
                 activate: {interState: "Started", target: "Started", action: async () => {
-                    await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer"' : '"controls controls" "supplier consumer"'}}))})
+                    await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer", "agent"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", borderRadius: "18px", backgroundColor: "transparent", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "minmax(0, 1fr) minmax(0, 1fr) minmax(280px, 0.95fr)", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer" "agent"' : '"controls controls agent" "supplier consumer agent"'}}))})
                     this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
-                    for (const id of ["SupplierPreview", "ConsumerPreview"]) {
+                    for (const id of ["SupplierPreview", "ConsumerPreview", "AgentPanel"]) {
                         await this.#orchestrator.instantiateInteractionComponent({id, className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
                     }
                     await this.#present()
                     await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [
                         {id: "PizzaFactoryPage", slot: "controls", policy: "Replace"},
                         {id: "SupplierPreview", slot: "supplier", policy: "Replace"},
-                        {id: "ConsumerPreview", slot: "consumer", policy: "Replace"}
+                        {id: "ConsumerPreview", slot: "consumer", policy: "Replace"},
+                        {id: "AgentPanel", slot: "agent", policy: "Replace"}
                     ]})
                 }}
             }},
