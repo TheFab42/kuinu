@@ -41,19 +41,19 @@ export class HungryKuinu extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            shell: {parent: this, className: "BasicInteractionComponent", style: [{style: {
+            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {
                 display: "grid", gap: "12px", padding: "20px", border: "2px solid #68724c",
                 borderRadius: "18px", backgroundColor: "#fafaf5", color: "#252923"
             }}]},
             title: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "The hungry kuinu"}},
-            illustration: {parent: "shell", className: "FabElement", parameters: {tag: "div", innerHTML: () => {
+            illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const filename = this.#eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                 const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
                 return '<img src="' + url + '" alt="' + (this.#eating ? "Kuinu eating pizza" : "Hungry kuinu") + '" style="display:block;width:100%;height:220px;object-fit:contain">'
             }}},
             status: {parent: "shell", className: "FabElement", parameters: {tag: "span",
                 innerHTML: () => this.#eating ? "Eating pizza!" : "Idle — waiting for pizza"},
-                style: [{style: {fontWeight: "bold", padding: "12px", backgroundColor: "#C7F000"}}]}
+                style: [{when: {}, style: {fontWeight: "bold", padding: "12px", backgroundColor: "#C7F000"}}]}
         }})
     })
 }
