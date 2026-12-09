@@ -85,6 +85,9 @@
             },
             "AgentResponseComponent": {
                 "path": "../domains/demo/agent/interactionComponents/AgentResponseComponent.js"
+            },
+            "IconButton": {
+                "path": "../domains/demo/agent/interactionComponents/IconButton.js"
             }
         },
         "apis": {
