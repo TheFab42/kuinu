@@ -157,7 +157,7 @@ export class EntryOrchestrator extends Orchestrator {
                             },
                             binding: {
                                 homePicURL: ()=>{
-                                    //return "./resources/witikon.svg"
+                                    return new URL("../../../kuinuCore/resources/kuinuCompactR32.png", import.meta.url).href
                                 },
                                 items: ()=>{ return [
                                     {id: 'agent', type: "item", label: "Agent & Intent PoC"},
