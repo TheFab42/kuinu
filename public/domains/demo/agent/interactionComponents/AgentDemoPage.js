@@ -25,12 +25,12 @@ export class AgentDemoPage extends InteractionComponent {
         }}}}),
         UIdefinition: () => ({
             default: {
-                shell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "20px", padding: "24px", maxWidth: "1100px", margin: "auto"}}))},
+                shell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "8px", padding: breakpoint === "mobile" ? "8px" : "24px", maxWidth: "1100px", margin: "auto"}}))},
                 title: {parent: "shell", className: "TextElement", contractFulfillment: {binding: {value: () => "Agent & Intent PoC"}}, style: [{style: {fontSize: "28px", fontWeight: "bold", gridColumn: "1 / -1"}}]},
                 prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo"},
                 selector: {parent: "shell", className: "PizzaSelector", domain: "kuinu.demo", subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}},
-                agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}, style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px"}}]},
-                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showResult"]}, style: [{style: {padding: "20px", border: "1px solid #aaa", borderRadius: "12px", minWidth: "0"}}]}
+                agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showAgentResponse"]}},
+                result: {parent: "shell", className: "ResultComponent", domain: "kuinu.demo", subscriptions: {outbound: ["showResult"]}}
             }
         })
     })
