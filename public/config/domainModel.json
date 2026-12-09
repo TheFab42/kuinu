@@ -82,6 +82,9 @@
             },
             "ResultComponent": {
                 "path": "../domains/demo/agent/interactionComponents/ResultComponent.js"
+            },
+            "AgentResponseComponent": {
+                "path": "../domains/demo/agent/interactionComponents/AgentResponseComponent.js"
             }
         },
         "apis": {
