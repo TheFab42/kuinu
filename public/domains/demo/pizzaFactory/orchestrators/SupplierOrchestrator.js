@@ -56,7 +56,7 @@ export class SupplierOrchestrator extends Orchestrator {
                 getSupplierState: {action: () => "PizzaBaked"},
                 feedConsumer: {action: async () => {
                     const response = await this.#orchestrator.sendIntent({
-                        recipient: this.#factory, intentType: "deliverPizza", intent: {}
+                        recipient: this.#factory, intentType: "deliverPizza", intent: {pizza: {type: "pizza", baked: true}}
                     })
                     if (response.outcome !== "executed") throw new Error("Supplier | delivery request failed")
                     return response.result === true
