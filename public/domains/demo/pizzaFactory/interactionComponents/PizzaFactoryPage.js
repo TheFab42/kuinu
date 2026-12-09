@@ -5,6 +5,11 @@ export class PizzaFactoryPage extends InteractionComponent {
     static declaration = {
         layer: "PizzaFactoryPage",
         semantics: {purpose: "Start independent pizza factory workflows"},
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
         intentContract: {inbound: {showFactoryStatus: {}}, outbound: {startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
     }
     #paused = false
