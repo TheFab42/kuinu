@@ -33,8 +33,9 @@ export class SupplierOrchestrator extends Orchestrator {
                     this.#factory = factory
                     this.#bakery = await this.#orchestrator.instantiateInteractionComponent({
                         id: "Bakery", className: "Bakery", domain: "kuinu.demo", contract: {},
-                        subscriptions: {outbound: ["showBakeryState"], inbound: ["createPizza", "bakePizza", "feedConsumer"]}
+                        subscriptions: {outbound: ["showBakeryState"]}
                     })
+                    await this.#orchestrator.requestPresentation({claims: [{id: "Bakery", slot: "supplier", policy: "Replace"}]})
                 }}
             }},
             Activating: {definition: {id: 1, priority: 0}, actions: {}},
