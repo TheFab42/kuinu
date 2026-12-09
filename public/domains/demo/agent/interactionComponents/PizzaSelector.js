@@ -8,8 +8,8 @@ export class PizzaSelector extends InteractionComponent {
             getPizzaOptions: {result: {dataType: "array", format: "object"}},
             getSelectedPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
             selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
-            toggleFaubiTime: {}
-        }, outbound: {pizzaRequested: {}, faubiTimeRequested: {}}}
+            toggleFaubiTime: {}, clicked: {}
+        }, outbound: {pizzaRequested: {}, faubiTimeRequested: {}, activate: {}, inactivate: {}}}
     }
     #options = [
         {value: "Margherita", semantics: "Vegetarian, tomato, mozzarella"},
@@ -17,19 +17,31 @@ export class PizzaSelector extends InteractionComponent {
         {value: "Prosciutto", semantics: "Ham, mild"},
         {value: "Hawaii", semantics: "Ham, pineapple, sweet"}
     ]
-    #selected = "Margherita"
+    #selected = 0
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaSelector.declaration.layer,
-        intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"].map(action => [action, [{action}]]))}),
+        intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime", "clicked"].map(action => [action, [{action}]]))}),
         dataModel: () => ({}),
+        onInitialize: async () => {
+            const selector = {className: "PizzaSelector", domain: "kuinu.demo"}
+            const item = {className: "ActiveInactiveItem", domain: "kuinu.demo"}
+            await this.#interactionComponent.subscribe({sender: selector, recipient: item, intents: ["activate", "inactivate"]})
+            await this.#interactionComponent.subscribe({sender: item, recipient: selector, intents: ["clicked"]})
+        },
         stateMachine: () => ({
             defaultState: "Available",
             rules: {
                 Available: {definition: {id: 0, priority: 0}, actions: {
                     ...this.#queries("Available"),
                     selectPizza: {interState: "Available", target: "Available", action: async ({pizza}) => {
-                        if (!this.#options.some(option => option.value === pizza)) throw new Error("Unknown pizza")
-                        this.#selected = pizza
+                        const index = this.#options.findIndex(option => option.value === pizza)
+                        if (index < 0) throw new Error("Unknown pizza")
+                        const items = await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("pizzaItems"), type: "binding", name: "collectionItems"})
+                        for (const item of items) {
+                            const response = await this.#interactionComponent.sendIntent({recipient: item, intentType: item.id === pizza ? "activate" : "inactivate", intent: {}})
+                            if (response.outcome !== "executed") throw new Error("Item activation failed: " + item.id)
+                        }
+                        this.#selected = index
                         await this.#interactionComponent.refreshInteractionComponent("selection")
                         return pizza
                     }},
@@ -44,12 +56,23 @@ export class PizzaSelector extends InteractionComponent {
         UIdefinition: () => ({default: {
             innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f5f6f2", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
             heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Choose your pizza"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "18px", fontWeight: "bold"}}))},
-            selection: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#selected}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
-            ...Object.fromEntries(this.#options.map(option => [option.value, {
-                parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: option.value},
-                events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "pizzaRequested", intent: {pizza: option.value}})}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", padding: "12px", cursor: "pointer", border: "1px solid #aeb5a7", borderRadius: "8px", backgroundColor: "white"}}))
-            }])),
+            selection: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#options[this.#selected].value}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
+            pizzaItems: {parent: "innerShell", className: "Collection",
+                contractFulfillment: {
+                    value: {className: "ActiveInactiveItem", idField: "value"},
+                    binding: {
+                        items: () => this.#options,
+                        contractFulfillment: () => ({value: {}, binding: {
+                            label: id => id,
+                            backgroundColorActive: () => "#C7F000",
+                            backgroundColorInactive: () => "#FFFFFF",
+                            initiallyActive: id => id === this.#options[this.#selected].value,
+                            clickRecipient: () => ({className: "PizzaSelector", domain: "kuinu.demo"})
+                        }, callback: {}})
+                    }, callback: {}
+                },
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", width: "100%"}}))
+            },
             faubi: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "faubiTimeRequested", intent: {}})}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))}
@@ -58,7 +81,8 @@ export class PizzaSelector extends InteractionComponent {
     #queries(state) {
         return {
             getPizzaOptions: {interState: state, target: state, action: () => this.#options.map(option => ({...option}))},
-            getSelectedPizza: {interState: state, target: state, action: () => this.#selected}
+            getSelectedPizza: {interState: state, target: state, action: () => this.#options[this.#selected].value},
+            clicked: {interState: state, target: state, action: async ({id}) => await this.#interactionComponent.intent2Owner({type: "pizzaRequested", intent: {pizza: id}})}
         }
     }
 }
