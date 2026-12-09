@@ -596,7 +596,9 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateOrchestrator({id, className, domain, subscriptions}) {
+    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace}) {
+        const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGet(targetWorkspace)?.entity
+        if (!workspace || (targetWorkspace !== undefined && this.#registryGet(targetWorkspace)?.type !== 'workspace')) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
         const newOrchestrator = await this.#gate.invoke({
             entity: this.#kuinu,
@@ -609,7 +611,7 @@ export class Orchestrator {
                 domain,
                 id: id, 
                 owner: this,
-                workspace: this.#workspace, 
+                workspace: workspace, 
                 orchestrator: this,
                 parent: this,
                 parameters: {}
