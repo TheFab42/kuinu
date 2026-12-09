@@ -121,6 +121,34 @@ export class Messenger {
         if (masterToken !== this.#masterToken && token !== this.#masterToken) this.#verifyIdentity(subscriber, token)
     }
 
+    #validateResultCompatibility(outbound, inbound, intentType) {
+        const expected = outbound?.result
+        const provided = inbound?.result
+        for (const definition of [expected, provided]) {
+            if (definition === undefined) continue
+            if (!definition || typeof definition.dataType !== "string" ||
+                (definition.enum !== undefined && (!Array.isArray(definition.enum) ||
+                    !definition.enum.length || !definition.enum.every(value => ContractHandler.validateValue(value, definition))))) {
+                throw new Error("Messenger | invalid result contract: " + intentType)
+            }
+        }
+        if (!expected) return
+        if (!provided || expected.dataType !== provided.dataType ||
+            (provided.optional === true && expected.optional !== true) ||
+            (provided.defaultValue === null && expected.defaultValue !== null &&
+                (!provided.enum || provided.enum.includes(null))) ||
+            (expected.enum && (!provided.enum || !provided.enum.every(value => expected.enum.includes(value))))) {
+            throw new Error("Messenger | incompatible result contract: " + intentType)
+        }
+        if (expected.format !== undefined) {
+            const compatible = typeof expected.format === "string"
+                ? expected.format === provided.format
+                : provided.format && typeof provided.format === "object" &&
+                    Object.entries(expected.format).every(([key, type]) => provided.format[key] === type)
+            if (!compatible) throw new Error("Messenger | incompatible result format: " + intentType)
+        }
+    }
+
     async #prepareSubscription(sender, recipient, intents, automatic = false) {
         const senderEntry = this.#entry(sender)
         const recipientEntry = this.#entry(recipient)
@@ -150,6 +178,10 @@ export class Messenger {
             }
         }
         if (!selected.length || typeof recipientEntry.receiveIntent !== "function") throw new Error("Messenger | no compatible subscription")
+        for (const {intentType, sourceLayer, targetLayer} of selected) {
+            this.#validateResultCompatibility(this.#contract(senderEntry, sourceLayer).contract.outbound[intentType],
+                this.#contract(recipientEntry, targetLayer).contract.inbound[intentType], intentType)
+        }
         return {sender, recipient, senderEntry, recipientEntry, intents: selected}
     }
 
@@ -274,6 +306,10 @@ export class Messenger {
             selected.push(...matches)
         }
         if (!privileged && this.#registry.get(requestor) !== requestorEntry) throw new Error("Messenger | subscription requestor unavailable")
+        for (const {intentType, sourceLayer, targetLayer} of selected) {
+            this.#validateResultCompatibility(resolved.sender.declarations[sourceLayer].intentContract.outbound[intentType],
+                resolved.recipient.declarations[targetLayer].intentContract.inbound[intentType], intentType)
+        }
         const key = JSON.stringify([resolved.sender.id, resolved.recipient.id])
         const declared = this.#classSubscriptions.get(key) ?? []
         for (const intent of selected) {
