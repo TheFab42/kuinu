@@ -37,13 +37,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         await this.#orchestrator.instantiateInteractionComponent({id, className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
                     }
                     await this.#present()
+                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryLayout", claims: [{id: "FactoryWorkspace", slot: "visual", policy: "Replace"}, {id: "AgentPanel", slot: "agent", policy: "Replace"}]})
                     await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [
                         {id: "PizzaFactoryPage", slot: "controls", policy: "Replace"},
                         {id: "SupplierPreview", slot: "supplier", policy: "Replace"},
                         {id: "ConsumerPreview", slot: "consumer", policy: "Replace"},
                         {id: "FactoryFooter", slot: "footer", policy: "Replace"}
                     ]})
-                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryLayout", claims: [{id: "FactoryWorkspace", slot: "visual", policy: "Replace"}, {id: "AgentPanel", slot: "agent", policy: "Replace"}]})
+
                 }}
             }},
             Started: {definition: {id: 1, priority: -1}, actions: {
