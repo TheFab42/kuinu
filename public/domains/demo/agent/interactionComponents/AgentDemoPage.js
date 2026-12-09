@@ -46,18 +46,44 @@ export class AgentDemoPage extends InteractionComponent {
         return response
     }
     async #interpret(prompt) {
-        const options = await this.#call("getPizzaOptions")
-        if (options.outcome !== "executed") return await this.#show("simulated agent", options)
-        const choices = options.result.map(option => option.value).join(", ")
-        const input = prompt.toLowerCase().trim()
-        if (/what.*(selected|choose|chosen)|current selection/.test(input)) return await this.#show("simulated agent", await this.#call("getSelectedPizza"))
-        if (/what.*pizza|which.*pizza|menu|options/.test(input)) return await this.#show("simulated agent", options, "Available: " + choices)
-        if (/vegan/.test(input)) return await this.#show("simulated agent", options, "No vegan pizza is declared. Margherita contains mozzarella. Available: " + choices)
-        const named = options.result.filter(option => input.includes(option.value.toLowerCase()))
-        const semantic = options.result.filter(option => option.semantics.toLowerCase().split(/,\s*/).some(word => input.includes(word)))
-        const matches = named.length ? named : semantic
-        if (matches.length !== 1) return await this.#show("simulated agent", options, "Please be more specific. Available: " + choices)
-        const response = await this.#call("selectPizza", {pizza: matches[0].value})
-        return await this.#show("simulated agent", response, response.outcome === "ignored" ? "Selection is currently unavailable." : undefined)
+        const input = [{role: "user", content: prompt}]
+        const trace = []
+        const showMessage = async message => await this.#interactionComponent.sendIntent({
+            recipient: this.#interactionComponent.getInteractionComponent("agentResponse"),
+            intentType: "showAgentResponse", intent: {message}
+        })
+        await showMessage("Thinking...")
+        try {
+            for (let round = 0; round < 6; round++) {
+                const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
+                    method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({input})
+                })
+                const response = await http.json()
+                if (!http.ok) throw new Error(response.error ?? "Agent request failed")
+                if (response.status !== "completed" || !Array.isArray(response.output)) throw new Error("Incomplete agent response")
+                input.push(...response.output)
+                const calls = response.output.filter(item => item.type === "function_call")
+                if (!calls.length) {
+                    const message = response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n")
+                    await this.#show("agent", trace)
+                    await showMessage(message || "No text response received.")
+                    return
+                }
+                for (const call of calls) {
+                    if (!["getPizzaOptions", "getSelectedPizza", "selectPizza"].includes(call.name)) throw new Error("Unknown agent tool")
+                    const args = JSON.parse(call.arguments)
+                    if (call.name === "selectPizza" && !["Margherita", "Diavola", "Prosciutto", "Hawaii"].includes(args.pizza)) throw new Error("Invalid pizza")
+                    const result = await this.#call(call.name, call.name === "selectPizza" ? {pizza: args.pizza} : {})
+                    trace.push({intent: call.name, arguments: args, response: result})
+                    await this.#show("agent", trace)
+                    input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result)})
+                }
+            }
+            throw new Error("Agent reached its tool-call limit")
+        } catch (error) {
+            await showMessage("Agent error: " + error.message)
+            await this.#show("agent", trace)
+        }
     }
 }
