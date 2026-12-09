@@ -32,8 +32,15 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 activate: {interState: "Started", target: "Started", action: async () => {
                     await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer"' : '"controls controls" "supplier consumer"'}}))})
                     this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
+                    for (const id of ["SupplierPreview", "ConsumerPreview"]) {
+                        await this.#orchestrator.instantiateInteractionComponent({id, className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
+                    }
                     await this.#present()
-                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [{id: "PizzaFactoryPage", slot: "controls", policy: "Replace"}]})
+                    await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [
+                        {id: "PizzaFactoryPage", slot: "controls", policy: "Replace"},
+                        {id: "SupplierPreview", slot: "supplier", policy: "Replace"},
+                        {id: "ConsumerPreview", slot: "consumer", policy: "Replace"}
+                    ]})
                 }}
             }},
             Started: {definition: {id: 1, priority: -1}, actions: {
