@@ -1,5 +1,6 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { inspectProtocol } from "../inspectProtocol.js"
+import { formatIntentFeedback } from "../formatIntentFeedback.js"
 
 export class HungryKuinu extends InteractionComponent {
     static declaration = {
@@ -85,8 +86,9 @@ export class HungryKuinu extends InteractionComponent {
                 events: [{event: "click", function: async () => {
                     if (id === "eatingCompleted" && !this.#eating) return
                     const response = await this.#interactionComponent.intent2Owner({type: id, intent: {}})
-                    if (response?.outcome === "failed" || (response?.outcome === "ignored" && response.context?.reason !== "guardRejected")) {
-                        this.#message = "Action " + id + ": " + (response.context?.reason ?? response.outcome)
+                    const feedback = formatIntentFeedback(id, response)
+                    if (feedback) {
+                        this.#message = feedback
                         await this.#interactionComponent.refreshInteractionComponent("feedback")
                     }
                 }}],
