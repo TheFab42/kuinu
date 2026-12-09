@@ -11,15 +11,16 @@ export class Bakery extends InteractionComponent {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {showBakeryState: {}},
+            inbound: {showBakeryState: {}, showFeedback: {}},
             outbound: {createPizza: {}, bakePizza: {}, feedConsumer: {}}
         }
     }
     #state = "Idle"
+    #message = ""
     #actions = {Idle: "createPizza", PizzaCreated: "bakePizza", PizzaBaked: "feedConsumer"}
     #interactionComponent = this.defineInteractionComponent({
         layer: Bakery.declaration.layer,
-        intentMapping: () => ({inbound: {showBakeryState: [{action: "showBakeryState"}]}}),
+        intentMapping: () => ({inbound: {showBakeryState: [{action: "showBakeryState"}], showFeedback: [{action: "showFeedback"}]}}),
         dataModel: () => ({}),
         outputFulfillment: () => ({binding: {pizzaPosition: () => {
             const anchor = document.querySelector("[data-pizza-flight-source]")
@@ -29,9 +30,11 @@ export class Bakery extends InteractionComponent {
         }}}),
         stateMachine: () => ({defaultState: "Default", rules: {
             Default: {definition: {id: 0, priority: 0}, actions: {
-                showBakeryState: {action: async ({state}) => {
+                showFeedback: {action: async ({message}) => {this.#message = message; await this.#interactionComponent.refreshInteractionComponent("feedback")}},
+                showBakeryState: {action: async ({state, message}) => {
+                    this.#message = message ?? ""
                     this.#state = state
-                    for (const id of ["illustration", "status", "createPizza", "bakePizza", "feedConsumer"]) {
+                    for (const id of ["illustration", "status", "createPizza", "bakePizza", "feedConsumer", "feedback"]) {
                         await this.#interactionComponent.refreshInteractionComponent(id)
                     }
                 }}
@@ -54,6 +57,7 @@ export class Bakery extends InteractionComponent {
             illustration: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => ({"Idle":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path data-pizza-flight-source=\"true\" d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><text x=\"120\" y=\"112\" text-anchor=\"middle\" font-size=\"12\" fill=\"#686257\">awaiting dough...</text></svg>","PizzaCreated":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path data-pizza-flight-source=\"true\" d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><g transform=\"translate(120 100)\"><ellipse rx=\"65\" ry=\"24\" fill=\"#e8d3a8\" stroke=\"#292923\" stroke-width=\"3\"/><ellipse rx=\"56\" ry=\"18\" fill=\"#e6a18a\" stroke=\"#292923\" stroke-width=\"1.5\"/><g fill=\"#b84b38\" stroke=\"#292923\"><ellipse cx=\"-26\" cy=\"-5\" rx=\"8\" ry=\"4\"/><ellipse cx=\"17\" cy=\"7\" rx=\"8\" ry=\"4\"/><ellipse cx=\"32\" cy=\"-8\" rx=\"7\" ry=\"4\"/><ellipse cx=\"-8\" cy=\"9\" rx=\"7\" ry=\"4\"/></g></g></svg>","PizzaBaked":"<svg viewBox=\"0 0 240 160\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;max-height:220px\"><g stroke=\"#292923\" stroke-width=\"2.5\" stroke-linejoin=\"round\"><path d=\"M16 130 L16 35 Q120 22 224 35 L224 130\" fill=\"#e8e2d3\"/><path d=\"M58 88 V57 Q120 -1 182 57 V88Z\" fill=\"#a99b85\"/><path data-pizza-flight-source=\"true\" d=\"M78 85 V60 Q120 22 162 60 V85Z\" fill=\"#38342e\"/><path d=\"M104 82 Q88 66 112 52 Q108 68 124 70 Q141 48 144 82\" fill=\"#e8a34b\"/><path d=\"M8 124 L232 122 L229 137 L12 139Z\" fill=\"#c4a984\"/></g><g transform=\"translate(120 100)\"><ellipse rx=\"65\" ry=\"24\" fill=\"#c78b42\" stroke=\"#292923\" stroke-width=\"3\"/><ellipse rx=\"56\" ry=\"18\" fill=\"#efb94c\" stroke=\"#292923\" stroke-width=\"1.5\"/><g fill=\"#b84b38\" stroke=\"#292923\"><ellipse cx=\"-26\" cy=\"-5\" rx=\"8\" ry=\"4\"/><ellipse cx=\"17\" cy=\"7\" rx=\"8\" ry=\"4\"/><ellipse cx=\"32\" cy=\"-8\" rx=\"7\" ry=\"4\"/><ellipse cx=\"-8\" cy=\"9\" rx=\"7\" ry=\"4\"/></g></g></svg>"})[this.#state]}},
             footer: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "start", gap: "10px", borderTop: "1px solid #c4d4e2", paddingTop: "12px"}}]},
             actions: {parent: "footer", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px", gridColumn: "1", gridRow: "1", minWidth: "0"}}]},
+            feedback: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {fontSize: "14px", color: "#59452c", minHeight: "18px"}}]},
             status: {parent: "footer", className: "FabElement", parameters: {tag: "span",
                 innerHTML: () => "State · " + this.#state},
                 style: [{when: {}, style: {fontWeight: "bold", padding: "8px 12px", backgroundColor: "#dce3d0", borderRadius: "4px", gridColumn: "2", gridRow: "1", justifySelf: "end", fontSize: "14px", textAlign: "right"}}]},
