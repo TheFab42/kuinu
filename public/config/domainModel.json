@@ -51,6 +51,27 @@
                     "instantiate": "ancestors",
                     "receiveIntents": "ancestors"
                 }
+            },
+            "PizzaFactoryOrchestrator": {
+                "path": "../domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
+            },
+            "SupplierOrchestrator": {
+                "path": "../domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
+            },
+            "ConsumerOrchestrator": {
+                "path": "../domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
             }
         },
         "interactionComponents": {
@@ -110,6 +131,15 @@
             },
             "LandingPage": {
                 "path": "../domains/demo/landing/interactionComponents/LandingPage.js"
+            },
+            "PizzaFactoryPage": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/PizzaFactoryPage.js"
+            },
+            "Bakery": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/Bakery.js"
+            },
+            "HungryKuinu": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/HungryKuinu.js"
             }
         },
         "apis": {
