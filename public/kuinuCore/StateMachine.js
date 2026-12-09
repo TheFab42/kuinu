@@ -143,6 +143,15 @@ export class StateMachine {
 
         try {
 
+            // A guard runs before any state mutation, under the action's duplicate-execution lock.
+            if (targetAction.guard !== undefined) {
+                if (typeof targetAction.guard !== "function") throw new Error("StateMachine | invalid action guard")
+                if (!(await targetAction.guard(parameters))) {
+                    if (strict) throw new Error("StateMachine | action guard rejected: " + action)
+                    return response ? {outcome: "ignored", context: {reason: "guardRejected", currentState: this.#current}} : undefined
+                }
+            }
+
             if (hasTransition) {
                 revision = ++this.#revision
                 this.#current = interState
