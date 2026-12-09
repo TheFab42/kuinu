@@ -21,14 +21,18 @@ export async function inspectProtocol(sourceURL) {
         if (!response.ok) throw new Error("HTTP " + response.status)
         const source = await response.text()
         code.textContent = ""
+        let emptyDataContract = false
         for (const sourceLine of source.split("\n")) {
+            if (/^\s*dataContract:\s*\{\s*$/.test(sourceLine)) emptyDataContract = /^\s*dataContract:\s*\{\s*input:\s*\{\s*value:\s*\{\},\s*binding:\s*\{\},\s*callback:\s*\{\}\s*\},\s*output:\s*\{\s*value:\s*\{\},\s*binding:\s*\{\},\s*callback:\s*\{\}\s*\}\s*\}/m.test(source)
+            const emptyContractLine = emptyDataContract
             const line = document.createElement("span")
             // Empty intent payloads are valid intents, not unused declarations.
-            const emptySection = /^\s*(?:dataModel|inputContract|outputContract|intentMapping|semantics|UIdefinition)\s*:\s*(?:\(\)\s*=>\s*\(\s*)?\{\s*\}\s*\)?\s*,?\s*$/.test(sourceLine)
+            const emptySection = /^\s*(?:dataModel|inputContract|outputContract|intentMapping|semantics|UIdefinition|settingsContract|enumResolvers|outputFulfillment)\s*:\s*(?:\(\)\s*=>\s*\(\s*)?\{\s*\}\s*\)?\s*,?\s*$/.test(sourceLine)
             const comment = /^\s*(?:\/\/|\/\*|\*)/.test(sourceLine)
-            line.style.color = emptySection || comment ? "#999" : "#C7F000"
+            line.style.color = emptySection || comment || emptyContractLine ? "#999" : "#C7F000"
             line.textContent = sourceLine + "\n"
             code.append(line)
+            if (emptyDataContract && /^\s*\},?\s*$/.test(sourceLine)) emptyDataContract = false
         }
     } catch (error) {
         code.textContent = "Source unavailable: " + error.message
