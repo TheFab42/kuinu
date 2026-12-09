@@ -31,28 +31,28 @@ export class PizzaFactoryPage extends InteractionComponent {
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
             orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", minWidth: "0"}}]},
-            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
-            }}], style: [{when: {}, style: {order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
-            protocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "button", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
-            }}], style: [{when: {}, style: {order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; Orchestrator"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
+            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
+            protocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; IC Protocol"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL(import.meta.url))
+            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", order: "1", flexShrink: "0", cursor: "pointer", backgroundColor: "#E7F0F8", border: "1px solid #c4d4e2", borderRadius: "6px", padding: "6px 10px"}}]},
             title: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "24px", fontWeight: "bold"}}]},
             lifecycle: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "STATE · Paused" : "STATE · Started"}},
             ...Object.fromEntries(["pause", "resume"].map(id => [id, {
-                parent: "shell", className: "FabElement", parameters: {tag: "button", innerHTML: id === "pause" ? "Pause" : "Resume"},
+                parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: id === "pause" ? "Pause" : "Resume"},
                 events: [{event: "click", function: async () => {
                     if (this.#paused !== (id === "resume")) return
                     await this.#interactionComponent.intent2Owner({type: id, intent: {}})
                 }}],
-                style: [{when: {}, style: {padding: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
+                style: [{when: {}, style: {padding: "8px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),
             message: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message}, style: [{when: {}, style: {color: "#59452c", fontWeight: "bold"}}]},
             intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
             ...Object.fromEntries(Object.entries({startSupplier: "Supplier Orchestrator", startConsumer: "Consumer Orchestrator"}).flatMap(([id, label]) => [[id + "Container", {
-                parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: () => this.#started.has(id) ? "none" : "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]
+                parent: "shell", className: "FabElement", parameters: {tag: "div", visible: () => !this.#started.has(id)}, style: [{when: {}, style: {display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", padding: "12px", border: "1px solid #d4cbb9", borderRadius: "12px", backgroundColor: "#F4EFE4"}}]
             }], [id + "Title", {
-                parent: id + "Container", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> ' + label}
+                parent: id + "Container", className: "FabElement", parameters: {tag: "span", visible: () => !this.#started.has(id), innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;padding:4px 8px">▶</span> ' + label}
             }], [id, {
-                parent: id + "Container", className: "FabElement", parameters: {tag: "button", innerHTML: () => this.#started.has(id) ? "Started" : this.#starting.has(id) ? "Starting…" : "Start"},
+                parent: id + "Container", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#started.has(id) ? "Started" : this.#starting.has(id) ? "Starting…" : "Start"},
                 events: [{event: "click", function: async () => {
                     if (this.#paused || this.#started.has(id) || this.#starting.has(id)) return
                     this.#starting.add(id)
