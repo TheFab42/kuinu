@@ -82,7 +82,7 @@ export class StateMachine {
     //      Internal Functions
     // ------------------------------------------------------------------------------------------
 
-    async #transition({requestor, action, parameters = {}, token, async = true, strict = false}) {
+    async #transition({requestor, action, parameters = {}, token, async = true, strict = false, response = false}) {
 
         if (!requestor) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | no requestor defined.`)
@@ -99,18 +99,19 @@ export class StateMachine {
         const currentState = this.#current
         const stateRules = this.#rules?.[currentState]?.actions
         const targetAction = stateRules?.[action]
+        const ignored = reason => response ? {outcome: "ignored", context: {reason, currentState: this.#current}} : undefined
 
         if (!action || !targetAction) {
             console.error(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
             if (strict) throw new Error("StateMachine | action rejected: " + action)
-            return
+            return ignored("actionNotAvailable")
         }
 
         // Prevent duplicate running actions
         if (this.#runningActions.has(action)) {
             console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is already running`)
             if (strict) throw new Error("StateMachine | action rejected: " + action)
-            return
+            return ignored("actionAlreadyRunning")
         }
 
         // Validate transition definition
@@ -166,6 +167,7 @@ export class StateMachine {
         }
 
 
+        if (response) return {outcome: "executed", result: parameterOut, context: {previousState: currentState, currentState: this.#current}}
         return parameterOut
     }
 
