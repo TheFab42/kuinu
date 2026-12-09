@@ -579,13 +579,14 @@ export class Orchestrator {
     async #receiveIntent({intent, args, senderId, senderClass, targetLayer = this.#defaultLayer, strict = false}) {
         const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
         const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
-        if (action === undefined) return
+        if (action === undefined) return {outcome: "ignored", context: {reason: "intentNotMapped"}}
         // NADIRA — LAYER MIGRATION: an explicit target layer must exist;
         // never silently route an unknown layer to the default machine.
         return this.#stateMachineForLayer(targetLayer).transition({
             requestor: this,
             action,
             strict,
+            response: true,
             parameters: args,
             token: this.#instanceStatemachineToken
         })
