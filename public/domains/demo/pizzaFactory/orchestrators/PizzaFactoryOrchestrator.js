@@ -10,9 +10,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         },
         intentContract: {
             inbound: {activate: {}, pause: {}, resume: {}, startSupplier: {}, startConsumer: {}, deliverPizza: {result: {dataType: "boolean"}}},
-            outbound: {activate: {}, receivePizza: {result: {dataType: "boolean"}}, deliveryAccepted: {}}
+            outbound: {activate: {}, receivePizza: {result: {dataType: "boolean"}}, deliveryAccepted: {}, showFactoryStatus: {}}
         }
     }
+    #page
     #supplier
     #consumer
     #orchestrator = this.defineOrchestrator({
@@ -25,14 +26,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             Instantiated: {definition: {id: 0, priority: -1}, actions: {
                 activate: {interState: "Started", target: "Started", action: async () => {
                     await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "1fr" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer"' : '"controls controls" "supplier consumer"'}}))})
-                    await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}})
+                    this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
                     await this.#present()
                     await this.#orchestrator.requestPresentation({targetWorkspace: "FactoryWorkspace", claims: [{id: "PizzaFactoryPage", slot: "controls", policy: "Replace"}]})
                 }}
             }},
             Started: {definition: {id: 1, priority: -1}, actions: {
                 activate: {action: async () => await this.#present()},
-                pause: {interState: "Paused", target: "Paused"},
+                pause: {interState: "Paused", target: "Paused", action: async () => await this.#show("Paused", "Delivery paused.")},
                 startSupplier: {action: async () => {
                     if (this.#supplier) return
                     const supplier = await this.#orchestrator.instantiateOrchestrator({
@@ -52,20 +53,33 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     this.#consumer = consumer
                 }},
                 deliverPizza: {action: async () => {
-                    if (!this.#supplier || !this.#consumer) return false
+                    if (!this.#supplier || !this.#consumer) {
+                        await this.#show("Started", "Start both Orchestrators before delivering pizza.")
+                        return false
+                    }
                     const response = await this.#send(this.#consumer, "receivePizza")
-                    if (response.result !== true) return false
+                    if (response.result !== true) {
+                        await this.#show("Started", "The kuinu is still eating. Try again shortly.")
+                        return false
+                    }
                     await this.#send(this.#supplier, "deliveryAccepted")
+                    await this.#show("Started", "Pizza delivered!")
                     return true
                 }}
             }},
             Paused: {definition: {id: 2, priority: -1}, actions: {
                 activate: {action: async () => await this.#present()},
-                resume: {interState: "Started", target: "Started"},
-                deliverPizza: {action: () => false}
+                resume: {interState: "Started", target: "Started", action: async () => await this.#show("Started", "")},
+                deliverPizza: {action: async () => {
+                    await this.#show("Paused", "Cannot deliver pizza while the Main Orchestrator is paused.")
+                    return false
+                }}
             }}
         }})
     })
+    async #show(state, message) {
+        await this.#send(this.#page, "showFactoryStatus", {state, message})
+    }
     async #present() {
         await this.#orchestrator.requestPresentation({claims: [{id: "FactoryWorkspace", slot: "main", policy: "Replace"}]})
     }
