@@ -163,6 +163,7 @@ export class EntryOrchestrator extends Orchestrator {
                                 },
                                 items: ()=>{ return [
                                     {id: 'agent', type: "item", label: "Agent & Intent PoC"},
+                                    {id: 'pizzaFactory', type: "item", label: "Feed the kuinu"},
                                     {id: 'classic', type: "item", label: "Classic Demo"}
                                 ]},
                                 active: ()=>{return "#C7F000"},
@@ -224,7 +225,15 @@ export class EntryOrchestrator extends Orchestrator {
 
     #agentDemoOrchestrator
 
+    #pizzaFactoryOrchestrator
+
     async #navigate({id, element}) {
+        if (id === "pizzaFactory") {
+            if (!this.#pizzaFactoryOrchestrator) {
+                this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiateOrchestrator({id: "PizzaFactoryOrchestrator", className: "PizzaFactoryOrchestrator", domain: "kuinu.demo", targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}})
+            }
+            return await this.#orchestrator.sendIntent({recipient: this.#pizzaFactoryOrchestrator, intentType: "activate", intent: {}})
+        }
         if (id === "agent") {
             if (!this.#agentDemoOrchestrator) {
                 this.#agentDemoOrchestrator = await this.#orchestrator.instantiateOrchestrator({
