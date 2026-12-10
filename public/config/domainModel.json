@@ -144,6 +144,9 @@
             "WorkflowIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
             },
+            "MainWorkflowIC": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/MainWorkflowIC.js"
+            },
             "InteractionCompIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/InteractionCompIC.js"
             },            
