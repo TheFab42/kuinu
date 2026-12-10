@@ -47,7 +47,7 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
                 },
                 prompt: {
-                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo", 
+                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo", contractFulfillment: {value: {heading: "Use Prompt to choose a Pizza"}, binding: {}, callback: {}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "prompt", minWidth: "0"}}))
                 },
                 selector: {
