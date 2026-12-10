@@ -23,6 +23,8 @@ export class WorkflowIC extends InteractionComponent {
         }
     }
 
+    #lastResponse = null
+
     #interactionComponent = this.defineInteractionComponent({
         layer: WorkflowIC.declaration.layer,
         intentMapping: () => ({inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}}),
@@ -100,8 +102,20 @@ export class WorkflowIC extends InteractionComponent {
                 Available: {definition: {id: 0, priority: 0}, actions: {
                     clicked: {action: async ({id}) => {
                         const available = await this.#interactionComponent.data("isActionAvailable")
-                        if (!available(id)) return {outcome: "ignored", context: {reason: "actionNotAvailable"}}
-                        return await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                        let response
+                        if (!available(id)) {
+                            response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
+                        } else {
+                            response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                        }
+                        // Relay actions return the downstream protocol response as their result.
+                        let actionResponse = response
+                        while (actionResponse?.outcome === "executed" && actionResponse.result && typeof actionResponse.result === "object" && ["executed", "ignored", "failed"].includes(actionResponse.result.outcome)) {
+                            actionResponse = actionResponse.result
+                        }
+                        this.#lastResponse = {action: id, response: actionResponse}
+                        await this.#interactionComponent.refreshInteractionComponent("responseItem")
+                        return response
                     }},
                     refreshWorkflow: {action: async () => {
                         const collection = this.#interactionComponent.getInteractionComponent("actionItems")
@@ -226,15 +240,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
                     },
                 ], 
             },    
@@ -321,6 +335,32 @@ export class WorkflowIC extends InteractionComponent {
                         when: {breakpoint: 'mobile'},
                         style: {display: "grid", width: "100%"}
                     }
+                ]
+            },
+            titleResponse: {
+                parent: "sidebar", className: "TextElement",
+                contractFulfillment: {binding: {value: () => "Response"}},
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "5/1", fontSize: "15px", marginTop: "8px"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "5/1", fontSize: "15px", marginTop: "8px"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "5/1", fontSize: "15px", marginTop: "8px"}}
+                ]
+            },
+            responseItem: {
+                parent: "sidebar", className: "FabElement",
+                parameters: {tag: "span", innerHTML: () => {
+                    if (!this.#lastResponse) return "No action yet"
+                    const {action, response} = this.#lastResponse
+                    const lines = [action, response?.outcome ?? "No response"]
+                    if (response?.context?.reason) lines.push(response.context.reason)
+                    if (response?.context?.previousState !== undefined && response?.context?.currentState !== undefined) lines.push(response.context.previousState + " → " + response.context.currentState)
+                    if (typeof response?.result === "boolean") lines.push("Result: " + response.result)
+                    return lines.join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+                }},
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "6/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "6/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "6/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}}
                 ]
             },
             stateItem: {
