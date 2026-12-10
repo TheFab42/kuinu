@@ -42,7 +42,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             }, 
             outbound: {
                 workflowAction: {result: {dataType: "object"}},
-                refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "boolean"}}, deliveryCancelled: {},
+                refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {},
                 start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
                 showAgentResponse: {}, 
                 getFactoryState: {result: {dataType: "object"}}, 
@@ -95,13 +95,14 @@ export class PizzaFactoryPage extends InteractionComponent {
         }),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
             workflowAction: {action: async ({workflow, action}) => {
+                const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
+                const args = workflow === "supplier" && action === "createPizza" ? {variety: await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "selectedPizza", layer: "MainWorkflowIC"})} : {}
                 let response
                 if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
                     response = await this.#interactionComponent.intent2Owner({type: action, intent: {}})
                 } else {
-                    response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
+                    response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action, args}})
                 }
-                const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
                 if (response?.outcome === "executed" && response.result?.outcome === "executed") {
                     if (workflow === "supplier" && action === "createPizza") await this.#visualAction("supplier", "showRawPizza")
                     if (workflow === "supplier" && action === "bakePizza") await this.#visualAction("supplier", "showBakedPizza")
@@ -111,9 +112,9 @@ export class PizzaFactoryPage extends InteractionComponent {
                             const anchors = await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "flightAnchors", layer: "MainWorkflowIC"})
                             await this.#visualAction("supplier", "flyPizza", {...anchors, duration: 1200})
                             const completion = await this.#interactionComponent.intent2Owner({type: "deliveryCompleted", intent: {}})
-                            if (completion.outcome !== "executed" || completion.result !== true) throw new Error("PizzaFactory | delivery completion rejected")
+                            if (completion.outcome !== "executed" || completion.result?.accepted !== true) throw new Error("PizzaFactory | delivery completion rejected")
                             await this.#visualAction("supplier", "flightCompleted")
-                            await this.#visualAction("consumer", "startEating")
+                            await this.#visualAction("consumer", "startEating", {pizza: completion.result.pizza})
                         } catch (error) {
                             await this.#interactionComponent.intent2Owner({type: "deliveryCancelled", intent: {}})
                             throw error
