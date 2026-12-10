@@ -145,7 +145,8 @@ export class Orchestrator {
             InteractionComponents: (id)=>{return this.#registryGetByType({id: id, type: 'interactionComponent'})},
             orchestrators: (id)=>{return this.#registryGetByType({id: id, type: 'orchestrator'})},
             workspaces: (id)=>{return this.#registryGetByType({id: id, type: 'workspace'})},
-            getStateMachine: ()=>{return this.#definition.stateMachine()},
+            getStateMachine: ()=>{return this.#layers.get(layer).stateMachine()},
+            getCurrentState: () => this.#stateMachineForLayer(layer).current,
         });  
     }  
 
