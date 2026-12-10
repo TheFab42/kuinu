@@ -143,6 +143,8 @@ export class InteractionComponent extends FabElement {
         },
         intent2Owner: async (args) => {return await this.#intent2Owner({...args, sourceLayer: layer})},
         setBGPic: (args) => {return this.#setBGPic(args)},
+        getCurrentState: () => this.#externalStatemachines.get(layer).current,
+        getStateMachine: () => this.#layerDefinition(layer).stateMachine(),
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
         getInteractionComponent: (args) => {return this.#getInteractionComponent(args, layer)},
         refreshInteractionComponent: async (args) => {return await this.#refreshInteractionComponent(args, layer)},
@@ -466,13 +468,14 @@ export class InteractionComponent extends FabElement {
     //         Child Class Initialization
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #stateChange({action, args, layer = this.#layer}) {
+    async #stateChange({action, args, response = false, layer = this.#layer}) {
         const machine = this.#externalStatemachines.get(layer)
         if (!machine) {throw new Error(`[${this.id}] unknown state machine layer '${layer}'`)}
         return await machine.transition({
             requestor: this,
             action: action,
             parameters: args,
+            response,
             token: this.#externalStatemachineToken
         })
     }
