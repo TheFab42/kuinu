@@ -155,6 +155,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                             },
                             binding: {},
                             callback: {
+                                executeAction: () => null,
                                 currentState: async () => {
                                     const resolveCallback = await this.#interactionComponent.data("stateMain")
                                     const callback = await resolveCallback()
