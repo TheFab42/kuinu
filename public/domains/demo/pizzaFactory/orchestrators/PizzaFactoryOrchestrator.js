@@ -14,7 +14,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 workflowAction: {result: {dataType: "object"}},
                 activate: {}, start: {}, pause: {}, resume: {},
                 foodRequest: {}, pizzaAvailable: {},
-                deliveryAttempt: {result: {dataType: "boolean"}}, deliveryCompleted: {result: {dataType: "boolean"}}, deliveryCancelled: {}
+                deliveryAttempt: {result: {dataType: "boolean"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {}
             },
             outbound: {
                 activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {},
@@ -156,14 +156,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}})
                     }},
                     deliveryCompleted: {action: async () => {
-                        if (!this.#deliveryPending) return false
+                        if (!this.#deliveryPending) return {accepted: false}
                         const response = await this.#orchestrator.sendIntent({
                             recipient: this.#consumerOrchestrator, intentType: "receivePizza", intent: {pizza: this.#availablePizza}
                         })
                         if (response.outcome !== "executed" || response.result !== true) {
                             this.#deliveryPending = false
                             await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}})
-                            return false
+                            return {accepted: false}
                         }
                         this.#deliveryPending = false
                         const acknowledgement = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryAccepted", intent: {}})
@@ -171,7 +171,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         this.#deliveredPizza = {...this.#availablePizza}
                         this.#pendingFoodRequest = false
                         this.#availablePizza = null
-                        return true
+                        return {accepted: true, pizza: {...this.#deliveredPizza}}
                     }}
                 }},
                 Paused: {definition: {id: 4, priority: -1}, actions: {
