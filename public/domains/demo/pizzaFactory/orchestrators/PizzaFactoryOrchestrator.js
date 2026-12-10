@@ -85,10 +85,6 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
                     workflowAction: {action: async ({workflow, action}) => {
-                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
-                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
-                            return response
-                        }
                         if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
                             return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
                         }
@@ -101,10 +97,6 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Running: {definition: {id: 3, priority: 0}, actions: {
                     workflowAction: {action: async ({workflow, action}) => {
-                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
-                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
-                            return response
-                        }
                         if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
                             return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
                         }
@@ -142,10 +134,6 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Paused: {definition: {id: 4, priority: 0}, actions: {
                     workflowAction: {action: async ({workflow, action}) => {
-                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
-                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
-                            return response
-                        }
                         if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
                             return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
                         }
