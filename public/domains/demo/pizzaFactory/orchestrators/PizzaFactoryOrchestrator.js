@@ -11,6 +11,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         settingsContract: {},
         intentContract: {
             inbound: {
+                workflowAction: {result: {dataType: "object"}},
                 activate: {}, start: {}, pause: {}, resume: {},
                 foodRequest: {}, pizzaAvailable: {},
                 deliveryAttempt: {result: {dataType: "boolean"}}
@@ -32,6 +33,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     #orchestrator = this.defineOrchestrator({
         layer: PizzaFactoryOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: {
+            workflowAction: [{action: "workflowAction"}],
             activate: [{action: "activate"}],
             start: [{action: "start"}],
             pause: [{action: "pause"}],
@@ -45,7 +47,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             defaultState: "Instantiated",
             rules: {
                 Instantiated: {definition: {id: 0, priority: 0}, actions: {
-                    activate: {interState: "Activating", target: "Ready", action: async () => {
+                    activate: {interState: "Ready", target: "Ready", action: async () => {
                         this.#supplierOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                             id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
                             subscriptions: {outbound: ["activate", "start", "orderPizza", "createPizza", "bakePizza", "deliveryAccepted"]}
@@ -82,9 +84,35 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
+                    workflowAction: {action: async ({workflow, action}) => {
+                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
+                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
+                            return response
+                        }
+                        if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
+                        }
+                        if (workflow === "consumer" && ["activate", "start", "requestFood", "eatingCompleted"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: action, intent: {}})
+                        }
+                        return {outcome: "ignored", context: {reason: "actionNotExposed"}}
+                    }},
                     start: {interState: "Running", target: "Running", action: async () => {}}
                 }},
                 Running: {definition: {id: 3, priority: 0}, actions: {
+                    workflowAction: {action: async ({workflow, action}) => {
+                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
+                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
+                            return response
+                        }
+                        if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
+                        }
+                        if (workflow === "consumer" && ["activate", "start", "requestFood", "eatingCompleted"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: action, intent: {}})
+                        }
+                        return {outcome: "ignored", context: {reason: "actionNotExposed"}}
+                    }},
                     pause: {interState: "Paused", target: "Paused", action: async () => {}},
                     foodRequest: {action: async () => {
                         this.#pendingFoodRequest = true
@@ -113,6 +141,19 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     }}
                 }},
                 Paused: {definition: {id: 4, priority: 0}, actions: {
+                    workflowAction: {action: async ({workflow, action}) => {
+                        if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
+                            const [response] = await this.#orchestrator.executeActions([{target: "kuinu.demo.PizzaFactoryOrchestrator", action, args: {}}])
+                            return response
+                        }
+                        if (workflow === "supplier" && ["activate", "start", "createPizza", "bakePizza"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: action, intent: {}})
+                        }
+                        if (workflow === "consumer" && ["activate", "start", "requestFood", "eatingCompleted"].includes(action)) {
+                            return await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: action, intent: {}})
+                        }
+                        return {outcome: "ignored", context: {reason: "actionNotExposed"}}
+                    }},
                     resume: {interState: "Running", target: "Running", action: async () => {
                         if (this.#pendingFoodRequest && !this.#availablePizza) {
                             const response = await this.#orchestrator.sendIntent({
