@@ -102,15 +102,15 @@ export class StateMachine {
         const ignored = reason => response ? {outcome: "ignored", context: {reason, currentState: this.#current}} : undefined
 
         if (!action || !targetAction) {
-            console.error(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
-            if (strict) throw new Error("StateMachine | action rejected: " + action)
+            console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
+            if (strict && !response) throw new Error("StateMachine | action rejected: " + action)
             return ignored("actionNotAvailable")
         }
 
         // Prevent duplicate running actions
         if (this.#runningActions.has(action)) {
             console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is already running`)
-            if (strict) throw new Error("StateMachine | action rejected: " + action)
+            if (strict && !response) throw new Error("StateMachine | action rejected: " + action)
             return ignored("actionAlreadyRunning")
         }
 
@@ -147,7 +147,7 @@ export class StateMachine {
             if (targetAction.guard !== undefined) {
                 if (typeof targetAction.guard !== "function") throw new Error("StateMachine | invalid action guard")
                 if (!(await targetAction.guard(parameters))) {
-                    if (strict) throw new Error("StateMachine | action guard rejected: " + action)
+                    if (strict && !response) throw new Error("StateMachine | action guard rejected: " + action)
                     return response ? {outcome: "ignored", context: {reason: "guardRejected", currentState: this.#current}} : undefined
                 }
             }
