@@ -152,9 +152,9 @@ export class EntryOrchestrator extends Orchestrator {
                                 },
                                 items: ()=>{ return [
                                     {id: 'bigPicture', type: "item", label: "Big Picture"},
-                                    {id: 'agent', type: "item", label: "Agent & Intent PoC"},
-                                    {id: 'pizzaFactory', type: "item", label: "Feed the kuinu"},
-                                    {id: 'classic', type: "item", label: "Classic Demo"}
+                                    {id: 'agent', type: "item", label: "Agent/Component PoC"},
+                                    {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
+                                    {id: 'classic', type: "item", label: "Derived Components PoC"}
                                 ]},
                                 active: ()=>{return "#C7F000"},
                                 inactive: ()=>{return "transparent"},
