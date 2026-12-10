@@ -4,11 +4,20 @@ export class HungryKuinu extends InteractionCompIC {
     static declaration = {
         layer: "HungryKuinu",
         semantics: {purpose: "Visualize the hungry Kuinu and its eating animation"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {deliveryAnchor: {dataType: "object"}}, callback: {}}},
+        intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {}}}
     }
     #interactionComponent = this.defineInteractionComponent({
         layer: HungryKuinu.declaration.layer,
+        intentMapping: () => ({inbound: {startEating: [{action: "startEating"}], showIdle: [{action: "showIdle"}]}}),
+        outputFulfillment: () => ({
+            value: {},
+            binding: {deliveryAnchor: async () => {
+                const geometry = await this.#interactionComponent.getGeometry("illustration")
+                return {x: geometry.x + geometry.width * 0.25, y: geometry.y + geometry.height * 0.55, coordinateSystem: geometry.coordinateSystem}
+            }},
+            callback: {}
+        }),
         stateMachine: () => ({
             defaultState: "Idle",
             rules: {
