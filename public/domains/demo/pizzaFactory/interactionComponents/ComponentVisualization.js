@@ -357,8 +357,8 @@ export class ComponentVisualization extends InteractionComponent {
                         items: async () => await this.#interactionComponent.data("actions"),
                         contractFulfillment: () => ({value: {}, binding: {
                             label: id => id,
-                            backgroundColorActive: () => "#C7F000",
-                            backgroundColorInactive: async id => await this.#actionMode(id) === "automatic" ? "#555555" : "#dddddd",
+                            backgroundColorActive: () => "#A8CC00",
+                            backgroundColorInactive: async id => await this.#actionMode(id) === "automatic" ? "#dddddd" : "#eeeeee",
                             initiallyActive: async id => {
                                 const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
                                 return await this.#actionMode(id) === "manual" && isActionAvailable(id)
