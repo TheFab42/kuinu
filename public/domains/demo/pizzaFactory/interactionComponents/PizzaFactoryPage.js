@@ -115,7 +115,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             mainWorkflow: {
-                parent: "shell", className: "MainOrchIC", 
+                parent: "shell", className: "WorkflowIC", 
                 style: [{when: {}, style: {display: "inline-block", gridArea: "mainOrchIC"}}],
                 contractFulfillment: {
                     value: {

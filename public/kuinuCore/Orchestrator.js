@@ -616,6 +616,7 @@ export class Orchestrator {
                 workspace: workspace, 
                 orchestrator: this,
                 parent: this,
+                contractHandler: this.#contractHandler,
                 parameters: {}
             }
         })

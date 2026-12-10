@@ -36,29 +36,40 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     //await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer", "footer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "12px", padding: "16px", border: "1px solid #d4cbb9", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer" "footer"' : '"controls controls" "supplier consumer" "footer footer"'}}))})
                     this.#supplierOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                         id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
-                        subscriptions: {outbound: ["activate", "deliveryAccepted", "getSupplierState", "createPizza", "bakePizza", "feedConsumer"]}
+                        //subscriptions: {outbound: ["activate", "deliveryAccepted", "getSupplierState", "createPizza", "bakePizza", "feedConsumer"]}
                     })
                     this.#consumerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                         id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
                         //subscriptions: {outbound: ["activate", "deliveryAccepted", "getConsumerState", "createPizza", "bakePizza", "feedConsumer"]}
                     })
 
-                    console.log(this.state)
-                    console.warn(this.#consumerOrchestrator)
-                    console.warn(await this.#orchestrator.callContract({fulfiller: 'ConsumerOrchestrator', type: "value", name: "stateMachine"}))
+                    const consumerStateMachine = await this.#orchestrator.callContract({
+                        fulfiller: this.#consumerOrchestrator,
+                        type: "value",
+                        name: "stateMachine"
+                    })
 
+                    console.log(consumerStateMachine)
                     await this.#orchestrator.instantiateInteractionComponent({
                         id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", 
                         contract: {
                             value: {
                                 stateMachineMain: this.#orchestrator.getStateMachine(),
-                                stateMachineSupplier: "",
-                                stateMachineConsumer: "",
+                                stateMachineSupplier: await this.#orchestrator.callContract({
+                                        fulfiller: this.#supplierOrchestrator,
+                                        type: "value",
+                                        name: "stateMachine"
+                                    }),
+                                stateMachineConsumer: await this.#orchestrator.callContract({
+                                        fulfiller: this.#consumerOrchestrator,
+                                        type: "value",
+                                        name: "stateMachine"
+                                    }),
                             },
-                            bindings: {
-                                currentStateMain: ()=>{return this.state},
-                                currentStateSupplier: ()=>{return this.#supplierOrchestrator.state},
-                                currentStateConsumer: ()=>{return this.#consumerOrchestrator.state}
+                            callback: {
+                                stateMain: ()=>{return this.state},
+                                stateSupplier: ()=>{return this.#supplierOrchestrator.state},
+                                stateConsumer: ()=>{return this.#consumerOrchestrator.state}
                             }
                         }, 
                         subscriptions: {outbound: ["showFactoryStatus"]}})

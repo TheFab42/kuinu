@@ -127,7 +127,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, contractHandler = this.#contractHandler}) {
         if (!requestor || !className || !id || !owner || !workspace) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
@@ -149,7 +149,7 @@ export class Kuinu {
                 owner: owner,
                 workspace: workspace, 
                 messenger: this.#messengerAPI,
-                contractHandler: this.#contractHandler
+                contractHandler: contractHandler
             })
 
 

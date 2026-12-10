@@ -9,8 +9,18 @@ export class SupplierOrchestrator extends Orchestrator {
             guidance: "Create before baking, bake before delivery. A rejected delivery retains the baked pizza."
         },
         dataContract: {
-            input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+            input: {
+                value: {}, 
+                binding: {}, 
+                callback: {}
+            },
+            output: {
+                value: {
+                    stateMachine: {dataType: "object"}
+                }, 
+                binding: {}, 
+                callback: {}
+            }
         },
         settingsContract: {},
         intentContract: {
@@ -31,6 +41,11 @@ export class SupplierOrchestrator extends Orchestrator {
             ["activate", "createPizza", "bakePizza", "feedConsumer", "getSupplierState", "deliveryAccepted"].map(action => [action, [{action}]])
         )}),
         dataModel: () => ({}),
+        outputFulfillment: () => ({
+            value: {
+                stateMachine: this.#orchestrator.getStateMachine()
+            }
+        }),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: 0}, actions: {
                 activate: {interState: "Activating", target: "Idle", action: async ({factory}) => {

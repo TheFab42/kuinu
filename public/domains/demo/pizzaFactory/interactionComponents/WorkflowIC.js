@@ -1,17 +1,16 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
-export class MainOrchIC extends InteractionComponent {
+export class WorkflowIC extends InteractionComponent {
     static declaration = {
-        layer: "MainOrchIC",
-        semantics: {purpose: "Main orchestrator for pizza factory interactions"},
+        layer: "WorkflowIC",
+        semantics: {purpose: "IC that represents an Orchestrator for visualisation purpose"},
         dataContract: {
             input: {
                 value: {
                     label: {dataType: 'string', defaultValue: null},
+                    stateMachine: {dataType: 'object', defaultValue: null},  
                 },
-                binding: {
-                    stateMachine: {dataType: 'string', defaultValue: null},                 
-                },
+                binding: {},
                 callback: {
                     currentState: {dataType: 'function', defaultValue: null},
                 }
@@ -25,7 +24,7 @@ export class MainOrchIC extends InteractionComponent {
 
     #selected = 0
     #interactionComponent = this.defineInteractionComponent({
-        layer: MainOrchIC.declaration.layer,
+        layer: WorkflowIC.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime", "clicked"].map(action => [action, [{action}]]))}),
         dataModel: () => ({
             label: {

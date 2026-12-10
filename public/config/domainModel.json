@@ -141,9 +141,18 @@
             "HungryKuinu": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/HungryKuinu.js"
             },
-            "MainOrchIC": {             
-                "path": "../domains/demo/pizzaFactory/interactionComponents/MainOrchIC.js"
-            }
+            "WorkflowIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
+            },
+            "WorkflowMainIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowMainIC.js"
+            },            
+            "WorkflowConsumerIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowConsumerIC.js"
+            },
+            "WorkflowSupplierIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowSupplierIC.js"
+            }            
         },
         "apis": {
             "TestAPI": {

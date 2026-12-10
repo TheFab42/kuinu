@@ -46,7 +46,6 @@ export class ConsumerOrchestrator extends Orchestrator {
             value: {
                 stateMachine: this.#orchestrator.getStateMachine()
             }
-            //this.#orchestrator.getStateMachine()
         }),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: 0}, actions: {
