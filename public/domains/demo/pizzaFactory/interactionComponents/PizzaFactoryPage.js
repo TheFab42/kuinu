@@ -62,6 +62,37 @@ export class PizzaFactoryPage extends InteractionComponent {
         if (result?.outcome !== "executed") throw new Error("PizzaFactory | visual action failed: " + action)
         return result
     }
+    async #executeWorkflow(workflow, action, requestedArgs = {}) {
+                const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
+                const args = requestedArgs.variety ? requestedArgs : workflow === "supplier" && action === "createPizza" ? {variety: await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "selectedPizza", layer: "MainWorkflowIC"})} : {}
+                let response
+                if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
+                    response = await this.#interactionComponent.intent2Owner({type: action, intent: {}})
+                } else {
+                    response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action, args}})
+                }
+                if (response?.outcome === "executed" && response.result?.outcome === "executed") {
+                    if (workflow === "supplier" && action === "createPizza") await this.#visualAction("supplier", "showRawPizza")
+                    if (workflow === "supplier" && action === "bakePizza") await this.#visualAction("supplier", "showBakedPizza")
+                    if (workflow === "consumer" && action === "eatingCompleted") await this.#visualAction("consumer", "showIdle")
+                    if (workflow === "supplier" && action === "initializeDelivery" && response.result.result === true) {
+                        try {
+                            const anchors = await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "flightAnchors", layer: "MainWorkflowIC"})
+                            await this.#visualAction("supplier", "flyPizza", {...anchors, duration: 1200})
+                            const completion = await this.#interactionComponent.intent2Owner({type: "deliveryCompleted", intent: {}})
+                            if (completion.outcome !== "executed" || completion.result?.accepted !== true) throw new Error("PizzaFactory | delivery completion rejected")
+                            await this.#visualAction("supplier", "flightCompleted")
+                            await this.#visualAction("consumer", "startEating", {pizza: completion.result.pizza})
+                        } catch (error) {
+                            await this.#interactionComponent.intent2Owner({type: "deliveryCancelled", intent: {}})
+                            throw error
+                        }
+                    }
+                }
+                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
+                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
+                return response
+            }
     #paused = false
     #message = ""
     #interactionComponent = this.defineInteractionComponent({
@@ -94,37 +125,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             },                             
         }),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
-            workflowAction: {action: async ({workflow, action}) => {
-                const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
-                const args = workflow === "supplier" && action === "createPizza" ? {variety: await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "selectedPizza", layer: "MainWorkflowIC"})} : {}
-                let response
-                if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
-                    response = await this.#interactionComponent.intent2Owner({type: action, intent: {}})
-                } else {
-                    response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action, args}})
-                }
-                if (response?.outcome === "executed" && response.result?.outcome === "executed") {
-                    if (workflow === "supplier" && action === "createPizza") await this.#visualAction("supplier", "showRawPizza")
-                    if (workflow === "supplier" && action === "bakePizza") await this.#visualAction("supplier", "showBakedPizza")
-                    if (workflow === "consumer" && action === "eatingCompleted") await this.#visualAction("consumer", "showIdle")
-                    if (workflow === "supplier" && action === "initializeDelivery" && response.result.result === true) {
-                        try {
-                            const anchors = await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "flightAnchors", layer: "MainWorkflowIC"})
-                            await this.#visualAction("supplier", "flyPizza", {...anchors, duration: 1200})
-                            const completion = await this.#interactionComponent.intent2Owner({type: "deliveryCompleted", intent: {}})
-                            if (completion.outcome !== "executed" || completion.result?.accepted !== true) throw new Error("PizzaFactory | delivery completion rejected")
-                            await this.#visualAction("supplier", "flightCompleted")
-                            await this.#visualAction("consumer", "startEating", {pizza: completion.result.pizza})
-                        } catch (error) {
-                            await this.#interactionComponent.intent2Owner({type: "deliveryCancelled", intent: {}})
-                            throw error
-                        }
-                    }
-                }
-                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
-                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
-                return response
-            }},
+            workflowAction: {action: async ({workflow, action}) => await this.#executeWorkflow(workflow, action)},
             promptSubmitted: {action: async ({prompt}) => await this.#interpret(prompt)},
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
@@ -139,7 +140,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 parent: this, className: "BasicInteractionComponent", 
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({
                     when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "max-content minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", width: breakpoint === "mobile" ? "100%" : "max-content", minWidth: "100%", boxSizing: "border-box", margin: "auto", alignItems: "start", 
-                    gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "mainOrchIC" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "mainOrchIC mainOrchIC" "prompt response" "selector selector" "result result"'}}))
+                    gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "prompt" "response" "mainOrchIC"' : '"eyebrow eyebrow" "title title" "intro intro" "prompt response" "mainOrchIC mainOrchIC"'}}))
             },
             eyebrow: {
                 parent: "shell", className: "FabElement", 
@@ -156,6 +157,15 @@ export class PizzaFactoryPage extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
+            prompt: {
+                parent: "shell", className: "PromptComponent", domain: "kuinu.demo",
+                style: [{when: {}, style: {gridArea: "prompt", minWidth: "0"}}]
+            },
+            agentResponse: {
+                parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo",
+                subscriptions: {outbound: ["showAgentResponse"]},
+                style: [{when: {}, style: {gridArea: "response", minWidth: "0"}}]
+            },
             mainWorkflow: {
                 parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "ComponentVisualization"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}, {intentType: "visualAction", targetLayer: "MainWorkflowIC"}]},
                 style: [
