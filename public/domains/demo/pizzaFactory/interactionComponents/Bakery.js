@@ -7,15 +7,6 @@ export class Bakery extends InteractionCompIC {
         dataContract: {input: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {}}
     }
-    static visualStateMachine = {
-        defaultState: "Empty",
-        rules: {
-            Empty: {definition: {id: 0, priority: 0}, actions: {showRawPizza: {interState: "RawPizza", target: "RawPizza"}}},
-            RawPizza: {definition: {id: 1, priority: 0}, actions: {showBakedPizza: {interState: "BakedPizza", target: "BakedPizza"}}},
-            BakedPizza: {definition: {id: 2, priority: 0}, actions: {flyPizza: {interState: "PizzaFlying", target: "PizzaFlying"}}},
-            PizzaFlying: {definition: {id: 3, priority: 0}, actions: {flightCompleted: {interState: "Empty", target: "Empty"}}}
-        }
-    }
     #interactionComponent = this.defineInteractionComponent({
         layer: Bakery.declaration.layer,
         stateMachine: () => ({
@@ -42,6 +33,4 @@ export class Bakery extends InteractionCompIC {
     async #refreshIllustration() {
         await this.#interactionComponent.refreshInteractionComponent("illustration")
     }
-    visualState() {return this.#interactionComponent.getCurrentState()}
-    async executeVisualAction(action) {return await this.#interactionComponent.stateChange({action, args: {}, response: true})}
 }
