@@ -112,8 +112,8 @@ export class PizzaFactoryPage extends InteractionComponent {
             shell: {
                 parent: this, className: "BasicInteractionComponent", 
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({
-                    when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", maxWidth: "1200px", margin: "auto", alignItems: "start", 
-                    gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "mainOrchIC" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "mainOrchIC prompt" "selector response" "result result"'}}))
+                    when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "max-content minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", width: breakpoint === "mobile" ? "100%" : "max-content", minWidth: "100%", boxSizing: "border-box", margin: "auto", alignItems: "start", 
+                    gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "mainOrchIC" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "mainOrchIC mainOrchIC" "prompt response" "selector selector" "result result"'}}))
             },
             eyebrow: {
                 parent: "shell", className: "FabElement", 
@@ -135,15 +135,15 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
+                        style: {display: "grid", gridArea: "mainOrchIC", width: "fit-content", maxWidth: "100%", justifySelf: "start"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
+                        style: {display: "grid", gridArea: "mainOrchIC", width: "fit-content", maxWidth: "100%", justifySelf: "start"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
+                        style: {display: "grid", gridArea: "mainOrchIC", width: "fit-content", maxWidth: "100%", justifySelf: "start"}
                     }
                 ],
                 contractFulfillment: {
