@@ -69,7 +69,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                                     })
                                 },
                                 callback: {
-                                    stateMain: () => this.state,
+                                    stateMain: () => this.#orchestrator.getCurrentState(),
                                     stateSupplier: async () => await this.#orchestrator.callContract({
                                         fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"
                                     }),
