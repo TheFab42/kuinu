@@ -45,7 +45,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {},
                 start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
                 showAgentResponse: {}, 
-                getFactoryState: {result: {dataType: "object"}}, 
+                getFactoryState: {result: {dataType: "object"}}, getCurrentPizza: {result: {dataType: "object"}}, 
                 createPizza: {result: {dataType: "object"}}, 
                 bakePizza: {result: {dataType: "object"}}, 
                 feedConsumer: {result: {dataType: "object"}},
@@ -338,10 +338,11 @@ export class PizzaFactoryPage extends InteractionComponent {
                     return
                 }
                 for (const call of calls) {
-                    if (!["getFactoryState", "startSupplier", "startConsumer", "pause", "resume", "createPizza", "bakePizza", "feedConsumer"].includes(call.name)) throw new Error("Unknown agent tool")
+                    const actions = {startFactory: ["main", "start"], pause: ["main", "pause"], resume: ["main", "resume"], activateSupplier: ["supplier", "activate"], startSupplier: ["supplier", "start"], activateConsumer: ["consumer", "activate"], startConsumer: ["consumer", "start"], requestFood: ["consumer", "requestFood"], createPizza: ["supplier", "createPizza"], bakePizza: ["supplier", "bakePizza"], feedConsumer: ["supplier", "initializeDelivery"], eatingCompleted: ["consumer", "eatingCompleted"]}
+                    if (!Object.hasOwn(actions, call.name) && !["getFactoryState", "getCurrentPizza"].includes(call.name)) throw new Error("Unknown agent tool")
                     const args = JSON.parse(call.arguments)
-                    if (Object.keys(args).length) throw new Error("Unexpected tool arguments")
-                    const result = await this.#interactionComponent.intent2Owner({type: call.name, intent: {}})
+                    if (call.name === "createPizza" ? Object.keys(args).length !== 1 || !["Margherita", "Diavola", "Prosciutto", "Hawaii"].includes(args.variety) : Object.keys(args).length !== 0) throw new Error("Unexpected tool arguments")
+                    const result = Object.hasOwn(actions, call.name) ? await this.#executeWorkflow(...actions[call.name], args) : await this.#interactionComponent.intent2Owner({type: call.name, intent: {}})
                     input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result ?? {outcome: "unknown", message: "No intent response received"})})
                 }
             }
