@@ -7,13 +7,6 @@ export class HungryKuinu extends InteractionCompIC {
         dataContract: {input: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {}}
     }
-    static visualStateMachine = {
-        defaultState: "Idle",
-        rules: {
-            Idle: {definition: {id: 0, priority: 0}, actions: {startEating: {interState: "Eating", target: "Eating"}}},
-            Eating: {definition: {id: 1, priority: 0}, actions: {showIdle: {interState: "Idle", target: "Idle"}}}
-        }
-    }
     #interactionComponent = this.defineInteractionComponent({
         layer: HungryKuinu.declaration.layer,
         stateMachine: () => ({
@@ -35,6 +28,4 @@ export class HungryKuinu extends InteractionCompIC {
             }
         }})
     })
-    visualState() {return this.#interactionComponent.getCurrentState()}
-    async executeVisualAction(action) {return await this.#interactionComponent.stateChange({action, args: {}, response: true})}
 }
