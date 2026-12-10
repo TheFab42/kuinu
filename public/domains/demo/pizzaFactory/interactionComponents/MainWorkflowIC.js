@@ -18,12 +18,12 @@ export class MainWorkflowIC extends WorkflowIC {
                 }
             }
         },
-        intentContract: {inbound: {}, outbound: {}}
+        intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}}}
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: MainWorkflowIC.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}]}}),
         dataModel: () => ({
             stateMachineSupplier: {
                 dataType: "object",
@@ -45,7 +45,13 @@ export class MainWorkflowIC extends WorkflowIC {
         stateMachine: () => ({
             defaultState: "Available",
             rules: {
-                Available: {definition: {id: 0, priority: 0}, actions: {}}
+                Available: {definition: {id: 0, priority: 0}, actions: {
+                    workflowAction: {action: async ({workflow, action}) => await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})},
+                    refreshChildren: {action: async () => {
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), intentType: "refreshWorkflow", intent: {}})
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), intentType: "refreshWorkflow", intent: {}})
+                    }}
+                }}
             }
         }),
         UIdefinition: () => ({default: {
@@ -67,10 +73,10 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             supplierWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC",
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: ["refreshWorkflow"]},
                 contractFulfillment: {
                     value: {
-                        label: "Supplier Orchestrator",
+                        workflow: "supplier", label: "Supplier Orchestrator",
                         stateMachine: this.#interactionComponent.data("stateMachineSupplier")
                     },
                     binding: {},
@@ -101,7 +107,7 @@ export class MainWorkflowIC extends WorkflowIC {
                 parent: "subordinateWorkflows", className: "WorkflowIC",
                 contractFulfillment: {
                     value: {
-                        label: "Consumer Orchestrator",
+                        workflow: "consumer", label: "Consumer Orchestrator",
                         stateMachine: this.#interactionComponent.data("stateMachineConsumer")
                     },
                     binding: {},
