@@ -4,7 +4,7 @@ export class Bakery extends InteractionCompIC {
     static declaration = {
         layer: "Bakery",
         semantics: {purpose: "Visualize the preparation and flight of a pizza"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {selectedPizza: async () => await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("pizzaSelector"), type: "binding", name: "selectedPizza", layer: "PizzaSelector"}), departureAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
         intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, pizzaRequested: {}}, outbound: {selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}}}}
     }
     async #selectPizza(pizza) {
@@ -18,7 +18,7 @@ export class Bakery extends InteractionCompIC {
         intentMapping: () => ({inbound: {showRawPizza: [{action: "showRawPizza"}], showBakedPizza: [{action: "showBakedPizza"}], flyPizza: [{action: "flyPizza"}], flightCompleted: [{action: "flightCompleted"}], pizzaRequested: [{action: "pizzaRequested"}]}}),
         outputFulfillment: () => ({
             value: {},
-            binding: {departureAnchor: async () => {
+            binding: {selectedPizza: async () => await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("pizzaSelector"), type: "binding", name: "selectedPizza", layer: "PizzaSelector"}), departureAnchor: async () => {
                 const geometry = await this.#interactionComponent.getGeometry("illustration")
                 return {x: geometry.x + geometry.width * 0.5, y: geometry.y + geometry.height * 0.5, coordinateSystem: geometry.coordinateSystem}
             }},
