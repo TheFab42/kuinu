@@ -73,7 +73,7 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             supplierWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}], inbound: [{intentType: "workflowAction", sourceLayer: "ComponentVisualization", targetLayer: "MainWorkflowIC"}]},
                 contractFulfillment: {
                     layerContracts: {
                         ComponentVisualization: {
@@ -109,7 +109,7 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             consumerWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}], inbound: [{intentType: "workflowAction", sourceLayer: "ComponentVisualization", targetLayer: "MainWorkflowIC"}]},
                 contractFulfillment: {
                     layerContracts: {
                         ComponentVisualization: {
