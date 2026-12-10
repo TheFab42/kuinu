@@ -33,7 +33,7 @@ export class ActiveInactiveItem2 extends InteractionComponent {
                     const recipient = await this.#interactionComponent.data("clickRecipient")
                     if (!recipient || !this.#isActive) return
                     return await this.#interactionComponent.sendIntent({
-                        ancestor: {domain: recipient.domain, className: recipient.className}, targetLayer: "WorkflowIC", intentType: "clicked", intent: {id: await this.#interactionComponent.data("label")}, async: true
+                        ancestor: {domain: recipient.domain, className: recipient.className}, targetLayer: recipient.targetLayer ?? "WorkflowIC", intentType: "clicked", intent: {id: await this.#interactionComponent.data("label")}, async: true
                     })
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
