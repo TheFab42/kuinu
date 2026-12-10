@@ -114,16 +114,18 @@ export async function inspectProtocol(sourceURL) {
             }
             for (const [name, contract] of capabilities) {
                 const section = document.createElement("section")
-                section.style.cssText = "border:1px solid #353831;border-radius:8px;padding:12px;margin:0 0 10px"
+                section.style.cssText = "border:1px solid #353831;border-radius:8px;padding:6px 10px;margin:0 0 6px;height:fit-content"
                 const label = document.createElement("div")
                 label.style.cssText = "color:#C7F000;font:600 15px ui-monospace,monospace"
                 label.textContent = name + (contract.agent.query ? " · Query" : " · Action")
                 const description = document.createElement("p")
+                description.style.cssText = "margin:4px 0;font:13px/1.4 system-ui"
                 description.textContent = contract.semantics ?? "No semantics declared"
                 const details = document.createElement("pre")
                 details.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:0"
                 details.textContent = JSON.stringify({parameters: contract.parameters ?? {}, result: contract.result ?? null}, null, 2)
-                section.append(label, description, details)
+                section.append(label, description)
+                if (Object.keys(contract.parameters ?? {}).length || contract.result) section.append(details)
                 body.append(section)
             }
         }
