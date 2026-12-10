@@ -48,7 +48,7 @@ export class ConsumerOrchestrator extends Orchestrator {
                         const [response] = await this.#orchestrator.executeActions([
                             {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
                         ])
-                        return response.outcome === "executed"
+                        return response.outcome === "executed" ? true : response
                     }}
                 }},
                 Hungry: {definition: {id: 4, priority: 0}, actions: {
