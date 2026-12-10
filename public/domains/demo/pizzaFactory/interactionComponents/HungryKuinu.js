@@ -7,6 +7,7 @@ export class HungryKuinu extends InteractionCompIC {
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {deliveryAnchor: {dataType: "object"}}, callback: {}}},
         intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {}}
     }
+    #pizza = null
     #interactionComponent = this.defineInteractionComponent({
         layer: HungryKuinu.declaration.layer,
         intentMapping: () => ({inbound: {startEating: [{action: "startEating"}], showIdle: [{action: "showIdle"}]}}),
@@ -21,7 +22,7 @@ export class HungryKuinu extends InteractionCompIC {
         stateMachine: () => ({
             defaultState: "Idle",
             rules: {
-                Idle: {definition: {id: 0, priority: 0}, actions: {startEating: {interState: "Eating", target: "Eating", action: async () => await this.#interactionComponent.refreshInteractionComponent("illustration")}}},
+                Idle: {definition: {id: 0, priority: 0}, actions: {startEating: {interState: "Eating", target: "Eating", action: async ({pizza}) => {this.#pizza = pizza; await this.#interactionComponent.refreshInteractionComponent("illustration")}}}},
                 Eating: {definition: {id: 1, priority: 0}, actions: {showIdle: {interState: "Idle", target: "Idle", action: async () => await this.#interactionComponent.refreshInteractionComponent("illustration")}}}
             }
         }),
@@ -32,7 +33,7 @@ export class HungryKuinu extends InteractionCompIC {
                     const eating = this.#interactionComponent.getCurrentState() === "Eating"
                     const filename = eating ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"
                     const url = new URL("../../../../kuinuCore/resources/" + filename, import.meta.url).href
-                    return '<img src="' + url + '" alt="Kuinu" style="display:block;width:100%;height:180px;object-fit:contain">'
+                    return '<img src="' + url + '" alt="Kuinu" style="display:block;width:100%;height:180px;object-fit:contain">' + (eating && this.#pizza ? '<div style="text-align:center;font-size:12px">Munching ' + String(this.#pizza.variety).replace(/[&<>]/g, "") + '...</div>' : '')
                 }}
             }
         }})
