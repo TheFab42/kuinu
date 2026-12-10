@@ -19,7 +19,7 @@ export class WorkflowIC extends InteractionComponent {
         },
         intentContract: {
             inbound: {clicked: {}, refreshWorkflow: {}}, 
-            outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}}
+            outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}, refreshResponse: {}}
         }
     }
 
@@ -114,7 +114,7 @@ export class WorkflowIC extends InteractionComponent {
                             actionResponse = actionResponse.result
                         }
                         this.#lastResponse = {action: id, response: actionResponse}
-                        await this.#interactionComponent.refreshInteractionComponent("responseItem")
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("responseItem"), intentType: "refreshResponse", intent: {}})
                         return response
                     }},
                     refreshWorkflow: {action: async () => {
@@ -347,27 +347,16 @@ export class WorkflowIC extends InteractionComponent {
                 ]
             },
             responseItem: {
-                parent: "sidebar", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => {
-                    if (!this.#lastResponse) return "No action yet"
-                    const {action, response} = this.#lastResponse
-                    const lines = [action, response?.outcome ?? "No response"]
-                    let context = response?.context
-                    while (context?.reason) {
-                        lines.push(context.reason)
-                        if (context.action && context.currentState !== undefined) lines.push(context.action + " in " + context.currentState)
-                        if (Array.isArray(context.allowedStates)) lines.push("Declared in: " + (context.allowedStates.join(", ") || "none"))
-                        if (Array.isArray(context.availableActions)) lines.push("Actions in state: " + (context.availableActions.join(", ") || "none"))
-                        context = context.cause?.context
-                    }
-                    if (response?.context?.previousState !== undefined && response?.context?.currentState !== undefined) lines.push(response.context.previousState + " → " + response.context.currentState)
-                    if (typeof response?.result === "boolean") lines.push("Result: " + response.result)
-                    return lines.join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
-                }},
+                parent: "sidebar", className: "ResponseInspector", subscriptions: {outbound: ["refreshResponse"]},
+                contractFulfillment: {
+                    value: {},
+                    binding: {response: () => this.#lastResponse ?? {}},
+                    callback: {}
+                },
                 style: [
-                    {when: {breakpoint: "screen"}, style: {gridArea: "7/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}},
-                    {when: {breakpoint: "laptop"}, style: {gridArea: "7/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}},
-                    {when: {breakpoint: "mobile"}, style: {gridArea: "7/1", display: "block", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", fontSize: "12px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}}
+                    {when: {breakpoint: "screen"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}}
                 ]
             },
             stateItem: {
