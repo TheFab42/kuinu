@@ -277,7 +277,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
                                     markerColorActive: async () => {
                                         
                                         const myStyle = await this.#interactionComponent.data('activeColor')
-                                        console.warn("muh", myStyle)
                                         return this.#interactionComponent.data('activeColor')
                                     },
                                     markerColorInactive: () => this.#interactionComponent.data('inactiveColor'),

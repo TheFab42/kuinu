@@ -22,7 +22,7 @@ import { StateMachine } from "./StateMachine.js";
 export class Kuinu {
 
     static type = "Kuinu"
-    static get version() { return "v5.0.0-rc.1"; }
+    static get version() { return "5.0.0-rc.1"; }
     static get codename() { return "Nadira"; }
     static get releaseName() {
         return `${this.codename} v${this.version}`;

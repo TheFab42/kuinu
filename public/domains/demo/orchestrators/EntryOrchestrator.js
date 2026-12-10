@@ -2,18 +2,19 @@ import { Orchestrator } from "kuinu/Orchestrator.js";
 
 export class EntryOrchestrator extends Orchestrator {
 
+    // -------------------------------------------------------------------------------------------------------------------------------------
+    //         Class protocol   
+    // -------------------------------------------------------------------------------------------------------------------------------------
+
     static declaration = {
         layer: 'EntryOrchestrator',
         semantics: {
             purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-            userGoal: "...XYZ",
-            guidance: "..."
+            userGoal: "get to the landing page with a navigation to switch between the demos",
         },
         dataContract: {
             input: {
-                value: {
-                    version: {dataType: 'string', defaultValue: 'default'}
-                },
+                value: {},
                 binding: {},
                 callback: {}        
             }
@@ -31,9 +32,8 @@ export class EntryOrchestrator extends Orchestrator {
         }
     }
 
-
     // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Initial Registration & Semantics
+    //         Instance protocol  
     // -------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -46,22 +46,9 @@ export class EntryOrchestrator extends Orchestrator {
             explore: [{action: "navigate"}]
         }}),
         stateMachine: () => {return this.#stateMachine},
-        dataModel: () => {return this.#dataModel},
+        dataModel: () => {},
     });      
   
-
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Data Contract & Internal Data Model
-    // -------------------------------------------------------------------------------------------------------------------------------------
-        
-
-    #dataModel = {}
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Contract
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    
       
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         State Machine
@@ -119,7 +106,7 @@ export class EntryOrchestrator extends Orchestrator {
                             binding: {}
                         }})  
 
-                        await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
+                        //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
                         await this.#orchestrator.instantiateAPI({
                             id: 'TestAPI',
@@ -193,7 +180,7 @@ export class EntryOrchestrator extends Orchestrator {
 
                         await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
                             {id: "NavigationInteractionComponent", slot: "header", policy: "Replace"},
-                            {id: "SettingsDemo", slot: "footer", policy: "Replace"},
+                            //{id: "SettingsDemo", slot: "footer", policy: "Replace"},
                         ]})
                         await this.#showLanding()
 
@@ -215,29 +202,42 @@ export class EntryOrchestrator extends Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
+    #agentDemoOrchestrator
+    #pizzaFactoryOrchestrator
     #landingPageOrchestrator
+
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
-            this.#landingPageOrchestrator = await this.#orchestrator.instantiateOrchestrator({id: "LandingPageOrchestrator", className: "LandingPageOrchestrator", domain: "kuinu.demo", targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}})
+            this.#landingPageOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                id: "LandingPageOrchestrator", 
+                className: "LandingPageOrchestrator", 
+                domain: "kuinu.demo", 
+                targetWorkspace: "EntryWorkspace", 
+                subscriptions: {outbound: ["activate"]}
+            })
         }
         return await this.#orchestrator.sendIntent({recipient: this.#landingPageOrchestrator, intentType: "activate", intent: {}})
     }
 
-    #agentDemoOrchestrator
-
-    #pizzaFactoryOrchestrator
-
     async #navigate({id, element}) {
         if (id === "pizzaFactory") {
             if (!this.#pizzaFactoryOrchestrator) {
-                this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiateOrchestrator({id: "PizzaFactoryOrchestrator", className: "PizzaFactoryOrchestrator", domain: "kuinu.demo", targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}})
+                this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                    id: "PizzaFactoryOrchestrator", 
+                    className: "PizzaFactoryOrchestrator", 
+                    domain: "kuinu.demo", 
+                    targetWorkspace: "EntryWorkspace", 
+                    subscriptions: {outbound: ["activate"]}
+                })
             }
             return await this.#orchestrator.sendIntent({recipient: this.#pizzaFactoryOrchestrator, intentType: "activate", intent: {}})
         }
         if (id === "agent") {
             if (!this.#agentDemoOrchestrator) {
                 this.#agentDemoOrchestrator = await this.#orchestrator.instantiateOrchestrator({
-                    id: "AgentDemoOrchestrator", className: "AgentDemoOrchestrator", domain: "kuinu.demo",
+                    id: "AgentDemoOrchestrator", 
+                    className: "AgentDemoOrchestrator", 
+                    domain: "kuinu.demo",
                     targetWorkspace: "EntryWorkspace",
                     subscriptions: {outbound: ["activate"]}
                 })
@@ -250,74 +250,6 @@ export class EntryOrchestrator extends Orchestrator {
                 {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"}
             ]})
         }
-    }
-
-    async #initialize() {  
-
-
-
-              
-
-    /*     
-    
-     */
-
-       // await this.#orchestrator.instantiateAPI({id: "AuthenticationAPI", className: "AuthenticationAPI"});
-
-        
-    }
-
-    async #start(){
-
-
-/*                    
-
-        await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-            {id: "EntryInteractionComponent", slot: "main", policy: "Replace"},
-            {id: "NavigationInteractionComponent", slot: "header", policy: "Replace"},
-        ]})   */   
-
-    }
-
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Run Orchestrator
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-
-    #startOrchestrator(targetLabel) {
-        this.InteractionComponents["EntryInteractionComponent"].hide()
-        if (targetLabel == "Start") {
-            if (this.orchestrators["AppOverviewWF"].state == "Started") {this.orchestrators["AppOverviewWF"].refresh({})}
-            else {this.orchestrators["AppOverviewWF"].start({})}
-        }
-        
-    }    
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Handling
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    async handleIntent({sender, intent, token}) {
-        if (intent.InteractionComponent === "NavigationInteractionComponent") {this.#startOrchestrator(intent.context.label)}
-        else if (intent.type === 'lifecycle') {
-            //if (intent.transition === 'start') {this.#start(intent)}
-        }
-        else if (intent.type === 'authentication') {}     
-        else {console.warn(`[${this.id}] Unknown intent:`, intent)}
-    }
-
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Helper Functions
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    #bgPicvalue(){
-        return [
-            {breakpoint: "screen", backgroundImage: "url(./resources/kg1.jpeg)", backgroundColor: "rgba(255, 238, 247, 0.85)", backgroundBlendMode: "overlay", backgroundSize: "auto auto"},
-            {breakpoint: "laptop", backgroundImage: "url(./resources/kg1.jpeg)", backgroundColor: "rgba(255, 238, 247, 0.85)", backgroundBlendMode: "overlay", backgroundSize: "auto auto"},
-            {breakpoint: "mobile", backgroundImage: "url(./resources/kg1.jpeg)", backgroundColor: "rgba(255, 238, 247, 0.85)", backgroundBlendMode: "overlay", backgroundSize: "auto auto"},         
-        ]
     }
 
 }

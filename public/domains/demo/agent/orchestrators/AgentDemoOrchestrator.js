@@ -1,21 +1,40 @@
 import { Orchestrator } from "kuinu/Orchestrator.js"
 
 export class AgentDemoOrchestrator extends Orchestrator {
+
     static declaration = {
+
         layer: "AgentDemoOrchestrator",
+
         semantics: {purpose: "Coordinate the agent and pizza selection demonstration"},
-        intentContract: {inbound: {activate: {}}, outbound: {}}
+
+        intentContract: {
+            inbound: {
+                activate: {}
+            }, 
+            outbound: {}
+        }
     }
+
     #orchestrator = this.defineOrchestrator({
+
         layer: AgentDemoOrchestrator.declaration.layer,
-        intentMapping: () => ({inbound: {activate: [{action: "activate"}]}}),
+
+        intentMapping: () => ({
+            inbound: {
+                activate: [{action: "activate"}]
+            }}),
         dataModel: () => ({}),
         stateMachine: () => ({
             defaultState: "Instantiated",
             rules: {
                 Instantiated: {definition: {id: 0, priority: -1}, actions: {
                     activate: {interState: "Activating", target: "Active", action: async () => {
-                        await this.#orchestrator.instantiateInteractionComponent({id: "AgentDemoPage", className: "AgentDemoPage", domain: "kuinu.demo", contract: {}})
+                        await this.#orchestrator.instantiateInteractionComponent({
+                            id: "AgentDemoPage", 
+                            className: "AgentDemoPage", 
+                            domain: "kuinu.demo", 
+                            contract: {}})
                         await this.#present()
                     }}
                 }},

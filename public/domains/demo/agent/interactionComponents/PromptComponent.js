@@ -1,27 +1,70 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class PromptComponent extends InteractionComponent {
+
     static declaration = {
         layer: "PromptComponent",
         semantics: {purpose: "Collect natural language input"},
-        intentContract: {inbound: {click: {}}, outbound: {promptSubmitted: {}}}
+        intentContract: {
+            inbound: {
+                click: {}
+            }, 
+            outbound: {
+                promptSubmitted: {}
+            }}
     }
+
     #prompt = ""
+
     #interactionComponent = this.defineInteractionComponent({
         layer: PromptComponent.declaration.layer,
-        intentMapping: () => ({inbound: {click: [{action: "submit"}]}}),
+        intentMapping: () => ({
+            inbound: {
+                click: [{action: "submit"}]
+            }}),
         dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {submit: {interState: "Default", target: "Default", action: async () => await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})}}}}}),
-        UIdefinition: () => ({default: {
-            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
-            eyebrow: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "02 / AGENT INTERACTION"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))},
-            heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Ask the agent"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))},
-            input: {parent: "innerShell", className: "FabElement", parameters: {tag: "textarea"},
-                events: [{event: "input", function: event => {this.#prompt = event.target.value}}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: breakpoint === "mobile" ? "120px" : "100px", padding: "12px", borderRadius: "8px", fontSize: "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))},
-            submit: {parent: "innerShell", className: "IconButton", domain: "kuinu.demo",
-                contractFulfillment: {binding: {picture: () => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2zm8 2L21 3"/></svg>'), backgroundColor: () => "#8AA800"}},
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end"}}))}
+        stateMachine: () => ({
+            defaultState: "Default", 
+            rules: {
+                Default: {
+                    definition: {id: 0, priority: 0}, 
+                    actions: {
+                        submit: {interState: "Default", target: "Default", action: async () => await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})}
+                    }
+                }
+            }
+        }),
+
+        UIdefinition: () => ({
+            default: {
+                innerShell: {
+                    parent: this, className: "BasicInteractionComponent", 
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0"}}))
+                },
+                eyebrow: {
+                    parent: "innerShell", className: "FabElement", 
+                    parameters: {tag: "span", innerHTML: "02 / AGENT INTERACTION"}, 
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))
+                },
+                heading: {
+                    parent: "innerShell", className: "FabElement", 
+                    parameters: {tag: "span", innerHTML: "Use Prompt to choose a Pizza"}, 
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))
+                },
+                input: {
+                    parent: "innerShell", 
+                    className: "FabElement", 
+                    parameters: {tag: "textarea"},
+                    events: [
+                        {event: "input", function: event => {this.#prompt = event.target.value}}
+                    ],
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: breakpoint === "mobile" ? "120px" : "100px", padding: "12px", borderRadius: "8px", fontSize: "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))
+                },
+                submit: {
+                    parent: "innerShell", className: "IconButton", domain: "kuinu.demo",
+                    contractFulfillment: {binding: {picture: () => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2zm8 2L21 3"/></svg>'), backgroundColor: () => "#8AA800"}},
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end"}}))
+                }
         }})
     })
 }

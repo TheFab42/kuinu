@@ -53,11 +53,27 @@ export class PizzaSelector extends InteractionComponent {
                 }}
             }
         }),
+        
         UIdefinition: () => ({default: {
-            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0"}}))},
-            eyebrow: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "01 / HUMAN INTERACTION"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))},
-            heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Choose your pizza"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))},
-            selection: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Selected: " + this.#options[this.#selected].value + "<br/>Semantics: {" + this.#options[this.#selected].semantics + "}"}, style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]},
+            innerShell: {
+                parent: this, className: "BasicInteractionComponent", 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0", height: "100%"}}))
+            },
+            eyebrow: {
+                parent: "innerShell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "01 / HUMAN INTERACTION"}, 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))
+            },
+            heading: {
+                parent: "innerShell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "Use Widget to choose a pizza"}, 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))
+            },
+            selection: {
+                parent: "innerShell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: () => "Selected: " + this.#options[this.#selected].value + "<br/>Semantics: {" + this.#options[this.#selected].semantics + "}"}, 
+                style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]
+            },
             pizzaItems: {parent: "innerShell", className: "Collection",
                 contractFulfillment: {
                     value: {className: "ActiveInactiveItem", idField: "value"},
@@ -74,9 +90,10 @@ export class PizzaSelector extends InteractionComponent {
                 },
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", width: "100%"}}))
             },
-            faubi: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
+/*             faubi: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Toggle FaubiTime"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "faubiTimeRequested", intent: {}})}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))}
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", cursor: "pointer", padding: "12px", color: "#53603c"}}))
+            } */
         }})
     })
     #queries(state) {

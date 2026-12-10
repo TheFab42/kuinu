@@ -140,6 +140,9 @@
             },
             "HungryKuinu": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/HungryKuinu.js"
+            },
+            "MainOrchIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/MainOrchIC.js"
             }
         },
         "apis": {

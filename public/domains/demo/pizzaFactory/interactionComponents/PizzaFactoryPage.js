@@ -28,14 +28,58 @@ export class PizzaFactoryPage extends InteractionComponent {
                 for (const id of ["lifecycle", "pause", "resume", "message"]) await this.#interactionComponent.refreshInteractionComponent(id)
             }}
         }}}}),
-        UIdefinition: () => ({default: this.id === "FactoryFooter" ? this.#footerPanel() : this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
-            shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "20px", backgroundColor: "#f4efe4"}}]},
-            sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
-            orchestratorHeader: {parent: "shell", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: "10px", minWidth: "0"}}]},
-            orchestratorProtocolCode: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, events: [{event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))
-            }}], style: [{when: {}, style: {display: "inline-flex", alignItems: "center", justifyContent: "center", gridColumn: "2", gridRow: "1", width: "36px", height: "30px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]},
-            title: {parent: "orchestratorHeader", className: "FabElement", parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]},
-            intro: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}},
+        UIdefinition: () => ({
+            default: this.id === "FactoryFooter" ? this.#footerPanel() : this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
+            shell: {
+                parent: this, className: "BasicInteractionComponent", 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({
+                    when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", maxWidth: "1200px", margin: "auto", alignItems: "start", 
+                    gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "mainOrchIC" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "mainOrchIC prompt" "selector response" "result result"'}}))
+            },
+            eyebrow: {
+                parent: "shell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "DEMO 01 - AGENTIC VS UI INTERACTION"},
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
+                },
+            title: {
+                parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML: "One protocol. Multiple ways to interact."}, 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "title", fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", margin: "6px", color: "#252923"}}))
+            },
+            intro: {
+                parent: "shell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
+            },      
+            mainWorkflow: {
+                parent: "shell", className: "MainOrchIC", 
+                style: [{when: {}, style: {display: "inline-block", gridArea: "mainOrchIC"}}]
+            },                  
+/*             sectionLabel: {
+                parent: "shell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, 
+                style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]
+            }, */
+            orchestratorHeader: {
+                parent: "shell", className: "BasicInteractionComponent", 
+                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: "10px", minWidth: "0"}}]
+            },
+            orchestratorProtocolCode: {
+                parent: "orchestratorHeader", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, 
+                events: [
+                    {event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))}}
+                ],
+                style: [{when: {}, style: {display: "inline-flex", alignItems: "center", justifyContent: "center", gridColumn: "2", gridRow: "1", width: "36px", height: "30px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
+            },
+/*             title2: {
+                parent: "orchestratorHeader", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]
+            },
+            intro2: {
+                parent: "shell", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: "An unnecessarily sophisticated architecture for a very simple appetite."}
+            }, */
 
         }})
     })

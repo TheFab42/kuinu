@@ -43,7 +43,7 @@ export class FabElement {
             return
         }
         this.#parent = parent
-        this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
+        //this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
     }
 
     // ------------------------------------------------------------------------------------------
@@ -214,7 +214,7 @@ export class FabElement {
                         else dialog.style.setProperty("display", "none", "important")
                     },
                     movePresentation: ({workspace, parked})=>{
-                        if (!this.#shell || !this.#parent?.#shell || !workspace?.#shell) {
+                        if (!this.#shell || !this.#parent.#shell || !workspace.#shell) {
                             throw new Error("Presentation shell is not materialized")
                         }
                         if (parked && !workspace.#presentationParking) {

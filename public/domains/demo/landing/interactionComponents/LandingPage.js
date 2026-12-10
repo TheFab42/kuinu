@@ -6,6 +6,7 @@ export class LandingPage extends InteractionComponent {
         semantics: {purpose: "Introduce Kuinu and its five architectural principles"},
         intentContract: {inbound: {clicked: {}}, outbound: {explore: {}}}
     }
+
     #pillars = [
         {id: "governance", title: "Architectural Governance", annotation: "Define architectural boundaries, contracts and dependencies that are enforced at runtime."},
         {id: "protocol", title: "Universal Protocol", annotation: "A common language of contracts, intents and responses."},
@@ -13,9 +14,11 @@ export class LandingPage extends InteractionComponent {
         {id: "agent", title: "Agentic Interaction", annotation: "Combine deterministic execution with intelligent orchestration."},
         {id: "developer", title: "Developer Empowerment", annotation: "Develop faster. Stay in charge."}
     ]
+    
     #styles(style) {
         return ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: style(breakpoint)}))
     }
+
     #interactionComponent = this.defineInteractionComponent({
         layer: LandingPage.declaration.layer,
         intentMapping: () => ({inbound: {clicked: [{action: "clicked"}]}}),

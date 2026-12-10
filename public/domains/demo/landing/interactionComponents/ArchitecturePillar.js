@@ -2,15 +2,29 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class ArchitecturePillar extends InteractionComponent {
     static declaration = {
+
         layer: "ArchitecturePillar",
+
         semantics: {purpose: "Present an architectural principle with a sketch and annotation"},
-        dataContract: {input: {value: {}, binding: {
-            title: {dataType: "string"},
-            illustration: {dataType: "string"},
-            annotation: {dataType: "string"},
-            clickRecipient: {dataType: "object"}
-        }, callback: {}}},
-        intentContract: {inbound: {}, outbound: {clicked: {}}}
+
+        dataContract: {
+            input: {
+                value: {},
+                binding: {
+                    title: {dataType: "string"},
+                    illustration: {dataType: "string"},
+                    annotation: {dataType: "string"},
+                    clickRecipient: {dataType: "object"}
+                }, 
+                callback: {}
+            }},
+
+        intentContract: {
+            inbound: {}, 
+            outbound: {
+                clicked: {}
+            }
+        }
     }
 
     #interactionComponent = this.defineInteractionComponent({
