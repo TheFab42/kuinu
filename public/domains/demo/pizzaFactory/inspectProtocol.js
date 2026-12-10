@@ -79,7 +79,7 @@ export async function inspectProtocol(sourceURL) {
     main.style.cssText = "overflow:auto;min-height:0;padding:20px 24px;overscroll-behavior:contain"
     const legend = document.createElement("p")
     legend.style.cssText = "font:13px/1.5 system-ui;color:#a0a59a;margin:0 0 20px"
-    legend.textContent = "NPG: protocol sections · Grey: empty or omitted · Source projection, not runtime coverage"
+    legend.textContent = "NPG: protocol sections · Grey: empty or omitted · Semantics and agent exposure appear in class declarations · Source projection, not runtime coverage"
     const body = document.createElement("div")
     body.textContent = "Loading protocol…"
     header.append(title, close)
@@ -100,7 +100,7 @@ export async function inspectProtocol(sourceURL) {
         body.textContent = ""
         const groups = [
             ["Class declaration", declaration, ["layer", "semantics", "dataContract", "intentContract", ...(isIC ? ["presentationContract"] : []), "settingsContract"]],
-            ["Instance definition", definition, ["layer", "dataModel", "intentMapping", "enumResolvers", ...(isIC ? ["outputFulfillment", "onInitialize"] : []), "stateMachine", ...(isIC ? ["UIdefinition"] : [])]]
+            ["Instance definition", definition, ["layer", "dataModel", "intentMapping", "enumResolvers", "outputFulfillment", ...(isIC ? ["onInitialize"] : []), "stateMachine", ...(isIC ? ["UIdefinition"] : [])]]
         ]
         for (const [label, sections, names] of groups) {
             const heading = document.createElement("h3")
