@@ -32,6 +32,24 @@ export class ComponentVisualization extends InteractionComponent {
 
     #lastResponse = null
 
+    // Demo presentation policy, independent of state-machine availability.
+    #actionModes = {
+        main: {manual: ["start", "pause", "resume"], automatic: ["foodRequest", "pizzaAvailable", "deliveryAttempt", "deliveryCompleted", "deliveryCancelled"]},
+        supplier: {manual: ["activate", "start", "createPizza", "bakePizza", "initializeDelivery"], automatic: ["orderPizza", "deliveryAccepted", "deliveryRejected"]},
+        consumer: {manual: ["activate", "start", "requestFood", "eatingCompleted"], automatic: ["receivePizza"]},
+        Bakery: {manual: [], automatic: ["showRawPizza", "showBakedPizza", "flyPizza", "flightCompleted"]},
+        HungryKuinu: {manual: [], automatic: ["startEating", "showIdle"]}
+    }
+
+    async #actionMode(action) {
+        const workflow = await this.#interactionComponent.data("workflow")
+        const componentClass = await this.#interactionComponent.data("componentClass")
+        const policy = this.#actionModes[workflow === "visual" ? componentClass : workflow]
+        if (policy?.manual.includes(action)) return "manual"
+        if (policy?.automatic.includes(action)) return "automatic"
+        return "internal"
+    }
+
     #interactionComponent = this.defineInteractionComponent({
         layer: ComponentVisualization.declaration.layer,
         intentMapping: () => ({inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}}),
@@ -116,7 +134,9 @@ export class ComponentVisualization extends InteractionComponent {
                     clicked: {action: async ({id}) => {
                         const available = await this.#interactionComponent.data("isActionAvailable")
                         let response
-                        if (!available(id)) {
+                        if (await this.#actionMode(id) !== "manual") {
+                            response = {outcome: "ignored", context: {reason: "actionNotExposed"}}
+                        } else if (!available(id)) {
                             response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
                         } else {
                             const workflow = await this.#interactionComponent.data("workflow")
@@ -338,10 +358,10 @@ export class ComponentVisualization extends InteractionComponent {
                         contractFulfillment: () => ({value: {}, binding: {
                             label: id => id,
                             backgroundColorActive: () => "#C7F000",
-                            backgroundColorInactive: () => "#dddddd",
+                            backgroundColorInactive: async id => await this.#actionMode(id) === "automatic" ? "#B9D8ED" : "#dddddd",
                             initiallyActive: async id => {
                                 const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
-                                return isActionAvailable(id)
+                                return await this.#actionMode(id) === "manual" && isActionAvailable(id)
                             },
                             clickRecipient: async () => ({domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass"), targetLayer: "ComponentVisualization"})
                         }, callback: {}})
