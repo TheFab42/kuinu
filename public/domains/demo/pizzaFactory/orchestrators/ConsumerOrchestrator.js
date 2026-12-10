@@ -14,7 +14,7 @@ export class ConsumerOrchestrator extends Orchestrator {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {activate: {semantics: "Activate consumer", agent: {exposed: true}}, start: {semantics: "Start consumer", agent: {exposed: true}}, requestFood: {semantics: "Request food", agent: {exposed: true}}, receivePizza: {result: {dataType: "boolean"}}, eatingCompleted: {semantics: "Finish eating", agent: {exposed: true}}, getCurrentPizza: {semantics: "Return current consumption state and pizza", result: {dataType: "object"}}},
+            inbound: {activate: {semantics: "Activate consumer", agent: {exposed: true}}, start: {semantics: "Start consumer", agent: {exposed: true}}, requestFood: {semantics: "Request food", agent: {exposed: true}}, receivePizza: {result: {dataType: "boolean"}}, eatingCompleted: {semantics: "Finish eating", agent: {exposed: true}}, getCurrentPizza: {semantics: "Return current consumption state and pizza", agent: {exposed: true, query: true}, result: {dataType: "object"}}},
             outbound: {foodRequest: {}}
         }
     }
