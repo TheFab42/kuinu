@@ -41,10 +41,10 @@ export class ConsumerOrchestrator extends Orchestrator {
                 }},
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
-                    start: {target: "Idle", action: async () => {}}
+                    start: {interState: "Idle", target: "Idle", action: async () => {}}
                 }},
                 Idle: {definition: {id: 3, priority: 0}, actions: {
-                    requestFood: {target: "Hungry", action: async () => {
+                    requestFood: {interState: "Hungry", target: "Hungry", action: async () => {
                         const [response] = await this.#orchestrator.executeActions([
                             {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
                         ])
@@ -54,12 +54,12 @@ export class ConsumerOrchestrator extends Orchestrator {
                 Hungry: {definition: {id: 4, priority: 0}, actions: {
                     receivePizza: {
                         guard: async ({pizza}) => pizza?.type === "pizza" && pizza.baked === true,
-                        target: "Eating",
+                        interState: "Eating", target: "Eating",
                         action: async () => true
                     }
                 }},
                 Eating: {definition: {id: 5, priority: 0}, actions: {
-                    eatingCompleted: {target: "Idle", action: async () => {}}
+                    eatingCompleted: {interState: "Idle", target: "Idle", action: async () => {}}
                 }}
             }
         })
