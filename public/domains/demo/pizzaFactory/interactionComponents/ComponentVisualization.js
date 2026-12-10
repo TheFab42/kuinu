@@ -4,7 +4,7 @@ import { inspectProtocol } from "../inspectProtocol.js"
 export class ComponentVisualization extends InteractionComponent {
     static declaration = {
         layer: "ComponentVisualization",
-        semantics: {purpose: "IC that represents an Orchestrator for visualisation purpose"},
+        semantics: {purpose: "Visualize a component state machine and its protocol responses"},
         dataContract: {
             input: {
                 value: {
@@ -96,7 +96,6 @@ export class ComponentVisualization extends InteractionComponent {
             },
         }),
         onRender: async () => {
-            const workflow = await this.#interactionComponent.data("workflow")
             const workflowClass = {domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass")}
             await this.#interactionComponent.subscribe({
                 sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
@@ -120,7 +119,7 @@ export class ComponentVisualization extends InteractionComponent {
                             response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
                         } else {
                             const resolveAction = await this.#interactionComponent.data("executeAction")
-                            const executeAction = await resolveAction()
+                            const executeAction = typeof resolveAction === "function" ? await resolveAction() : null
                             response = typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
                         }
                         // Relay actions return the downstream protocol response as their result.
