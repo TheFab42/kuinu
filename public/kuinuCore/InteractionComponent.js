@@ -147,6 +147,14 @@ export class InteractionComponent extends FabElement {
         getStateMachine: (targetLayer = layer) => this.#layerDefinition(targetLayer).stateMachine(),
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
         getInteractionComponent: (args) => {return this.#getInteractionComponent(args, layer)},
+        getGeometry: async (id, targetLayer = layer) => {
+            return await this.#gate.invoke({
+                entity: this.#layerContent(targetLayer)[id].entity,
+                service: "connectOwnedFabelement",
+                functionname: "getGeometry",
+                args: {}
+            })
+        },
         refreshInteractionComponent: async (args) => {return await this.#refreshInteractionComponent(args, layer)},
     });
 }
