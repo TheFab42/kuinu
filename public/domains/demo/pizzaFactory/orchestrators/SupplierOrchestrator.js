@@ -42,16 +42,16 @@ export class SupplierOrchestrator extends Orchestrator {
                 }},
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
-                    start: {target: "Idle", action: async () => {}}
+                    start: {interState: "Idle", target: "Idle", action: async () => {}}
                 }},
                 Idle: {definition: {id: 3, priority: 0}, actions: {
-                    orderPizza: {target: "Ordered", action: async () => {}}
+                    orderPizza: {interState: "Ordered", target: "Ordered", action: async () => {}}
                 }},
                 Ordered: {definition: {id: 4, priority: 0}, actions: {
-                    createPizza: {target: "PizzaCreated", action: async () => {}}
+                    createPizza: {interState: "PizzaCreated", target: "PizzaCreated", action: async () => {}}
                 }},
                 PizzaCreated: {definition: {id: 5, priority: 0}, actions: {
-                    bakePizza: {target: "PizzaReady", action: async () => {
+                    bakePizza: {interState: "PizzaReady", target: "PizzaReady", action: async () => {
                         const [response] = await this.#orchestrator.executeActions([
                             {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "pizzaAvailable", args: {pizza: {type: "pizza", baked: true}}}
                         ])
@@ -59,7 +59,7 @@ export class SupplierOrchestrator extends Orchestrator {
                     }}
                 }},
                 PizzaReady: {definition: {id: 6, priority: 0}, actions: {
-                    deliveryAccepted: {target: "Idle", action: async () => {}}
+                    deliveryAccepted: {interState: "Idle", target: "Idle", action: async () => {}}
                 }}
             }
         })
