@@ -318,6 +318,17 @@ export class PizzaFactoryPage extends InteractionComponent {
     async #interpret(prompt) {
         if (this.#agentBusy || typeof prompt !== "string" || !prompt.trim()) return
         this.#agentBusy = true
+        const capabilities = new Map()
+        for (const [workflow, declaration] of [["main", PizzaFactoryOrchestrator.declaration], ["supplier", SupplierOrchestrator.declaration], ["consumer", ConsumerOrchestrator.declaration]]) {
+            for (const [action, contract] of Object.entries(declaration.intentContract.inbound)) {
+                if (contract.agent?.exposed !== true) continue
+                capabilities.set(workflow + "_" + action, {workflow, action, contract})
+            }
+        }
+        const tools = Array.from(capabilities, ([name, {contract}]) => ({
+            type: "function", name, description: contract.semantics, strict: true,
+            parameters: {type: "object", properties: Object.fromEntries(Object.entries(contract.parameters ?? {}).map(([name, parameter]) => [name, {type: parameter.dataType, ...(parameter.enum ? {enum: parameter.enum} : {})}])), required: Object.keys(contract.parameters ?? {}), additionalProperties: false}
+        }))
         const input = [{role: "user", content: prompt}]
         const showMessage = async message => await this.#interactionComponent.sendIntent({
             recipient: this.#interactionComponent.getInteractionComponent("agentResponse"),
@@ -328,7 +339,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             for (let round = 0; round < 10; round++) {
                 const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
                     method: "POST", headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({demo: "pizzaFactory", input})
+                    body: JSON.stringify({demo: "pizzaFactory", input, tools})
                 })
                 const response = await http.json()
                 if (!http.ok) throw new Error(response.error ?? "Agent request failed")
