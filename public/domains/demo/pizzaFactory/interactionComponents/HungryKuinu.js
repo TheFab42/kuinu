@@ -5,7 +5,7 @@ export class HungryKuinu extends InteractionCompIC {
         layer: "HungryKuinu",
         semantics: {purpose: "Visualize the hungry Kuinu and its eating animation"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {deliveryAnchor: {dataType: "object"}}, callback: {}}},
-        intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {}}}
+        intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {}}
     }
     #interactionComponent = this.defineInteractionComponent({
         layer: HungryKuinu.declaration.layer,
