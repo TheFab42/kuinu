@@ -5,6 +5,7 @@ export class PromptComponent extends InteractionComponent {
     static declaration = {
         layer: "PromptComponent",
         semantics: {purpose: "Collect natural language input"},
+        dataContract: {input: {value: {heading: {dataType: "string"}}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {
                 click: {}
@@ -22,7 +23,7 @@ export class PromptComponent extends InteractionComponent {
             inbound: {
                 click: [{action: "submit"}]
             }}),
-        dataModel: () => ({}),
+        dataModel: () => ({heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
         stateMachine: () => ({
             defaultState: "Default", 
             rules: {
@@ -48,7 +49,7 @@ export class PromptComponent extends InteractionComponent {
                 },
                 heading: {
                     parent: "innerShell", className: "FabElement", 
-                    parameters: {tag: "span", innerHTML: "Use Prompt to choose a Pizza"}, 
+                    parameters: {tag: "span", innerHTML: async () => await this.#interactionComponent.data("heading")}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))
                 },
                 input: {
