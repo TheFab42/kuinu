@@ -115,23 +115,59 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             mainWorkflow: {
-                parent: "shell", className: "WorkflowIC", 
-                style: [{when: {}, style: {display: "inline-block", gridArea: "mainOrchIC"}}],
-                contractFulfillment: {
-                    value: {
-                        label: "Main Workflow",
-                        stateMachine: this.#interactionComponent.data("stateMachineMain")
+                parent: "shell", className: "MainWorkflowIC",
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
                     },
-                    binding: {},
-                    callback: {
-                        currentState: async () => {
-                            const resolveCallback = await this.#interactionComponent.data("stateMain")
-                            const callback = await resolveCallback()
-                            return await callback()
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {display: "grid", gridArea: "mainOrchIC", minWidth: "0"}
+                    }
+                ],
+                contractFulfillment: {
+                    layerContracts: {
+                        WorkflowIC: {
+                            value: {
+                                label: "Main Orchestrator",
+                                stateMachine: this.#interactionComponent.data("stateMachineMain")
+                            },
+                            binding: {},
+                            callback: {
+                                currentState: async () => {
+                                    const resolveCallback = await this.#interactionComponent.data("stateMain")
+                                    const callback = await resolveCallback()
+                                    return await callback()
+                                }
+                            }
+                        },
+                        MainWorkflowIC: {
+                            value: {
+                                stateMachineSupplier: this.#interactionComponent.data("stateMachineSupplier"),
+                                stateMachineConsumer: this.#interactionComponent.data("stateMachineConsumer")
+                            },
+                            binding: {},
+                            callback: {
+                                stateSupplier: async () => {
+                                    const resolveCallback = await this.#interactionComponent.data("stateSupplier")
+                                    const callback = await resolveCallback()
+                                    return await callback()
+                                },
+                                stateConsumer: async () => {
+                                    const resolveCallback = await this.#interactionComponent.data("stateConsumer")
+                                    const callback = await resolveCallback()
+                                    return await callback()
+                                }
+                            }
                         }
                     }
                 }
-            },                  
+            },
 /*             sectionLabel: {
                 parent: "shell", className: "FabElement", 
                 parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, 
