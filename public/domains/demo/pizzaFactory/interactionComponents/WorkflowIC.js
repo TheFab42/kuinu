@@ -81,10 +81,18 @@ export class WorkflowIC extends InteractionComponent {
             },
         }),
         onInitialize: async () => {
-            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, recipient: {domain: "kuinu.demo", className: "WorkflowIC"}, intents: [{intentType: "clicked", targetLayer: "WorkflowIC"}]})
-            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "WorkflowIC"}, recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, intents: ["refreshItem"]})
-            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, recipient: {domain: "kuinu.demo", className: "MainWorkflowIC"}, intents: [{intentType: "clicked", targetLayer: "WorkflowIC"}]})
-            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "MainWorkflowIC"}, recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, intents: [{intentType: "refreshItem", sourceLayer: "WorkflowIC"}]})
+            const workflow = await this.#interactionComponent.data("workflow")
+            const workflowClass = {domain: "kuinu.demo", className: workflow === "main" ? "MainWorkflowIC" : "WorkflowIC"}
+            await this.#interactionComponent.subscribe({
+                sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                recipient: workflowClass,
+                intents: [{intentType: "clicked", targetLayer: "WorkflowIC"}]
+            })
+            await this.#interactionComponent.subscribe({
+                sender: workflowClass,
+                recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                intents: [{intentType: "refreshItem", sourceLayer: "WorkflowIC"}]
+            })
         },
         stateMachine: () => ({
             defaultState: "Available",
