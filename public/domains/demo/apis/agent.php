@@ -23,9 +23,12 @@ $tools = [];
 if ($factory) {
     $tools = $body['tools'] ?? null;
     if (!is_array($tools) || count($tools) > 30 || count($tools) === 0) fail(400, 'Invalid protocol tools');
-    foreach ($tools as $tool) {
+    foreach ($tools as &$tool) {
         if (!is_array($tool) || ($tool['type'] ?? '') !== 'function' || !preg_match('/^[a-zA-Z0-9_]{1,64}$/', $tool['name'] ?? '') || !is_string($tool['description'] ?? null) || !is_array($tool['parameters'] ?? null)) fail(400, 'Invalid protocol tool');
+        // Associative JSON decoding turns empty objects into arrays. Restore schema objects.
+        $tool['parameters']['properties'] = (object) ($tool['parameters']['properties'] ?? []);
     }
+    unset($tool);
 } else {
 foreach ([
     'getPizzaOptions' => 'Read available pizzas and their semantic descriptions.',
@@ -50,6 +53,8 @@ $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 curl_close($curl);
 if ($result === false || $status !== 200) {
     error_log('Kuinu agent upstream status: '.$status);
-    fail(502, 'Agent provider request failed (HTTP '.$status.')');
+    $providerError = is_string($result) ? json_decode($result, true) : null;
+    $message = $providerError['error']['message'] ?? 'No provider error details available';
+    fail(502, 'Agent provider request failed (HTTP '.$status.'): '.substr((string) $message, 0, 1000));
 }
 echo $result;
