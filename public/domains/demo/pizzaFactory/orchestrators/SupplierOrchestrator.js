@@ -32,7 +32,7 @@ export class SupplierOrchestrator extends Orchestrator {
         dataModel: () => ({}),
         outputFulfillment: () => ({
             value: {stateMachine: this.#orchestrator.getStateMachine()},
-            binding: {currentState: () => this.state}
+            binding: {currentState: () => this.#orchestrator.getCurrentState()}
         }),
         stateMachine: () => ({
             defaultState: "Instantiated",
