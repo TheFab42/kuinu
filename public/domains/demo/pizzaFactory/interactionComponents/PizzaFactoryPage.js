@@ -95,7 +95,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                     response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
                 }
                 const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
-                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "WorkflowIC", intentType: "refreshWorkflow", intent: {}})
+                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
                 await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
                 return response
             }},
@@ -131,7 +131,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             mainWorkflow: {
-                parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "WorkflowIC"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}]},
+                parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "ComponentVisualization"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}]},
                 style: [
                     {
                         when: {breakpoint: 'screen'},
@@ -148,9 +148,9 @@ export class PizzaFactoryPage extends InteractionComponent {
                 ],
                 contractFulfillment: {
                     layerContracts: {
-                        WorkflowIC: {
+                        ComponentVisualization: {
                             value: {
-                                workflow: "main", label: "Main Orchestrator",
+                                workflow: "main", componentClass: "MainWorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/PizzaFactoryOrchestrator.js", label: "Main Orchestrator",
                                 stateMachine: this.#interactionComponent.data("stateMachineMain")
                             },
                             binding: {},
