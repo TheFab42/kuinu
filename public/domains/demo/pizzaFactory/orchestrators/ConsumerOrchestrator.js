@@ -14,11 +14,13 @@ export class ConsumerOrchestrator extends Orchestrator {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {activate: {}, start: {}, requestFood: {}, receivePizza: {result: {dataType: "boolean"}}, eatingCompleted: {}},
+            inbound: {activate: {}, start: {}, requestFood: {}, receivePizza: {result: {dataType: "boolean"}}, eatingCompleted: {}, getCurrentPizza: {semantics: "Return current consumption state and pizza", result: {dataType: "object"}}},
             outbound: {foodRequest: {}}
         }
     }
 
+    #pizza = null
+    #currentPizzaAction = {action: () => ({state: this.#orchestrator.getCurrentState(), pizza: this.#pizza ? {...this.#pizza} : null})}
     #orchestrator = this.defineOrchestrator({
         layer: ConsumerOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: {
@@ -26,7 +28,8 @@ export class ConsumerOrchestrator extends Orchestrator {
             start: [{action: "start"}],
             requestFood: [{action: "requestFood"}],
             receivePizza: [{action: "receivePizza"}],
-            eatingCompleted: [{action: "eatingCompleted"}]
+            eatingCompleted: [{action: "eatingCompleted"}],
+            getCurrentPizza: [{action: "getCurrentPizza"}]
         }}),
         dataModel: () => ({}),
         outputFulfillment: () => ({
@@ -36,14 +39,14 @@ export class ConsumerOrchestrator extends Orchestrator {
         stateMachine: () => ({
             defaultState: "Instantiated",
             rules: {
-                Instantiated: {definition: {id: 0, priority: 0}, actions: {
+                Instantiated: {definition: {id: 0, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
                     activate: {interState: "Activating", target: "Ready", action: async () => {}}
                 }},
-                Activating: {definition: {id: 1, priority: 0}, actions: {}},
-                Ready: {definition: {id: 2, priority: 0}, actions: {
+                Activating: {definition: {id: 1, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,}},
+                Ready: {definition: {id: 2, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
                     start: {interState: "Idle", target: "Idle", action: async () => {}}
                 }},
-                Idle: {definition: {id: 3, priority: 0}, actions: {
+                Idle: {definition: {id: 3, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
                     requestFood: {interState: "Idle", target: "Hungry", guard: async () => {
                         const [response] = await this.#orchestrator.executeActions([
                             {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
@@ -51,15 +54,15 @@ export class ConsumerOrchestrator extends Orchestrator {
                         return response.outcome === "executed" ? true : response
                     }}
                 }},
-                Hungry: {definition: {id: 4, priority: 0}, actions: {
+                Hungry: {definition: {id: 4, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
                     receivePizza: {
                         guard: async ({pizza}) => pizza?.type === "pizza" && pizza.baked === true,
                         interState: "Eating", target: "Eating",
-                        action: async () => true
+                        action: async ({pizza}) => {this.#pizza = {...pizza}; return true}
                     }
                 }},
-                Eating: {definition: {id: 5, priority: 0}, actions: {
-                    eatingCompleted: {interState: "Idle", target: "Idle", action: async () => {}}
+                Eating: {definition: {id: 5, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
+                    eatingCompleted: {interState: "Idle", target: "Idle", action: async () => {this.#pizza = null}}
                 }}
             }
         })
