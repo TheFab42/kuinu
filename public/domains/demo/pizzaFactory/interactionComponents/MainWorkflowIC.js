@@ -60,11 +60,11 @@ export class MainWorkflowIC extends WorkflowIC {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "10px", width: "100%"}
+                        style: {display: "grid", gridTemplateColumns: "repeat(2, max-content)", alignItems: "start", gap: "10px", width: "fit-content"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px", width: "100%"}
+                        style: {display: "grid", gridTemplateColumns: "max-content", alignItems: "start", gap: "8px", width: "fit-content"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
@@ -96,15 +96,15 @@ export class MainWorkflowIC extends WorkflowIC {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     }
                 ]
             },
@@ -132,15 +132,15 @@ export class MainWorkflowIC extends WorkflowIC {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {display: "grid", minWidth: "0"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
                     }
                 ]
             }
