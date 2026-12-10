@@ -83,7 +83,6 @@ export class WorkflowIC extends InteractionComponent {
             defaultState: "Available",
             rules: {
                 Available: {definition: {id: 0, priority: 0}, actions: {}},
-                FaubiTime: {definition: {id: 1, priority: 0}, actions: {}}
             }
         }),
         
@@ -99,6 +98,10 @@ export class WorkflowIC extends InteractionComponent {
                         when: {breakpoint: 'laptop'},  
                         style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                    },
                 ], 
             },
             header: {
@@ -110,6 +113,10 @@ export class WorkflowIC extends InteractionComponent {
                     },
                     {
                         when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
                         style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
                     },
                 ], 
@@ -125,6 +132,10 @@ export class WorkflowIC extends InteractionComponent {
                         when: {breakpoint: 'laptop'},  
                         style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
                     },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                    },
                 ],    
                 contractFulfillment: {
                     binding: {value: async ()=>{return await this.#interactionComponent.data("label")}},
@@ -132,16 +143,21 @@ export class WorkflowIC extends InteractionComponent {
             },      
             icon: {
                 parent: "header", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span>',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]
+                parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span>',}, style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    }
+                ]
             },                         
-            orchestratorProtocolCode: {
-                parent: "header", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, 
-                events: [
-                    {event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))}}
-                ],
-                style: [{when: {}, style: {gridArea: "1/3", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "25px", height: "25px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
-            },  
             separatorHeader: {
                 parent: "header", className: "BasicInteractionComponent", 
                 style: [
@@ -153,6 +169,10 @@ export class WorkflowIC extends InteractionComponent {
                         when: {breakpoint: 'laptop'},  
                         style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
                     },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
+                    },
                 ], 
             },         
             content: {
@@ -160,11 +180,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "fit-content", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "fit-content", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
                     },
                 ], 
             },      
@@ -173,11 +197,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
                     },
                 ], 
             },           
@@ -186,11 +214,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "auto max-content auto", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "36px auto 36px", backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "#fcf6ce"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "#fcf6ce"}
                     },
                 ], 
             },    
@@ -203,6 +235,10 @@ export class WorkflowIC extends InteractionComponent {
                     },
                     {
                         when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
                         style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
                     },
                 ], 
@@ -218,6 +254,10 @@ export class WorkflowIC extends InteractionComponent {
                         when: {breakpoint: 'laptop'},  
                         style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
                     },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
+                    },
                 ], 
             }, 
             titleActions: {
@@ -229,6 +269,10 @@ export class WorkflowIC extends InteractionComponent {
                     },
                     {
                         when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
                         style: { display: "inline-block", gridArea: "1/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
                     },
                 ],    
@@ -243,6 +287,10 @@ export class WorkflowIC extends InteractionComponent {
                     },
                     {
                         when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/3", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
                         style: { display: "inline-block", gridArea: "1/3", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
                     },
                 ],    
@@ -265,7 +313,20 @@ export class WorkflowIC extends InteractionComponent {
                         }, callback: {}})
                     }, callback: {}
                 },
-                style: [{when: {}, style: {display: "grid", width: "100%"}}]
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {display: "grid", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {display: "grid", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {display: "grid", width: "100%"}
+                    }
+                ]
             },
             stateItem: {
                 parent: "footer", className: "ActiveInactiveItem2",
@@ -280,7 +341,20 @@ export class WorkflowIC extends InteractionComponent {
                     },
                     callback: {}
                 },
-                style: [{when: {}, style: {gridArea: "2/3", display: "grid"}}]
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {gridArea: "2/3", display: "grid"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {gridArea: "2/3", display: "grid"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {gridArea: "2/3", display: "grid"}
+                    }
+                ]
             },
 
         }})
