@@ -22,6 +22,13 @@ export class WorkflowIC extends InteractionComponent {
         }
     }
 
+    #options = [
+        {value: "Margherita", semantics: "Vegetarian, tomato, mozzarella"},
+        {value: "Diavola", semantics: "Spicy, salami"},
+        {value: "Prosciutto", semantics: "Ham, mild"},
+        {value: "Hawaii", semantics: "Ham, pineapple, sweet"}
+    ]
+
     #selected = 0
     #interactionComponent = this.defineInteractionComponent({
         layer: WorkflowIC.declaration.layer,
@@ -50,11 +57,11 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "15px", padding: "10px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "15px", padding: "10px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                 ], 
             },
@@ -63,11 +70,11 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
                     },
                 ], 
             },                
@@ -76,11 +83,11 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/2",  fontSize: "20px", marginLeft: "17px", placeSelf: "center left"}
+                        style: { display: "inline-block", gridArea: "1/2",  fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "1/2", fontSize: "20px", marginLeft: "17px", placeSelf: "center left"}
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
                     },
                 ],    
                 contractFulfillment: {
@@ -89,7 +96,7 @@ export class WorkflowIC extends InteractionComponent {
             },      
             icon: {
                 parent: "header", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:36px;height:36px;line-height:36px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span>',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]
+                parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span>',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]
             },                         
             orchestratorProtocolCode: {
                 parent: "header", className: "FabElement", 
@@ -97,18 +104,18 @@ export class WorkflowIC extends InteractionComponent {
                 events: [
                     {event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))}}
                 ],
-                style: [{when: {}, style: {gridArea: "1/3", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "36px", height: "36px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
+                style: [{when: {}, style: {gridArea: "1/3", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "25px", height: "25px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
             },  
             separatorHeader: {
                 parent: "header", className: "BasicInteractionComponent", 
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
                     },
                 ], 
             },         
@@ -218,11 +225,22 @@ export class WorkflowIC extends InteractionComponent {
                 }}],
                 style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", maxWidth: "150px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),    
-            lifecycle: {
-                parent: "footer", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: () => this.#paused ? "Paused" : "Started"}, 
-                style: [{when: {}, style: {gridArea: "2/3", placeSelf: "center center", fontSize: "14px", textAlign: "right", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]
-            },        
+            actionItems: {parent: "actions", className: "Collection",
+                contractFulfillment: {
+                    value: {className: "ActiveInactiveItem", idField: "value"},
+                    binding: {
+                        items: () => this.#options,
+                        contractFulfillment: () => ({value: {}, binding: {
+                            label: id => id,
+                            backgroundColorActive: () => "#C7F000",
+                            backgroundColorInactive: () => "#FFFFFF",
+                            initiallyActive: id => id === this.#options[this.#selected].value,
+                            clickRecipient: () => ({className: "PizzaSelector", domain: "kuinu.demo"})
+                        }, callback: {}})
+                    }, callback: {}
+                },
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", width: "100%"}}))
+            },
 
         }})
     })

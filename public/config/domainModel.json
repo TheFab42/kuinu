@@ -144,15 +144,12 @@
             "WorkflowIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
             },
-            "WorkflowMainIC": {             
-                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowMainIC.js"
+            "InteractionCompIC": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/InteractionCompIC.js"
             },            
-            "WorkflowConsumerIC": {             
-                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowConsumerIC.js"
-            },
-            "WorkflowSupplierIC": {             
-                "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowSupplierIC.js"
-            }            
+            "ActiveInactiveItem2": {             
+                "path": "../domains/demo/pizzaFactory/interactionComponents/ActiveInactiveItem2.js"
+            }        
         },
         "apis": {
             "TestAPI": {

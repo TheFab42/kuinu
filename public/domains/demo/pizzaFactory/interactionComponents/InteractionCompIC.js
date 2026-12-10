@@ -1,8 +1,8 @@
-import { WorkflowIC } from "./WorkflowIC"
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
-export class WorkflowConsumerIC extends WorkflowIC {
+export class InteractionCompIC extends InteractionComponent {
     static declaration = {
-        layer: "WorkflowConsumerIC",
+        layer: "InteractionCompIC",
         semantics: {purpose: "IC that represents an Orchestrator for visualisation purpose"},
         dataContract: {
             input: {
@@ -24,7 +24,7 @@ export class WorkflowConsumerIC extends WorkflowIC {
 
     #selected = 0
     #interactionComponent = this.defineInteractionComponent({
-        layer: WorkflowConsumerIC.declaration.layer,
+        layer: InteractionCompIC.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime", "clicked"].map(action => [action, [{action}]]))}),
         dataModel: () => ({
             label: {
