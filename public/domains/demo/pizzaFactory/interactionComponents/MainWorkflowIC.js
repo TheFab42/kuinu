@@ -56,7 +56,7 @@ export class MainWorkflowIC extends WorkflowIC {
         }),
         UIdefinition: () => ({default: {
             subordinateWorkflows: {
-                parent: "content", parentLayer: "WorkflowIC", className: "BasicInteractionComponent",
+                parent: "content", parentLayer: "ComponentVisualization", className: "BasicInteractionComponent",
                 style: [
                     {
                         when: {breakpoint: 'screen'},
@@ -73,10 +73,11 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             supplierWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "WorkflowIC"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
                 contractFulfillment: {
+                    layerContracts: {ComponentVisualization: {
                     value: {
-                        workflow: "supplier", label: "Supplier Orchestrator",
+                        workflow: "supplier", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/SupplierOrchestrator.js", label: "Supplier Orchestrator",
                         stateMachine: this.#interactionComponent.data("stateMachineSupplier")
                     },
                     binding: {},
@@ -104,10 +105,11 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             consumerWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "WorkflowIC"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
                 contractFulfillment: {
+                    layerContracts: {ComponentVisualization: {
                     value: {
-                        workflow: "consumer", label: "Consumer Orchestrator",
+                        workflow: "consumer", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/ConsumerOrchestrator.js", label: "Consumer Orchestrator",
                         stateMachine: this.#interactionComponent.data("stateMachineConsumer")
                     },
                     binding: {},
