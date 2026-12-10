@@ -31,10 +31,14 @@ export class ActiveInactiveItem2 extends InteractionComponent {
             innerShell: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => await this.#interactionComponent.data("label")},
                 events: [{event: "click", function: async () => {
                     const recipient = await this.#interactionComponent.data("clickRecipient")
+                    const label = await this.#interactionComponent.data("label")
+                    console.log("[ActiveInactiveItem2] click", {label, recipient, active: this.#isActive})
                     if (!recipient || !this.#isActive) return
-                    return await this.#interactionComponent.sendIntent({
-                        ancestor: {domain: recipient.domain, className: recipient.className}, targetLayer: recipient.targetLayer ?? "WorkflowIC", intentType: "clicked", intent: {id: await this.#interactionComponent.data("label")}, async: true
+                    const response = await this.#interactionComponent.sendIntent({
+                        ancestor: {domain: recipient.domain, className: recipient.className}, targetLayer: recipient.targetLayer ?? "WorkflowIC", intentType: "clicked", intent: {id: label}, async: true
                     })
+                    console.log("[ActiveInactiveItem2] response", {label, response})
+                    return response
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid", fontSize: async () => await this.#interactionComponent.data("clickRecipient") ? "12px" : "inherit", padding: async () => await this.#interactionComponent.data("clickRecipient") ? "4px 8px" : "12px", margin: async () => await this.#interactionComponent.data("clickRecipient") ? "2px 0" : "4px 0", borderRadius: "8px", cursor: async () => await this.#interactionComponent.data("clickRecipient") && this.#isActive ? "pointer" : "default",
