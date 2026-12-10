@@ -4,16 +4,45 @@ export class WorkflowIC extends ComponentVisualization {
     static declaration = {
         layer: "WorkflowIC",
         semantics: {purpose: "Visualize an Orchestrator workflow"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {flightAnchor: {dataType: "object"}}, callback: {}}},
+        intentContract: {inbound: {visualAction: {result: {dataType: "object"}}}, outbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, startEating: {}, showIdle: {}, refreshWorkflow: {}}}
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: WorkflowIC.declaration.layer,
         dataModel: () => ({}),
+        outputFulfillment: () => ({
+            value: {},
+            binding: {flightAnchor: async () => {
+                const workflow = await this.#interactionComponent.data("workflow", "ComponentVisualization")
+                if (workflow === "supplier") return await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("bakery"), type: "binding", name: "departureAnchor", layer: "Bakery"})
+                if (workflow === "consumer") return await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("hungryKuinu"), type: "binding", name: "deliveryAnchor", layer: "HungryKuinu"})
+                throw new Error("WorkflowIC | no flight anchor for " + workflow)
+            }},
+            callback: {}
+        }),
+        intentMapping: () => ({inbound: {visualAction: [{action: "visualAction"}]}}),
+        stateMachine: () => ({
+            defaultState: "Available",
+            rules: {
+                Available: {definition: {id: 0, priority: 0}, actions: {
+                    visualAction: {action: async ({action, args = {}}) => {
+                        const workflow = await this.#interactionComponent.data("workflow", "ComponentVisualization")
+                        const supplier = workflow === "supplier" && ["showRawPizza", "showBakedPizza", "flyPizza", "flightCompleted"].includes(action)
+                        const consumer = workflow === "consumer" && ["startEating", "showIdle"].includes(action)
+                        if (!supplier && !consumer) return {outcome: "ignored", context: {reason: "visualActionNotAvailable"}}
+                        const recipient = this.#interactionComponent.getInteractionComponent(supplier ? "bakery" : "hungryKuinu")
+                        const response = await this.#interactionComponent.sendIntent({recipient, targetLayer: supplier ? "Bakery" : "HungryKuinu", intentType: action, intent: args})
+                        await this.#interactionComponent.sendIntent({recipient, targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
+                        return response
+                    }}
+                }}
+            }
+        }),
         UIdefinition: () => ({default: {
             bakery: {
                 parent: "content", parentLayer: "ComponentVisualization", className: "Bakery",
+                subscriptions: {outbound: [{intentType: "showRawPizza", targetLayer: "Bakery"}, {intentType: "showBakedPizza", targetLayer: "Bakery"}, {intentType: "flyPizza", targetLayer: "Bakery"}, {intentType: "flightCompleted", targetLayer: "Bakery"}, {intentType: "refreshWorkflow", targetLayer: "ComponentVisualization", sourceLayer: "WorkflowIC"}]},
                 condition: async () => await this.#interactionComponent.data("workflow", "ComponentVisualization") === "supplier",
                 contractFulfillment: {
                     layerContracts: {
@@ -27,6 +56,7 @@ export class WorkflowIC extends ComponentVisualization {
             },
             hungryKuinu: {
                 parent: "content", parentLayer: "ComponentVisualization", className: "HungryKuinu",
+                subscriptions: {outbound: [{intentType: "startEating", targetLayer: "HungryKuinu"}, {intentType: "showIdle", targetLayer: "HungryKuinu"}, {intentType: "refreshWorkflow", targetLayer: "ComponentVisualization", sourceLayer: "WorkflowIC"}]},
                 condition: async () => await this.#interactionComponent.data("workflow", "ComponentVisualization") === "consumer",
                 contractFulfillment: {
                     layerContracts: {
