@@ -41,6 +41,50 @@ export class WorkflowIC extends InteractionComponent {
                 {method: 'value', source: 'label'}
                 ],            
             },        
+            stateMachine: {
+                dataType: "object",
+                resolve: [{method: "value", source: "stateMachine"}]
+            },
+            states: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "stateMachine", modifier: stateMachine =>
+                    Object.entries(stateMachine?.rules ?? {}).map(([state, rule]) => ({
+                        value: state,
+                        actions: Object.keys(rule.actions ?? {})
+                    }))
+                }]
+            },
+            actions: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "states", modifier: states =>
+                    [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action}))
+                }]
+            },
+            currentStateCallback: {
+                dataType: "function",
+                resolve: [{method: "callback", source: "currentState"}]
+            },
+            currentState: {
+                dataType: "string",
+                resolve: [{method: "derive", source: "currentStateCallback", modifier: async resolveCallback => {
+                    const callback = await resolveCallback()
+                    return typeof callback === "function" ? await callback() : null
+                }}]
+            },
+            availableActions: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "states", modifier: async states => {
+                    const currentState = await this.#interactionComponent.data("currentState")
+                    return states.find(state => state.value === currentState)?.actions ?? []
+                }}]
+            },
+            isActionAvailable: {
+                dataType: "function",
+                resolve: [{method: "derive", source: "availableActions", modifier: async availableActions => {
+                    const actions = await availableActions
+                    return action => actions.includes(action)
+                }}]
+            },
         }),
         onInitialize: async () => {},
         stateMachine: () => ({
