@@ -336,7 +336,8 @@ export class PizzaFactoryPage extends InteractionComponent {
         })
         try {
             await showMessage("Thinking...")
-            for (let round = 0; round < 10; round++) {
+            const toolHistory = []
+            for (let round = 0; round < 20; round++) {
                 const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
                     method: "POST", headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({demo: "pizzaFactory", input, tools})
@@ -360,10 +361,15 @@ export class PizzaFactoryPage extends InteractionComponent {
                     const result = capability.contract.agent.query
                         ? await this.#interactionComponent.intent2Owner({type: capability.action, intent: args})
                         : await this.#executeWorkflow(capability.workflow, capability.action, args)
+                    const serializedResult = JSON.stringify(result ?? null)
+                    const signature = JSON.stringify([call.name, args, serializedResult])
+                    toolHistory.push(signature)
+                    console.debug("Kuinu agent tool", call.name, args, result)
+                    if (toolHistory.filter(previous => previous === signature).length >= 3) throw new Error("Agent repeated the same tool and response three times: " + call.name + " — " + serializedResult.slice(0, 500))
                     input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result ?? {outcome: "unknown", message: "No intent response received"})})
                 }
             }
-            throw new Error("Agent reached its tool-call limit")
+            throw new Error("Agent reached its 20-round tool-call limit. Last tool: " + (toolHistory.at(-1) ?? "none").slice(0, 500))
         } catch (error) {
             await showMessage("Agent error: " + error.message)
         } finally {
