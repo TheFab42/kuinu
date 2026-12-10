@@ -80,7 +80,7 @@ export class WorkflowIC extends InteractionComponent {
                 }}]
             },
         }),
-        onInitialize: async () => {
+        onRender: async () => {
             const workflow = await this.#interactionComponent.data("workflow")
             const workflowClass = {domain: "kuinu.demo", className: workflow === "main" ? "MainWorkflowIC" : "WorkflowIC"}
             await this.#interactionComponent.subscribe({
