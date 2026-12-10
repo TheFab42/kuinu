@@ -84,6 +84,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
+                    activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
@@ -107,6 +108,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     start: {interState: "Running", target: "Running", action: async () => {}}
                 }},
                 Running: {definition: {id: 3, priority: 0}, actions: {
+                    activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
@@ -150,6 +152,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     }}
                 }},
                 Paused: {definition: {id: 4, priority: 0}, actions: {
+                    activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
