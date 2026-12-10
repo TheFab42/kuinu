@@ -7,10 +7,48 @@ function fail(int $status, string $message): never {
     echo json_encode(['error' => $message]);
     exit;
 }
-// Local development only. Do not publish this endpoint without authentication and quotas.
-if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) fail(403, 'Local demo only');
+// Public demo with bounded upstream usage. Keep configuration outside the document root.
+$configDirectory = dirname(__DIR__, 4).'/backend/config';
+$localConfig = $configDirectory.'/environment.local.php';
+if (is_file($localConfig)) require $localConfig;
+function positiveLimit(string $name, int $default): int {
+    $value = getenv($name);
+    if ($value === false) return $default;
+    if (!ctype_digit($value) || (int) $value < 1) fail(503, 'Invalid demo quota configuration');
+    return (int) $value;
+}
+function reserveAgentCall(string $directory): void {
+    $minuteLimit = positiveLimit('KUINU_AGENT_IP_PER_MINUTE', 30);
+    $dailyLimit = positiveLimit('KUINU_AGENT_DAILY_LIMIT', 1000);
+    $file = @fopen($directory.'/agent-quota.json', 'c+');
+    if (!$file) fail(503, 'Demo quota storage unavailable');
+    if (!flock($file, LOCK_EX)) { fclose($file); fail(503, 'Demo quota lock unavailable'); }
+    $raw = stream_get_contents($file);
+    $state = $raw === '' ? [] : json_decode($raw, true);
+    if (!is_array($state)) { fclose($file); fail(503, 'Demo quota storage invalid'); }
+    $day = gmdate('Y-m-d');
+    $minute = intdiv(time(), 60);
+    if (($state['day'] ?? '') !== $day) $state = ['day'=>$day, 'total'=>0, 'minute'=>$minute, 'ips'=>[]];
+    if (($state['minute'] ?? -1) !== $minute) { $state['minute'] = $minute; $state['ips'] = []; }
+    $ip = hash('sha256', $_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $count = $state['ips'][$ip] ?? 0;
+    if ($state['total'] >= $dailyLimit || $count >= $minuteLimit) {
+        fclose($file);
+        header('Retry-After: '.($state['total'] >= $dailyLimit ? 86400 - time() % 86400 : 60 - time() % 60));
+        fail(429, 'Demo request quota reached. Please try again later.');
+    }
+    $state['total']++;
+    $state['ips'][$ip] = $count + 1;
+    $encoded = json_encode($state);
+    if (!rewind($file) || !ftruncate($file, 0) || fwrite($file, $encoded) !== strlen($encoded) || !fflush($file)) {
+        fclose($file);
+        fail(503, 'Demo quota storage write failed');
+    }
+    fclose($file);
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'POST required');
-if (($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://localhost:8080') fail(403, 'Unexpected origin');
+$allowedOrigins = array_map('trim', explode(',', getenv('KUINU_AGENT_ORIGINS') ?: 'http://localhost:8080,https://kuinu.dev'));
+if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', $allowedOrigins, true)) fail(403, 'Unexpected origin');
 if (!str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'application/json')) fail(415, 'JSON required');
 $key = getenv('OPENAI_API_KEY');
 if (!$key) fail(503, 'OPENAI_API_KEY is not configured on the server');
@@ -46,6 +84,7 @@ $request = [
     'input' => $body['input'], 'tools' => $tools, 'parallel_tool_calls' => false,
     'store' => false, 'max_output_tokens' => 700
 ];
+reserveAgentCall($configDirectory);
 $curl = curl_init('https://api.openai.com/v1/responses');
 curl_setopt_array($curl, [CURLOPT_POST=>true,CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>45,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json'],CURLOPT_POSTFIELDS=>json_encode($request)]);
 $result = curl_exec($curl);
@@ -55,6 +94,7 @@ if ($result === false || $status !== 200) {
     error_log('Kuinu agent upstream status: '.$status);
     $providerError = is_string($result) ? json_decode($result, true) : null;
     $message = $providerError['error']['message'] ?? 'No provider error details available';
-    fail(502, 'Agent provider request failed (HTTP '.$status.'): '.substr((string) $message, 0, 1000));
+    if (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) fail(502, 'Agent provider request failed (HTTP '.$status.'): '.substr((string) $message, 0, 1000));
+    fail(502, 'Agent provider request failed (HTTP '.$status.')');
 }
 echo $result;
