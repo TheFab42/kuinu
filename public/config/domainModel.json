@@ -147,8 +147,11 @@
             "InteractionCompIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/InteractionCompIC.js"
             },            
-            "ActiveInactiveItem2": {             
-                "path": "../domains/demo/pizzaFactory/interactionComponents/ActiveInactiveItem2.js"
+            "ActiveInactiveItem2": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/ActiveInactiveItem2.js",
+                "access": {
+                    "instantiate": "global"
+                }
             }        
         },
         "apis": {
