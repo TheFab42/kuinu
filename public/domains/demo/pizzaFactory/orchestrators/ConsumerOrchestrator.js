@@ -9,8 +9,18 @@ export class ConsumerOrchestrator extends Orchestrator {
             guidance: "Query getConsumerState before delivery. receivePizza returns true when accepted and false when busy."
         },
         dataContract: {
-            input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+            input: {
+                value: {}, 
+                binding: {}, 
+                callback: {}
+            },
+            output: {
+                value: {
+                    stateMachine: {dataType: "object"}
+                }, 
+                binding: {}, 
+                callback: {}
+            }
         },
         settingsContract: {},
         intentContract: {
@@ -32,6 +42,12 @@ export class ConsumerOrchestrator extends Orchestrator {
             ["activate", "receivePizza", "getConsumerState", "eatingCompleted"].map(action => [action, [{action}]])
         )}),
         dataModel: () => ({}),
+        outputFulfillment: () => ({
+            value: {
+                stateMachine: this.#orchestrator.getStateMachine()
+            }
+            //this.#orchestrator.getStateMachine()
+        }),
         stateMachine: () => ({defaultState: "Instantiated", rules: {
             Instantiated: {definition: {id: 0, priority: 0}, actions: {
                 activate: {interState: "Activating", target: "Idle", action: async () => {

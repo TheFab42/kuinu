@@ -21,6 +21,8 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     #page
     #supplier
     #consumer
+    #supplierOrchestrator
+    #consumerOrchestrator
     #orchestrator = this.defineOrchestrator({
         layer: PizzaFactoryOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(
@@ -32,10 +34,34 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 activate: {interState: "Started", target: "Started", action: async () => {
                     //await this.#orchestrator.instantiateWorkspace({id: "FactoryLayout", settings: {}, slots: Object.fromEntries(["visual", "agent"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "16px", padding: "20px", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "minmax(0, 2fr) minmax(280px, 1fr)", gridTemplateAreas: breakpoint === "mobile" ? '"visual" "agent"' : '"visual agent"'}}))})
                     //await this.#orchestrator.instantiateWorkspace({id: "FactoryWorkspace", settings: {}, slots: Object.fromEntries(["controls", "supplier", "consumer", "footer"].map(slot => [slot, {max: 1, gridArea: slot, policies: ["Replace"]}])), style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gap: "12px", padding: "16px", border: "1px solid #d4cbb9", borderRadius: "18px", backgroundColor: "#F4EFE4", alignItems: "start", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gridTemplateAreas: breakpoint === "mobile" ? '"controls" "supplier" "consumer" "footer"' : '"controls controls" "supplier consumer" "footer footer"'}}))})
-                    this.#page = await this.#orchestrator.instantiateInteractionComponent({id: "FactoryFooter", className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
-                    for (const id of ["PizzaFactoryPage", "SupplierPreview", "ConsumerPreview", "AgentPanel"]) {
-                        await this.#orchestrator.instantiateInteractionComponent({id, className: "PizzaFactoryPage", domain: "kuinu.demo", contract: {}, subscriptions: {outbound: ["showFactoryStatus"]}})
-                    }
+                    this.#supplierOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                        id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
+                        subscriptions: {outbound: ["activate", "deliveryAccepted", "getSupplierState", "createPizza", "bakePizza", "feedConsumer"]}
+                    })
+                    this.#consumerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                        id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
+                        //subscriptions: {outbound: ["activate", "deliveryAccepted", "getConsumerState", "createPizza", "bakePizza", "feedConsumer"]}
+                    })
+
+                    console.log(this.state)
+                    console.warn(this.#consumerOrchestrator)
+                    console.warn(await this.#orchestrator.callContract({fulfiller: 'ConsumerOrchestrator', type: "value", name: "stateMachine"}))
+
+                    await this.#orchestrator.instantiateInteractionComponent({
+                        id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo", 
+                        contract: {
+                            value: {
+                                stateMachineMain: this.#orchestrator.getStateMachine(),
+                                stateMachineSupplier: "",
+                                stateMachineConsumer: "",
+                            },
+                            bindings: {
+                                currentStateMain: ()=>{return this.state},
+                                currentStateSupplier: ()=>{return this.#supplierOrchestrator.state},
+                                currentStateConsumer: ()=>{return this.#consumerOrchestrator.state}
+                            }
+                        }, 
+                        subscriptions: {outbound: ["showFactoryStatus"]}})
                     //await this.#present()
                     await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})
 
@@ -58,10 +84,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 pause: {interState: "Paused", target: "Paused", action: async () => await this.#show("Paused", "Delivery paused.")},
                 startSupplier: {action: async () => {
                     if (this.#supplier) return
-                    const supplier = await this.#orchestrator.instantiateOrchestrator({
-                        id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
-                        targetWorkspace: "FactoryWorkspace", subscriptions: {outbound: ["activate", "deliveryAccepted", "getSupplierState", "createPizza", "bakePizza", "feedConsumer"]}
-                    })
+
                     await this.#send(supplier, "activate", {factory: this})
                     this.#supplier = supplier
                     await this.#show("Started", "Supplier started.")

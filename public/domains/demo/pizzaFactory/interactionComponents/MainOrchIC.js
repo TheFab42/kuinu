@@ -4,6 +4,19 @@ export class MainOrchIC extends InteractionComponent {
     static declaration = {
         layer: "MainOrchIC",
         semantics: {purpose: "Main orchestrator for pizza factory interactions"},
+        dataContract: {
+            input: {
+                value: {
+                    label: {dataType: 'string', defaultValue: null},
+                },
+                binding: {
+                    stateMachine: {dataType: 'string', defaultValue: null},                 
+                },
+                callback: {
+                    currentState: {dataType: 'function', defaultValue: null},
+                }
+            }
+        },
         intentContract: {
             inbound: {}, 
             outbound: {}
@@ -14,7 +27,15 @@ export class MainOrchIC extends InteractionComponent {
     #interactionComponent = this.defineInteractionComponent({
         layer: MainOrchIC.declaration.layer,
         intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime", "clicked"].map(action => [action, [{action}]]))}),
-        dataModel: () => ({}),
+        dataModel: () => ({
+            label: {
+                dataType: 'string',
+                defaultValue: "no title",
+                resolve: [
+                {method: 'value', source: 'label'}
+                ],            
+            },        
+        }),
         onInitialize: async () => {},
         stateMachine: () => ({
             defaultState: "Available",
@@ -30,11 +51,11 @@ export class MainOrchIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"', backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "15px", padding: "10px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"'}
+                        style: { display: "grid", gridTemplateAreas: '"header header header" "main main main" "footer footer footer"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "15px", padding: "10px"}
                     },
                 ], 
             },
@@ -43,11 +64,11 @@ export class MainOrchIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "#ded7ad", padding: "10px"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "#ded7ad", padding: "10px"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "36px auto 36px", backgroundColor: "transparent"}
                     },
                 ], 
             },                
@@ -64,7 +85,7 @@ export class MainOrchIC extends InteractionComponent {
                     },
                 ],    
                 contractFulfillment: {
-                    binding: {value: async ()=>{return "Main Orchestrator"}}
+                    binding: {value: async ()=>{return await this.#interactionComponent.data("label")}},
                 },    
             },      
             icon: {
@@ -78,33 +99,113 @@ export class MainOrchIC extends InteractionComponent {
                     {event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))}}
                 ],
                 style: [{when: {}, style: {gridArea: "1/3", display: "inline-flex", alignItems: "center", justifyContent: "center", width: "36px", height: "36px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
-            },            
+            },  
+            separatorHeader: {
+                parent: "header", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                    },
+                ], 
+            },         
+            content: {
+                parent: "innerShell", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "fit-content", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "fit-content", backgroundColor: "transparent"}
+                    },
+                ], 
+            },      
+            separatorContent: {
+                parent: "content", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
+                    },
+                ], 
+            },           
             footer: {
                 parent: "innerShell", className: "BasicInteractionComponent", 
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "auto fit-content", backgroundColor: "#fcf6ce", padding: "10px"}
+                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "auto max-content auto", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "auto fit-content", backgroundColor: "#fcf6ce", padding: "10px"}
+                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "36px auto 36px", backgroundColor: "#fcf6ce"}
                     },
                 ], 
             },    
+            separatorFooter: {
+                parent: "footer", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "1/2",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/2",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
+                    },
+                ], 
+            },   
             actions: {
                 parent: "footer", className: "BasicInteractionComponent", 
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "1/1 span 2", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "1/1 span 1 / span 2", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "1/1 span 2", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "1/1 span 1 / span 2", backgroundColor: "transparent"}
                     },
                 ], 
-            },                
+            }, 
+            titleActions: {
+                parent: 'footer', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "1/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                ],    
+                contractFulfillment: {binding: {value: async ()=>{return "Actions"}}},    
+            },    
+            titleState: {
+                parent: 'footer', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "1/3",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/3", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                ],    
+                contractFulfillment: {binding: {value: async ()=>{return "State"}}},    
+            },                  
             ...Object.fromEntries(["pause", "resume"].map(id => [id, {
                 parent: "actions", className: "FabElement", parameters: {tag: "span", innerHTML: id === "pause" ? "Pause" : "Resume"},
                 events: [{event: "click", function: async () => {
@@ -118,8 +219,11 @@ export class MainOrchIC extends InteractionComponent {
                 }}],
                 style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", maxWidth: "150px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
             }])),    
-            lifecycle: {parent: "footer", gridArea: "1/2", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#paused ? "State · Paused" : "State · Started"}, style: [{when: {}, style: {gridColumn: "2", gridRow: "1", justifySelf: "end", fontSize: "14px", textAlign: "right", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]},        
-
+            lifecycle: {
+                parent: "footer", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: () => this.#paused ? "Paused" : "Started"}, 
+                style: [{when: {}, style: {gridArea: "2/3", placeSelf: "center center", fontSize: "14px", textAlign: "right", backgroundColor: "#dce3d0", padding: "8px 12px", borderRadius: "4px", fontWeight: "bold"}}]
+            },        
 
         }})
     })

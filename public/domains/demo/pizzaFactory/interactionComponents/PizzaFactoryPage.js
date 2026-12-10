@@ -3,22 +3,85 @@ import { inspectProtocol } from "../inspectProtocol.js"
 import { formatIntentFeedback } from "../formatIntentFeedback.js"
 
 export class PizzaFactoryPage extends InteractionComponent {
+
     static declaration = {
+        
         layer: "PizzaFactoryPage",
+        
         semantics: {purpose: "Start independent pizza factory workflows"},
+
         dataContract: {
-            input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+
+            input: {
+                value: {
+                    stateMachineMain: {dataType: 'object', defaultValue: null},
+                    stateMachineSupplier: {dataType: 'object', defaultValue: null},
+                    stateMachineConsumer: {dataType: 'object', defaultValue: null},
+                }, 
+                binding: {}, 
+                callback: {
+                    stateMain: {dataType: 'function', defaultValue: null},
+                    stateSupplier: {dataType: 'function', defaultValue: null},
+                    stateConsumer: {dataType: 'function', defaultValue: null},
+                }},
+
+            output: {
+                value: {}, 
+                binding: {}, 
+                callback: {}
+            }
         },
+
         settingsContract: {},
-        intentContract: {inbound: {promptSubmitted: {}, showFactoryStatus: {}}, outbound: {showAgentResponse: {}, getFactoryState: {result: {dataType: "object"}}, createPizza: {result: {dataType: "object"}}, bakePizza: {result: {dataType: "object"}}, feedConsumer: {result: {dataType: "object"}},startSupplier: {}, startConsumer: {}, pause: {}, resume: {}}}
+        
+        intentContract: {
+            inbound: {
+                promptSubmitted: {}, 
+                showFactoryStatus: {}
+            }, 
+            outbound: {
+                showAgentResponse: {}, 
+                getFactoryState: {result: {dataType: "object"}}, 
+                createPizza: {result: {dataType: "object"}}, 
+                bakePizza: {result: {dataType: "object"}}, 
+                feedConsumer: {result: {dataType: "object"}},
+                startSupplier: {}, 
+                startConsumer: {}, 
+                pause: {}, 
+                resume: {}
+            }}
     }
     #paused = false
     #message = ""
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaFactoryPage.declaration.layer,
         intentMapping: () => ({inbound: {promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
-        dataModel: () => ({}),
+        dataModel: () => ({
+            stateMachineMain: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'value', source: 'stateMachineMain'}],            
+            },  
+            stateMachineSupplier: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'value', source: 'stateMachineSupplier'}],            
+            }, 
+            stateMachineConsumer: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'value', source: 'stateMachineConsumer'}],            
+            },    
+            stateMain: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'callback', source: 'stateMain'}],            
+            },  
+            stateSupplier: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'callback', source: 'stateSupplier'}],            
+            }, 
+            stateConsumer: {
+                dataType: 'object',defaultValue: null,
+                resolve: [{method: 'callback', source: 'stateConsumer'}],            
+            },                             
+        }),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
             promptSubmitted: {action: async ({prompt}) => await this.#interpret(prompt)},
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
@@ -53,7 +116,17 @@ export class PizzaFactoryPage extends InteractionComponent {
             },      
             mainWorkflow: {
                 parent: "shell", className: "MainOrchIC", 
-                style: [{when: {}, style: {display: "inline-block", gridArea: "mainOrchIC"}}]
+                style: [{when: {}, style: {display: "inline-block", gridArea: "mainOrchIC"}}],
+                contractFulfillment: {
+                    value: {
+                        label: "Main Workflow",
+                        stateMachine: this.#interactionComponent.data("stateMachineMain")
+                    },
+                    binding: {},
+                    callback: {
+                        currentState: ()=>{}
+                    }
+                }
             },                  
 /*             sectionLabel: {
                 parent: "shell", className: "FabElement", 
