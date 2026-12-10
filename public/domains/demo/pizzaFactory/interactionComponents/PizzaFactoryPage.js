@@ -43,6 +43,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             outbound: {
                 workflowAction: {result: {dataType: "object"}},
                 refreshWorkflow: {}, refreshChildren: {},
+                start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
                 showAgentResponse: {}, 
                 getFactoryState: {result: {dataType: "object"}}, 
                 createPizza: {result: {dataType: "object"}}, 
@@ -87,7 +88,12 @@ export class PizzaFactoryPage extends InteractionComponent {
         }),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
             workflowAction: {action: async ({workflow, action}) => {
-                const response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
+                let response
+                if (workflow === "main" && ["start", "pause", "resume", "deliveryAttempt"].includes(action)) {
+                    response = await this.#interactionComponent.intent2Owner({type: action, intent: {}})
+                } else {
+                    response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
+                }
                 const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
                 await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "WorkflowIC", intentType: "refreshWorkflow", intent: {}})
                 await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
