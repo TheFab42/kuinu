@@ -44,11 +44,11 @@ export class ConsumerOrchestrator extends Orchestrator {
                     start: {interState: "Idle", target: "Idle", action: async () => {}}
                 }},
                 Idle: {definition: {id: 3, priority: 0}, actions: {
-                    requestFood: {interState: "Hungry", target: "Hungry", action: async () => {
+                    requestFood: {interState: "Idle", target: "Hungry", guard: async () => {
                         const [response] = await this.#orchestrator.executeActions([
                             {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
                         ])
-                        if (response.outcome !== "executed") throw new Error("Consumer | food request failed")
+                        return response.outcome === "executed"
                     }}
                 }},
                 Hungry: {definition: {id: 4, priority: 0}, actions: {
