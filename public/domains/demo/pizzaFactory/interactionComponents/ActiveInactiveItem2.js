@@ -11,12 +11,12 @@ export class ActiveInactiveItem2 extends InteractionComponent {
             initiallyActive: {dataType: "boolean"},
             clickRecipient: {dataType: "object"}
         }, callback: {}}},
-        intentContract: {inbound: {activate: {}, inactivate: {}}, outbound: {clicked: {}}}
+        intentContract: {inbound: {activate: {}, inactivate: {}, refreshItem: {}}, outbound: {clicked: {}}}
     }
     #isActive = false
     #interactionComponent = this.defineInteractionComponent({
         layer: ActiveInactiveItem2.declaration.layer,
-        intentMapping: () => ({inbound: {activate: [{action: "activate"}], inactivate: [{action: "inactivate"}]}}),
+        intentMapping: () => ({inbound: {activate: [{action: "activate"}], inactivate: [{action: "inactivate"}], refreshItem: [{action: "refreshItem"}]}}),
         dataModel: () => Object.fromEntries(Object.entries({
             label: "string", backgroundColorActive: "string", backgroundColorInactive: "string", initiallyActive: "boolean", clickRecipient: "object"
         }).map(([name, dataType]) => [name, {dataType, resolve: [{method: "binding", source: name}]}])),
@@ -33,7 +33,7 @@ export class ActiveInactiveItem2 extends InteractionComponent {
                     const recipient = await this.#interactionComponent.data("clickRecipient")
                     if (!recipient || !this.#isActive) return
                     return await this.#interactionComponent.sendIntent({
-                        ancestor: recipient, intentType: "clicked", intent: {id: this.id}, async: false
+                        ancestor: {domain: recipient.domain, className: recipient.className}, targetLayer: "WorkflowIC", intentType: "clicked", intent: {id: await this.#interactionComponent.data("label")}, async: true
                     })
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
@@ -45,6 +45,10 @@ export class ActiveInactiveItem2 extends InteractionComponent {
     })
     #actions(state) {
         return {
+            refreshItem: {action: async () => {
+                const active = await this.#interactionComponent.data("initiallyActive")
+                await this.#setActive(active)
+            }},
             activate: {interState: state, target: "Active", action: async () => await this.#setActive(true)},
             inactivate: {interState: state, target: "Inactive", action: async () => await this.#setActive(false)}
         }
