@@ -48,8 +48,8 @@ export class MainWorkflowIC extends WorkflowIC {
                 Available: {definition: {id: 0, priority: 0}, actions: {
                     workflowAction: {action: async ({workflow, action}) => await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})},
                     refreshChildren: {action: async () => {
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), intentType: "refreshWorkflow", intent: {}})
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), intentType: "refreshWorkflow", intent: {}})
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
                     }}
                 }}
             }
