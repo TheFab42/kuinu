@@ -99,17 +99,22 @@ export class StateMachine {
         const currentState = this.#current
         const stateRules = this.#rules?.[currentState]?.actions
         const targetAction = stateRules?.[action]
-        const ignored = reason => response ? {outcome: "ignored", context: {reason, currentState: this.#current}} : undefined
+        const ignored = (reason, cause) => {
+            const allowedStates = Object.entries(this.#rules).filter(([, rule]) => Object.hasOwn(rule.actions ?? {}, action)).map(([state]) => state)
+            const availableActions = Object.keys(this.#rules?.[this.#current]?.actions ?? {})
+            const context = {reason, action, previousState: currentState, currentState: this.#current, allowedStates, availableActions}
+            if (cause !== undefined) context.cause = cause
+            console.warn(`[${this.#diagnosticId}-Lifecycle] transition | ${reason}: action "${action}" in state "${this.#current}"`, context)
+            return response ? {outcome: "ignored", context} : undefined
+        }
 
         if (!action || !targetAction) {
-            console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is not allowed in state "${currentState}"`)
             if (strict && !response) throw new Error("StateMachine | action rejected: " + action)
             return ignored("actionNotAvailable")
         }
 
         // Prevent duplicate running actions
         if (this.#runningActions.has(action)) {
-            console.warn(`[${this.#diagnosticId}-Lifecycle] transition | action "${action}" is already running`)
             if (strict && !response) throw new Error("StateMachine | action rejected: " + action)
             return ignored("actionAlreadyRunning")
         }
@@ -146,9 +151,10 @@ export class StateMachine {
             // A guard runs before any state mutation, under the action's duplicate-execution lock.
             if (targetAction.guard !== undefined) {
                 if (typeof targetAction.guard !== "function") throw new Error("StateMachine | invalid action guard")
-                if (!(await targetAction.guard(parameters))) {
+                const guardResult = await targetAction.guard(parameters)
+                if (!guardResult || guardResult?.outcome === "ignored" || guardResult?.outcome === "failed") {
                     if (strict && !response) throw new Error("StateMachine | action guard rejected: " + action)
-                    return response ? {outcome: "ignored", context: {reason: "guardRejected", currentState: this.#current}} : undefined
+                    return ignored("guardRejected", guardResult && typeof guardResult === "object" ? guardResult : undefined)
                 }
             }
 
