@@ -75,17 +75,20 @@ export class MainWorkflowIC extends WorkflowIC {
             supplierWorkflow: {
                 parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
                 contractFulfillment: {
-                    layerContracts: {ComponentVisualization: {
-                    value: {
-                        workflow: "supplier", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/SupplierOrchestrator.js", label: "Supplier Orchestrator",
-                        stateMachine: this.#interactionComponent.data("stateMachineSupplier")
-                    },
-                    binding: {},
-                    callback: {
-                        currentState: async () => {
-                            const resolveCallback = await this.#interactionComponent.data("stateSupplier")
-                            const callback = await resolveCallback()
-                            return await callback()
+                    layerContracts: {
+                        ComponentVisualization: {
+                            value: {
+                                workflow: "supplier", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/SupplierOrchestrator.js", label: "Supplier Orchestrator",
+                                stateMachine: this.#interactionComponent.data("stateMachineSupplier")
+                            },
+                            binding: {},
+                            callback: {
+                                currentState: async () => {
+                                    const resolveCallback = await this.#interactionComponent.data("stateSupplier")
+                                    const callback = await resolveCallback()
+                                    return await callback()
+                                }
+                            }
                         }
                     }
                 },
@@ -107,17 +110,20 @@ export class MainWorkflowIC extends WorkflowIC {
             consumerWorkflow: {
                 parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
                 contractFulfillment: {
-                    layerContracts: {ComponentVisualization: {
-                    value: {
-                        workflow: "consumer", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/ConsumerOrchestrator.js", label: "Consumer Orchestrator",
-                        stateMachine: this.#interactionComponent.data("stateMachineConsumer")
-                    },
-                    binding: {},
-                    callback: {
-                        currentState: async () => {
-                            const resolveCallback = await this.#interactionComponent.data("stateConsumer")
-                            const callback = await resolveCallback()
-                            return await callback()
+                    layerContracts: {
+                        ComponentVisualization: {
+                            value: {
+                                workflow: "consumer", componentClass: "WorkflowIC", backgroundColor: "#fcf6ce", icon: "▶", iconColor: "#91ad00", protocolSource: "../orchestrators/ConsumerOrchestrator.js", label: "Consumer Orchestrator",
+                                stateMachine: this.#interactionComponent.data("stateMachineConsumer")
+                            },
+                            binding: {},
+                            callback: {
+                                currentState: async () => {
+                                    const resolveCallback = await this.#interactionComponent.data("stateConsumer")
+                                    const callback = await resolveCallback()
+                                    return await callback()
+                                }
+                            }
                         }
                     }
                 },
