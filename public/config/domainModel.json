@@ -144,6 +144,9 @@
             "ResponseInspector": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/ResponseInspector.js"
             },
+            "ComponentVisualization": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/ComponentVisualization.js"
+            },
             "WorkflowIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
             },
