@@ -42,7 +42,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             }, 
             outbound: {
                 workflowAction: {result: {dataType: "object"}},
-                refreshWorkflow: {}, refreshChildren: {},
+                refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "boolean"}}, deliveryCancelled: {},
                 start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
                 showAgentResponse: {}, 
                 getFactoryState: {result: {dataType: "object"}}, 
@@ -54,6 +54,13 @@ export class PizzaFactoryPage extends InteractionComponent {
                 pause: {}, 
                 resume: {}
             }}
+    }
+    async #visualAction(workflow, action, args = {}) {
+        const response = await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("mainWorkflow"), targetLayer: "MainWorkflowIC", intentType: "visualAction", intent: {workflow, action, args}})
+        let result = response
+        while (result?.outcome === "executed" && result.result?.outcome) result = result.result
+        if (result?.outcome !== "executed") throw new Error("PizzaFactory | visual action failed: " + action)
+        return result
     }
     #paused = false
     #message = ""
@@ -95,6 +102,24 @@ export class PizzaFactoryPage extends InteractionComponent {
                     response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
                 }
                 const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
+                if (response?.outcome === "executed" && response.result?.outcome === "executed") {
+                    if (workflow === "supplier" && action === "createPizza") await this.#visualAction("supplier", "showRawPizza")
+                    if (workflow === "supplier" && action === "bakePizza") await this.#visualAction("supplier", "showBakedPizza")
+                    if (workflow === "consumer" && action === "eatingCompleted") await this.#visualAction("consumer", "showIdle")
+                    if (workflow === "supplier" && action === "initializeDelivery" && response.result.result === true) {
+                        try {
+                            const anchors = await this.#interactionComponent.callContract({fulfiller: mainWorkflow, type: "binding", name: "flightAnchors", layer: "MainWorkflowIC"})
+                            await this.#visualAction("supplier", "flyPizza", {...anchors, duration: 1200})
+                            const completion = await this.#interactionComponent.intent2Owner({type: "deliveryCompleted", intent: {}})
+                            if (completion.outcome !== "executed" || completion.result !== true) throw new Error("PizzaFactory | delivery completion rejected")
+                            await this.#visualAction("supplier", "flightCompleted")
+                            await this.#visualAction("consumer", "startEating")
+                        } catch (error) {
+                            await this.#interactionComponent.intent2Owner({type: "deliveryCancelled", intent: {}})
+                            throw error
+                        }
+                    }
+                }
                 await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
                 await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
                 return response
@@ -131,7 +156,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             mainWorkflow: {
-                parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "ComponentVisualization"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}]},
+                parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "ComponentVisualization"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}, {intentType: "visualAction", targetLayer: "MainWorkflowIC"}]},
                 style: [
                     {
                         when: {breakpoint: 'screen'},
