@@ -141,6 +141,9 @@
             "HungryKuinu": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/HungryKuinu.js"
             },
+            "ResponseInspector": {
+                "path": "../domains/demo/pizzaFactory/interactionComponents/ResponseInspector.js"
+            },
             "WorkflowIC": {             
                 "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
             },
