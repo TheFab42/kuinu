@@ -19,6 +19,7 @@ export class ComponentVisualization extends InteractionComponent {
                 },
                 binding: {},
                 callback: {
+                    executeAction: {dataType: "function", defaultValue: null},
                     currentState: {dataType: 'function', defaultValue: null},
                 }
             }
@@ -67,6 +68,7 @@ export class ComponentVisualization extends InteractionComponent {
                     [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action}))
                 }]
             },
+            executeAction: {dataType: "function", resolve: [{method: "callback", source: "executeAction"}]},
             currentStateCallback: {
                 dataType: "function",
                 resolve: [{method: "callback", source: "currentState"}]
@@ -117,7 +119,9 @@ export class ComponentVisualization extends InteractionComponent {
                         if (!available(id)) {
                             response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
                         } else {
-                            response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                            const resolveAction = await this.#interactionComponent.data("executeAction")
+                            const executeAction = await resolveAction()
+                            response = typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
                         }
                         // Relay actions return the downstream protocol response as their result.
                         let actionResponse = response
