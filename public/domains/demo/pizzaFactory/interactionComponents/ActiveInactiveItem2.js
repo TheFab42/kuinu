@@ -42,7 +42,7 @@ export class ActiveInactiveItem2 extends InteractionComponent {
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid", fontSize: async () => await this.#interactionComponent.data("clickRecipient") ? "12px" : "inherit", padding: async () => await this.#interactionComponent.data("clickRecipient") ? "4px 8px" : "12px", margin: async () => await this.#interactionComponent.data("clickRecipient") ? "2px 0" : "4px 0", borderRadius: "8px", cursor: async () => await this.#interactionComponent.data("clickRecipient") && this.#isActive ? "pointer" : "default",
-                    border: "1px solid #aeb5a7", color: "#252923",
+                    border: "1px solid #aeb5a7", color: async () => await this.#interactionComponent.data(this.#isActive ? "backgroundColorActive" : "backgroundColorInactive") === "#555555" ? "#ffffff" : "#252923",
                     backgroundColor: async () => await this.#interactionComponent.data(this.#isActive ? "backgroundColorActive" : "backgroundColorInactive")
                 }}))}
         }})
