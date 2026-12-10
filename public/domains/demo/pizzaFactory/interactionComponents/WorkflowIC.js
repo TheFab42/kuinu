@@ -17,14 +17,14 @@ export class WorkflowIC extends InteractionComponent {
             }
         },
         intentContract: {
-            inbound: {}, 
-            outbound: {}
+            inbound: {clicked: {}, refreshWorkflow: {}}, 
+            outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}}
         }
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: WorkflowIC.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        intentMapping: () => ({inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}}),
         dataModel: () => ({
             label: {
                 dataType: 'string',
@@ -78,11 +78,28 @@ export class WorkflowIC extends InteractionComponent {
                 }}]
             },
         }),
-        onInitialize: async () => {},
+        onInitialize: async () => {
+            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, recipient: {domain: "kuinu.demo", className: "WorkflowIC"}, intents: [{intentType: "clicked", targetLayer: "WorkflowIC"}]})
+            await this.#interactionComponent.subscribe({sender: {domain: "kuinu.demo", className: "WorkflowIC"}, recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"}, intents: ["refreshItem"]})
+        },
         stateMachine: () => ({
             defaultState: "Available",
             rules: {
-                Available: {definition: {id: 0, priority: 0}, actions: {}},
+                Available: {definition: {id: 0, priority: 0}, actions: {
+                    clicked: {action: async ({id}) => {
+                        const available = await this.#interactionComponent.data("isActionAvailable")
+                        if (!available(id)) return {outcome: "ignored", context: {reason: "actionNotAvailable"}}
+                        return await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id}})
+                    }},
+                    refreshWorkflow: {action: async () => {
+                        const collection = this.#interactionComponent.getInteractionComponent("actionItems")
+                        const items = await this.#interactionComponent.callContract({fulfiller: collection, type: "binding", name: "collectionItems"})
+                        for (const item of items) {
+                            await this.#interactionComponent.sendIntent({recipient: item, intentType: "refreshItem", intent: {}})
+                        }
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("stateItem"), intentType: "refreshItem", intent: {}})
+                    }}
+                }},
             }
         }),
         
@@ -309,7 +326,7 @@ export class WorkflowIC extends InteractionComponent {
                                 const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
                                 return isActionAvailable(id)
                             },
-                            clickRecipient: () => null
+                            clickRecipient: () => ({domain: "kuinu.demo", className: "WorkflowIC"})
                         }, callback: {}})
                     }, callback: {}
                 },
@@ -329,7 +346,7 @@ export class WorkflowIC extends InteractionComponent {
                 ]
             },
             stateItem: {
-                parent: "footer", className: "ActiveInactiveItem2",
+                parent: "footer", className: "ActiveInactiveItem2", subscriptions: {outbound: ["refreshItem"]},
                 contractFulfillment: {
                     value: {},
                     binding: {
