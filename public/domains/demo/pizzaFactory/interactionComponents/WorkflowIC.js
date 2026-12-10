@@ -363,8 +363,8 @@ export class WorkflowIC extends InteractionComponent {
                     value: {},
                     binding: {
                         label: async () => await this.#interactionComponent.data("currentState"),
-                        backgroundColorActive: () => "#C7F000",
-                        backgroundColorInactive: () => "#dddddd",
+                        backgroundColorActive: () => "#ffffff",
+                        backgroundColorInactive: () => "#ffffff",
                         initiallyActive: () => true,
                         clickRecipient: () => null
                     },
