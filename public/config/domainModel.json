@@ -129,6 +129,9 @@
                     "instantiate": "global"
                 }
             },
+            "BigPicturePage": {
+                "path": "../domains/demo/landing/interactionComponents/BigPicturePage.js"
+            },
             "LandingPage": {
                 "path": "../domains/demo/landing/interactionComponents/LandingPage.js"
             },
