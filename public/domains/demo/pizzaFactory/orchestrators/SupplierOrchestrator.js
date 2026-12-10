@@ -14,8 +14,8 @@ export class SupplierOrchestrator extends Orchestrator {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {}, deliveryAccepted: {}},
-            outbound: {pizzaAvailable: {}}
+            inbound: {activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {}, initializeDelivery: {result: {dataType: "boolean"}}, deliveryAccepted: {}, deliveryRejected: {}},
+            outbound: {pizzaAvailable: {}, deliveryAttempt: {result: {dataType: "boolean"}}}
         }
     }
 
@@ -27,7 +27,9 @@ export class SupplierOrchestrator extends Orchestrator {
             orderPizza: [{action: "orderPizza"}],
             createPizza: [{action: "createPizza"}],
             bakePizza: [{action: "bakePizza"}],
-            deliveryAccepted: [{action: "deliveryAccepted"}]
+            initializeDelivery: [{action: "initializeDelivery"}],
+            deliveryAccepted: [{action: "deliveryAccepted"}],
+            deliveryRejected: [{action: "deliveryRejected"}]
         }}),
         dataModel: () => ({}),
         outputFulfillment: () => ({
@@ -59,7 +61,16 @@ export class SupplierOrchestrator extends Orchestrator {
                     }}
                 }},
                 PizzaReady: {definition: {id: 6, priority: 0}, actions: {
-                    deliveryAccepted: {interState: "Idle", target: "Idle", action: async () => {}}
+                    initializeDelivery: {interState: "DeliveryPending", target: "DeliveryPending", action: async () => {
+                        const [response] = await this.#orchestrator.executeActions([
+                            {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "deliveryAttempt", args: {}}
+                        ])
+                        return response.outcome === "executed" && response.result === true
+                    }}
+                }},
+                DeliveryPending: {definition: {id: 7, priority: 0}, actions: {
+                    deliveryAccepted: {interState: "Idle", target: "Idle", action: async () => {}},
+                    deliveryRejected: {interState: "PizzaReady", target: "PizzaReady", action: async () => {}}
                 }}
             }
         })
