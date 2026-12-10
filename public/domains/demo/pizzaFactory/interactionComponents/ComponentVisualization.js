@@ -1,0 +1,419 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { inspectProtocol } from "../inspectProtocol.js"
+
+export class ComponentVisualization extends InteractionComponent {
+    static declaration = {
+        layer: "ComponentVisualization",
+        semantics: {purpose: "IC that represents an Orchestrator for visualisation purpose"},
+        dataContract: {
+            input: {
+                value: {
+                    workflow: {dataType: "string"},
+                    componentClass: {dataType: "string"},
+                    backgroundColor: {dataType: "string", defaultValue: "#fcf6ce"},
+                    icon: {dataType: "string", defaultValue: "▶"},
+                    iconColor: {dataType: "string", defaultValue: "#91ad00"},
+                    protocolSource: {dataType: "string"},
+                    label: {dataType: 'string', defaultValue: null},
+                    stateMachine: {dataType: 'object', defaultValue: null},  
+                },
+                binding: {},
+                callback: {
+                    currentState: {dataType: 'function', defaultValue: null},
+                }
+            }
+        },
+        intentContract: {
+            inbound: {clicked: {}, refreshWorkflow: {}}, 
+            outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}, refreshResponse: {}}
+        }
+    }
+
+    #lastResponse = null
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: ComponentVisualization.declaration.layer,
+        intentMapping: () => ({inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}}),
+        dataModel: () => ({
+            componentClass: {dataType: "string", resolve: [{method: "value", source: "componentClass"}]},
+            backgroundColor: {dataType: "string", resolve: [{method: "value", source: "backgroundColor"}]},
+            icon: {dataType: "string", resolve: [{method: "value", source: "icon"}]},
+            iconColor: {dataType: "string", resolve: [{method: "value", source: "iconColor"}]},
+            protocolSource: {dataType: "string", resolve: [{method: "value", source: "protocolSource"}]},
+            workflow: {dataType: "string", resolve: [{method: "value", source: "workflow"}]},
+            label: {
+                dataType: 'string',
+                defaultValue: "no title",
+                resolve: [
+                {method: 'value', source: 'label'}
+                ],            
+            },        
+            stateMachine: {
+                dataType: "object",
+                resolve: [{method: "value", source: "stateMachine"}]
+            },
+            states: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "stateMachine", modifier: async stateMachine =>
+                    Object.entries((await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
+                        value: state,
+                        actions: Object.keys(rule.actions ?? {})
+                    }))
+                }]
+            },
+            actions: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "states", modifier: states =>
+                    [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action}))
+                }]
+            },
+            currentStateCallback: {
+                dataType: "function",
+                resolve: [{method: "callback", source: "currentState"}]
+            },
+            currentState: {
+                dataType: "string",
+                resolve: [{method: "derive", source: "currentStateCallback", modifier: async resolveCallback => {
+                    const callback = await resolveCallback()
+                    return typeof callback === "function" ? await callback() : null
+                }}]
+            },
+            availableActions: {
+                dataType: "object",
+                resolve: [{method: "derive", source: "states", modifier: async states => {
+                    const currentState = await this.#interactionComponent.data("currentState")
+                    return states.find(state => state.value === currentState)?.actions ?? []
+                }}]
+            },
+            isActionAvailable: {
+                dataType: "function",
+                resolve: [{method: "derive", source: "availableActions", modifier: async availableActions => {
+                    const actions = await availableActions
+                    return action => actions.includes(action)
+                }}]
+            },
+        }),
+        onRender: async () => {
+            const workflow = await this.#interactionComponent.data("workflow")
+            const workflowClass = {domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass")}
+            await this.#interactionComponent.subscribe({
+                sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                recipient: workflowClass,
+                intents: [{intentType: "clicked", targetLayer: "ComponentVisualization"}]
+            })
+            await this.#interactionComponent.subscribe({
+                sender: workflowClass,
+                recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                intents: [{intentType: "refreshItem", sourceLayer: "ComponentVisualization"}]
+            })
+        },
+        stateMachine: () => ({
+            defaultState: "Available",
+            rules: {
+                Available: {definition: {id: 0, priority: 0}, actions: {
+                    clicked: {action: async ({id}) => {
+                        const available = await this.#interactionComponent.data("isActionAvailable")
+                        let response
+                        if (!available(id)) {
+                            response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
+                        } else {
+                            response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                        }
+                        // Relay actions return the downstream protocol response as their result.
+                        let actionResponse = response
+                        while (actionResponse?.outcome === "executed" && actionResponse.result && typeof actionResponse.result === "object" && ["executed", "ignored", "failed"].includes(actionResponse.result.outcome)) {
+                            actionResponse = actionResponse.result
+                        }
+                        this.#lastResponse = {action: id, response: actionResponse}
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("responseItem"), intentType: "refreshResponse", intent: {}})
+                        return response
+                    }},
+                    refreshWorkflow: {action: async () => {
+                        const collection = this.#interactionComponent.getInteractionComponent("actionItems")
+                        const items = await this.#interactionComponent.callContract({fulfiller: collection, type: "binding", name: "collectionItems"})
+                        for (const item of items) {
+                            await this.#interactionComponent.sendIntent({recipient: item, intentType: "refreshItem", intent: {}})
+                        }
+                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("stateItem"), intentType: "refreshItem", intent: {}})
+                    }}
+                }},
+            }
+        }),
+        
+        UIdefinition: () => ({default: {
+            innerShell: {
+                parent: this, className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, 180px) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, 180px) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridTemplateAreas: '"header" "sidebar" "main"', gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                    },
+                ], 
+            },
+            header: {
+                parent: "innerShell", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                    },
+                ], 
+            },                
+            title: {
+                parent: 'header', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "1/2",  fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                    },
+                ],    
+                contractFulfillment: {
+                    binding: {value: async ()=>{return await this.#interactionComponent.data("label")}},
+                },    
+            },      
+            icon: {
+                parent: "header", className: "FabElement", 
+                parameters: {tag: "span", innerHTML: async () => '<span style="display:inline-block;background:' + await this.#interactionComponent.data("iconColor") + ';color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;font-size:12px">' + await this.#interactionComponent.data("icon") + '</span>',}, style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
+                    }
+                ]
+            },                         
+            protocolCode: {
+                parent: "header", className: "FabElement",
+                parameters: {tag: "span", innerHTML: "&lt;/&gt;"},
+                events: [{event: "click", function: async () => {
+                    const source = await this.#interactionComponent.data("protocolSource")
+                    if (source) await inspectProtocol(new URL(source, import.meta.url))
+                }}],
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}}
+                ]
+            },
+            separatorHeader: {
+                parent: "header", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "2/1 / span 1 / span 3",  backgroundColor: "#b1b1b1", marginTop: "5px", marginBottom: "5px", height: "1px", width: "100%"}
+                    },
+                ], 
+            },         
+            content: {
+                parent: "innerShell", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                    },
+                ], 
+            },      
+            sidebar: {
+                parent: "innerShell", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
+                    },
+                ], 
+            },    
+            actions: {
+                parent: "sidebar", className: "BasicInteractionComponent", 
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
+                    },
+                ], 
+            }, 
+            titleActions: {
+                parent: 'sidebar', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "3/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "3/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "3/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                ],    
+                contractFulfillment: {binding: {value: async ()=>{return "Actions"}}},    
+            },    
+            titleState: {
+                parent: 'sidebar', className: 'TextElement',   
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},  
+                        style: { display: "inline-block", gridArea: "1/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},  
+                        style: { display: "inline-block", gridArea: "1/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},  
+                        style: { display: "inline-block", gridArea: "1/1", fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                    },
+                ],    
+                contractFulfillment: {binding: {value: async ()=>{return "State"}}},    
+            },                  
+            actionItems: {parent: "actions", className: "Collection",
+                contractFulfillment: {
+                    value: {className: "ActiveInactiveItem2", idField: "value"},
+                    binding: {
+                        items: async () => await this.#interactionComponent.data("actions"),
+                        contractFulfillment: () => ({value: {}, binding: {
+                            label: id => id,
+                            backgroundColorActive: () => "#C7F000",
+                            backgroundColorInactive: () => "#dddddd",
+                            initiallyActive: async id => {
+                                const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
+                                return isActionAvailable(id)
+                            },
+                            clickRecipient: async () => ({domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass"), targetLayer: "ComponentVisualization"})
+                        }, callback: {}})
+                    }, callback: {}
+                },
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {display: "grid", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {display: "grid", width: "100%"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {display: "grid", width: "100%"}
+                    }
+                ]
+            },
+            titleResponse: {
+                parent: "sidebar", className: "TextElement",
+                contractFulfillment: {binding: {value: () => "Response"}},
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "6/1", fontSize: "15px", marginTop: "8px"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "6/1", fontSize: "15px", marginTop: "8px"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "6/1", fontSize: "15px", marginTop: "8px"}}
+                ]
+            },
+            responseItem: {
+                parent: "sidebar", className: "ResponseInspector", subscriptions: {outbound: ["refreshResponse"]},
+                contractFulfillment: {
+                    value: {},
+                    binding: {response: () => this.#lastResponse ?? {}},
+                    callback: {}
+                },
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "7/1", display: "grid", minWidth: "0"}}
+                ]
+            },
+            stateItem: {
+                parent: "sidebar", className: "ActiveInactiveItem2", subscriptions: {outbound: ["refreshItem"]},
+                contractFulfillment: {
+                    value: {},
+                    binding: {
+                        label: async () => await this.#interactionComponent.data("currentState"),
+                        backgroundColorActive: () => "#ffffff",
+                        backgroundColorInactive: () => "#ffffff",
+                        initiallyActive: () => true,
+                        clickRecipient: () => null
+                    },
+                    callback: {}
+                },
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {gridArea: "2/1", display: "grid"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {gridArea: "2/1", display: "grid"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {gridArea: "2/1", display: "grid"}
+                    }
+                ]
+            },
+
+        }})
+    })
+
+
+}
