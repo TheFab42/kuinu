@@ -121,7 +121,7 @@ export class ComponentVisualization extends InteractionComponent {
                         } else {
                             const resolveAction = await this.#interactionComponent.data("executeAction")
                             const executeAction = typeof resolveAction === "function" ? await resolveAction() : null
-                            response = await this.#interactionComponent.data("workflow") === "visual" ? await this.#interactionComponent.stateChange({layer: await this.#interactionComponent.data("componentClass"), action: id, args: {}, response: true}) : typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                            response = await this.#interactionComponent.data("workflow") === "visual" ? await this.#interactionComponent.stateChange({layer: await this.#interactionComponent.data("componentClass"), action: id, args: {}, response: true}) : typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", targetLayer: (await this.#interactionComponent.data("workflow")) === "main" ? undefined : "MainWorkflowIC", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
                         }
                         // Relay actions return the downstream protocol response as their result.
                         let actionResponse = response
