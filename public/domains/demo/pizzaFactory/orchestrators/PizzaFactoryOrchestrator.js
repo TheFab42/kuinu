@@ -46,7 +46,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         stateMachine: () => ({
             defaultState: "Instantiated",
             rules: {
-                Instantiated: {definition: {id: 0, priority: 0}, actions: {
+                Instantiated: {definition: {id: 0, priority: -1}, actions: {
                     activate: {interState: "Ready", target: "Ready", action: async () => {
                         this.#supplierOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                             id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
@@ -82,8 +82,8 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})
                     }}
                 }},
-                Activating: {definition: {id: 1, priority: 0}, actions: {}},
-                Ready: {definition: {id: 2, priority: 0}, actions: {
+                Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                Ready: {definition: {id: 2, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
@@ -107,7 +107,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     deliveryAttempt: {action: async () => false},
                     start: {interState: "Running", target: "Running", action: async () => {}}
                 }},
-                Running: {definition: {id: 3, priority: 0}, actions: {
+                Running: {definition: {id: 3, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
@@ -151,7 +151,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         return true
                     }}
                 }},
-                Paused: {definition: {id: 4, priority: 0}, actions: {
+                Paused: {definition: {id: 4, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
