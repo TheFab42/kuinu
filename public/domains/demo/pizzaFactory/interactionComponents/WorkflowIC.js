@@ -22,17 +22,9 @@ export class WorkflowIC extends InteractionComponent {
         }
     }
 
-    #options = [
-        {value: "Margherita", semantics: "Vegetarian, tomato, mozzarella"},
-        {value: "Diavola", semantics: "Spicy, salami"},
-        {value: "Prosciutto", semantics: "Ham, mild"},
-        {value: "Hawaii", semantics: "Ham, pineapple, sweet"}
-    ]
-
-    #selected = 0
     #interactionComponent = this.defineInteractionComponent({
         layer: WorkflowIC.declaration.layer,
-        intentMapping: () => ({inbound: Object.fromEntries(["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime", "clicked"].map(action => [action, [{action}]]))}),
+        intentMapping: () => ({inbound: {}}),
         dataModel: () => ({
             label: {
                 dataType: 'string',
@@ -47,8 +39,8 @@ export class WorkflowIC extends InteractionComponent {
             },
             states: {
                 dataType: "object",
-                resolve: [{method: "derive", source: "stateMachine", modifier: stateMachine =>
-                    Object.entries(stateMachine?.rules ?? {}).map(([state, rule]) => ({
+                resolve: [{method: "derive", source: "stateMachine", modifier: async stateMachine =>
+                    Object.entries((await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
                         value: state,
                         actions: Object.keys(rule.actions ?? {})
                     }))
@@ -207,11 +199,11 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/2",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
+                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "1/2",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
+                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
                     },
                 ], 
             },   
@@ -220,11 +212,11 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "1/1 span 1 / span 2", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "1/1 span 1 / span 2", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
                     },
                 ], 
             }, 
@@ -256,40 +248,43 @@ export class WorkflowIC extends InteractionComponent {
                 ],    
                 contractFulfillment: {binding: {value: async ()=>{return "State"}}},    
             },                  
-            ...Object.fromEntries(["pause", "resume"].map(id => [id, {
-                parent: "actions", className: "FabElement", parameters: {tag: "span", innerHTML: id === "pause" ? "Pause" : "Resume"},
-                events: [{event: "click", function: async () => {
-                    if (this.#paused !== (id === "resume")) return
-                    const response = await this.#interactionComponent.intent2Owner({type: id, intent: {}})
-                    const feedback = formatIntentFeedback(id, response)
-                    if (feedback) {
-                        this.#message = feedback
-                        await this.#interactionComponent.refreshInteractionComponent("message")
-                    }
-                }}],
-                style: [{when: {}, style: {padding: "8px 12px", fontSize: "14px", maxWidth: "150px", textAlign: "center", cursor: "pointer", borderRadius: "8px", backgroundColor: () => this.#paused === (id === "resume") ? "#C7F000" : "#dddddd"}}]
-            }])),    
             actionItems: {parent: "actions", className: "Collection",
                 contractFulfillment: {
-                    value: {className: "ActiveInactiveItem", idField: "value"},
+                    value: {className: "ActiveInactiveItem2", idField: "value"},
                     binding: {
-                        items: () => this.#options,
+                        items: async () => await this.#interactionComponent.data("actions"),
                         contractFulfillment: () => ({value: {}, binding: {
                             label: id => id,
                             backgroundColorActive: () => "#C7F000",
-                            backgroundColorInactive: () => "#FFFFFF",
-                            initiallyActive: id => id === this.#options[this.#selected].value,
-                            clickRecipient: () => ({className: "PizzaSelector", domain: "kuinu.demo"})
+                            backgroundColorInactive: () => "#dddddd",
+                            initiallyActive: async id => {
+                                const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
+                                return isActionAvailable(id)
+                            },
+                            clickRecipient: () => null
                         }, callback: {}})
                     }, callback: {}
                 },
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", width: "100%"}}))
+                style: [{when: {}, style: {display: "grid", width: "100%"}}]
+            },
+            stateItem: {
+                parent: "footer", className: "ActiveInactiveItem2",
+                contractFulfillment: {
+                    value: {},
+                    binding: {
+                        label: async () => await this.#interactionComponent.data("currentState"),
+                        backgroundColorActive: () => "#C7F000",
+                        backgroundColorInactive: () => "#dddddd",
+                        initiallyActive: () => true,
+                        clickRecipient: () => null
+                    },
+                    callback: {}
+                },
+                style: [{when: {}, style: {gridArea: "2/3", display: "grid"}}]
             },
 
         }})
     })
 
-    #paused = false
-    #message = ""    
 
 }
