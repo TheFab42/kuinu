@@ -29,11 +29,15 @@ export class ActiveInactiveItem2 extends InteractionComponent {
         },
         UIdefinition: () => ({default: {
             innerShell: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => await this.#interactionComponent.data("label")},
-                events: [{event: "click", function: async () => await this.#interactionComponent.sendIntent({
-                    ancestor: await this.#interactionComponent.data("clickRecipient"), intentType: "clicked", intent: {id: this.id}, async: false
-                })}],
+                events: [{event: "click", function: async () => {
+                    const recipient = await this.#interactionComponent.data("clickRecipient")
+                    if (!recipient || !this.#isActive) return
+                    return await this.#interactionComponent.sendIntent({
+                        ancestor: recipient, intentType: "clicked", intent: {id: this.id}, async: false
+                    })
+                }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
-                    display: "grid", padding: "12px", margin: "4px 0", borderRadius: "8px", cursor: "pointer",
+                    display: "grid", padding: "12px", margin: "4px 0", borderRadius: "8px", cursor: async () => await this.#interactionComponent.data("clickRecipient") && this.#isActive ? "pointer" : "default",
                     border: "1px solid #aeb5a7", color: "#252923",
                     backgroundColor: async () => await this.#interactionComponent.data(this.#isActive ? "backgroundColorActive" : "backgroundColorInactive")
                 }}))}
