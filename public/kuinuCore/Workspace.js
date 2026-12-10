@@ -431,10 +431,12 @@ export class Workspace extends FabElement{
                     functionname: 'setParent',
                     args: {entity: item.entity, parent: slot.entity}
                 })
-                await this.#gate.invoke({
-                    entity: this.#kuinu, service: 'connectKuinu',
-                    functionname: 'materializeElement', args: item.entity
-                })
+                if (item.entity.state !== "Materialized") {
+                    await this.#gate.invoke({
+                        entity: this.#kuinu, service: 'connectKuinu',
+                        functionname: 'materializeElement', args: item.entity
+                    })
+                }
                 this.#presentations.set(item.entity, {
                     entity: item.entity, owner: caller, slot: item.slot, policy,
                     visible: true, sequence: ++this.#presentationSequence,
