@@ -16,14 +16,25 @@ export class MainWorkflowIC extends WorkflowIC {
                     stateSupplier: {dataType: "function"},
                     stateConsumer: {dataType: "function"}
                 }
-            }
+            },
+            output: {value: {}, binding: {flightAnchors: {dataType: "object"}}, callback: {}}
         },
-        intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}}}
+        intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}, visualAction: {result: {dataType: "object"}}}}
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: MainWorkflowIC.declaration.layer,
-        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}]}}),
+        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}], visualAction: [{action: "visualAction"}]}}),
+        outputFulfillment: () => ({
+            value: {},
+            binding: {flightAnchors: async () => {
+                const departure = await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), type: "binding", name: "flightAnchor", layer: "WorkflowIC"})
+                const destination = await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), type: "binding", name: "flightAnchor", layer: "WorkflowIC"})
+                if (departure.coordinateSystem !== destination.coordinateSystem) throw new Error("MainWorkflowIC | incompatible flight coordinate systems")
+                return {departure, destination}
+            }},
+            callback: {}
+        }),
         dataModel: () => ({
             stateMachineSupplier: {
                 dataType: "object",
@@ -47,6 +58,11 @@ export class MainWorkflowIC extends WorkflowIC {
             rules: {
                 Available: {definition: {id: 0, priority: 0}, actions: {
                     workflowAction: {action: async ({workflow, action}) => await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})},
+                    visualAction: {action: async ({workflow, action, args = {}}) => {
+                        if (!["supplier", "consumer"].includes(workflow)) return {outcome: "ignored", context: {reason: "unknownVisualWorkflow"}}
+                        const recipient = this.#interactionComponent.getInteractionComponent(workflow === "supplier" ? "supplierWorkflow" : "consumerWorkflow")
+                        return await this.#interactionComponent.sendIntent({recipient, targetLayer: "WorkflowIC", intentType: "visualAction", intent: {action, args}})
+                    }},
                     refreshChildren: {action: async () => {
                         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
                         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
@@ -73,7 +89,7 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             supplierWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}, {intentType: "visualAction", sourceLayer: "MainWorkflowIC", targetLayer: "WorkflowIC"}]},
                 contractFulfillment: {
                     layerContracts: {
                         ComponentVisualization: {
@@ -109,7 +125,7 @@ export class MainWorkflowIC extends WorkflowIC {
                 ]
             },
             consumerWorkflow: {
-                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}]},
+                parent: "subordinateWorkflows", className: "WorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", sourceLayer: "MainWorkflowIC", targetLayer: "ComponentVisualization"}, {intentType: "visualAction", sourceLayer: "MainWorkflowIC", targetLayer: "WorkflowIC"}]},
                 contractFulfillment: {
                     layerContracts: {
                         ComponentVisualization: {
