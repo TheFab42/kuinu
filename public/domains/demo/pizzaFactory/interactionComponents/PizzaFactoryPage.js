@@ -36,10 +36,13 @@ export class PizzaFactoryPage extends InteractionComponent {
         
         intentContract: {
             inbound: {
+                workflowAction: {result: {dataType: "object"}},
                 promptSubmitted: {}, 
                 showFactoryStatus: {}
             }, 
             outbound: {
+                workflowAction: {result: {dataType: "object"}},
+                refreshWorkflow: {}, refreshChildren: {},
                 showAgentResponse: {}, 
                 getFactoryState: {result: {dataType: "object"}}, 
                 createPizza: {result: {dataType: "object"}}, 
@@ -55,7 +58,7 @@ export class PizzaFactoryPage extends InteractionComponent {
     #message = ""
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaFactoryPage.declaration.layer,
-        intentMapping: () => ({inbound: {promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
+        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
         dataModel: () => ({
             stateMachineMain: {
                 dataType: 'object',defaultValue: null,
@@ -83,6 +86,13 @@ export class PizzaFactoryPage extends InteractionComponent {
             },                             
         }),
         stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+            workflowAction: {action: async ({workflow, action}) => {
+                const response = await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})
+                const mainWorkflow = this.#interactionComponent.getInteractionComponent("mainWorkflow")
+                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "WorkflowIC", intentType: "refreshWorkflow", intent: {}})
+                await this.#interactionComponent.sendIntent({recipient: mainWorkflow, targetLayer: "MainWorkflowIC", intentType: "refreshChildren", intent: {}})
+                return response
+            }},
             promptSubmitted: {action: async ({prompt}) => await this.#interpret(prompt)},
             showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
@@ -115,7 +125,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             mainWorkflow: {
-                parent: "shell", className: "MainWorkflowIC",
+                parent: "shell", className: "MainWorkflowIC", subscriptions: {outbound: [{intentType: "refreshWorkflow", targetLayer: "WorkflowIC"}, {intentType: "refreshChildren", targetLayer: "MainWorkflowIC"}]},
                 style: [
                     {
                         when: {breakpoint: 'screen'},
@@ -134,7 +144,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                     layerContracts: {
                         WorkflowIC: {
                             value: {
-                                label: "Main Orchestrator",
+                                workflow: "main", label: "Main Orchestrator",
                                 stateMachine: this.#interactionComponent.data("stateMachineMain")
                             },
                             binding: {},
