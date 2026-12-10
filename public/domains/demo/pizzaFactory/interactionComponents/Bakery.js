@@ -4,11 +4,20 @@ export class Bakery extends InteractionCompIC {
     static declaration = {
         layer: "Bakery",
         semantics: {purpose: "Visualize the preparation and flight of a pizza"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}}, callback: {}}},
+        intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}}, outbound: {}}}
     }
     #interactionComponent = this.defineInteractionComponent({
         layer: Bakery.declaration.layer,
+        intentMapping: () => ({inbound: {showRawPizza: [{action: "showRawPizza"}], showBakedPizza: [{action: "showBakedPizza"}], flyPizza: [{action: "flyPizza"}], flightCompleted: [{action: "flightCompleted"}]}}),
+        outputFulfillment: () => ({
+            value: {},
+            binding: {departureAnchor: async () => {
+                const geometry = await this.#interactionComponent.getGeometry("illustration")
+                return {x: geometry.x + geometry.width * 0.5, y: geometry.y + geometry.height * 0.5, coordinateSystem: geometry.coordinateSystem}
+            }},
+            callback: {}
+        }),
         stateMachine: () => ({
             defaultState: "Empty",
             rules: {
