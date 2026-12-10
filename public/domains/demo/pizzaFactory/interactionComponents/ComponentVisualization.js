@@ -144,11 +144,11 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, 180px) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, 180px) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
@@ -161,15 +161,15 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(min-content, 1fr) 25px", columnGap: "8px", minWidth: "0", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(min-content, 1fr) 25px", columnGap: "8px", minWidth: "0", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(min-content, 1fr) 25px", columnGap: "8px", minWidth: "0", backgroundColor: "transparent"}
                     },
                 ], 
             },                
@@ -178,15 +178,15 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/2",  fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                        style: { display: "inline-block", gridArea: "1/2",  fontSize: "16px", fontWeight: "bold", marginLeft: "0px", placeSelf: "center left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "0px", placeSelf: "center left"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "17px", placeSelf: "center left"}
+                        style: { display: "inline-block", gridArea: "1/2", fontSize: "16px", fontWeight: "bold", marginLeft: "0px", placeSelf: "center left"}
                     },
                 ],    
                 contractFulfillment: {
@@ -245,15 +245,15 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "main", gridTemplateColumns: "auto", minWidth: "0", alignContent: "start", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "main", gridTemplateColumns: "auto", minWidth: "0", alignContent: "start", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "main",  gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "main", gridTemplateColumns: "auto", minWidth: "0", alignContent: "start", backgroundColor: "transparent"}
                     },
                 ], 
             },      
@@ -262,15 +262,15 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 180px)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 180px)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 180px)", gridTemplateRows: "auto auto auto auto 1fr auto auto", alignSelf: "stretch", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor")}
                     },
                 ], 
             },    
