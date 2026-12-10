@@ -106,6 +106,8 @@ export class EntryOrchestrator extends Orchestrator {
                             binding: {}
                         }})  
 
+                        await this.#orchestrator.instantiateInteractionComponent({id: "BigPicturePage", className: "BigPicturePage", contract: {}})
+
                         //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
                         await this.#orchestrator.instantiateAPI({
@@ -149,6 +151,7 @@ export class EntryOrchestrator extends Orchestrator {
                                     return new URL("../../../kuinuCore/resources/kuinuCompactR32.png", import.meta.url).href
                                 },
                                 items: ()=>{ return [
+                                    {id: 'bigPicture', type: "item", label: "Big Picture"},
                                     {id: 'agent', type: "item", label: "Agent & Intent PoC"},
                                     {id: 'pizzaFactory', type: "item", label: "Feed the kuinu"},
                                     {id: 'classic', type: "item", label: "Classic Demo"}
@@ -220,6 +223,11 @@ export class EntryOrchestrator extends Orchestrator {
     }
 
     async #navigate({id, element}) {
+        if (id === "bigPicture") {
+            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
+                {id: "BigPicturePage", slot: "main", policy: "Replace"}
+            ]})
+        }
         if (id === "pizzaFactory") {
             if (!this.#pizzaFactoryOrchestrator) {
                 this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiateOrchestrator({
