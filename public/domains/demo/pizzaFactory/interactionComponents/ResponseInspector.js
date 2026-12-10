@@ -36,7 +36,7 @@ export class ResponseInspector extends InteractionComponent {
                 await this.#interactionComponent.refreshInteractionComponent("details")
                 await this.#interactionComponent.refreshInteractionComponent("overlay")
             }}], style: [{when: {}, style: {cursor: "pointer", fontSize: "12px", fontWeight: "bold", alignSelf: "start"}}]},
-            overlay: {parent: "shell", className: "FabElement", parameters: {tag: "div"}, style: [{when: {}, style: {display: () => this.#open ? "grid" : "none", position: "fixed", inset: "0", zIndex: "10000", backgroundColor: "#0009", placeItems: "center", padding: "16px"}}]},
+            overlay: {parent: "shell", className: "FabElement", parameters: {tag: "div"}, style: [{when: () => this.#open, style: {display: "grid", position: "fixed", inset: "0", zIndex: "10000", backgroundColor: "#0009", placeItems: "center", padding: "16px"}}, {when: () => !this.#open, style: {display: "none"}}]},
             panel: {parent: "overlay", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", width: "min(720px, 90vw)", maxHeight: "85vh", overflow: "auto", backgroundColor: "#111111", color: "#C7F000", borderRadius: "10px", padding: "16px", gap: "12px"}}]},
             title: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: "Protocol Response"}, style: [{when: {}, style: {fontWeight: "bold"}}]},
             close: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: "&#10005;"}, events: [{event: "click", function: async () => {
