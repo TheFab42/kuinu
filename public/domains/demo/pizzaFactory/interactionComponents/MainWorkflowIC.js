@@ -17,7 +17,7 @@ export class MainWorkflowIC extends WorkflowIC {
                     stateConsumer: {dataType: "function"}
                 }
             },
-            output: {value: {}, binding: {flightAnchors: {dataType: "object"}}, callback: {}}
+            output: {value: {}, binding: {flightAnchors: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}
         },
         intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}, visualAction: {result: {dataType: "object"}}}}
     }
@@ -27,7 +27,7 @@ export class MainWorkflowIC extends WorkflowIC {
         intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}], visualAction: [{action: "visualAction"}]}}),
         outputFulfillment: () => ({
             value: {},
-            binding: {flightAnchors: async () => {
+            binding: {selectedPizza: async () => await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), type: "binding", name: "selectedPizza", layer: "WorkflowIC"}), flightAnchors: async () => {
                 const departure = await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), type: "binding", name: "flightAnchor", layer: "WorkflowIC"})
                 const destination = await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), type: "binding", name: "flightAnchor", layer: "WorkflowIC"})
                 if (departure.coordinateSystem !== destination.coordinateSystem) throw new Error("MainWorkflowIC | incompatible flight coordinate systems")
