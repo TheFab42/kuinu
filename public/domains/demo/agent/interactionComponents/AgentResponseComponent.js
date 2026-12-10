@@ -18,11 +18,11 @@ export class AgentResponseComponent extends InteractionComponent {
             }}
         }}}}),
         UIdefinition: () => ({default: {
-            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "40px minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0", height: "100%"}}))},
+            innerShell: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "40px minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", height: "100%"}}))},
             avatar: {parent: "innerShell", className: "FabElement", parameters: {tag: "span"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", width: "40px", height: "40px", backgroundImage: 'url("' + new URL("../../../../kuinuCore/resources/kuinuCompactRound.png", import.meta.url).href + '")', backgroundSize: "contain", backgroundPosition: "center", backgroundRepeat: "no-repeat"}}))},
             heading: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: "Agent response"}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold", alignSelf: "center"}}))},
             message: {parent: "innerShell", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#message.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", gridColumn: "1 / -1", whiteSpace: "pre-wrap", lineHeight: "1.5", fontSize: "16px"}}))}
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", gridColumn: "1 / -1", whiteSpace: "pre-wrap", minWidth: "0", maxWidth: "100%", overflowWrap: "anywhere", lineHeight: "1.5", fontSize: "16px"}}))}
         }})
     })
 }
