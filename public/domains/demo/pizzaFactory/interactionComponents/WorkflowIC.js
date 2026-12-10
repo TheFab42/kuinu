@@ -121,15 +121,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) minmax(0, 1fr)", gap: "8px", alignItems: "start", backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header header" "footer footer footer" "main main main"', backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header" "sidebar" "main"', gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", backgroundColor: "#fcf6ce", border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
                     },
                 ], 
             },
@@ -221,80 +221,46 @@ export class WorkflowIC extends InteractionComponent {
                     },
                 ], 
             },      
-            separatorContent: {
-                parent: "content", className: "BasicInteractionComponent", 
-                style: [
-                    {
-                        when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
-                    },
-                    {
-                        when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
-                    },
-                    {
-                        when: {breakpoint: 'mobile'},  
-                        style: { display: "inline-block", gridArea: "1/1",  backgroundColor: "#b1b1b1", marginTop: "10px", marginBottom: "10px", height: "1px", width: "100%"}
-                    },
-                ], 
-            },           
-            footer: {
+            sidebar: {
                 parent: "innerShell", className: "BasicInteractionComponent", 
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "footer", gridTemplateColumns: "minmax(0, 1fr) max-content minmax(0, 1fr)", backgroundColor: "#fcf6ce"}
+                        style: { display: "grid", gridArea: "sidebar", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateRows: "auto auto auto auto", alignContent: "start", gap: "4px", paddingRight: "6px", backgroundColor: "#fcf6ce"}
                     },
                 ], 
             },    
-            separatorFooter: {
-                parent: "footer", className: "BasicInteractionComponent", 
-                style: [
-                    {
-                        when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
-                    },
-                    {
-                        when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
-                    },
-                    {
-                        when: {breakpoint: 'mobile'},  
-                        style: { display: "inline-block", gridArea: "1/2 / span 2 / span 1",  backgroundColor: "#b1b1b1", marginLeft: "10px", marginRight: "10px", width: "1px", height: "100%"}
-                    },
-                ], 
-            },   
             actions: {
-                parent: "footer", className: "BasicInteractionComponent", 
+                parent: "sidebar", className: "BasicInteractionComponent", 
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "2/1", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "4/1", backgroundColor: "transparent"}
                     },
                 ], 
             }, 
             titleActions: {
-                parent: 'footer', className: 'TextElement',   
+                parent: 'sidebar', className: 'TextElement',   
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                        style: { display: "inline-block", gridArea: "3/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
@@ -308,11 +274,11 @@ export class WorkflowIC extends InteractionComponent {
                 contractFulfillment: {binding: {value: async ()=>{return "Actions"}}},    
             },    
             titleState: {
-                parent: 'footer', className: 'TextElement',   
+                parent: 'sidebar', className: 'TextElement',   
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "1/3",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
+                        style: { display: "inline-block", gridArea: "1/1",  fontSize: "15px", marginLeft: "0px", placeSelf: "start left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
@@ -358,7 +324,7 @@ export class WorkflowIC extends InteractionComponent {
                 ]
             },
             stateItem: {
-                parent: "footer", className: "ActiveInactiveItem2", subscriptions: {outbound: ["refreshItem"]},
+                parent: "sidebar", className: "ActiveInactiveItem2", subscriptions: {outbound: ["refreshItem"]},
                 contractFulfillment: {
                     value: {},
                     binding: {
@@ -373,15 +339,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {gridArea: "2/3", display: "grid"}
+                        style: {gridArea: "2/1", display: "grid"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {gridArea: "2/3", display: "grid"}
+                        style: {gridArea: "2/1", display: "grid"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {gridArea: "2/3", display: "grid"}
+                        style: {gridArea: "2/1", display: "grid"}
                     }
                 ]
             },
