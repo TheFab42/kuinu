@@ -98,6 +98,35 @@ export async function inspectProtocol(sourceURL) {
         const definition = extractSections(source, /define(?:Orchestrator|InteractionComponent)\s*\(\s*\{/)
         if (!declaration.size || !definition.size) throw new Error("Protocol definition not found in expected source format")
         body.textContent = ""
+        const module = await import(sourceURL.href)
+        const component = Object.values(module).find(value => typeof value === "function" && value.declaration?.layer === sourceURL.pathname.split("/").pop().replace(/\.js$/, ""))
+        const actualDeclaration = component?.declaration
+        if (actualDeclaration) {
+            const heading = document.createElement("h3")
+            heading.style.cssText = "font:600 17px system-ui;color:#C7F000;margin:0 0 16px"
+            heading.textContent = "Agent-exposed capabilities"
+            body.append(heading)
+            const capabilities = Object.entries(actualDeclaration.intentContract?.inbound ?? {}).filter(([, contract]) => contract.agent?.exposed === true)
+            if (!capabilities.length) {
+                const empty = document.createElement("p")
+                empty.textContent = "No agent-exposed inbound intents declared."
+                body.append(empty)
+            }
+            for (const [name, contract] of capabilities) {
+                const section = document.createElement("section")
+                section.style.cssText = "border:1px solid #353831;border-radius:8px;padding:12px;margin:0 0 10px"
+                const label = document.createElement("div")
+                label.style.cssText = "color:#C7F000;font:600 15px ui-monospace,monospace"
+                label.textContent = name + (contract.agent.query ? " · Query" : " · Action")
+                const description = document.createElement("p")
+                description.textContent = contract.semantics ?? "No semantics declared"
+                const details = document.createElement("pre")
+                details.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;margin:0"
+                details.textContent = JSON.stringify({parameters: contract.parameters ?? {}, result: contract.result ?? null}, null, 2)
+                section.append(label, description, details)
+                body.append(section)
+            }
+        }
         const groups = [
             ["Class declaration", declaration, ["layer", "semantics", "dataContract", "intentContract", ...(isIC ? ["presentationContract"] : []), "settingsContract"]],
             ["Instance definition", definition, ["layer", "dataModel", "intentMapping", "enumResolvers", "outputFulfillment", ...(isIC ? ["onInitialize"] : []), "stateMachine", ...(isIC ? ["UIdefinition"] : [])]]
@@ -118,7 +147,7 @@ export async function inspectProtocol(sourceURL) {
                 const code = document.createElement("pre")
                 code.style.cssText = "font:14px/1.65 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0 16px;color:" + (empty ? "#858980" : "#dce0d5")
                 // UI markup is implementation detail; retain the declaration's presence.
-                code.textContent = value === undefined ? "— not declared" : name === "UIdefinition" ? "Declared — UI implementation omitted" : name === "stateMachine" ? summarizeStateMachine(value) : value
+                code.textContent = value === undefined ? "— not declared" : name === "UIdefinition" ? "Declared — UI implementation omitted" : name === "stateMachine" ? summarizeStateMachine(value) : sections === declaration && actualDeclaration && Object.hasOwn(actualDeclaration, name) ? JSON.stringify(actualDeclaration[name], null, 4) : value
                 section.append(key, code)
                 body.append(section)
             }
