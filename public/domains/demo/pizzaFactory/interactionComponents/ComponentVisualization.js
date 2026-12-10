@@ -56,7 +56,7 @@ export class ComponentVisualization extends InteractionComponent {
             states: {
                 dataType: "object",
                 resolve: [{method: "derive", source: "stateMachine", modifier: async stateMachine =>
-                    Object.entries((await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
+                    Object.entries(((await this.#interactionComponent.data("workflow")) === "visual" ? this.#interactionComponent.getStateMachine(await this.#interactionComponent.data("componentClass")) : await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
                         value: state,
                         actions: Object.keys(rule.actions ?? {})
                     }))
@@ -76,6 +76,7 @@ export class ComponentVisualization extends InteractionComponent {
             currentState: {
                 dataType: "string",
                 resolve: [{method: "derive", source: "currentStateCallback", modifier: async resolveCallback => {
+                    if (await this.#interactionComponent.data("workflow") === "visual") return this.#interactionComponent.getCurrentState(await this.#interactionComponent.data("componentClass"))
                     const callback = await resolveCallback()
                     return typeof callback === "function" ? await callback() : null
                 }}]
@@ -120,7 +121,7 @@ export class ComponentVisualization extends InteractionComponent {
                         } else {
                             const resolveAction = await this.#interactionComponent.data("executeAction")
                             const executeAction = typeof resolveAction === "function" ? await resolveAction() : null
-                            response = typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
+                            response = await this.#interactionComponent.data("workflow") === "visual" ? await this.#interactionComponent.stateChange({layer: await this.#interactionComponent.data("componentClass"), action: id, args: {}, response: true}) : typeof executeAction === "function" ? await executeAction(id) : await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {action: id, workflow: await this.#interactionComponent.data("workflow")}})
                         }
                         // Relay actions return the downstream protocol response as their result.
                         let actionResponse = response
