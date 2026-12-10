@@ -14,7 +14,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 workflowAction: {result: {dataType: "object"}},
                 activate: {}, start: {}, pause: {}, resume: {},
                 foodRequest: {}, pizzaAvailable: {},
-                deliveryAttempt: {result: {dataType: "boolean"}}
+                deliveryAttempt: {result: {dataType: "boolean"}}, deliveryCompleted: {result: {dataType: "boolean"}}, deliveryCancelled: {}
             },
             outbound: {
                 activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {},
@@ -29,6 +29,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     #consumerOrchestrator
     #pendingFoodRequest = false
     #availablePizza = null
+    #deliveryPending = false
 
     #orchestrator = this.defineOrchestrator({
         layer: PizzaFactoryOrchestrator.declaration.layer,
@@ -40,7 +41,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             resume: [{action: "resume"}],
             foodRequest: [{action: "foodRequest"}],
             pizzaAvailable: [{action: "pizzaAvailable"}],
-            deliveryAttempt: [{action: "deliveryAttempt"}]
+            deliveryAttempt: [{action: "deliveryAttempt"}], deliveryCompleted: [{action: "deliveryCompleted"}], deliveryCancelled: [{action: "deliveryCancelled"}]
         }}),
         dataModel: () => ({}),
         stateMachine: () => ({
@@ -88,9 +89,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
-                            if (response.outcome === "executed") {
+                            if (response.outcome === "executed" && response.result !== true) {
                                 const acknowledgement = await this.#orchestrator.sendIntent({
-                                    recipient: this.#supplierOrchestrator, intentType: response.result === true ? "deliveryAccepted" : "deliveryRejected", intent: {}
+                                    recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}
                                 })
                                 if (acknowledgement.outcome !== "executed") throw new Error("PizzaFactory | delivery acknowledgement failed")
                             }
@@ -112,9 +113,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
-                            if (response.outcome === "executed") {
+                            if (response.outcome === "executed" && response.result !== true) {
                                 const acknowledgement = await this.#orchestrator.sendIntent({
-                                    recipient: this.#supplierOrchestrator, intentType: response.result === true ? "deliveryAccepted" : "deliveryRejected", intent: {}
+                                    recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}
                                 })
                                 if (acknowledgement.outcome !== "executed") throw new Error("PizzaFactory | delivery acknowledgement failed")
                             }
@@ -128,7 +129,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         }
                         return {outcome: "ignored", context: {reason: "actionNotExposed"}}
                     }},
-                    pause: {interState: "Paused", target: "Paused", action: async () => {}},
+                    pause: {guard: () => !this.#deliveryPending, interState: "Paused", target: "Paused", action: async () => {}},
                     foodRequest: {action: async () => {
                         this.#pendingFoodRequest = true
                         const response = await this.#orchestrator.sendIntent({
@@ -141,11 +142,30 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         this.#availablePizza = pizza
                     }},
                     deliveryAttempt: {action: async () => {
-                        if (!this.#pendingFoodRequest || !this.#availablePizza) return false
+                        if (this.#deliveryPending || !this.#pendingFoodRequest || !this.#availablePizza) return false
+                        const supplierState = await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"})
+                        if (supplierState !== "DeliveryPending") return false
+                        this.#deliveryPending = true
+                        return true
+                    }},
+                    deliveryCancelled: {action: async () => {
+                        if (!this.#deliveryPending) return
+                        this.#deliveryPending = false
+                        await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}})
+                    }},
+                    deliveryCompleted: {action: async () => {
+                        if (!this.#deliveryPending) return false
                         const response = await this.#orchestrator.sendIntent({
                             recipient: this.#consumerOrchestrator, intentType: "receivePizza", intent: {pizza: this.#availablePizza}
                         })
-                        if (response.outcome !== "executed" || response.result !== true) return false
+                        if (response.outcome !== "executed" || response.result !== true) {
+                            this.#deliveryPending = false
+                            await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}})
+                            return false
+                        }
+                        this.#deliveryPending = false
+                        const acknowledgement = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryAccepted", intent: {}})
+                        if (acknowledgement.outcome !== "executed") throw new Error("PizzaFactory | delivery acknowledgement failed")
                         this.#pendingFoodRequest = false
                         this.#availablePizza = null
                         return true
@@ -156,9 +176,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     workflowAction: {action: async ({workflow, action}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
-                            if (response.outcome === "executed") {
+                            if (response.outcome === "executed" && response.result !== true) {
                                 const acknowledgement = await this.#orchestrator.sendIntent({
-                                    recipient: this.#supplierOrchestrator, intentType: response.result === true ? "deliveryAccepted" : "deliveryRejected", intent: {}
+                                    recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}
                                 })
                                 if (acknowledgement.outcome !== "executed") throw new Error("PizzaFactory | delivery acknowledgement failed")
                             }
