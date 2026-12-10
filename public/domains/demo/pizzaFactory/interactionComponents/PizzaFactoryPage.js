@@ -124,7 +124,11 @@ export class PizzaFactoryPage extends InteractionComponent {
                     },
                     binding: {},
                     callback: {
-                        currentState: ()=>{}
+                        currentState: async () => {
+                            const resolveCallback = await this.#interactionComponent.data("stateMain")
+                            const callback = await resolveCallback()
+                            return await callback()
+                        }
                     }
                 }
             },                  
