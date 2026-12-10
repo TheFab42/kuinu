@@ -129,16 +129,10 @@ export class ComponentVisualization extends InteractionComponent {
                         }
                         this.#lastResponse = {action: id, response: actionResponse}
                         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("responseItem"), intentType: "refreshResponse", intent: {}})
+                        await this.#refreshState()
                         return response
                     }},
-                    refreshWorkflow: {action: async () => {
-                        const collection = this.#interactionComponent.getInteractionComponent("actionItems")
-                        const items = await this.#interactionComponent.callContract({fulfiller: collection, type: "binding", name: "collectionItems"})
-                        for (const item of items) {
-                            await this.#interactionComponent.sendIntent({recipient: item, intentType: "refreshItem", intent: {}})
-                        }
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("stateItem"), intentType: "refreshItem", intent: {}})
-                    }}
+                    refreshWorkflow: {action: async () => await this.#refreshState()}
                 }},
             }
         }),
@@ -418,5 +412,10 @@ export class ComponentVisualization extends InteractionComponent {
         }})
     })
 
-
+    async #refreshState() {
+        const collection = this.#interactionComponent.getInteractionComponent("actionItems")
+        const items = await this.#interactionComponent.callContract({fulfiller: collection, type: "binding", name: "collectionItems"})
+        for (const item of items) await this.#interactionComponent.sendIntent({recipient: item, intentType: "refreshItem", intent: {}})
+        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("stateItem"), intentType: "refreshItem", intent: {}})
+    }
 }
