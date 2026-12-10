@@ -14,7 +14,7 @@ export class SupplierOrchestrator extends Orchestrator {
         },
         settingsContract: {},
         intentContract: {
-            inbound: {activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {}, initializeDelivery: {result: {dataType: "boolean"}}, deliveryAccepted: {}, deliveryRejected: {}},
+            inbound: {activate: {semantics: "Activate supplier", agent: {exposed: true}}, start: {semantics: "Start supplier", agent: {exposed: true}}, orderPizza: {}, createPizza: {semantics: "Create pizza of requested variety", agent: {exposed: true}, parameters: {variety: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}}}, bakePizza: {semantics: "Bake created pizza", agent: {exposed: true}}, initializeDelivery: {semantics: "Deliver baked pizza", agent: {exposed: true}, result: {dataType: "boolean"}}, deliveryAccepted: {}, deliveryRejected: {}},
             outbound: {pizzaAvailable: {}, deliveryAttempt: {result: {dataType: "boolean"}}}
         }
     }
