@@ -5,7 +5,7 @@ export class Bakery extends InteractionCompIC {
         layer: "Bakery",
         semantics: {purpose: "Visualize the preparation and flight of a pizza"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}}, callback: {}}},
-        intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}}, outbound: {}}}
+        intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}}, outbound: {}}
     }
     #flight = null
     #interactionComponent = this.defineInteractionComponent({
