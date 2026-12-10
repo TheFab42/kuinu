@@ -4,3 +4,5 @@
 
 # Local backend environment (credentials)
 /backend/config/environment.local.php
+
+/backend/config/agent-quota.json
