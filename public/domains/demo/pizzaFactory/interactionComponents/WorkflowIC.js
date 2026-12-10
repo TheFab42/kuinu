@@ -4,7 +4,7 @@ export class WorkflowIC extends ComponentVisualization {
     static declaration = {
         layer: "WorkflowIC",
         semantics: {purpose: "Visualize an Orchestrator workflow"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {flightAnchor: {dataType: "object"}}, callback: {}}},
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {flightAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
         intentContract: {inbound: {visualAction: {result: {dataType: "object"}}}, outbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, startEating: {}, showIdle: {}, refreshWorkflow: {}}}
     }
 
@@ -13,7 +13,7 @@ export class WorkflowIC extends ComponentVisualization {
         dataModel: () => ({}),
         outputFulfillment: () => ({
             value: {},
-            binding: {flightAnchor: async () => {
+            binding: {selectedPizza: async () => await this.#interactionComponent.data("workflow", "ComponentVisualization") === "supplier" ? await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("bakery"), type: "binding", name: "selectedPizza", layer: "Bakery"}) : "", flightAnchor: async () => {
                 const workflow = await this.#interactionComponent.data("workflow", "ComponentVisualization")
                 if (workflow === "supplier") return await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("bakery"), type: "binding", name: "departureAnchor", layer: "Bakery"})
                 if (workflow === "consumer") return await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("hungryKuinu"), type: "binding", name: "deliveryAnchor", layer: "HungryKuinu"})
