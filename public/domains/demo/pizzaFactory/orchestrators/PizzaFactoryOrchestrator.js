@@ -11,14 +11,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         settingsContract: {},
         intentContract: {
             inbound: {
-                workflowAction: {result: {dataType: "object"}},
+                workflowAction: {result: {dataType: "object"}}, getCurrentPizza: {result: {dataType: "object"}}, getFactoryState: {result: {dataType: "object"}},
                 activate: {}, start: {}, pause: {}, resume: {},
                 foodRequest: {}, pizzaAvailable: {},
                 deliveryAttempt: {result: {dataType: "boolean"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {}
             },
             outbound: {
                 activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {},
-                requestFood: {}, eatingCompleted: {},
+                requestFood: {}, eatingCompleted: {}, getCurrentPizza: {result: {dataType: "object"}},
                 receivePizza: {result: {dataType: "boolean"}},
                 initializeDelivery: {result: {dataType: "boolean"}}, deliveryAccepted: {}, deliveryRejected: {}
             }
@@ -35,7 +35,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     #orchestrator = this.defineOrchestrator({
         layer: PizzaFactoryOrchestrator.declaration.layer,
         intentMapping: () => ({inbound: {
-            workflowAction: [{action: "workflowAction"}],
+            workflowAction: [{action: "workflowAction"}], getCurrentPizza: [{action: "getCurrentPizza"}], getFactoryState: [{action: "getFactoryState"}],
             activate: [{action: "activate"}],
             start: [{action: "start"}],
             pause: [{action: "pause"}],
@@ -57,7 +57,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         })
                         this.#consumerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
                             id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
-                            subscriptions: {outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted"]}
+                            subscriptions: {outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted", "getCurrentPizza"]}
                         })
                         await this.#orchestrator.instantiateInteractionComponent({
                             id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo",
@@ -88,6 +88,12 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 Activating: {definition: {id: 1, priority: -1}, actions: {}},
                 Ready: {definition: {id: 2, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
+                    getCurrentPizza: {action: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}})},
+                    getFactoryState: {action: async () => ({
+                        main: this.#orchestrator.getCurrentState(),
+                        supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
+                        consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
+                    })},
                     workflowAction: {action: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
@@ -112,6 +118,12 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Running: {definition: {id: 3, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
+                    getCurrentPizza: {action: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}})},
+                    getFactoryState: {action: async () => ({
+                        main: this.#orchestrator.getCurrentState(),
+                        supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
+                        consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
+                    })},
                     workflowAction: {action: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
@@ -176,6 +188,12 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Paused: {definition: {id: 4, priority: -1}, actions: {
                     activate: {action: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})},
+                    getCurrentPizza: {action: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}})},
+                    getFactoryState: {action: async () => ({
+                        main: this.#orchestrator.getCurrentState(),
+                        supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
+                        consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
+                    })},
                     workflowAction: {action: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
