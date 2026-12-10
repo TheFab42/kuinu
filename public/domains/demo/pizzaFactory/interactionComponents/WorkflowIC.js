@@ -1,4 +1,5 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { inspectProtocol } from "../inspectProtocol.js"
 
 export class WorkflowIC extends InteractionComponent {
     static declaration = {
@@ -152,15 +153,15 @@ export class WorkflowIC extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px auto 25px", backgroundColor: "transparent"}
+                        style: { display: "grid", gridArea: "header",  gridTemplateColumns: "25px minmax(0, 1fr) 25px", minWidth: "0", backgroundColor: "transparent"}
                     },
                 ], 
             },                
@@ -201,6 +202,20 @@ export class WorkflowIC extends InteractionComponent {
                     }
                 ]
             },                         
+            protocolCode: {
+                parent: "header", className: "FabElement",
+                parameters: {tag: "span", innerHTML: "&lt;/&gt;"},
+                events: [{event: "click", function: async () => {
+                    const workflow = await this.#interactionComponent.data("workflow")
+                    const files = {main: "PizzaFactoryOrchestrator.js", supplier: "SupplierOrchestrator.js", consumer: "ConsumerOrchestrator.js"}
+                    if (files[workflow]) await inspectProtocol(new URL("../orchestrators/" + files[workflow], import.meta.url))
+                }}],
+                style: [
+                    {when: {breakpoint: "screen"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}},
+                    {when: {breakpoint: "laptop"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}},
+                    {when: {breakpoint: "mobile"}, style: {gridArea: "1/3", display: "grid", placeItems: "center", width: "25px", height: "25px", fontSize: "11px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", borderRadius: "3px"}}
+                ]
+            },
             separatorHeader: {
                 parent: "header", className: "BasicInteractionComponent", 
                 style: [
