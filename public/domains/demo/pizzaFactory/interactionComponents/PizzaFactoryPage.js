@@ -1,3 +1,6 @@
+import { PizzaFactoryOrchestrator } from "../orchestrators/PizzaFactoryOrchestrator.js"
+import { SupplierOrchestrator } from "../orchestrators/SupplierOrchestrator.js"
+import { ConsumerOrchestrator } from "../orchestrators/ConsumerOrchestrator.js"
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { inspectProtocol } from "../inspectProtocol.js"
 import { formatIntentFeedback } from "../formatIntentFeedback.js"
@@ -338,11 +341,14 @@ export class PizzaFactoryPage extends InteractionComponent {
                     return
                 }
                 for (const call of calls) {
-                    const actions = {startFactory: ["main", "start"], pause: ["main", "pause"], resume: ["main", "resume"], activateSupplier: ["supplier", "activate"], startSupplier: ["supplier", "start"], activateConsumer: ["consumer", "activate"], startConsumer: ["consumer", "start"], requestFood: ["consumer", "requestFood"], createPizza: ["supplier", "createPizza"], bakePizza: ["supplier", "bakePizza"], feedConsumer: ["supplier", "initializeDelivery"], eatingCompleted: ["consumer", "eatingCompleted"]}
-                    if (!Object.hasOwn(actions, call.name) && !["getFactoryState", "getCurrentPizza"].includes(call.name)) throw new Error("Unknown agent tool")
+                    const capability = capabilities.get(call.name)
+                    if (!capability) throw new Error("Unknown agent tool")
                     const args = JSON.parse(call.arguments)
-                    if (call.name === "createPizza" ? Object.keys(args).length !== 1 || !["Margherita", "Diavola", "Prosciutto", "Hawaii"].includes(args.variety) : Object.keys(args).length !== 0) throw new Error("Unexpected tool arguments")
-                    const result = Object.hasOwn(actions, call.name) ? await this.#executeWorkflow(...actions[call.name], args) : await this.#interactionComponent.intent2Owner({type: call.name, intent: {}})
+                    const parameters = capability.contract.parameters ?? {}
+                    if (Object.keys(args).length !== Object.keys(parameters).length || Object.entries(parameters).some(([name, parameter]) => typeof args[name] !== parameter.dataType || (parameter.enum && !parameter.enum.includes(args[name])))) throw new Error("Unexpected tool arguments")
+                    const result = capability.contract.agent.query
+                        ? await this.#interactionComponent.intent2Owner({type: capability.action, intent: args})
+                        : await this.#executeWorkflow(capability.workflow, capability.action, args)
                     input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(result ?? {outcome: "unknown", message: "No intent response received"})})
                 }
             }
