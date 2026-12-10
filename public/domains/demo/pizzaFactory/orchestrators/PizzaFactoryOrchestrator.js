@@ -82,10 +82,10 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 }},
                 Activating: {definition: {id: 1, priority: 0}, actions: {}},
                 Ready: {definition: {id: 2, priority: 0}, actions: {
-                    start: {target: "Running", action: async () => {}}
+                    start: {interState: "Running", target: "Running", action: async () => {}}
                 }},
                 Running: {definition: {id: 3, priority: 0}, actions: {
-                    pause: {target: "Paused", action: async () => {}},
+                    pause: {interState: "Paused", target: "Paused", action: async () => {}},
                     foodRequest: {action: async () => {
                         this.#pendingFoodRequest = true
                         const response = await this.#orchestrator.sendIntent({
@@ -113,7 +113,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     }}
                 }},
                 Paused: {definition: {id: 4, priority: 0}, actions: {
-                    resume: {target: "Running", action: async () => {
+                    resume: {interState: "Running", target: "Running", action: async () => {
                         if (this.#pendingFoodRequest && !this.#availablePizza) {
                             const response = await this.#orchestrator.sendIntent({
                                 recipient: this.#supplierOrchestrator, intentType: "orderPizza", intent: {}
