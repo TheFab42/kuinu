@@ -83,6 +83,7 @@ export class MainWorkflowIC extends WorkflowIC {
                             },
                             binding: {},
                             callback: {
+                                executeAction: () => null,
                                 currentState: async () => {
                                     const resolveCallback = await this.#interactionComponent.data("stateSupplier")
                                     const callback = await resolveCallback()
@@ -118,6 +119,7 @@ export class MainWorkflowIC extends WorkflowIC {
                             },
                             binding: {},
                             callback: {
+                                executeAction: () => null,
                                 currentState: async () => {
                                     const resolveCallback = await this.#interactionComponent.data("stateConsumer")
                                     const callback = await resolveCallback()
