@@ -189,18 +189,6 @@ export class PizzaFactoryPage extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: "01 / VISUAL WORKFLOW CONTROL"}, 
                 style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]
             }, */
-            orchestratorHeader: {
-                parent: "shell", className: "BasicInteractionComponent", 
-                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", alignItems: "center", gap: "10px", minWidth: "0"}}]
-            },
-            orchestratorProtocolCode: {
-                parent: "orchestratorHeader", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "&lt;/&gt;"}, 
-                events: [
-                    {event: "click", function: async () => {await inspectProtocol(new URL("../orchestrators/PizzaFactoryOrchestrator.js", import.meta.url))}}
-                ],
-                style: [{when: {}, style: {display: "inline-flex", alignItems: "center", justifyContent: "center", gridColumn: "2", gridRow: "1", width: "36px", height: "30px", boxSizing: "border-box", fontSize: "14px", cursor: "pointer", backgroundColor: "#383b38", color: "#ffffff", fontWeight: "bold", borderRadius: "6px", padding: "6px 10px"}}]
-            },
 /*             title2: {
                 parent: "orchestratorHeader", className: "FabElement", 
                 parameters: {tag: "span", innerHTML: '<span style="display:inline-block;background:#91ad00;color:white;border-radius:6px;width:30px;height:30px;line-height:30px;text-align:center;margin-right:10px;vertical-align:middle;font-size:16px">▶</span> Main Orchestrator',}, style: [{when: {}, style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}}]
