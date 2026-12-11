@@ -1,16 +1,37 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU v5 | Contract Handler
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Contract Handler:
-//       - contract authority between fulfillers and consumers
-//       - consumers register the inbound API they expect
-//       - fulfillers register contract fulfillments
-//       - definitions and fulfillments may contain one optional organizational grouping level. grouping has no semantic meaning and disappears during registration
-//       - compatibility is verified once when the contract is registered
-//       - runtime calls simply authenticate, locate and return the fulfillment
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
+/**
+ * @kuinuComponent
+ * @name ContractHandler
+ * @file public/kuinuCore/ContractHandler.js
+ *
+ * @purpose
+ * Registers and resolves declared fulfillment relationships between contract consumers and fulfillers.
+ *
+ * @responsibilities
+ * - Register consumers and fulfillers with identity tokens
+ * - Validate contract definitions and fulfillment compatibility
+ * - Store instance, class and layered output contracts
+ * - Resolve value, binding and callback fulfillment
+ * - Protect callable fulfillment with lifecycle execution tracking
+ * - Release contract records during destruction
+ *
+ * @interfaces
+ * - Orchestrator and InteractionComponent: contract registration and lookup
+ * - DataResolver: fulfillment consumption and value validation
+ * - API and Messenger: shared value validation
+ * - ModuleRegistry: lifecycle binding
+ * - Kuinu: entity release
+ *
+ * @architecturalContext
+ * Contracts express data and callable capabilities rather than intent subscriptions. Fulfillment providers remain responsible for their implementation. Reverse-index retention and cleanup authorization remain documented concerns.
+ *
+ * @internalStructure
+ * - Consumer and fulfiller registries
+ * - Instance and class contract maps
+ * - Layered output contracts
+ * - Compatibility and value validation
+ * - Token-checked lookup methods
+ * - Lifecycle wrappers and reverse cleanup indexes
+ */
 
 export class ContractHandler {
     
