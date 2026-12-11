@@ -169,6 +169,14 @@ External services belong behind APIs; computational libraries may be private dep
 
 The skeleton is the application architecture, not disposable scaffolding. Avoid repeated approval requests for individual files after scope is agreed; pause for genuine architectural ambiguity or blockers. Do not substitute a plan for execution. See CG-13/14 and future AGENTS.md.
 
+## IP-08 — Owner-authorized destruction
+
+**Status:** Implemented Orchestrator interface; runtime verification pending.
+
+Use destruction when an owned instance must permanently cease to exist, not to switch visibility or temporarily withdraw a presentation. Retain its reference, request destruction through the Orchestrator layer helper destroyOwnedInstance(entity), and inspect destructionStatus(entity) separately. Acceptance is not completion. Do not block an admitted action waiting for its own dependent cleanup. Application state machines do not declare destruction states. Do not manually unregister or remove another component's shell.
+
+**Reference:** [InstanceLifecycle.js](public/kuinuCore/InstanceLifecycle.js), [Kuinu.js](public/kuinuCore/Kuinu.js), [Orchestrator.js](public/kuinuCore/Orchestrator.js). See RUNTIME.md section 9 and CURRENT_STATE.md Review 07 for limitations.
+
 ## Maintenance
 
 When a pattern changes, verify its actual source and update status. Prefer links to maintained implementations rather than duplicating complete classes. Proposed capabilities must remain explicitly distinguished from supported runtime behavior. The initial catalog is source-inspected where indicated, not a completed runtime conformance audit.
