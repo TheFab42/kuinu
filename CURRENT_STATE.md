@@ -120,3 +120,7 @@ Invalid infrastructure construction and unavailable mandatory capabilities shoul
 - Widgets: BasicWidgets, NavigationInteractionComponent, NavItem, NavFafa.
 
 Reviews 01–04 documented; outstanding findings above remain open. Remaining components have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
+
+## Review 05 — FabElement (partial)
+
+Corrected asynchronous visibility, content refresh, dynamic display, missing shell failure, breakpoint mutation and lifecycle Gate return/parameters (99be418). Exclusive style resolution rejects ambiguous matches; style values resolve before synchronous reconciliation; refresh operations serialized (7e8b831). Source readback verified; browser regression and declaration overlap audit pending. Lifecycle consolidation, destruction, selection-style cleanup and dedicated regression tests remain open.
