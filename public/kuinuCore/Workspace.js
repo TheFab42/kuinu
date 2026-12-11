@@ -101,7 +101,14 @@ export class Workspace extends FabElement{
     }  
 
     #resolveParametersWorkspace(parameters) {
-        if (parameters?.slots) {this.#slots = parameters.slots}
+        if (parameters?.slots) {
+            this.#slots = Object.fromEntries(Object.entries(parameters.slots).map(([name, slot]) => {
+                if (!slot || typeof slot.gridArea !== "string" || !slot.gridArea) {
+                    throw new Error(`Workspace | invalid slot definition: ${name}`)
+                }
+                return [name, {gridArea: slot.gridArea, accessibleLabel: slot.accessibleLabel}]
+            }))
+        }
         this.#localSettings = mergeSettings({}, parameters?.settings ?? {})
     }
 
@@ -170,7 +177,7 @@ export class Workspace extends FabElement{
     get settings() {
         let parent = this.parent
         while (parent && !(parent instanceof Workspace)) parent = parent.parent
-        return mergeSettings(parent?.settings ?? {color: "red"}, this.#localSettings)
+        return mergeSettings(parent?.settings ?? {}, this.#localSettings)
     }
 
     
@@ -401,9 +408,11 @@ export class Workspace extends FabElement{
 
     async #handleRequest(claim, caller) {
         return this.#enqueuePresentation(async () => {
-            if (claim.ownerOrchestrator !== caller) throw new Error("Invalid presentation owner")
+            if (!caller || claim?.ownerOrchestrator !== caller) throw new Error("Invalid presentation owner")
+            if (!Array.isArray(claim.claims)) throw new Error("Invalid presentation claims")
             const materializedEntities = {}
             for (const item of claim.claims) {
+                if (!item?.entity || item.entity.owner !== caller) throw new Error("Invalid presentation entity owner")
                 const existing = this.#presentations.get(item.entity)
                 if (existing && existing.owner !== caller) throw new Error("Presentation owner mismatch")
                 const action = item.action ?? "present"
