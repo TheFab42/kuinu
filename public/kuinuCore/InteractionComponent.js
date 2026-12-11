@@ -1,17 +1,37 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | InteractionComponent
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  InteractionComponents:
-//       - are the main screen components / UI building blocks...
-//       - ... but are designed in a way that they do not need a visual interpretation (e.g. for useage in agentic workflows, voice interfaces etc.)
-//       - are based on FabElements or other InteractionComponents (modularity & reusability)
-//       - should not contain any business logic, but only UI logic (presentation & interaction) - deterministic state machine renderers
-//       - are based on a data model, which is fulfilled by the parent InteractionComponent or Orchestrator via a contract. The InteractionComponent tells what data it needs and when. The owner decides how the data is provided (e.g. API calls, local storage)
-//       - are repeatable / can be instantiated n times
-//       - can be rendered in different versions (different UI, same data & logic) depending on the context (e.g. user role, device, etc.)
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
+/**
+ * @kuinuComponent
+ * @name InteractionComponent
+ * @file public/kuinuCore/InteractionComponent.js
+ *
+ * @purpose
+ * Reusable interaction layer defining local behavior, data requirements and composition of visual or modality-independent interaction.
+ *
+ * @responsibilities
+ * - Declare layer-specific interaction behavior
+ * - Resolve input data and expose output fulfillment
+ * - Compose and refresh owned UI components
+ * - Map incoming intents to local actions and send outgoing intents
+ * - Expose owner-authorized child removal and ordering capabilities
+ *
+ * @interfaces
+ * - FabElement: inherited visual shell and rendering lifecycle
+ * - Kuinu via Gate: creation, lookup, destruction and ordering
+ * - Messenger: intent exchange
+ * - StateMachine: local behavior
+ * - ContractHandler and DataResolver: data and fulfillment
+ * - RuntimeConstraints: settings and enums
+ * - Owner: input fulfillment
+ *
+ * @architecturalContext
+ * Owns interaction logic, not application business workflow or direct API access. Structural parent and owner need not coincide. Visual implementation currently inherits FabElement.
+ *
+ * @internalStructure
+ * - Layer definitions and protected APIs
+ * - Class declaration and contract accessors
+ * - Child registration and lookup
+ * - Behavioral state machines and intent mapping
+ * - Versioned UI definitions and render pipeline
+ */
 
 import { FabElement } from "./FabElement.js"
 import { Gate } from "./Gate.js"
