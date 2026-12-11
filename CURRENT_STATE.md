@@ -2,6 +2,18 @@
 
 Living component-level implementation review. Baseline: feature/protocol-response, Nadira 5.0.0-rc.1 source version marker. This is not release certification. Architecture and protocol documents define intended guarantees; this document records inspected implementation, deviations and verification limits.
 
+## Current release checkpoint — 2026-12-11
+
+Nadira, branch `feature/protocol-response`: reviews 01–09 completed at their source and applicable isolated automated checkpoints. Review 10 is in progress; release readiness is not established.
+
+Latest user-confirmed results: 49 JavaScript tests passed (67.218125 ms), 7 PHP dispatch checks passed, no failures. Source readback is not runtime verification.
+
+Current implementation includes serialized FabElement refresh, Workspace presentation resolution and recovery, owner-authorized destruction, keyed Collection reconciliation, optional backend parameters with explicit defaults and distinct HTTP failure semantics.
+
+Remaining release verification: browser startup/navigation, Pizza Factory and agent demo, real Collection materialization/reordering and retained data refresh, native modal behavior, lifecycle cleanup and overlapping destruction, frontend API consumer compatibility, HTTP/database integration. Fix demonstrated release defects; defer new features and speculative improvements. Known limitations remain in RUNTIME.md and the historical reviews below.
+
+The following review records are historical checkpoints. Later entries supersede earlier status statements where applicable; they are not an additional current task list.
+
 ## Review 01 — Runtime infrastructure
 
 ### Kuinu.js
