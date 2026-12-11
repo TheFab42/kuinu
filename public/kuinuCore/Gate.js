@@ -175,12 +175,30 @@ export class Gate {
         return result
     }
 
+    // Cleanup is a separate capability, never an option on ordinary invocation.
+    async invokeCleanup({entity, service, functionname, args, accessToken}) {
+        if (accessToken !== this.#accessToken || this.#parentClass !== "Kuinu") {
+            throw new Error("Gate | unauthorized cleanup invocation")
+        }
+        const allowed = {
+            connectWorkspace: ["releasePresentation"],
+            connectFabelement: ["releaseResources"]
+        }
+        if (!Object.hasOwn(allowed, service) || !allowed[service].includes(functionname)) {
+            throw new Error("Gate | invalid cleanup capability")
+        }
+        const fn = this.#connections.get(entity)?.[service]?.[functionname]
+        if (typeof fn !== "function") throw new Error("Gate | unavailable cleanup capability")
+        return await fn(args, this.#parent)
+    }
+
     async invoke({entity, service, functionname, args}){
 
             if (!entity || !service || !functionname) {
                 throw new Error("Gate | entity, service and functionname required")
             }
 
+        if (["releasePresentation", "releaseResources"].includes(functionname)) throw new Error("Gate | cleanup capability requires privileged invocation")
         this.#assertInvocationAllowed(entity)
         const myConnection = this.#connections.get(entity);
         
