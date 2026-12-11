@@ -220,6 +220,7 @@ export class Kuinu {
         })              
     }    
 
+    #presentationWorkspaces = new WeakMap()
     #instanceLifecycle = new InstanceLifecycle()
     #materializationRequests = new WeakMap()
 
@@ -323,6 +324,14 @@ export class Kuinu {
                 functionname: "ownedInstances", args: {owner}
             }),
             cleanup: async target => {
+                for (const workspace of [...(this.#presentationWorkspaces.get(target) ?? [])]) {
+                    await this.#gate.invokeCleanup({
+                        entity: workspace, service: "connectWorkspace", functionname: "releasePresentation",
+                        args: {entity: target}, accessToken: this.#gateToken
+                    })
+                    this.#presentationWorkspaces.get(target)?.delete(workspace)
+                }
+                this.#presentationWorkspaces.delete(target)
                 await cleanupResources(target)
                 await this.#messengerAPIprivate.unregister({entity: target, masterToken: this.#messengerToken})
                 await this.#gate.invoke({
@@ -502,6 +511,19 @@ export class Kuinu {
             accessToken: this.#gateToken,
             expose: {
                 'connectKuinu2Workspace': {
+                    trackPresentation: ({entity, tracked}, caller) => {
+                        if (!entity || typeof tracked !== "boolean") throw new Error("Kuinu | invalid presentation tracking")
+                        if (tracked) {
+                            this.#instanceLifecycle.assertAlive(entity)
+                            const workspaces = this.#presentationWorkspaces.get(entity) ?? new Set()
+                            workspaces.add(caller)
+                            this.#presentationWorkspaces.set(entity, workspaces)
+                        } else {
+                            const workspaces = this.#presentationWorkspaces.get(entity)
+                            workspaces?.delete(caller)
+                            if (!workspaces?.size) this.#presentationWorkspaces.delete(entity)
+                        }
+                    },
                     createElement: async (args, caller)=>{
                         return await this.#createFabElement({...args, requestor: caller})
                     },
