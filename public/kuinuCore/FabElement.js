@@ -370,58 +370,65 @@ export class FabElement {
     //            Rendering
     // ------------------------------------------------------------------------------------------
 
+    #refreshQueue = Promise.resolve()
+    #appliedStyles = new Set()
+
+    #enqueueRefresh(operation) {
+        const request = this.#refreshQueue.then(operation)
+        this.#refreshQueue = request.catch(() => {})
+        return request
+    }
+
     async #refresh() {
-       // await this.updateValue()
-        //this.#refreshText();
-        await this.#setElementAttributes();
-        await this.#setStyleAttributes();
-        //console.log(`⬜️ [${this.id}] refresh | fabElement has been refreshed.`)
-        if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate();
+        return this.#enqueueRefresh(async () => {
+            await this.#setElementAttributes()
+            await this.#applyResolvedStyles()
+            if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate()
+        })
     }
 
     async #valueOf(input) {
-        if (typeof(input) === 'function') {return await input()}
-        else return input
+        return typeof input === "function" ? await input() : await input
     }
 
     async #setElementAttributes() {
-        if (!this.#shell) {
-            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
-            return
-        }
-        if (this.#propertiesDynamic.innerHTML && this.#propertiesStatic.tag === 'span') {
+        if (!this.#shell) throw new Error(`[${this.id}] refresh | missing shell`)
+        if (this.#propertiesDynamic.innerHTML && this.#propertiesStatic.tag === "span") {
             this.#shell.innerHTML = await this.#valueOf(this.#propertiesDynamic.innerHTML)
         }
-    }    
-      
+    }
 
     async #setStyleAttributes() {
-        if (!this.#shell) {
-            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
-            return
+        return this.#enqueueRefresh(() => this.#applyResolvedStyles())
+    }
+
+    async #applyResolvedStyles() {
+        if (!this.#shell) throw new Error(`[${this.id}] style | missing shell`)
+        const styles = await this.validStyle()
+        const resolved = new Map()
+        for (const [key, value] of Object.entries(styles)) {
+            const property = key.startsWith("--") ? key : key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()).replace(/^ms-/, "-ms-")
+            resolved.set(property, await this.#valueOf(value))
         }
-        const styles = await this.validStyle();
-        const myShell = this.#shell
-        
-        if (myShell) {
-            
-            for (let key in styles) {
-                if (key !== "display" && !(key === "opacity" && this.#presentationPending)) {
-                    if (typeof(styles[key]) == "function") {
-                        myShell.style[key] = await styles[key]();
-                    }
-                    else {
-                        //console.log(key, styles[key])
-                        myShell.style[key] = await styles[key];
-                    }                    
-                }
-            }
-            // Native dialog visibility is controlled exclusively by modal presentation.
-            if (!(myShell instanceof HTMLDialogElement)) {
-                myShell.style.display = await this.#visible ? (await this.#valueOf(styles?.display) ?? "") : "none";
+        const visible = await this.#visible
+        const shell = this.#shell
+        const protectedProperty = key => (key === "display" && shell instanceof HTMLDialogElement) ||
+            (key === "opacity" && this.#presentationPending)
+        // Rebuild only the declaration-owned properties, synchronously.
+        // Reapplying the full set also handles CSS shorthand/longhand interactions.
+        for (const key of this.#appliedStyles) {
+            if (!protectedProperty(key)) shell.style.removeProperty(key)
+        }
+        for (const [key, value] of resolved) {
+            if (key !== "display" && !protectedProperty(key) && value != null) {
+                shell.style.setProperty(key, String(value))
             }
         }
-    }    
+        if (!(shell instanceof HTMLDialogElement)) {
+            shell.style.display = visible ? (resolved.get("display") ?? "") : "none"
+        }
+        this.#appliedStyles = new Set(resolved.keys())
+    }
 
     #disableSelectActivate() {
         const style = this.#shell.style;
@@ -442,9 +449,7 @@ export class FabElement {
         //console.log(this.id)
         const validSets = []
         if (!this.isArray(style)) {
-            console.error(`[${this.id}] style | styleset is not valid (array expected. owner: ${this.#owner.id}`)
-            console.error(this)
-            return {}
+            throw new Error(`[${this.id}] style | expected styleset array`)
         }        
         for (const styleset of style) {
             if (!styleset?.when) continue
@@ -472,12 +477,7 @@ export class FabElement {
         }
 
         if (validSets.length > 1) {
-            console.warn(`${this.id} active styleset | multiple valid stylesets found`)
-            return {
-                when: validSets[0].when,
-                style: validSets[0].style,
-                check: "multiple valid stylesets found, returning first one."
-            }
+            throw new Error(`[${this.id}] style | ${validSets.length} matching stylesets`)
         }
 
         return validSets[0]
