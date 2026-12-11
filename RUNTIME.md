@@ -79,3 +79,7 @@ This baseline records inspected source behavior, not exhaustive conformance. Ope
 ### Collection reconciliation
 
 Collection remains an ordinary IC. Its repeated render action reconciles normalized IDs, retaining existing instances, registering new children and removing obsolete declarations through removeUIcomponent. That helper acknowledges destruction rather than awaiting cleanup. reorderOwnedChildren validates ownership and common structural parentage and moves materialized shells. Pending removals prevent immediate reuse of the same ID. Retained item bindings preserve their original ID scope; reconciliation does not itself guarantee a retained item's data refresh. Partial successful operations are retained on failure. Runtime integration verification remains pending.
+
+
+## Backend consolidation
+Runtime and migrations share logical database declarations and environment connection settings, using separate accounts. The example TCP connection is 127.0.0.1; migration requires explicit local development enablement or a supported Unix socket connection. Journal names and utf8mb4 are currently fixed supported values. Authentication/session architecture is unchanged. Backend dispatch tests are isolated from database execution; end-to-end verification remains required.
