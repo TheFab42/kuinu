@@ -59,6 +59,7 @@ export class ModuleRegistry {
     #live = new Set()
     #identities = new WeakMap()
     #ownedInstances = new WeakMap()
+    #instanceLifecycle
     #kuinuDomainModel
     #userDomainModel
     #kuinuDomainModelUrl
@@ -73,7 +74,8 @@ export class ModuleRegistry {
     //          Constructor & internal functions
     // ------------------------------------------------------------------------------------------    
      
-    constructor({kuinu}) {
+    constructor({kuinu, instanceLifecycle}) {
+        this.#instanceLifecycle = instanceLifecycle
         this.#parent = kuinu
         this.#id = 'kuinuRegistry'
 
@@ -90,6 +92,7 @@ export class ModuleRegistry {
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
+                    ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
                     resolveTargets: args => this.#resolveTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
                     resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
@@ -458,6 +461,7 @@ export class ModuleRegistry {
             }
         }
         const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
+        this.#instanceLifecycle?.register(entity, owner)
         this.#identities.set(entity, entry)
         this.#live.add(entry)
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
