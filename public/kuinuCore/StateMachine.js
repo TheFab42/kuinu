@@ -9,7 +9,17 @@
 // -------------------------------------------------------------------------------------------------------------------------------------
 
 
+const lifecycleGuards = new WeakMap()
+
 export class StateMachine {
+    static bindLifecycle(entity, assertAlive) {
+        if (lifecycleGuards.has(entity) || typeof assertAlive !== "function") throw new Error("StateMachine | invalid lifecycle binding")
+        lifecycleGuards.set(entity, assertAlive)
+    }
+
+    #assertAlive() {
+        lifecycleGuards.get(this.#parent)?.(this.#parent)
+    }
 
     // ------------------------------------------------------------------------------------------------------------------------------------
     //          Public API
@@ -90,6 +100,7 @@ export class StateMachine {
             return
         }
 
+        this.#assertAlive()
         const currentState = this.#current
         const admissionRevision = this.#revision
         const stateRules = this.#rules?.[currentState]?.actions
@@ -153,6 +164,7 @@ export class StateMachine {
                 }
             }
 
+            this.#assertAlive()
             if (this.#revision !== admissionRevision) {
                 if (strict && !response) throw new Error("StateMachine | state changed during guard")
                 return ignored("stateChangedDuringGuard")
