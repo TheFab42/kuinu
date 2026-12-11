@@ -145,7 +145,7 @@ export class ComponentsPageIC extends InteractionComponent {
                             }
                         }
                     },
-                    style: [{style: {width: "100%", minWidth: "0"}}]
+                    style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
                 },
                 content: {
                     parent: "innerShell",
