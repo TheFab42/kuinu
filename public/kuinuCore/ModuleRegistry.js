@@ -1,3 +1,4 @@
+import { StateMachine } from "./StateMachine.js"
 // -------------------------------------------------------------------------------------------------------------------------------------------
 //         KUINU Nadira | Registry
 // -------------------------------------------------------------------------------------------------------------------------------------------
@@ -462,7 +463,11 @@ export class ModuleRegistry {
         }
         const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#instanceLifecycle?.register(entity, owner)
-        if (this.#instanceLifecycle) Gate.bindLifecycle(entity, target => this.#instanceLifecycle.assertAlive(target))
+        if (this.#instanceLifecycle) {
+            const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
+            Gate.bindLifecycle(entity, assertAlive)
+            StateMachine.bindLifecycle(entity, assertAlive)
+        }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
