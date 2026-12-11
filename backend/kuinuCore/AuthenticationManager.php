@@ -1,4 +1,37 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name AuthenticationManager
+ * @file backend/kuinuCore/AuthenticationManager.php
+ *
+ * @purpose
+ * Verifies supplied credentials using a trusted identity provider and creates a session on successful authentication.
+ *
+ * @responsibilities
+ * - Validate credential input
+ * - Consume an attempt before identity lookup
+ * - Validate identity provider results
+ * - Verify password hashes including dummy hash for unknown identities
+ * - Reject bcrypt truncation and create a session only on success
+ *
+ * @interfaces
+ * - Backend: trusted authentication caller
+ * - Identity provider callable: user identity and password hash
+ * - Attempt limiter callable: admission
+ * - SessionManager: session creation
+ * - PHP password functions: verification
+ *
+ * @architecturalContext
+ * Does not own user records or HTTP cookies. Identity and rate-limit policies are supplied by trusted backend code.
+ *
+ * @internalStructure
+ * - Constructor validation
+ * - Credential checks
+ * - Attempt admission
+ * - Identity lookup and password verification
+ * - Session creation
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;
