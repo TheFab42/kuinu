@@ -72,7 +72,7 @@ export class ComponentVisualization extends InteractionComponent {
                 resolve: [{method: "value", source: "stateMachine"}]
             },
             states: {
-                dataType: "object",
+                dataType: "array",
                 resolve: [{method: "derive", source: "stateMachine", modifier: async stateMachine =>
                     Object.entries(((await this.#interactionComponent.data("workflow")) === "visual" ? this.#interactionComponent.getStateMachine(await this.#interactionComponent.data("componentClass")) : await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
                         value: state,
