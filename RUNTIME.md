@@ -26,7 +26,7 @@ DataResolver.resolveInputContract selects the requested layer model and rejects 
 - derive: recursively resolve the source attribute, then apply modifier; an explicit method.layer can select another model.
 - callback: return an asynchronous function that retrieves callback fulfillment.
 
-The first non-undefined result wins; otherwise entry.default is returned. The type verification function in DataResolver is currently commented out; do not infer that all data types are enforced here. Other contract validation paths require separate review. Output resolution retrieves fulfillment, invokes bindings, and returns values or callbacks. Callback invocation semantics and recursive dependency cycle handling warrant further audit.
+The first non-undefined result wins; otherwise entry.default is returned. DataResolver validates non-undefined resolved input values and defined defaults using ContractHandler.validateValue; incompatible values throw TypeError. Recursive derivations track model and attribute pairs and reject cycles. Output resolution retrieves fulfillment, invokes bindings, and returns values or callbacks; it does not independently apply the input type-verification path. Callback invocation semantics and integration coverage warrant further review.
 
 ## 5. Intent dispatch and state machines
 
@@ -74,7 +74,7 @@ This is source-inspected implementation, not a verified destruction guarantee. O
 
 ## 10. Audit status
 
-This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, native presentation integration, API caching and result validation, and destruction integration. Known differences or limitations include disabled DataResolver type checking, direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
+This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, native presentation integration, API caching and result validation, and destruction integration. Known differences or limitations include direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
 
 ### Collection reconciliation
 
