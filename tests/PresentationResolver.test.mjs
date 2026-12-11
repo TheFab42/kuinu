@@ -54,3 +54,34 @@ test("empty and all-hidden inputs admit nothing", () => {
     assert.deepEqual(resolvePresentations([]), {visible: [], parked: []});
     assert.deepEqual(resolvePresentations(hidden), {visible: [], parked: hidden});
 });
+
+test("capacity limits admission by precedence without changing structural order", () => {
+    const low = claim(10, 1);
+    const high = claim(100, 2);
+    const newest = claim(100, 3);
+    assert.deepEqual(resolvePresentations([low, high, newest], 1), {visible: [newest], parked: [low, high]});
+    assert.deepEqual(resolvePresentations([low, high, newest], 2), {visible: [high, newest], parked: [low]});
+});
+
+test("replace remains a barrier even with spare capacity", () => {
+    const high = claim(100, 1);
+    const barrier = claim(50, 2, "replace");
+    const low = claim(10, 3);
+    assert.deepEqual(resolvePresentations([high, barrier, low], 3), {visible: [high, barrier], parked: [low]});
+});
+
+test("capacity excludes hidden claims and admits parked claims when space becomes available", () => {
+    const high = claim(100, 1);
+    const low = claim(10, 2);
+    assert.deepEqual(resolvePresentations([high, low], 1).visible, [high]);
+    high.visible = false;
+    assert.deepEqual(resolvePresentations([high, low], 1).visible, [low]);
+});
+
+test("capacity rejects invalid values and supports explicit unlimited capacity", () => {
+    for (const capacity of [0, -1, 1.5, NaN, "2", null, Number.MAX_SAFE_INTEGER + 1]) {
+        assert.throws(() => resolvePresentations([], capacity), /Invalid presentation capacity/);
+    }
+    const claims = [claim(1, 1), claim(2, 2)];
+    assert.deepEqual(resolvePresentations(claims, Infinity).visible, claims);
+});
