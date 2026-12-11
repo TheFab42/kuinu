@@ -161,3 +161,7 @@ Workspace awaits modal reveal before inserting the incoming presentation record 
 ### Asynchronous presentation priority notifications
 
 Orchestrator tracks target Workspaces before submitting claims, including requests that partially succeed. Priority refresh notifications fan out independently with per-Workspace error logging (304ccc87). StateMachine notifications remain non-blocking; Workspace queues serialize local resolution and evaluate live priorities. Failed requests may leave tracked Workspaces without claims; tracking cleanup belongs to lifecycle/destruction review. No notification coalescing introduced. Source readback verified; dedicated integration tests pending.
+
+### Workspace regression checkpoint
+
+Five Workspace integration tests added in f61a83ae, with reciprocal Gate fixture handshake corrected in 759f0f34. User confirmed local execution on 2026-12-11: 36 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; 63.516042 ms. Workspace, Gate and PresentationResolver are real implementations; FabElement base and runtime services are simulated. Native DOM/focus behavior and Orchestrator notification fan-out remain unverified by this suite. Next: documentation consolidation and browser regression.
