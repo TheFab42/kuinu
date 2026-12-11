@@ -473,6 +473,10 @@ export class Kuinu {
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                 },
                 'connectKuinu2Orchestrator': {
+                    lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
+                        entity: this.#registry, service: "connectRegistry", functionname: "lookupOwnedInstance",
+                        args: {id: args.id, domain: args.domain, layer: args.layer, type: args.type, owner: caller}
+                    }),
                     createElement: async (args, caller)=>{return await this.#createFabElement({...args, requestor: caller})},
                     createOrchestrator: async (args, caller)=>{return await this.#createOrchestrator({...args, requestor: caller})},
                     createAPI: async (args, caller)=>this.#createAPI(args, caller),
@@ -485,6 +489,10 @@ export class Kuinu {
                     getRuntimeContext: ()=>{return this.#runtimeContext},
                 },
                 'connectKuinu2InteractionComponent': {
+                    lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
+                        entity: this.#registry, service: "connectRegistry", functionname: "lookupOwnedInstance",
+                        args: {id: args.id, domain: args.domain, layer: args.layer, type: args.type, owner: caller}
+                    }),
                     createElement: async (args, caller)=>{
                         return await this.#createFabElement({...args, requestor: caller})
                     },
