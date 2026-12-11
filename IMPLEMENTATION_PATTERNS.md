@@ -171,7 +171,7 @@ The skeleton is the application architecture, not disposable scaffolding. Avoid 
 
 ## IP-08 — Owner-authorized destruction
 
-**Status:** Implemented Orchestrator interface; runtime verification pending.
+**Status:** Implemented Orchestrator and IC interfaces; isolated lifecycle tests passed; full runtime verification pending.
 
 Use destruction when an owned instance must permanently cease to exist, not to switch visibility or temporarily withdraw a presentation. Retain its reference, request destruction through the Orchestrator layer helper destroyOwnedInstance(entity), and inspect destructionStatus(entity) separately. Acceptance is not completion. Do not block an admitted action waiting for its own dependent cleanup. Application state machines do not declare destruction states. Do not manually unregister or remove another component's shell.
 
