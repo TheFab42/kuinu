@@ -15,6 +15,36 @@
 export class ContractHandler {
     
     #parent
+    static #handlersByEntity = new WeakMap()
+    #contractConsumers = new WeakMap()
+    #outputFulfillers = new WeakMap()
+
+    #track(entity) {
+        const handlers = ContractHandler.#handlersByEntity.get(entity) ?? new Set()
+        handlers.add(this)
+        ContractHandler.#handlersByEntity.set(entity, handlers)
+    }
+
+    static releaseEntity(entity) {
+        for (const handler of this.#handlersByEntity.get(entity) ?? []) handler.#releaseEntity(entity)
+        this.#handlersByEntity.delete(entity)
+    }
+
+    #releaseEntity(entity) {
+        for (const consumer of this.#contractConsumers.get(entity) ?? []) {
+            if (this.#entityContracts.get(consumer)?.fulfiller === entity) this.#entityContracts.delete(consumer)
+        }
+        for (const fulfiller of this.#outputFulfillers.get(entity) ?? []) this.#outputContracts.get(fulfiller)?.delete(entity)
+        const fulfiller = this.#entityContracts.get(entity)?.fulfiller
+        this.#contractConsumers.get(fulfiller)?.delete(entity)
+        for (const [name, entry] of this.#classContracts) if (entry.fulfiller === entity) this.#classContracts.delete(name)
+        this.#contractConsumers.delete(entity)
+        this.#outputFulfillers.delete(entity)
+        this.#outputContracts.delete(entity)
+        this.#entityContracts.delete(entity)
+        this.#consumers.delete(entity)
+        this.#fulfillers.delete(entity)
+    }
     #outputContracts = new WeakMap() // NADIRA — LAYER MIGRATION: fulfiller -> consumer -> layered output contract
     #fulfillers = new WeakMap() // registry fulfillers
     #consumers = new WeakMap() // registry consumers
@@ -42,6 +72,7 @@ export class ContractHandler {
             return
         }
         //console.log(`📄 [${requestor.id}] | contractHandler | registering [${entity.id}] as fulfiller, type '${type}'`)
+        this.#track(entity)
         this.#fulfillers.set(entity, {type, token})
     }
 
@@ -64,6 +95,7 @@ export class ContractHandler {
             if (!contractDefinition?.callback) {console.error(`📄 [${requestor.id}] | contractHandler | registering consumer | entity: [${entity.id}], contract definition - 'callback' missing`)}
         }
         //console.log(`📄 [${requestor.id}] | contractHandler | registering [${entity.id}] as consumer, type '${type}'`)
+        this.#track(entity)
         this.#consumers.set(entity, {
             type,
             token,
@@ -79,6 +111,10 @@ export class ContractHandler {
         if (!fulfiller || !consumer || !token || this.#fulfillers.get(fulfiller)?.token !== token) {
             throw new Error('Output contract registration: invalid fulfiller, consumer or token')
         }
+        this.#track(fulfiller)
+        this.#track(consumer)
+        if (!this.#outputFulfillers.has(consumer)) this.#outputFulfillers.set(consumer, new Set())
+        this.#outputFulfillers.get(consumer).add(fulfiller)
         if (!this.#outputContracts.has(fulfiller)) this.#outputContracts.set(fulfiller, new WeakMap())
         this.#outputContracts.get(fulfiller).set(consumer, {
             defaultLayer,
@@ -172,6 +208,9 @@ export class ContractHandler {
 
         } else {
 
+            this.#contractConsumers.get(this.#entityContracts.get(consumer)?.fulfiller)?.delete(consumer)
+            if (!this.#contractConsumers.has(fulfiller)) this.#contractConsumers.set(fulfiller, new Set())
+            this.#contractConsumers.get(fulfiller).add(consumer)
             this.#entityContracts.set(consumer, entry)
         }
 
@@ -410,6 +449,9 @@ export class ContractHandler {
             }
             this.#classContracts.set(className, entry)
         } else {
+            this.#contractConsumers.get(this.#entityContracts.get(consumer)?.fulfiller)?.delete(consumer)
+            if (!this.#contractConsumers.has(fulfiller)) this.#contractConsumers.set(fulfiller, new Set())
+            this.#contractConsumers.get(fulfiller).add(consumer)
             this.#entityContracts.set(consumer, entry)
         }
 
