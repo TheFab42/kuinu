@@ -336,9 +336,9 @@ export class Kuinu {
     }
 
     // Internal coordination only. Do not expose destruction until resource cleanup is complete.
-    #destroyOwnedTree({entity, requestor, cleanupResources}) {
+    #destroyOwnedTree({entity, requestor, cleanupResources = async () => {}}) {
         if (typeof cleanupResources !== "function") throw new Error("Kuinu | destruction resource cleanup required")
-        return this.#instanceLifecycle.destroyTree({
+        return this.#instanceLifecycle.requestDestruction({
             entity,
             requestor,
             prepare: async target => {
@@ -376,6 +376,10 @@ export class Kuinu {
                 this.#gate.releaseEntity({entity: target, accessToken: this.#gateToken})
             }
         })
+    }
+
+    #destructionStatus({entity, requestor}) {
+        return this.#instanceLifecycle.destructionStatus({entity, requestor})
     }
 
     async #cleanupFailedRegistration(entity, originalError) {
@@ -573,12 +577,14 @@ export class Kuinu {
                         return await this.#gate.invoke({entity, service: 'connectFabelement', functionname: 'setPresentationPending', args: {pending}})
                     },
                     setModalActive: async ({entity, active})=>{
+                        if (!this.#instanceLifecycle.isAlive(entity)) return false
                         return await this.#gate.invoke({
                             entity, service: 'connectFabelement',
                             functionname: 'setModalActive', args: {active}
                         })
                     },
                     movePresentation: async ({entity, parked}, caller)=>{
+                        if (!this.#instanceLifecycle.isAlive(entity)) return false
                         return await this.#gate.invoke({
                             entity,
                             service: 'connectFabelement',
