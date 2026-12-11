@@ -227,16 +227,26 @@ export class Workspace extends FabElement{
                 const action = item.action ?? "present"
                 if (action !== "present") {
                     if (!existing) throw new Error("Unknown presentation")
-                    if (action === "withdraw") {
-                        await this.#gate.invoke({
-                            entity: this.#kuinu, service: 'connectKuinu',
-                            functionname: 'movePresentation',
-                            args: {entity: item.entity, parked: true}
-                        })
-                        this.#presentations.delete(item.entity)
-                    } else if (action === "show" || action === "hide") {
-                        existing.visible = action === "show"
-                    } else throw new Error("Invalid presentation action")
+                    if (!["withdraw", "show", "hide"].includes(action)) throw new Error("Invalid presentation action")
+                    try {
+                        if (action === "withdraw") {
+                            await this.#gate.invoke({
+                                entity: this.#kuinu, service: 'connectKuinu',
+                                functionname: 'movePresentation',
+                                args: {entity: item.entity, parked: true}
+                            })
+                            this.#presentations.delete(item.entity)
+                        } else {
+                            this.#presentations.set(item.entity, {...existing, visible: action === "show"})
+                        }
+                        await this.#resolvePresentationSlotsNow()
+                    } catch (error) {
+                        this.#presentations.set(item.entity, existing)
+                        try { await this.#resolvePresentationSlotsNow() } catch (recoveryError) {
+                            console.error("Presentation action recovery failed", recoveryError)
+                        }
+                        throw error
+                    }
                     continue
                 }
                 const slot = this.#slots[item.slot]
@@ -299,7 +309,6 @@ export class Workspace extends FabElement{
                 }
                 materializedEntities[item.id] = {entity: item.entity, state: item.entity.state}
             }
-            await this.#resolvePresentationSlotsNow()
             return {claimId: claim.id, materializedEntities}
         })
     }
