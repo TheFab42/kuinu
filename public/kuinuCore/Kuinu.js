@@ -52,6 +52,8 @@ export class Kuinu {
         this.#gate.accept({accessToken: this.#gateToken, connection: connector})
     }  
 
+    #responsiveLayoutUnregister
+
     #registerResponsive(args) {
         this.#responsiveLayoutRegister(args)     
     }
@@ -333,6 +335,13 @@ export class Kuinu {
                 }
                 this.#presentationWorkspaces.delete(target)
                 await cleanupResources(target)
+                if (target instanceof FabElement) {
+                    this.#responsiveLayoutUnregister?.({fabElement: target})
+                    await this.#gate.invokeCleanup({
+                        entity: target, service: "connectFabelement", functionname: "releaseResources",
+                        args: {}, accessToken: this.#gateToken
+                    })
+                }
                 await this.#messengerAPIprivate.unregister({entity: target, masterToken: this.#messengerToken})
                 await this.#gate.invoke({
                     entity: this.#registry, service: "connectRegistry",
@@ -657,6 +666,7 @@ export class Kuinu {
 
         this.#breakpointManager = new BreakpointManager({registration: (args)=>{
             this.#responsiveLayoutRegister = args.register
+            this.#responsiveLayoutUnregister = args.unregister
         }, responsive: this.#responsive});
 
         // creating main DOM shell
