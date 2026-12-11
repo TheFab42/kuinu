@@ -123,6 +123,13 @@ export class InteractionComponent extends FabElement {
         },
 
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
+        reorderOwnedChildren: ({parent, children}) => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "reorderOwnedChildren", args: {parent: typeof parent === "string" ? this.#requireOwnedInstance(parent, layer) : parent, children}}),
+        removeUIcomponent: async ({version = "default", id}) => {
+            const entity = this.#requireOwnedInstance(id, layer)
+            const result = await this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "requestDestruction", args: {entity}})
+            delete this.#UIdefinition(layer)[version][id]
+            return result
+        },
         destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "requestDestruction", args: {entity}}),
         destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "destructionStatus", args: {entity}}),
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
