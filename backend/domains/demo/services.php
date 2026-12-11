@@ -31,6 +31,6 @@ return [
     ],
     'policies' => [
         'demoEnabled' => static fn(array $args, string $service): bool => true,
-        'demoDenied' => static fn(array $args, string $service): array => ['status' => 401, 'body' => ['muh']],
+        'demoDenied' => static fn(array $args, string $service): array => ['status' => 401, 'body' => ['error' => 'Access denied']],
     ],
 ];
