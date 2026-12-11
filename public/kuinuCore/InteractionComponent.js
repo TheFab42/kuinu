@@ -611,26 +611,6 @@ export class InteractionComponent extends FabElement {
 
 
 
-    #recursiveCheck(entity) {
-        // check if the 'to be created' InteractionComponent is actually one of its own parents, which would create a recursive pattern
-        if (!entity) {
-            console.error(`✴️ [${this.id}] recursiveCheck | entity does not exist`)
-            return
-        }
-        const lineage = {}
-        let check = false
-        let current = this
-
-        while (current) {
-            lineage[current.constructor._className] = current
-            current = current.owner
-        }
-
-        if (lineage[entity.constructor._className]) {check = true}
-
-        return check
-    }
-
     async #renderContent({version = 'default'}) {
         // render each declaration independently in registration order.
         for (const layer of this.#layers.keys()) await this.#renderLayer({layer, version})
@@ -713,10 +693,6 @@ export class InteractionComponent extends FabElement {
             }
         })
         
-        if (this.#recursiveCheck(newFabelement)) {
-            console.error(`✴️ [${this.id}] create InteractionComponent | Recursion detected when trying to create an InteractionComponent of class "${className}" (id: "${id}"). This class is a parent.`)
-            return
-        }
         if (!newFabelement) {
             console.error(`✴️ [${this.id}] InteractionComponent | tried to create entity ${id} but this did not work`)
         }
