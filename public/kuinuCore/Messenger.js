@@ -121,7 +121,65 @@ export class Messenger {
         if (masterToken !== this.#masterToken && token !== this.#masterToken) this.#verifyIdentity(subscriber, token)
     }
 
+    #parameterRules(definition) {
+        const rules = definition?.parameters
+        if (rules === undefined) return undefined
+        if (!rules || typeof rules !== "object" || Array.isArray(rules)) throw new Error("Messenger | invalid parameter contract")
+        for (const [name, rule] of Object.entries(rules)) {
+            if (!rule || typeof rule.dataType !== "string" ||
+                (rule.enum !== undefined && (!Array.isArray(rule.enum) || !rule.enum.every(value => ContractHandler.validateValue(value, rule))))) {
+                throw new Error("Messenger | invalid parameter declaration: " + name)
+            }
+        }
+        return rules
+    }
+
+    #validateParameterCompatibility(outbound, inbound, intentType) {
+        const supplied = this.#parameterRules(outbound)
+        const expected = this.#parameterRules(inbound)
+        if (supplied === undefined || expected === undefined) return
+
+        for (const [name, rule] of Object.entries(expected)) {
+            if (rule.optional !== true && (!Object.hasOwn(supplied, name) || supplied[name].optional === true)) {
+                throw new Error("Messenger | missing required parameter: " + intentType + "." + name)
+            }
+        }
+
+        for (const [name, rule] of Object.entries(supplied)) {
+            const target = Object.hasOwn(expected, name) ? expected[name] : undefined
+            if (!target || rule.dataType !== target.dataType ||
+                (rule.defaultValue === null && target.defaultValue !== null) ||
+                (target.enum && (!rule.enum || !rule.enum.every(value => target.enum.includes(value))))) {
+                throw new Error("Messenger | incompatible parameter: " + intentType + "." + name)
+            }
+            if (target.format !== undefined) {
+                const compatible = typeof target.format === "string"
+                    ? target.format === rule.format
+                    : rule.format && typeof rule.format === "object" &&
+                        Object.entries(target.format).every(([key, type]) => rule.format[key] === type)
+                if (!compatible) throw new Error("Messenger | incompatible parameter format: " + intentType + "." + name)
+            }
+        }
+    }
+
+    #validateParameters(definition, args, intentType) {
+        const rules = this.#parameterRules(definition)
+        if (rules === undefined) return
+        if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Messenger | expected parameter object: " + intentType)
+        for (const name of Object.keys(args)) {
+            if (!Object.hasOwn(rules, name)) throw new Error("Messenger | undeclared parameter: " + intentType + "." + name)
+        }
+        for (const [name, rule] of Object.entries(rules)) {
+            if (!Object.hasOwn(args, name) || args[name] === undefined) {
+                if (rule.optional === true) continue
+                throw new Error("Messenger | missing parameter: " + intentType + "." + name)
+            }
+            if (!ContractHandler.validateValue(args[name], rule)) throw new Error("Messenger | invalid parameter: " + intentType + "." + name)
+        }
+    }
+
     #validateResultCompatibility(outbound, inbound, intentType) {
+        this.#validateParameterCompatibility(outbound, inbound, intentType)
         const expected = outbound?.result
         const provided = inbound?.result
         for (const definition of [expected, provided]) {
@@ -346,6 +404,8 @@ export class Messenger {
         const senderClass = await this.#resolveClassIdentity?.(sender)
         if (this.#registry.get(sender) !== senderEntry || this.#registry.get(recipient) !== recipientEntry) throw new Error("Messenger | dispatch entity unavailable")
         this.#validateSubscription(senderEntry, recipientEntry, recipient, intentType, source.layer, target.layer, classKey, sender)
+        this.#validateParameters(source.contract.outbound[intentType], args, intentType)
+        this.#validateParameters(target.contract.inbound[intentType], args, intentType)
         const execute = async () => {
             const response = await recipientEntry.receiveIntent({intent: intentType, args, async: true, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
             if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
@@ -398,6 +458,11 @@ export class Messenger {
             for (const recipient of recipients) {
                 if (!(await this.#resolveTargets({sender, target, instance})).includes(recipient)) throw new Error("Messenger | target unavailable")
                 const response = await this.#dispatch({sender, recipient, token, intentType: action, args, strict: true, sourceLayer, targetLayer})
+                if (response.outcome !== "executed") {
+                    const error = new Error("Messenger | action sequence interrupted: " + action)
+                    error.response = response
+                    throw error
+                }
                 results.push(instance === "all" ? {recipientId: recipient.id, response} : response)
             }
             return instance === "all" ? results : results[0]
