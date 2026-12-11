@@ -10,8 +10,8 @@ export class SidebarIC extends InteractionComponent {
         dataContract: {
             input: {
                 value: {
-                    headers: {dataType: "object"},
-                    items: {dataType: "object"}
+                    headers: {dataType: "array"},
+                    items: {dataType: "array"}
                 },
                 binding: {
                     selectedItemId: {dataType: "string"}
@@ -43,13 +43,13 @@ export class SidebarIC extends InteractionComponent {
 
         dataModel: () => ({
             headers: {
-                dataType: "object",
+                dataType: "array",
                 resolve: [
                     {method: "value", source: "headers"}
                 ]
             },
             items: {
-                dataType: "object",
+                dataType: "array",
                 resolve: [
                     {method: "value", source: "items"}
                 ]
