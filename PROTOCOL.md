@@ -223,7 +223,7 @@ The example is verified against source, not an instrumented runtime trace. Navig
 
 ## Conformance and open work
 
-The fourteen agreed protocol decisions are consolidated above. Future work is tracked in REQ-001 through REQ-007. Remaining source audit includes complete layer initialization and execution, data resolver ordering and validation, result compatibility and all rejection paths, class subscription lifecycle, presentation policy enforcement, API response processing and direct UI event behavior. No runtime changes are implied by this specification. RUNTIME.md should record verified implementation details and discrepancies; DECISIONS.md should preserve rationale and superseded concepts.
+The fourteen agreed protocol decisions are consolidated above. Future work is tracked in REQ-001 through REQ-007. Source reviews 01–09 and their subsequent corrections are recorded in CURRENT_STATE.md. Remaining integration verification and known limitations are tracked there and in RUNTIME.md. No runtime changes are implied by this specification. RUNTIME.md should record verified implementation details and discrepancies; DECISIONS.md should preserve rationale and superseded concepts.
 
 ## Explicit styleset resolution
 
