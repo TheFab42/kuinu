@@ -66,7 +66,7 @@ export class ProtocolPage extends InteractionComponent {
             example: {
                 parent: this,
                 className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div><pre style="margin:0;padding:20px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(this.#source) + '</code></pre>'},
+                parameters: {tag: "span", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div><pre style="margin:0;padding:20px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(this.#source) + '</code></pre>'},
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", width: "calc(100% - 24px)", maxWidth: "1450px", minWidth: "0", margin: "24px auto 32px", backgroundColor: "#101010", color: "#F5F5F5", borderRadius: "12px", overflow: "hidden", boxSizing: "border-box"}}))
             }
         }})
