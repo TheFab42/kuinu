@@ -545,6 +545,7 @@ export class Kuinu {
             accessToken: this.#gateToken,
             expose: {
                 'connectKuinu2Workspace': {
+                    isPresentationAlive: ({entity}) => this.#instanceLifecycle.isAlive(entity),
                     trackPresentation: ({entity, tracked}, caller) => {
                         if (!entity || typeof tracked !== "boolean") throw new Error("Kuinu | invalid presentation tracking")
                         if (tracked) {
