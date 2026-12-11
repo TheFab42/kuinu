@@ -45,6 +45,8 @@ export class DerivedComponent extends NestedComponent {
                         activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
                     },
                 },   
+                Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                Activated: {definition: {id: 2, priority: -1}, actions: {}},
             }     
         }},
         // NADIRA — LAYER MIGRATION: explicit ancestor aliases; no contract merging.
