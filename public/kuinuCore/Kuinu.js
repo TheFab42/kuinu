@@ -85,6 +85,7 @@ export class Kuinu {
                 });  
                 
                 await this.#registerInstance(newElement, requestor)
+                try {
                 // initialize post-constructor activities for InteractionComponents
                 if (newElement.constructor.type != 'FabElement') {
                     const isActivated = await this.#gate.invoke({
@@ -92,10 +93,15 @@ export class Kuinu {
                         service: 'connectInteractionComponent',
                         functionname: 'activate',
                         args: {}
-                    })  
+                    })
+                    if (isActivated !== true) throw new Error("Kuinu | IC activation failed: " + id)
                 }
                 if (newElement.constructor.type !== 'FabElement') await this.#applyInstantiationSubscriptions(newElement, owner, subscriptions)
                 else if (subscriptions !== undefined) throw new Error("Kuinu | FabElement does not support subscriptions")
+                } catch (error) {
+                    await this.#cleanupFailedRegistration(newElement, error)
+                    throw error
+                }
                 return newElement                 
             }    
 
@@ -154,12 +160,14 @@ export class Kuinu {
 
 
             await this.#registerInstance(myOrchestrator, requestor)
-            await this.#gate.invoke({
+            try {
+            const initialized = await this.#gate.invoke({
                 entity: myOrchestrator,
                 service: 'connectOrchestrator',
                 functionname: 'initialize',
                 args: {}
             })
+            if (initialized !== true) throw new Error("Kuinu | Orchestrator initialization failed: " + id)
             await this.#applyInstantiationSubscriptions(myOrchestrator, owner, subscriptions)
             // connect the orchestrator with its workspace
             await this.#gate.invoke({
@@ -170,6 +178,10 @@ export class Kuinu {
             })  
             
 
+            } catch (error) {
+                await this.#cleanupFailedRegistration(myOrchestrator, error)
+                throw error
+            }
             return myOrchestrator
 
             }            
@@ -221,8 +233,13 @@ export class Kuinu {
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             messenger: this.#messengerAPI})
         await this.#registerInstance(api, requestor)
-        await api.initializeMessenger()
-        await this.#applyInstantiationSubscriptions(api, requestor, subscriptions)
+        try {
+            await api.initializeMessenger()
+            await this.#applyInstantiationSubscriptions(api, requestor, subscriptions)
+        } catch (error) {
+            await this.#cleanupFailedRegistration(api, error)
+            throw error
+        }
         return api
     }
 
@@ -251,9 +268,21 @@ export class Kuinu {
                 await this.#messengerAPIprivate.connectInstantiation({owner, sender: entity, recipient: subscription.recipient, intents: subscription.intents, masterToken: this.#messengerToken})
             }
         } catch (error) {
-            await this.#messengerAPIprivate.unregister({entity, masterToken: this.#messengerToken})
-            await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "unregisterInstance", args: {entity}})
             throw error
+        }
+    }
+
+    async #cleanupFailedRegistration(entity, originalError) {
+        // Registration cleanup only; complete instance destruction is a separate lifecycle concern.
+        try {
+            await this.#messengerAPIprivate.unregister({entity, masterToken: this.#messengerToken})
+        } catch (error) {
+            console.error("Kuinu | Messenger cleanup failed", error, originalError)
+        }
+        try {
+            await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "unregisterInstance", args: {entity}})
+        } catch (error) {
+            console.error("Kuinu | registry cleanup failed", error, originalError)
         }
     }
 
@@ -715,20 +744,20 @@ export class BreakpointManager {
             }                 
         })
         this.#responsive = responsive
-        this.fabElements = {}; 
-        this.lastWidth = window.innerWidth;
+        this.fabElements = new Map(); 
+        this.#lastWidth = window.innerWidth;
         window.addEventListener('resize', this.#breakpointChange.bind(this));
     }
 
     #register({fabElement, onBreakpointChange}) {
-        this.fabElements[fabElement.id] = {
+        this.fabElements.set(fabElement, {
             fabElement: fabElement,
             onBreakpointChange: onBreakpointChange,
-        };
+        });
     }
 
     #unregister(fabElement) {
-        delete this.fabElements[fabElement.id];
+        this.fabElements.delete(fabElement);
     }
 
     #breakpointChange() {
@@ -749,7 +778,7 @@ export class BreakpointManager {
             );
         }
 
-        for (const fabElement of Object.values(this.fabElements)) {
+        for (const fabElement of this.fabElements.values()) {
             fabElement.onBreakpointChange({
                 breakpoint: newBreakpoint,
                 width: newWidth
