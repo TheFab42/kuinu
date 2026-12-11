@@ -116,3 +116,7 @@ Architectural changes SHOULD be recorded with rationale in DECISIONS.md. Future 
 ## Baseline status
 
 This baseline consolidates the ten architecture alignment decisions agreed on 2026-12-11. It is normative guidance, not a completed runtime conformance audit. Detailed protocol and runtime specifications remain to be consolidated.
+
+## Explicit appearance
+
+Stylesets are mutually exclusive complete declarations, not cumulative overrides. Parent and child styling authorities are separated by outer and inner shells. Framework-managed declared appearance must be independent of rendering history given identical resolved conditions and values.
