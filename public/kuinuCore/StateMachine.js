@@ -58,9 +58,9 @@ export class StateMachine {
     // -------------------------------------------------------------------------------------------------------------------------------------            
 
     constructor({parent, token, lifecycleDefinition, layer, onStateChanged}) {
-        if (!parent) {console.error(`[Lifecycle] | no parent defined!`)}
-        if (!token) {console.error(`[Lifecycle] ${parent.id} | token is missing!`)}
-        if (!lifecycleDefinition) {console.error(`[Lifecycle] ${parent.id} | no lifecycleDefinition defined!`)}
+        if (!parent || !token || !lifecycleDefinition) throw new Error("StateMachine | parent, token and lifecycleDefinition required")
+        if (!lifecycleDefinition.rules || !Object.hasOwn(lifecycleDefinition.rules, lifecycleDefinition.defaultState)) throw new Error("StateMachine | invalid default state")
+        if (onStateChanged !== undefined && typeof onStateChanged !== "function") throw new Error("StateMachine | invalid state change observer")
 
         this.#onStateChanged = onStateChanged
         this.#parent = parent
@@ -97,8 +97,9 @@ export class StateMachine {
         }
 
         const currentState = this.#current
+        const admissionRevision = this.#revision
         const stateRules = this.#rules?.[currentState]?.actions
-        const targetAction = stateRules?.[action]
+        const targetAction = stateRules && Object.hasOwn(stateRules, action) ? stateRules[action] : undefined
         const ignored = (reason, cause) => {
             const allowedStates = Object.entries(this.#rules).filter(([, rule]) => Object.hasOwn(rule.actions ?? {}, action)).map(([state]) => state)
             const availableActions = Object.keys(this.#rules?.[this.#current]?.actions ?? {})
@@ -158,20 +159,28 @@ export class StateMachine {
                 }
             }
 
+            if (this.#revision !== admissionRevision) {
+                if (strict && !response) throw new Error("StateMachine | state changed during guard")
+                return ignored("stateChangedDuringGuard")
+            }
+
             if (hasTransition) {
                 revision = ++this.#revision
+                const previousState = this.#current
                 this.#current = interState
+                if (previousState !== interState) this.#notifyStateChanged(previousState, interState)
             }
 
             if (typeof targetFunction === "function") {
                 //console.warn("StateMachine - running", action, "mode", async)
-                if (async) {parameterOut = await targetFunction(parameters)}
-                else {parameterOut = targetFunction(parameters)}
+                parameterOut = await targetFunction(parameters)
             }
 
             if (hasTransition && this.#revision === revision) {
+                const previousState = this.#current
                 this.#current = targetState
                 this.#revision++
+                if (previousState !== targetState) this.#notifyStateChanged(previousState, targetState)
             }
 
         }
@@ -183,7 +192,7 @@ export class StateMachine {
         finally {
             //console.warn("StateMachine - killing", action)
             this.#runningActions.delete(action)
-            if (hasTransition && revision !== undefined) await this.#onStateChanged?.()
+
         }
 
 
@@ -191,8 +200,18 @@ export class StateMachine {
         return parameterOut
     }
 
+    #notifyStateChanged(previousState, currentState) {
+        try {
+            Promise.resolve(this.#onStateChanged?.({previousState, currentState})).catch(error => {
+                console.error("StateMachine | state change notification failed", error)
+            })
+        } catch (error) {
+            console.error("StateMachine | state change notification failed", error)
+        }
+    }
+
     #verifyToken(token) {
-        if (token === this.#token) {return true}
+        if (token && token === this.#token) {return true}
         else {return false}            
     }
 
