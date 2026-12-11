@@ -22,7 +22,8 @@ async function setup(slots = {main: {gridArea: "main"}}) {
     const runtimeGate = new Gate({parent: runtime, accessToken: token,
         accept: {connectWorkspace2Kuinu: {localId: "workspace", return: "connectKuinu2Workspace"}},
         expose: {connectKuinu2Workspace: {
-            trackPresentation: () => {},
+            isPresentationAlive: () => true,
+        trackPresentation: () => {},
             createWorkspace: args => ({id: args.id}),
             setParent: ({entity, parent}) => {entity.parent = parent;},
             materializeElement: entity => {entity.state = "Materialized";},
