@@ -2,6 +2,40 @@
 import { InteractionComponent } from "../../InteractionComponent.js"
 
 
+/**
+ * @kuinuComponent
+ * @name NavigationInteractionComponent
+ * @file public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js
+ *
+ * @purpose
+ * Compose application navigation destinations and forward user selection to the owner.
+ *
+ * @responsibilities
+ * - Resolve navigation items, home picture, height and marker colors
+ * - Compose home button and collection of NavItems
+ * - Subscribe to itemClick and selection intents
+ * - Activate selected item and inactivate others
+ * - Forward home and item click events to owner
+ *
+ * @interfaces
+ * - Owner: navigation data and outbound event
+ * - Collection: child reconciliation and collectionItems output
+ * - NavItem: itemClick, activate and inactivate
+ * - PicElement: home picture
+ * - BasicInteractionComponent: layout shells
+ * - InteractionComponent: layer and subscription APIs
+ *
+ * @architecturalContext
+ * Owns navigation interaction rather than destination routing. Owner decides workflow changes. Some declared options are not wired, and color contract arrays differ from string-valued internal models; responsive behavior needs integration verification.
+ *
+ * @internalStructure
+ * - Static contracts and semantics
+ * - Data model
+ * - Default-state itemClick action
+ * - Class subscription initialization
+ * - Home button and responsive layout
+ * - Collection fulfillment
+ */
 export class NavigationInteractionComponent extends InteractionComponent {
 
     static declaration = {
