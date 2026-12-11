@@ -16,6 +16,7 @@ import { Gate } from "./Gate.js"
 import { ModuleRegistry } from "./ModuleRegistry.js";
 import { Messenger } from "./Messenger.js";
 import { Workspace } from "./Workspace.js";
+import { FabElement } from "./FabElement.js";
 import { ContractHandler } from "./ContractHandler.js";
 import { StateMachine } from "./StateMachine.js";
 import { InstanceLifecycle } from "./InstanceLifecycle.js";
