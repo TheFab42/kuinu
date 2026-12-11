@@ -212,3 +212,7 @@ The example is verified against source, not an instrumented runtime trace. Navig
 ## Conformance and open work
 
 The fourteen agreed protocol decisions are consolidated above. Future work is tracked in REQ-001 through REQ-007. Remaining source audit includes complete layer initialization and execution, data resolver ordering and validation, result compatibility and all rejection paths, class subscription lifecycle, presentation policy enforcement, API response processing and direct UI event behavior. No runtime changes are implied by this specification. RUNTIME.md should record verified implementation details and discrepancies; DECISIONS.md should preserve rationale and superseded concepts.
+
+## Explicit styleset resolution
+
+A style declaration is an array of `{when, style}` records. Zero matches resolves to an empty set; exactly one match selects that complete set; multiple matches reject. No implicit precedence or cumulative merge. Resolve dynamic style values and visibility before synchronously applying declaration-owned properties; remove obsolete properties. Framework presentation visibility is independent of declared appearance.
