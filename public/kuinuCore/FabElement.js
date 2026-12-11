@@ -163,6 +163,7 @@ export class FabElement {
             Refreshing: {
                 definition: {id: 0, priority: 0},
                 actions: {
+                    refreshFailed: {target: "Materialized"},
                     materialize: {interState: "Materializing", target: "Materialized", action: async (parameters)=>{
                         //await this.#materialize()
                     }},
@@ -384,7 +385,18 @@ export class FabElement {
 
     async #refresh(action = "refresh", parameters = {}) {
         return this.#enqueueRefresh(async () => {
-            return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action, parameters, strict: true})
+            try {
+                return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action, parameters, strict: true})
+            } catch (error) {
+                if (this.state === "Refreshing") {
+                    try {
+                        await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: "refreshFailed", strict: true})
+                    } catch (recoveryError) {
+                        console.error(`[${this.id}] refresh | lifecycle recovery failed`, recoveryError)
+                    }
+                }
+                throw error
+            }
         })
     }
 
