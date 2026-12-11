@@ -182,7 +182,7 @@ export class Gate {
         }
         const allowed = {
             connectWorkspace: ["releasePresentation", "prepareDisposal"],
-            connectFabelement: ["releaseResources"]
+            connectFabelement: ["releaseResources", "detachStructure"]
         }
         if (!Object.hasOwn(allowed, service) || !allowed[service].includes(functionname)) {
             throw new Error("Gate | invalid cleanup capability")
@@ -198,7 +198,7 @@ export class Gate {
                 throw new Error("Gate | entity, service and functionname required")
             }
 
-        if (["releasePresentation", "releaseResources", "prepareDisposal"].includes(functionname)) throw new Error("Gate | cleanup capability requires privileged invocation")
+        if (["releasePresentation", "releaseResources", "prepareDisposal", "detachStructure"].includes(functionname)) throw new Error("Gate | cleanup capability requires privileged invocation")
         this.#assertInvocationAllowed(entity)
         const myConnection = this.#connections.get(entity);
         
