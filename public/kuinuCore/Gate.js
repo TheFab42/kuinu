@@ -11,6 +11,7 @@
 
 const handover = new WeakMap();
 const lifecycleGuards = new WeakMap();
+const executionTrackers = new WeakMap();
 const gatesByEntity = new WeakMap();
 const incomingGates = new WeakMap();
 const releasedEntities = new WeakSet();
@@ -45,9 +46,10 @@ export class Gate {
     }
 
     // Bind once to the runtime's lifecycle authority for this Gate owner.
-    static bindLifecycle(entity, assertAlive) {
+    static bindLifecycle(entity, assertAlive, beginExecution) {
         if (lifecycleGuards.has(entity) || typeof assertAlive !== "function") throw new Error("Gate | invalid lifecycle binding")
         lifecycleGuards.set(entity, assertAlive)
+        if (typeof beginExecution === "function") executionTrackers.set(entity, beginExecution)
     }
 
     #rememberConnection(entity) {
@@ -208,15 +210,25 @@ export class Gate {
         }
     }
 
+    #beginExecution(entity) {
+        const track = executionTrackers.get(this.#parent) ?? executionTrackers.get(entity)
+        return track ? track([this.#parent, entity]) : () => {}
+    }
+
     invokeSync({entity, service, functionname, args}) {
         if (!entity || !service || !functionname) throw new Error("Gate | entity, service and functionname required")
         this.#assertInvocationAllowed(entity)
         const fn = this.#connections.get(entity)?.[service]?.[functionname]
         if (typeof fn !== "function") throw new Error("Gate | unavailable synchronous capability")
         if (functionname !== "lookupOwnedInstance") throw new Error("Gate | capability is not synchronous")
-        const result = fn(args, this.#parent)
-        if (result && typeof result.then === "function") throw new Error("Gate | asynchronous result from synchronous capability")
-        return result
+        const finish = this.#beginExecution(entity)
+        try {
+            const result = fn(args, this.#parent)
+            if (result && typeof result.then === "function") throw new Error("Gate | asynchronous result from synchronous capability")
+            return result
+        } finally {
+            finish()
+        }
     }
 
     // Cleanup is a separate capability, never an option on ordinary invocation.
@@ -253,8 +265,12 @@ export class Gate {
             throw new Error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}', function '${functionname}'. However, such a function does not exist.`)
         }        
         if (myConnection[service][functionname]) {
-            const myResult = await myConnection[service][functionname](args, this.#parent)
-            return myResult
+            const finish = this.#beginExecution(entity)
+            try {
+                return await myConnection[service][functionname](args, this.#parent)
+            } finally {
+                finish()
+            }
         }
     }
 
