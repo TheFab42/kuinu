@@ -496,7 +496,7 @@ export class ModuleRegistry {
         };
     }    
 
-    #registerLive({entity, owner, moduleId}) {
+    #registerLive({entity, owner, moduleId, layer}) {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
         const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
         if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
@@ -507,7 +507,10 @@ export class ModuleRegistry {
             visited.add(ancestor)
             ancestor = this.#identities.get(ancestor)?.owner.deref()
         }
-        const entry = {id, domain, entity: new WeakRef(entity), owner: new WeakRef(owner)}
+        const instanceId = entity.id
+        if (typeof instanceId !== "string" || !instanceId.trim()) throw new Error("Registry | instance id required")
+        if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
+        const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#identities.set(entity, entry)
         this.#live.add(entry)
     }
