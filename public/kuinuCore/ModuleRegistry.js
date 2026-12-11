@@ -500,6 +500,13 @@ export class ModuleRegistry {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
         const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
         if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
+        const visited = new Set([entity])
+        let ancestor = owner
+        while (ancestor) {
+            if (visited.has(ancestor)) throw new Error("Registry | circular instance ownership")
+            visited.add(ancestor)
+            ancestor = this.#identities.get(ancestor)?.owner.deref()
+        }
         const entry = {id, domain, entity: new WeakRef(entity), owner: new WeakRef(owner)}
         this.#identities.set(entity, entry)
         this.#live.add(entry)
