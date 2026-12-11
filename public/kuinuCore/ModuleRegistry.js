@@ -1,3 +1,38 @@
+/**
+ * @kuinuComponent
+ * @name ModuleRegistry
+ * @file public/kuinuCore/ModuleRegistry.js
+ *
+ * @purpose
+ * Runtime authority for domain declarations, module metadata and live instance identity.
+ *
+ * @responsibilities
+ * - Load and validate framework and application domain models
+ * - Resolve classes and snapshot declarations
+ * - Enforce domain access rules
+ * - Register and locate owned instances
+ * - Resolve intent targets and class subscription identities
+ * - Remove destroyed or failed registrations
+ *
+ * @interfaces
+ * - Kuinu via Gate: module resolution and instance registration
+ * - Domain Model JSON and imported classes: declarations and access policies
+ * - Messenger via runtime callbacks: intent authorization and target resolution
+ * - InstanceLifecycle: ownership and admission records
+ * - Gate, StateMachine, ContractHandler and FabElement: lifecycle binding
+ *
+ * @architecturalContext
+ * Defines permitted domain relationships, not actual intent subscriptions. Ownership identity is separate from structural presentation. Registry removal alone is not resource cleanup.
+ *
+ * @internalStructure
+ * - Domain tree and module indexes
+ * - Declaration validation and snapshots
+ * - Class loading and resolution
+ * - Live identity and ownership indexes
+ * - Authorization and target lookup
+ * - Registration and removal paths
+ */
+
 import { FabElement } from "./FabElement.js"
 import { ContractHandler } from "./ContractHandler.js"
 import { StateMachine } from "./StateMachine.js"
