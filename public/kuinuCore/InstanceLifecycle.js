@@ -21,6 +21,11 @@ export class InstanceLifecycle {
         }
     }
 
+    failRegistration(entity) {
+        const record = this.#instances.get(entity)
+        if (record?.state === "Alive") record.state = "InitializationFailed"
+    }
+
     destroy({entity, requestor, cleanup}) {
         const record = this.#instances.get(entity)
         if (!record || record.owner !== requestor) {
