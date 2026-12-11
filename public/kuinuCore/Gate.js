@@ -152,6 +152,16 @@ export class Gate {
         }
     }
 
+    invokeSync({entity, service, functionname, args}) {
+        if (!entity || !service || !functionname) throw new Error("Gate | entity, service and functionname required")
+        const fn = this.#connections.get(entity)?.[service]?.[functionname]
+        if (typeof fn !== "function") throw new Error("Gate | unavailable synchronous capability")
+        if (functionname !== "lookupOwnedInstance") throw new Error("Gate | capability is not synchronous")
+        const result = fn(args, this.#parent)
+        if (result && typeof result.then === "function") throw new Error("Gate | asynchronous result from synchronous capability")
+        return result
+    }
+
     async invoke({entity, service, functionname, args}){
 
             if (!entity || !service || !functionname) {
