@@ -49,6 +49,8 @@ An API provides declared access to external capabilities and encapsulates servic
 
 - ARCH-017 — Every application component instance has exactly one authoritative owner established at instantiation, immutable throughout its lifetime. The runtime root is the lifecycle anchor, not an owned application instance.
 - ARCH-018 — Owners are responsible for the lifecycle of their instances. Structural parentage, presentation and communication are independent relationships and MAY change without ownership transfer.
+
+Framework instance lifecycle is independent of application behavioral state machines. Destruction is an owner-authorized, permanent framework lifecycle operation, recursively covering owned instances. Application state machines MUST NOT be required to declare destruction states or transitions. Hide and withdrawal affect presentation only; dematerialization releases representation without terminating identity and is distinct from destruction. Reusable dematerialization is deferred. Destruction must prevent new application work and coordinate resource cleanup before terminal completion.
 - ARCH-019 — Ownership does not imply exclusive communication rights. Authorized subscriptions, including class-based subscriptions, allow communication independently of ownership. Ownership transfer is not required to establish communication.
 - ARCH-020 — Structural accommodation MUST NOT confer ownership or additional communication authority. Direct communication across composition boundaries uses authorized instance-specific or class-based subscriptions; no separate proxy abstraction is required.
 
