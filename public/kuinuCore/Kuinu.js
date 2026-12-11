@@ -18,6 +18,7 @@ import { Messenger } from "./Messenger.js";
 import { Workspace } from "./Workspace.js";
 import { ContractHandler } from "./ContractHandler.js";
 import { StateMachine } from "./StateMachine.js";
+import { InstanceLifecycle } from "./InstanceLifecycle.js";
 
 export class Kuinu {
 
@@ -204,6 +205,7 @@ export class Kuinu {
         })              
     }    
 
+    #instanceLifecycle = new InstanceLifecycle()
     #materializationRequests = new WeakMap()
 
     async #materializeFabElement(element) {
@@ -532,7 +534,7 @@ export class Kuinu {
             }, 
         })
         
-        this.#registry = new ModuleRegistry({kuinu: this})
+        this.#registry = new ModuleRegistry({kuinu: this, instanceLifecycle: this.#instanceLifecycle})
         this.#contractHandler = new ContractHandler({
             parent: this
         })
