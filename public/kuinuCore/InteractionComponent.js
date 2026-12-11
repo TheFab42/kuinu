@@ -309,7 +309,7 @@ export class InteractionComponent extends FabElement {
         rules: {                    
             Instantiated: {definition: {id: 0, priority: 0},
                 actions: {
-                    activate: {interState: "Activating", target: "Activated", action: async () => {
+                    activate: {interState: "Activating", target: "Activated", action: async (parameters) => {
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activating`)}
                         this.#validateDeclaredLayers()
                         this.#initializeChildStatemachine()
