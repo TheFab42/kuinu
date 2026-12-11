@@ -117,6 +117,8 @@ export class Orchestrator {
             },                     
             callApi: async (args)=> {return await this.#callApi(args)},
             executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
+            destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "requestDestruction", args: {entity}}),
+            destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "destructionStatus", args: {entity}}),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
