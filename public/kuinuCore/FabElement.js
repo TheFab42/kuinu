@@ -222,6 +222,18 @@ export class FabElement {
             parentClass: "FabElement",
             expose: {
                 'connectFabelement2Kuinu': {
+                    detachStructure: ({expectedParent}, caller) => {
+                        if (caller !== kuinu) throw new Error("FabElement | unauthorized structural detachment")
+                        return this.#enqueueRefresh(() => {
+                            if (this.#parent !== expectedParent) return false
+                            if (this.#shell) {
+                                if (this.#shell instanceof HTMLDialogElement && this.#shell.open) this.#shell.close()
+                                this.#shell.remove()
+                            }
+                            this.#parent = null
+                            return true
+                        })
+                    },
                     releaseResources: (args, caller) => {
                         if (caller !== kuinu) throw new Error("FabElement | unauthorized resource cleanup")
                         return this.#releaseResources()
