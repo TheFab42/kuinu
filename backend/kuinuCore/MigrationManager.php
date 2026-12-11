@@ -1,4 +1,38 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name MigrationManager
+ * @file backend/kuinuCore/MigrationManager.php
+ *
+ * @purpose
+ * CLI-only manager for controlled database schema migration and migration history.
+ *
+ * @responsibilities
+ * - Validate local development migration configuration
+ * - Prompt for migration credentials
+ * - Inspect migration files and journal state
+ * - Support doctor, status, plan, verify, baseline and apply commands
+ * - Coordinate database locking, checksums and attempt tracking
+ * - Execute SQL files through the native MariaDB client
+ *
+ * @interfaces
+ * - database/migrate.php: CLI entry point
+ * - Backend and environment configuration: logical database and migration account
+ * - DatabaseConnector and PDO: journal and locking
+ * - MariaDB client: SQL execution
+ * - Migration files: ordered schema changes
+ *
+ * @architecturalContext
+ * Separate from HTTP runtime and runtime database accounts. Requires explicit development enablement and supported local connection. SQL execution and journal updates are not a universal atomic DDL transaction.
+ *
+ * @internalStructure
+ * - Configuration and command validation
+ * - Password prompt
+ * - Migration discovery and journal checks
+ * - Locking and command execution
+ * - Temporary client configuration and SQL file runner
+ */
+
 declare(strict_types=1);
 namespace Kuinu;
 
