@@ -134,6 +134,8 @@ Current settingsContract declares consumed settings; setting(name) reads context
 - PROT-029 — Unsupported presentation requests MUST NOT cause invented alternatives. Explicit fallback policies are a future extension (REQ-005).
 - PROT-030 — Presentation is modality-independent in principle. The current visual Workspace is an implementation; generalized Interface remains REQ-003.
 
+Presentation resolution considers visible claims only. Higher finite priority takes precedence; equal priority favors the most recent presentation sequence. Coexist admits the claim and continues resolution; Replace admits the claim and suppresses all lower-precedence claims, without excluding already admitted higher-precedence claims. Priority determines admission, not structural arrangement. Hidden claims do not participate in priority evaluation.
+
 Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps the incoming composition transparent and inert until awaited materialization succeeds and presentation resolution runs. Modal presentation requires completed materialization. Failed materialization propagates its original error and leaves the incoming shell hidden; destruction, full transactionality and geometry stability remain open.
 
 Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
