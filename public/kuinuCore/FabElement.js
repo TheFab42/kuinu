@@ -224,6 +224,7 @@ export class FabElement {
                         await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
                     },
                     setPresentationPending: ({pending})=>{
+                        if (this.#presentationPending === pending) return
                         this.#presentationPending = pending
                         this.#applyPresentationPending(this.#shell)
                         if (!pending && this.#shell) return this.#setStyleAttributes()
