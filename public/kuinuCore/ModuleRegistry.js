@@ -510,6 +510,15 @@ export class ModuleRegistry {
         const instanceId = entity.id
         if (typeof instanceId !== "string" || !instanceId.trim()) throw new Error("Registry | instance id required")
         if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
+        for (const existing of this.#live) {
+            if (!existing.entity.deref()) {
+                this.#live.delete(existing)
+                continue
+            }
+            if (existing.owner.deref() === owner && existing.domain === domain && existing.layer === layer && existing.instanceId === instanceId) {
+                throw new Error(`Registry | duplicate scoped instance id: ${domain}/${layer ?? "(default)"}/${instanceId}`)
+            }
+        }
         const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#identities.set(entity, entry)
         this.#live.add(entry)
