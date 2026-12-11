@@ -228,3 +228,7 @@ The fourteen agreed protocol decisions are consolidated above. Future work is tr
 ## Explicit styleset resolution
 
 A style declaration is an array of `{when, style}` records. Zero matches resolves to an empty set; exactly one match selects that complete set; multiple matches reject. No implicit precedence or cumulative merge. Resolve dynamic style values and visibility before synchronously applying declaration-owned properties; remove obsolete properties. Framework presentation visibility is independent of declared appearance.
+
+
+## Backend service response semantics
+Backend scalar parameter declarations are required unless `optional: true` with explicit `defaultValue`; omission uses that default, while explicit null is a value and must match its declared type. Defaults are checked when used. Backend policy denial bodies require a nonempty string `error`. In frontend API configured response handling, matching response rules may emit intents but do not convert non-success HTTP responses into successful service results; the rejection exposes status and parsed body if rule execution and parsing complete. Successful results are transformed and validated against the service contract. HTTP status and Kuinu intent/action outcomes are distinct.
