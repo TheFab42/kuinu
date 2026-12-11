@@ -134,13 +134,13 @@ Current settingsContract declares consumed settings; setting(name) reads context
 - PROT-029 — Unsupported presentation requests MUST NOT cause invented alternatives. Explicit fallback policies are a future extension (REQ-005).
 - PROT-030 — Presentation is modality-independent in principle. The current visual Workspace is an implementation; generalized Interface remains REQ-003.
 
-Presentation resolution considers visible claims only. Higher finite priority takes precedence; equal priority favors the most recent presentation sequence. Coexist admits the claim and continues resolution; Replace admits the claim and suppresses all lower-precedence claims, without excluding already admitted higher-precedence claims. Priority determines admission, not structural arrangement. Hidden claims do not participate in priority evaluation.
+Presentation resolution considers visible claims only. Higher finite priority takes precedence; equal priority favors the most recent presentation sequence. Coexist admits the claim and continues resolution; Replace admits the claim and suppresses all lower-precedence claims, without excluding already admitted higher-precedence claims. Priority determines admission, not structural arrangement. Hidden claims and lifecycle-closing instances do not participate in priority evaluation.
 
 Presentation claims execute sequentially in declaration order. Each successful claim remains effective if a subsequent claim fails. A failed claim propagates its original error and prevents execution of subsequent claims. Workspace attempts to restore the failed claim's previous presentation record and reconcile placement; recovery is best effort, not a batch-wide transaction or implicit business compensation.
 
 Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
 
-Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps newly materializing compositions transparent and inert through awaited materialization and asynchronous reveal style reconciliation. Regular slots resolve admission before reveal; native modal slots await reveal before admitting the incoming claim and activating the dialog. Failed materialization or reveal propagates the original error; isolation and placement recovery are best effort. Destruction, full transactionality and geometry stability remain open.
+Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps newly materializing compositions transparent and inert through awaited materialization and asynchronous reveal style reconciliation. Regular slots resolve admission before reveal; native modal slots await reveal before admitting the incoming claim and activating the dialog. Failed materialization or reveal propagates the original error; isolation and placement recovery are best effort. Destruction is a separate framework operation (see section 10); full transactionality and geometry stability remain open.
 
 State changes trigger asynchronous priority reevaluation of tracked Workspaces. Notification failures MUST NOT change the lifecycle action outcome or prevent notification of other Workspaces. Each Workspace serializes its own presentation operations and evaluates current priorities.
 
@@ -166,6 +166,10 @@ Current TestAPI.js uses serviceContract, defineAPI, serviceDefinition, URL/metho
 - PROT-039 — Class and instance subscriptions MUST preserve recipient sovereignty and explicit recipient resolution.
 
 Current Messenger uses instance identity/token verification, registry declarations, domain authorization, instance subscriptions and class subscriptions. Class subscription declarations require explicit intents and endpoint authority. Automatic instantiation connections are constrained to owned endpoints. Exact matching, lifecycle and compatibility edge cases require further runtime audit.
+
+### Framework destruction interface
+
+The current Orchestrator layer capability exposes destroyOwnedInstance(entity) and destructionStatus(entity), both asynchronous Gate calls. The actual owner is derived from the authenticated caller, not supplied by application code. Acceptance returns {outcome: "accepted", state: ...}; it does not await cleanup. Status returns {state: ...}, with error on DestructionFailed. Lifecycle states are Alive, Destroying, Destroyed, DestructionFailed and InitializationFailed (registration rollback). Retain the instance reference for status queries after registry removal. Do not await cleanup from an action whose settlement is required for destruction. This interface is independent of application state machines and intent contracts. IC runtime Gate capabilities exist, but no IC application-facing helper is exposed yet. Runtime verification is pending.
 
 ## 11. Communication across composition boundaries
 
