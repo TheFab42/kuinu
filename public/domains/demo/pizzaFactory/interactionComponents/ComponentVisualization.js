@@ -81,7 +81,7 @@ export class ComponentVisualization extends InteractionComponent {
                 }]
             },
             actions: {
-                dataType: "object",
+                dataType: "array",
                 resolve: [{method: "derive", source: "states", modifier: states =>
                     [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action}))
                 }]
