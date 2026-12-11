@@ -1,3 +1,4 @@
+import { FabElement } from "./FabElement.js"
 import { ContractHandler } from "./ContractHandler.js"
 import { StateMachine } from "./StateMachine.js"
 // -------------------------------------------------------------------------------------------------------------------------------------------
@@ -470,6 +471,7 @@ export class ModuleRegistry {
             Gate.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
             StateMachine.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
             ContractHandler.bindLifecycle(entity, entities => this.#instanceLifecycle.beginExecution(entities))
+            FabElement.bindLifecycle(entity, entities => this.#instanceLifecycle.beginExecution(entities))
         }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
