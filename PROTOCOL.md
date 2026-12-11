@@ -77,9 +77,14 @@ dataModel: () => ({
 ## 5. Intents and execution
 
 - PROT-016 — Inbound and outbound intent contracts declare communication capabilities, parameters and results where applicable. An intent is distinct from its recipient's internal action.
+  - An omitted parameter declaration leaves parameters unconstrained by the framework; the component retains responsibility for their interpretation and validation.
+  - An explicit empty `parameters: {}` declaration accepts no parameters. A nonempty declaration constrains permitted names, types and declared constraints; parameters are mandatory unless explicitly optional.
+  - Each declared endpoint contract MUST be enforced at dispatch. Where both endpoints declare parameters, subscription MUST establish compatibility; an unconstrained endpoint does not invalidate a subscription.
+  - Result declarations are likewise optional constraints; any declared result guarantee MUST be enforced. The existing result compatibility requirement remains subject to review for alignment with unconstrained endpoints.
+  - Dynamic intent parameter constraints require further runtime integration; static constraints are the current implementation baseline.
 - PROT-017 — The recipient retains sovereignty over intent mapping and permitted execution. External behavioral actions of ICs and Orchestrators MUST pass through declared state-machine behavior.
 - PROT-018 — An inbound intent selects exactly one mapped action. Mapping alternatives are resolved by sender instance, then sender class, then unrestricted fallback; within each category the first matching declaration wins. An unmatched intent does not execute an action. Explicit action sequences belong to orchestration (such as executeActions), not inbound mapping. There is no implicit transaction, rollback or compensation.
-- PROT-019 — A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior.
+- PROT-019 — A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior. Sequential action execution MUST stop on rejection or failure; already initiated parallel actions are not implicitly cancelled.
 - PROT-020 — Distinguish execution completed, rejected before permitted execution, and failed during execution or result validation. Invalid results MUST NOT be represented as successful execution.
 
 Current mapping example: intentMapping: () => ({inbound: {bakingStarted: [{action: "bakingStarted"}]}}).
