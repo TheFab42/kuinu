@@ -9,6 +9,7 @@
 // - can take care of mapping / conversions etc.
 
 import { Gate } from "./Gate.js"
+import { ContractHandler } from "./ContractHandler.js"
 
 export class API {
 
@@ -158,7 +159,28 @@ export class API {
         this.#messengerRegistered = true
     }
 
+    #validateServiceValue(value, declaration) {
+        const definition = typeof declaration === "string" ? {dataType: declaration} :
+            {...declaration, dataType: declaration?.dataType ?? declaration?.type}
+        if (value === undefined && definition.optional === true) return true
+        if (definition.dataType === "integer") {
+            return Number.isInteger(value) && ContractHandler.validateValue(value, {...definition, dataType: "number"})
+        }
+        return ContractHandler.validateValue(value, definition)
+    }
+
+    #validateServiceResult(service, result) {
+        const declaration = this.#classDeclaration().serviceContract[service].result
+        if (declaration !== undefined && !this.#validateServiceValue(result, declaration)) {
+            throw new Error("API | invalid service result: " + service)
+        }
+        return result
+    }
+
     async #fetch({service, inputArgs = {}}) {
+        if (!inputArgs || typeof inputArgs !== "object" || Array.isArray(inputArgs)) {
+            throw new Error("API | inputArgs must be an object")
+        }
         const definition = this.#service(service)
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
@@ -168,11 +190,8 @@ export class API {
             if (Object.hasOwn(parameters, key) || !Object.hasOwn(contract, key)) throw new Error("API | unexpected or reserved argument: " + key)
         }
         for (const [key, declaration] of Object.entries(contract)) {
-            const type = typeof declaration === "string" ? declaration : (declaration.dataType ?? declaration.type)
-            const value = inputArgs[key]
-            if (value === undefined && declaration?.optional === true) continue
-            const valid = type === "array" ? Array.isArray(value) : type === "integer" ? Number.isInteger(value) : type === "object" ? value !== null && typeof value === "object" && !Array.isArray(value) : typeof value === type
-            if (!valid) throw new Error("API | invalid argument: " + key)
+            const value = Object.hasOwn(inputArgs, key) ? inputArgs[key] : undefined
+            if (!this.#validateServiceValue(value, declaration)) throw new Error("API | invalid argument: " + key)
         }
         const payload = {...inputArgs, ...parameters}
         const method = (definition.method ?? "POST").toUpperCase()
@@ -191,7 +210,7 @@ export class API {
             response = await fetch(url, options)
             if (!configuration) {
                 if (!response.ok) throw new Error("HTTP " + response.status)
-                return response
+                return this.#validateServiceResult(service, response)
             }
             switch (configuration.format ?? "json") {
                 case "json": result = await response.json(); break
@@ -200,13 +219,18 @@ export class API {
                 default: throw new Error("API | unknown response format")
             }
         } catch (error) {
-            await this.#applyRules(configuration?.errors, error, {error, response, service, inputArgs})
+            try {
+                await this.#applyRules(configuration?.errors, error, {error, response, service, inputArgs})
+            } catch (ruleError) {
+                console.error("API | error rule execution failed", ruleError)
+            }
             throw error
         }
         const context = {response, service, inputArgs}
         const matched = await this.#applyRules(configuration.rules, result, context)
         if (!response.ok && !matched) throw new Error("HTTP " + response.status)
-        return configuration.transform ? await configuration.transform(result, context) : result
+        const transformed = configuration.transform ? await configuration.transform(result, context) : result
+        return this.#validateServiceResult(service, transformed)
     }
 
     async #applyRules(rules = [], result, context) {
