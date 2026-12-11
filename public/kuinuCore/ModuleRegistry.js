@@ -88,6 +88,7 @@ export class ModuleRegistry {
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
                     registerInstance: args => this.#registerLive(args),
+                    lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     resolveTargets: args => this.#resolveTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
@@ -532,6 +533,22 @@ export class ModuleRegistry {
             if (!child) this.#live.delete(entry)
             else if (entry.owner.deref() === entity) this.#unregisterLive(child)
         }
+    }
+
+    #lookupOwnedInstance({owner, id, domain, layer, type}) {
+        if (!owner || typeof id !== "string" || !id.trim()) throw new Error("Registry | owner and instance id required")
+        const matches = []
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity) continue
+            if (entry.owner.deref() !== owner || entry.instanceId !== id) continue
+            if (domain !== undefined && entry.domain !== domain) continue
+            if (layer !== undefined && entry.layer !== layer) continue
+            if (type !== undefined && entity.constructor.type !== type) continue
+            matches.push(entity)
+        }
+        if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
+        return matches[0]
     }
 
     #sourceDomain(entity) {
