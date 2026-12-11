@@ -314,7 +314,8 @@ export class InteractionComponent extends FabElement {
                         this.#validateDeclaredLayers()
                         this.#initializeChildStatemachine()
                         await this.#initializeChildMessenger()
-                        await this.#initializeContractHandling()  
+                        await this.#initializeContractHandling()
+                        await parameters.registerInputContract?.()
                         for (const definition of this.#layers.values()) {
                             if (definition.onInitialize !== undefined) {
                                 if (typeof definition.onInitialize !== "function") throw new Error("InteractionComponent | invalid onInitialize hook")
@@ -457,9 +458,9 @@ export class InteractionComponent extends FabElement {
                     default: async (args)=>{
   
                     },
-                    activate: async ()=>{
+                    activate: async (parameters)=>{
                         // post-constructor activities (#definition requires complete construction of child classes)
-                        return await this.#internalStatemachine.transition({requestor: this, action: "activate", token: this.#internalStatemachineToken, parameters: {}})
+                        return await this.#internalStatemachine.transition({requestor: this, action: "activate", token: this.#internalStatemachineToken, parameters})
                     }                         
                 },
                 'connectChild': {
@@ -699,7 +700,8 @@ export class InteractionComponent extends FabElement {
                 parent: parent,
                 parameters: parameters,
                 style: style,
-                contractHandler: this.#ownerContractHandler
+                contractHandler: this.#ownerContractHandler,
+                registerInputContract: consumer => this.#ownerContractHandler.registerContract({fulfiller: this, consumer, className, contract: contractFulfillment, token: this.#contractToken})
             }
         })
         
@@ -707,9 +709,7 @@ export class InteractionComponent extends FabElement {
             console.error(`✴️ [${this.id}] InteractionComponent | tried to create entity ${id} but this did not work`)
         }
         else {
-            if (newFabelement.constructor.type === "interactionComponent") {
-                this.#ownerContractHandler.registerContract({fulfiller: this, consumer: newFabelement, className: className, contract: contractFulfillment, token: this.#contractToken})
-            }
+
             
 
             if (this.#debug) {console.log(`✴️ [${this.id}] InteractionComponent | materializing ${newFabelement.id}`)}
