@@ -37,7 +37,8 @@ function setup(style, parameters = {}) {
     });
     const element = new FabElement({id: "test-element", kuinu, style, parameters});
     const transition = action => gate.invoke({entity: element, service: "element", functionname: "stateTransition", args: {action}});
-    return {element, transition, properties, created: () => created};
+    const setPending = pending => gate.invoke({entity: element, service: "element", functionname: "setPresentationPending", args: {pending}});
+    return {element, transition, properties, shell, setPending, created: () => created};
 }
 
 test("refresh serializes transitions and preserves the shell", async () => {
@@ -116,4 +117,43 @@ test("selection prevention removes all overrides without a declared selection st
     disabled = false;
     await transition("refresh");
     assert.equal(properties.size, 0);
+});
+
+test("presentation remains inert and transparent during asynchronous reveal resolution", async () => {
+    let calls = 0;
+    let release;
+    let entered;
+    const started = new Promise(resolve => {entered = resolve});
+    const blocked = new Promise(resolve => {release = resolve});
+    const {transition, properties, shell, setPending} = setup([{when: {}, style: {opacity: async () => {
+        if (++calls === 2) {entered(); await blocked;}
+        return "0.7";
+    }}}]);
+    await setPending(true);
+    await transition("materialize");
+    const reveal = setPending(false);
+    await started;
+    assert.equal(shell.inert, true);
+    assert.equal(properties.get("opacity"), "0");
+    release();
+    await reveal;
+    assert.equal(shell.inert, false);
+    assert.equal(properties.get("opacity"), "0.7");
+});
+
+test("failed reveal retains protection and permits retry", async () => {
+    const original = new Error("reveal style resolution failed");
+    let calls = 0;
+    const {transition, properties, shell, setPending} = setup([{when: {}, style: {opacity: () => {
+        if (++calls === 2) throw original;
+        return "0.8";
+    }}}]);
+    await setPending(true);
+    await transition("materialize");
+    await assert.rejects(setPending(false), error => error === original);
+    assert.equal(shell.inert, true);
+    assert.equal(properties.get("opacity"), "0");
+    await setPending(false);
+    assert.equal(shell.inert, false);
+    assert.equal(properties.get("opacity"), "0.8");
 });
