@@ -52,7 +52,21 @@ export class WorkflowIC extends ComponentVisualization {
                             callback: {currentState: () => null, executeAction: () => null}
                         }
                     }
-                }
+                },
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {margin: "20px"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {margin: "20px"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {margin: "20px"}
+                    }
+                ]
             },
             hungryKuinu: {
                 parent: "content", parentLayer: "ComponentVisualization", className: "HungryKuinu",
@@ -66,7 +80,21 @@ export class WorkflowIC extends ComponentVisualization {
                             callback: {currentState: () => null, executeAction: () => null}
                         }
                     }
-                }
+                },
+                style: [
+                    {
+                        when: {breakpoint: 'screen'},
+                        style: {margin: "20px"}
+                    },
+                    {
+                        when: {breakpoint: 'laptop'},
+                        style: {margin: "20px"}
+                    },
+                    {
+                        when: {breakpoint: 'mobile'},
+                        style: {margin: "20px"}
+                    }
+                ]
             }
         }})
     })

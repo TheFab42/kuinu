@@ -112,15 +112,15 @@ export class MainWorkflowIC extends WorkflowIC {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "40px", marginRight: "20px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "40px", marginRight: "20px"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "40px", marginRight: "20px"}
                     }
                 ]
             },
@@ -148,15 +148,15 @@ export class MainWorkflowIC extends WorkflowIC {
                 style: [
                     {
                         when: {breakpoint: 'screen'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "20px", marginRight: "40px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "20px", marginRight: "40px"}
                     },
                     {
                         when: {breakpoint: 'mobile'},
-                        style: {display: "grid", width: "fit-content", maxWidth: "100%"}
+                        style: {display: "grid", width: "fit-content", maxWidth: "100%", marginTop: "30px", marginBottom: "30px", marginLeft: "20px", marginRight: "40px"}
                     }
                 ]
             }

@@ -167,15 +167,15 @@ export class ComponentVisualization extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "2px solid #212121", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header header" "sidebar main"', gridTemplateColumns: "minmax(130px, max-content) max-content", width: "fit-content", boxSizing: "border-box", gap: "8px", alignItems: "start", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "2px solid #212121", borderRadius: "7px", padding: "5px"}
                     },
                     {
                         when: {breakpoint: 'mobile'},  
-                        style: { display: "grid", gridTemplateAreas: '"header" "sidebar" "main"', gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "1px solid #b1b1b1", borderRadius: "7px", padding: "5px"}
+                        style: { display: "grid", gridTemplateAreas: '"header" "sidebar" "main"', gridTemplateColumns: "minmax(0, 1fr)", gap: "8px", backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"), border: "2px solid #212121", borderRadius: "7px", padding: "5px"}
                     },
                 ], 
             },
