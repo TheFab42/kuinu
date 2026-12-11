@@ -1,14 +1,39 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | FabElement   v4.0
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-// - 'enhanced' DOM elements
-// - handles DOM representation of all Kuinu classes
-// - definition of consistent stylesets (protects single style properties of bring impacted) with a default / main / override concept,
-//   including convenience functionality like conditional formatting (e.g. stylesets for purposes like "is active, is hovered")
-// - taking care of responsive layout
-// - can be combined to widgets and leightweight frontends (InteractionComponents are based on FabElement class)
-//
+/**
+ * @kuinuComponent
+ * @name FabElement
+ * @file public/kuinuCore/FabElement.js
+ *
+ * @purpose
+ * Base visual representation for Kuinu elements, InteractionComponents and Workspaces, managing their DOM shells and responsive styling.
+ *
+ * @responsibilities
+ * - Materialize a DOM shell and preserve it during refresh
+ * - Resolve conditional stylesets and reconcile applied properties
+ * - Serialize refresh and presentation visibility changes
+ * - Manage structural parentage and shell ordering
+ * - Register responsive and DOM event callbacks
+ * - Release visual resources during destruction
+ *
+ * @interfaces
+ * - Kuinu via Gate: materialization, responsive registration, structural movement and cleanup
+ * - InteractionComponent and Workspace: inherited visual representation
+ * - StateMachine: internal rendering lifecycle
+ * - ModuleRegistry: lifecycle callback binding
+ * - Browser DOM: shell, attributes, events and native dialogs
+ *
+ * @architecturalContext
+ * Visual representation is separate from ownership and application behavior. Refresh is not rematerialization. Stylesets are exclusive rather than cumulative. Recovery does not guarantee DOM rollback; reusable dematerialization is deferred.
+ *
+ * @internalStructure
+ * - Identity, owner and structural parent
+ * - Internal rendering state machine
+ * - Gate capabilities
+ * - Shell and presentation parking state
+ * - Serialized refresh queue
+ * - Style resolution and reconciliation
+ * - Responsive and event handling
+ * - Resource release
+ */
 
 import { StateMachine } from './StateMachine.js';
 import { Gate } from "./Gate.js";
