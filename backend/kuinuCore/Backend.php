@@ -95,7 +95,13 @@ final class Backend
                     || !in_array($rule['dataType'] ?? null, $types, true)) {
                     throw new \InvalidArgumentException('Invalid service parameter');
                 }
-                $inputArgs[$parameter] = $rule['dataType'];
+                if (isset($rule['optional']) && !is_bool($rule['optional'])) {
+                    throw new \InvalidArgumentException('Invalid optional parameter declaration');
+                }
+                if (($rule['optional'] ?? false) && !array_key_exists('defaultValue', $rule)) {
+                    throw new \InvalidArgumentException('Optional backend parameter requires defaultValue');
+                }
+                $inputArgs[$parameter] = $rule;
             }
             foreach ($implementation['arguments'] as $argument) {
                 if ($argument === ['context' => 'identity.userId']
