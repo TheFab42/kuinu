@@ -104,7 +104,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 {method: 'binding', source: 'inactive'}
             ],
         },
-        navItems: {dataType: 'object', defaultValue: "no value passed",
+        navItems: {dataType: 'array', default: [],
             resolve: [
               {method: 'binding', source: 'items'}
             ],            
