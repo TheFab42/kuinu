@@ -1,4 +1,37 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name Backend
+ * @file backend/kuinuCore/Backend.php
+ *
+ * @purpose
+ * Server-side composition root for configured Kuinu services and HTTP request handling.
+ *
+ * @responsibilities
+ * - Load backend and environment configuration
+ * - Resolve logical databases and runtime accounts
+ * - Validate service contracts, definitions and policies
+ * - Construct service handlers and procedure executors
+ * - Coordinate authenticated HTTP handling and session endpoints
+ *
+ * @interfaces
+ * - Backend and environment PHP configuration: domain and connection declarations
+ * - DatabaseConnector and ProcedureExecutor: database access
+ * - ServiceHandler: dispatch
+ * - AuthenticationManager, SessionManager and RateLimiter: authentication infrastructure
+ * - Frontend API: HTTP boundary
+ *
+ * @architecturalContext
+ * Owns server-side configuration and HTTP composition, not application UI. Trusted identity and procedure mappings originate on the server. Migration administration is separate.
+ *
+ * @internalStructure
+ * - Configuration loader
+ * - Logical database factory
+ * - Domain service validation and handler construction
+ * - Authenticated HTTP handling
+ * - Static serve entry point
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;
