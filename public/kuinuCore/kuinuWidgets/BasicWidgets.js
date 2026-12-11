@@ -3,6 +3,33 @@ import { InteractionComponent } from "../InteractionComponent.js"
 
 
 
+/**
+ * @kuinuComponent
+ * @name PicElement
+ * @file public/kuinuCore/kuinuWidgets/BasicWidgets.js
+ *
+ * @purpose
+ * Display an owner-provided picture as a CSS background.
+ *
+ * @responsibilities
+ * - Resolve picture path from value binding
+ * - Derive CSS URL
+ * - Compose a responsive picture shell
+ *
+ * @interfaces
+ * - Owner: value binding
+ * - InteractionComponent: layer behavior and data resolution
+ * - BasicInteractionComponent: picture shell
+ *
+ * @architecturalContext
+ * Display-only IC. Mobile styles omit backgroundImage; duplicate dataModel and UIdefinition keys currently resolve to their last declarations.
+ *
+ * @internalStructure
+ * - Static contract
+ * - Activation state machine
+ * - Picture path and URL derivation
+ * - Responsive child styles
+ */
 export class PicElement extends InteractionComponent {
 
     static declaration = {
@@ -78,6 +105,33 @@ export class PicElement extends InteractionComponent {
 
 // 
 
+/**
+ * @kuinuComponent
+ * @name TextElement
+ * @file public/kuinuCore/kuinuWidgets/BasicWidgets.js
+ *
+ * @purpose
+ * Render owner-provided text content inside a span.
+ *
+ * @responsibilities
+ * - Resolve text from value binding
+ * - Supply resolved content to child span
+ * - Provide basic activation behavior
+ *
+ * @interfaces
+ * - Owner: value binding
+ * - InteractionComponent: layer capabilities
+ * - BasicInteractionComponent: span with innerHTML
+ *
+ * @architecturalContext
+ * Display-only IC. Uses innerHTML rather than escaped text; callers must provide trusted content.
+ *
+ * @internalStructure
+ * - Static contract
+ * - Text data model
+ * - Span UI definition
+ * - Activation state machine
+ */
 export class TextElement extends InteractionComponent {
 
     static declaration = {
