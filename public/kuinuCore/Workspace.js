@@ -191,9 +191,11 @@ export class Workspace extends FabElement{
     }
 
     async #resolvePresentationSlotsNow() {
-        for (const slot of Object.keys(this.#slots)) {
+        const resolutions = Object.keys(this.#slots).map(slot => {
             const records = [...this.#presentations.values()].filter(record => record.slot === slot)
-            const {visible, parked} = resolvePresentations(records)
+            return {slot, ...resolvePresentations(records)}
+        })
+        for (const {slot, visible, parked} of resolutions) {
             const modal = this.#slots[slot].gridArea === "modal"
             for (const record of [...parked, ...visible]) {
                 await this.#gate.invoke({
@@ -270,8 +272,31 @@ export class Workspace extends FabElement{
                     visible: true, reveal, sequence: ++this.#presentationSequence,
                     resolvePriority: claim.resolvePriority ?? (() => claim.priority)
                 })
-                await this.#resolvePresentationSlotsNow()
-                await setPending(false)
+                try {
+                    await this.#resolvePresentationSlotsNow()
+                    await setPending(false)
+                } catch (error) {
+                    if (existing) this.#presentations.set(item.entity, existing)
+                    else this.#presentations.delete(item.entity)
+                    if (!existing) {
+                        try { await setPending(true) } catch (cleanupError) {
+                            console.error("Presentation isolation failed", cleanupError)
+                        }
+                        try {
+                            await this.#gate.invoke({
+                                entity: this.#kuinu, service: 'connectKuinu',
+                                functionname: 'movePresentation',
+                                args: {entity: item.entity, parked: true}
+                            })
+                        } catch (cleanupError) {
+                            console.error("Presentation parking failed", cleanupError)
+                        }
+                    }
+                    try { await this.#resolvePresentationSlotsNow() } catch (recoveryError) {
+                        console.error("Presentation resolution recovery failed", recoveryError)
+                    }
+                    throw error
+                }
                 materializedEntities[item.id] = {entity: item.entity, state: item.entity.state}
             }
             await this.#resolvePresentationSlotsNow()
