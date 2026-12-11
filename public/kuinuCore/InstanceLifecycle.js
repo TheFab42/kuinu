@@ -14,6 +14,17 @@ export class InstanceLifecycle {
         return this.#instances.get(entity)?.state
     }
 
+    isAlive(entity) {
+        let current = entity
+        while (current) {
+            const record = this.#instances.get(current)
+            if (!record) break
+            if (record.state !== "Alive") return false
+            current = record.owner
+        }
+        return true
+    }
+
     assertAlive(entity) {
         // An ancestor entering destruction immediately closes admission for its subtree.
         let current = entity
