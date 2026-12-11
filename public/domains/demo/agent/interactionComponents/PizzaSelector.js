@@ -74,7 +74,7 @@ export class PizzaSelector extends InteractionComponent {
             selection: {
                 parent: "innerShell", className: "FabElement", condition: async () => !(await this.#interactionComponent.data("compact")), 
                 parameters: {tag: "span", innerHTML: () => "Selected: " + this.#options[this.#selected].value + "<br/>Semantics: {" + this.#options[this.#selected].semantics + "}"}, 
-                style: [{style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]
+                style: [{when: {}, style: {display: "block", fontWeight: "bold", marginBottom: "12px"}}]
             },
             pizzaItems: {parent: "innerShell", className: "Collection",
                 contractFulfillment: {
