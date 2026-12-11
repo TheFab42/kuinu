@@ -78,12 +78,12 @@ export class EntryOrchestrator extends Orchestrator {
                         await this.#orchestrator.instantiateWorkspace({id: "EntryWorkspace",
                             settings: {fontSize: 24}, 
                             slots: {
-                                header: { max: 1, gridArea: "header", policies: ["Replace", "Coexist"]},
-                                main: { max: 1, gridArea: "main", policies: ["Replace", "Coexist"]},
-                                sidebarLeft: { max: 1, gridArea: "sidebarLeft", policies: ["Replace", "Coexist"]},
-                                sidebarRight: { max: 1, gridArea: "sidebarRight", policies: ["Replace", "Coexist"]},
-                                footer: { max: 1, gridArea: "footer", policies: ["Replace", "Coexist"]},
-                                modal: { max: 1, gridArea: "modal", policies: ["Replace", "Coexist"]},                
+                                header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist"]},
+                                main: { max: 1, gridArea: "main", policies: ["Invisible", "Replace", "Coexist"]},
+                                sidebarLeft: { max: 1, gridArea: "sidebarLeft", policies: ["Invisible", "Replace", "Coexist"]},
+                                sidebarRight: { max: 1, gridArea: "sidebarRight", policies: ["Invisible", "Replace", "Coexist"]},
+                                footer: { max: 1, gridArea: "footer", policies: ["Invisible", "Replace", "Coexist"]},
+                                modal: { max: 1, gridArea: "modal", policies: ["Invisible", "Replace", "Coexist"]},                
                             },
                             style: [
                                 {
