@@ -50,7 +50,7 @@ An API provides declared access to external capabilities and encapsulates servic
 - ARCH-017 — Every application component instance has exactly one authoritative owner established at instantiation, immutable throughout its lifetime. The runtime root is the lifecycle anchor, not an owned application instance.
 - ARCH-018 — Owners are responsible for the lifecycle of their instances. Structural parentage, presentation and communication are independent relationships and MAY change without ownership transfer.
 - ARCH-019 — Ownership does not imply exclusive communication rights. Authorized subscriptions, including class-based subscriptions, allow communication independently of ownership. Ownership transfer is not required to establish communication.
-- ARCH-020 — Structural proxies MUST NOT acquire ownership or additional authority merely by accommodating components. Proxy communication remains subject to authorization and contracts.
+- ARCH-020 — Structural accommodation MUST NOT confer ownership or additional communication authority. Direct communication across composition boundaries uses authorized instance-specific or class-based subscriptions; no separate proxy abstraction is required.
 
 ## 5. Domains, contracts and communication
 
@@ -81,7 +81,7 @@ An API provides declared access to external capabilities and encapsulates servic
 - ARCH-036 — Structural arrangement and application orchestration are independent. An Orchestrator MAY coordinate ICs sharing a structural parent without delegating application authority to that parent.
 - ARCH-037 — Presentation MUST NOT alter component identity or ownership. Direct authorized component communication does not require a Workspace or future Interface.
 
-A lightweight Layout IC acting as a structural proxy is a proposed extension, not a current implementation guarantee. It would accommodate Orchestrator-owned ICs without duplicating Workspace presentation policies.
+A lightweight Layout IC providing structural accommodation is a proposed extension, not a current implementation guarantee. It would accommodate Orchestrator-owned ICs without duplicating Workspace presentation policies.
 
 ## 9. Context and semantic knowledge
 
