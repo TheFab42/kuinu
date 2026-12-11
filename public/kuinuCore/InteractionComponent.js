@@ -681,6 +681,7 @@ export class InteractionComponent extends FabElement {
             args: {
                 requestor: this,
                 owner: owner,
+                layer,
                 className: className,
                 domain,
                 subscriptions,
