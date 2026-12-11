@@ -1,6 +1,37 @@
 import { InteractionComponent } from "../../InteractionComponent.js"
 
 
+/**
+ * @kuinuComponent
+ * @name NavItem
+ * @file public/kuinuCore/kuinuWidgets/navigation/NavItem.js
+ *
+ * @purpose
+ * Represents a selectable navigation destination with a label and active marker.
+ *
+ * @responsibilities
+ * - Resolve label, height and marker colors
+ * - Handle activate and inactivate intents
+ * - Refresh marker after selection changes
+ * - Send itemClick to navigation ancestor
+ *
+ * @interfaces
+ * - NavigationInteractionComponent: inbound activate/inactivate and outbound itemClick
+ * - Collection: item-scoped input fulfillment
+ * - TextElement: label
+ * - BasicInteractionComponent: shell and marker
+ * - InteractionComponent: behavior
+ *
+ * @architecturalContext
+ * Owns local selection representation, not navigation routing. Hover refresh is commented out; marker size and visibility are not fully wired, and mobile styles are absent.
+ *
+ * @internalStructure
+ * - Static contracts
+ * - Active and hover flags
+ * - Selection state machine
+ * - Shell, label and marker definitions
+ * - Data model and intent mapping
+ */
 export class NavItem extends InteractionComponent {
 
     static declaration = {
