@@ -29,8 +29,8 @@ function setup(style, parameters = {}) {
     const token = {};
     const kuinu = {id: "test-runtime", accept: connection => gate.accept({accessToken: token, connection})};
     const gate = new Gate({parent: kuinu, accessToken: token,
-        accept: {connectFabelement2Kuinu: {localId: "element", return: "runtime"}},
-        expose: {runtime: {
+        accept: {connectFabelement2Kuinu: {localId: "element", return: "connectFabelement2Kuinu"}},
+        expose: {connectFabelement2Kuinu: {
             getRuntimeContext: () => ({layout: () => [{breakpoint: 0, layout: "mobile"}]}),
             registerResponsive: () => {}
         }}
