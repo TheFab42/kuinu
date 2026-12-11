@@ -44,7 +44,7 @@ All contributors SHOULD respect existing repository formatting and explicit decl
 
 ## CG-07 — Reference implementation patterns
 
-Use IMPLEMENTATION_PATTERNS.md (planned) for source-verified examples, not additional mandatory architecture rules. Each pattern should explain use case, responsibilities, structure, declarations, implementation, runtime behavior, anti-patterns, source reference and implementation status. Prefer links to maintained source over large duplicated examples.
+Use IMPLEMENTATION_PATTERNS.md for source-verified examples, not additional mandatory architecture rules. Each pattern should explain use case, responsibilities, structure, declarations, implementation, runtime behavior, anti-patterns, source reference and implementation status. Prefer links to maintained source over large duplicated examples.
 
 Recommended UI construction: framework-managed outer shell; declarative inner shell with parent "this", typically a responsive grid; named sections with responsive layout styles; elements assigned to sections; collections for repeated data-driven elements; targeted refresh instead of unnecessary recreation. Adapt structure to complexity: a simple widget need not use nested grids, and flexbox is legitimate. Avoid ad hoc dynamic element creation unless justified.
 
@@ -67,6 +67,27 @@ Dependencies MUST preserve architectural boundaries, security, lifecycle and pro
 ## CG-11 — Comments and documentation
 
 Code explains how; protocol declares what; comments explain why. Application-relevant semantics and constraints MUST be declared, not merely commented. Update affected documentation and remove misleading comments when changing behavior. Explain rationale, assumptions and non-obvious constraints; structural section comments are useful for navigation. Working comments and pseudocode are legitimate development scaffolding; review them before delivery and remove redundant residuals, conversational history and obsolete temporary notes. Existing comments are not automatically a style benchmark.
+
+### CG-11.1 — Extractable framework component documentation
+
+Every maintained framework component (including backend components and widgets) MUST have a structured source comment identified by `@kuinuComponent`. This is developer documentation, not runtime semantics or a new protocol declaration. Keep it synchronized with implementation changes.
+
+Use the following tags in this order, exactly once per block:
+
+- `@kuinuComponent`: marker without a value.
+- `@name`: component name on the same line.
+- `@file`: repository-relative source path on the same line.
+- `@purpose`: concise prose describing why the component exists.
+- `@responsibilities`: list of implemented responsibilities.
+- `@interfaces`: list naming counterpart components or external interfaces and the relationship.
+- `@architecturalContext`: prose describing boundaries, authority and relevant implementation limitations.
+- `@internalStructure`: list of major internal mechanisms.
+
+Use a JSDoc-style block (`/** ... */`) in JavaScript and PHP. Start each content line with an asterisk; use a hyphen and space for each list entry. Prose may span multiple lines. Place the block near the beginning of a single-component file, or immediately before each component declaration in a multi-component file. In PHP, keep the opening PHP tag first. Multiple blocks per file are supported; component names and paths must identify their actual declarations.
+
+Document implemented behavior, not aspirational guarantees. Explicitly distinguish placeholders, limitations and unverified integration behavior. Do not add executable metadata merely to support documentation extraction. Preserve runtime semantics when editing comments.
+
+The source comments are the canonical component catalog input. A development-only extractor may generate a deterministic JSON catalog for the documentation site; generated output must not become a second manually maintained source of truth or a runtime dependency. Validate required sections, duplicate component names and source paths during extraction. Keep secrets and environment-specific credentials out of documentation.
 
 ## CG-12 — Testing and testability
 
