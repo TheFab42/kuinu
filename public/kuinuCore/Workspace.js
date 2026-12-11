@@ -137,15 +137,15 @@ export class Workspace extends FabElement{
                             style: [ // apply slot definition layout  
                                 {
                                 when: {breakpoint: "screen"},  
-                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto", border: "none", padding: "0", background: "transparent"} : {gridArea: slot.gridArea, display: "block"},
                                 },       
                                 {
                                 when: {breakpoint: "laptop"},  
-                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto", border: "none", padding: "0", background: "transparent"} : {gridArea: slot.gridArea, display: "block"},
                                 },      
                                 {
                                 when: {breakpoint: "mobile"},  
-                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto"} : {display: "block", gridArea: slot.gridArea},
+                                style: modal ? {maxWidth: "90vw", maxHeight: "90vh", overflow: "auto", margin: "auto", border: "none", padding: "0", background: "transparent"} : {gridArea: slot.gridArea, display: "block"},
                                 },                      
                             ]   
                         }
