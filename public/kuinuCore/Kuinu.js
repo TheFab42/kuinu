@@ -335,7 +335,7 @@ export class Kuinu {
         }
     }
 
-    // Internal coordination only. Do not expose destruction until resource cleanup is complete.
+    // Owner-authorized nonblocking destruction coordination.
     #destroyOwnedTree({entity, requestor, cleanupResources = async () => {}}) {
         if (typeof cleanupResources !== "function") throw new Error("Kuinu | destruction resource cleanup required")
         return this.#instanceLifecycle.requestDestruction({
@@ -603,6 +603,8 @@ export class Kuinu {
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                 },
                 'connectKuinu2Orchestrator': {
+                    requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
+                    destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
                         entity: this.#registry, service: "connectRegistry", functionname: "lookupOwnedInstance",
                         args: {id: args.id, domain: args.domain, layer: args.layer, type: args.type, owner: caller}
@@ -619,6 +621,8 @@ export class Kuinu {
                     getRuntimeContext: ()=>{return this.#runtimeContext},
                 },
                 'connectKuinu2InteractionComponent': {
+                    requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
+                    destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
                         entity: this.#registry, service: "connectRegistry", functionname: "lookupOwnedInstance",
                         args: {id: args.id, domain: args.domain, layer: args.layer, type: args.type, owner: caller}
