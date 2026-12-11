@@ -136,3 +136,7 @@ Before major regression: verify lifecycle callers and behavior, presentation vis
 ## Review 06 — Presentation & Workspace (partial)
 
 PresentationResolver precedence and hidden-claim semantics documented (71bc0925). Hidden claims excluded before priority evaluation (3b86caca). Seven dedicated resolver tests added (70626301). User reported all 25 automated tests passing locally (59.050833 ms), following successful browser smoke testing of the preceding FabElement changes. Open: presentation reveal synchronization, resolution failure handling, modal capacity, asynchronous priority notifications and multi-claim semantics. No Workspace changes in this step.
+
+### Presentation reveal synchronization
+
+FabElement serializes pending/reveal changes through its refresh queue. Reveal retains opacity/inert protection throughout asynchronous style resolution and removes protection during synchronous style application (850f188b). Failed asynchronous resolution preserves pending protection and propagates the original error; retry is supported. Two dedicated tests added (2d00d556). User confirmed all 27 automated tests passing locally, zero failures or skips, 58.844334 ms. Browser integration, synchronous DOM application failures, Workspace record recovery, native modal activation and multi-claim transactionality remain outside this verification.
