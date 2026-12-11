@@ -115,15 +115,15 @@ export class PizzaFactoryPage extends InteractionComponent {
                 resolve: [{method: 'value', source: 'stateMachineConsumer'}],            
             },    
             stateMain: {
-                dataType: 'object',defaultValue: null,
+                dataType: 'function',defaultValue: null,
                 resolve: [{method: 'callback', source: 'stateMain'}],            
             },  
             stateSupplier: {
-                dataType: 'object',defaultValue: null,
+                dataType: 'function',defaultValue: null,
                 resolve: [{method: 'callback', source: 'stateSupplier'}],            
             }, 
             stateConsumer: {
-                dataType: 'object',defaultValue: null,
+                dataType: 'function',defaultValue: null,
                 resolve: [{method: 'callback', source: 'stateConsumer'}],            
             },                             
         }),
