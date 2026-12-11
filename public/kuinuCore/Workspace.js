@@ -194,6 +194,13 @@ export class Workspace extends FabElement{
         return result
     }
 
+    #trackPresentation(entity, tracked) {
+        return this.#gate.invoke({
+            entity: this.#kuinu, service: "connectKuinu", functionname: "trackPresentation",
+            args: {entity, tracked}
+        })
+    }
+
     #releasePresentation(entity) {
         return this.#enqueuePresentation(async () => {
             if (!entity) throw new Error("Workspace | presentation entity required")
@@ -259,6 +266,7 @@ export class Workspace extends FabElement{
                             this.#presentations.set(item.entity, {...existing, visible: action === "show"})
                         }
                         await this.#resolvePresentationSlotsNow()
+                        if (action === "withdraw") await this.#trackPresentation(item.entity, false)
                     } catch (error) {
                         this.#presentations.set(item.entity, existing)
                         try { await this.#resolvePresentationSlotsNow() } catch (recoveryError) {
@@ -306,6 +314,7 @@ export class Workspace extends FabElement{
                     this.#presentations.set(item.entity, presentation)
                     await this.#resolvePresentationSlotsNow()
                     if (slot.gridArea !== "modal") await setPending(false)
+                    await this.#trackPresentation(item.entity, true)
                 } catch (error) {
                     if (existing) this.#presentations.set(item.entity, existing)
                     else this.#presentations.delete(item.entity)
