@@ -53,7 +53,7 @@ Companion to ARCHITECTURE.md, PROTOCOL.md, RUNTIME.md and CODING_GUIDELINES.md. 
 
 Ownership follows the tree. Communication does not need to follow each intermediate edge.
 
-**Protocol and implementation:** Navigation declares direct class subscriptions to NavItem for activate/inactivate, and NavItem to Navigation for itemClick. Collection receives className and idField and creates items. NavItem addresses the Navigation ancestor. Navigation handles itemClick, coordinates selection and emits a new event to EntryOrchestrator. Collection has empty intent contracts; it does not forward these messages. Authorization and contract compatibility still apply.
+**Protocol and implementation:** Navigation declares direct class subscriptions to NavItem for activate/inactivate, and NavItem to Navigation for itemClick. Collection receives className and idField and creates items. NavItem addresses the Navigation ancestor. Navigation handles itemClick, coordinates selection and emits a new event to EntryOrchestrator. Collection has empty intent contracts; it does not forward these messages. Repeated render reconciles IDs using ordinary IC child registration, removal and ordering helpers. Retained instances preserve identity; removed IDs cannot be reused until destruction completes. Runtime integration remains to be verified. Authorization and contract compatibility still apply.
 
 **Reference:** [NavigationInteractionComponent.js](public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js), [Collection.js](public/kuinuCore/Collection.js), [EntryOrchestrator.js](public/domains/demo/orchestrators/EntryOrchestrator.js). PROTOCOL.md contains the detailed source-derived communication example.
 
