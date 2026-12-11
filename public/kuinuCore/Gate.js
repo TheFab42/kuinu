@@ -1,13 +1,34 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU Nadira | Gate
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Gate
-//       - enables framework-level communication (mainly between Kuinu, Orchestrator, InteractionCompnent and FabElement)
-//       - framework level components expose and/or accept services to each other via the Gate
-//       - accepted services can then be invoked by the accepting component
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
+/**
+ * @kuinuComponent
+ * @name Gate
+ * @file public/kuinuCore/Gate.js
+ *
+ * @purpose
+ * Capability-based connection mechanism for direct framework-level service invocation.
+ *
+ * @responsibilities
+ * - Establish token-checked service handshakes
+ * - Expose and accept named services
+ * - Invoke connected services with caller identity
+ * - Check lifecycle admission and track execution
+ * - Release incoming and outgoing connections during destruction
+ *
+ * @interfaces
+ * - Framework component owners: expose and accept service definitions
+ * - ModuleRegistry: binds lifecycle guards and execution tracking
+ * - Kuinu: privileged cleanup invocation and connection release
+ * - Connected entities: named service invocation
+ *
+ * @architecturalContext
+ * Gate carries framework capabilities, not application intents. Messenger handles intent contracts and subscriptions. Cleanup operations use a separate restricted invocation path; connection retention and authorization hardening remain documented concerns.
+ *
+ * @internalStructure
+ * - Module-level handover and lifecycle indexes
+ * - Per-instance service definitions and connection maps
+ * - Reciprocal handshake
+ * - Synchronous lookup and asynchronous invocation
+ * - Cleanup allowlist and reverse connection tracking
+ */
 
 const handover = new WeakMap();
 const lifecycleGuards = new WeakMap();
