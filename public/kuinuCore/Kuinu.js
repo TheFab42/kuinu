@@ -58,6 +58,9 @@ export class Kuinu {
 
     async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer, registerInputContract}) {
 
+        this.#instanceLifecycle.assertAlive(requestor)
+        this.#instanceLifecycle.assertAlive(owner)
+        this.#instanceLifecycle.assertAlive(parent)
         if (!requestor || !className ||!id || !owner || !parent) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Element | className is missing`)}
@@ -72,6 +75,9 @@ export class Kuinu {
                 throw new Error(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
             }
             else {
+                this.#instanceLifecycle.assertAlive(requestor)
+                this.#instanceLifecycle.assertAlive(owner)
+                this.#instanceLifecycle.assertAlive(parent)
                 const newElement = new classDefinition({
                     id: id,
                     owner: owner,
@@ -111,6 +117,9 @@ export class Kuinu {
     }    
 
     async #createWorkspace({requestor, id, owner, parent, style, parameters}) {
+        this.#instanceLifecycle.assertAlive(requestor)
+        this.#instanceLifecycle.assertAlive(owner)
+        this.#instanceLifecycle.assertAlive(parent)
         if (!requestor || !id || !owner || (parent === undefined)) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Workspace | requestor is missing`)}
             if (!id) {console.error(`⭐️ [kuinu] create Workspace | id is missing`)}
@@ -135,6 +144,9 @@ export class Kuinu {
     }    
 
     async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, contractHandler = this.#contractHandler}) {
+        this.#instanceLifecycle.assertAlive(requestor)
+        this.#instanceLifecycle.assertAlive(owner)
+        this.#instanceLifecycle.assertAlive(workspace)
         if (!requestor || !className || !id || !owner || !workspace) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Orchestrator | requestor is missing`)}
             if (!className) {console.error(`⭐️ [kuinu] create Orchestrator | className is missing`)}
@@ -150,6 +162,9 @@ export class Kuinu {
                 console.error(`⭐️ [kuinu] create orchestrator | ${requestor.id} tried to create an orchestrator with the class name '${className}' however such a module does not exist (or has incorrect data in the domainModel)`)
             }
             else {
+            this.#instanceLifecycle.assertAlive(requestor)
+            this.#instanceLifecycle.assertAlive(owner)
+            this.#instanceLifecycle.assertAlive(workspace)
             const myOrchestrator = new classDefinition ({
                 id: id,
                 kuinu: this,
@@ -209,11 +224,13 @@ export class Kuinu {
     #materializationRequests = new WeakMap()
 
     async #materializeFabElement(element) {
+        this.#instanceLifecycle.assertAlive(element)
         // One materialization attempt per instance, including Workspace slots.
         // Retain failures: a partially materialized instance must not be retried implicitly.
         let request = this.#materializationRequests.get(element)
         if (!request) {
             request = Promise.resolve().then(async () => {
+                this.#instanceLifecycle.assertAlive(element)
                 if (element.state !== "Materialized") {
                     await this.#gate.invoke({
                         entity: element,
@@ -225,6 +242,7 @@ export class Kuinu {
                 if (element.state !== "Materialized") {
                     throw new Error(`Kuinu | [${element.id}] materialization did not complete: ${element.state}`)
                 }
+                this.#instanceLifecycle.assertAlive(element)
                 if (element.constructor.type === 'Workspace') {
                     await this.#gate.invoke({
                         entity: element,
@@ -246,8 +264,12 @@ export class Kuinu {
     }
 
     async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions}, requestor) {
+        this.#instanceLifecycle.assertAlive(requestor)
+        this.#instanceLifecycle.assertAlive(parentWorkspace)
         const module = await this.#getModule({className, domain, requestor, type: "api"})
         if (!module) throw new Error("Kuinu | unknown API: " + className)
+        this.#instanceLifecycle.assertAlive(requestor)
+        this.#instanceLifecycle.assertAlive(parentWorkspace)
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             messenger: this.#messengerAPI})
         await this.#registerInstance(api, requestor)
