@@ -63,12 +63,12 @@ export class Kuinu {
             if (!id) {console.error(`⭐️ [kuinu] create Element | id is missing`)}
             if (!owner) {console.error(`⭐️ [kuinu] create Element | owner is missing`)}
             if (!parent) {console.error(`⭐️ [kuinu] create Element | parent is missing`)}
-            return
+            throw new Error("Kuinu | missing mandatory element factory arguments")
         }
         else {
             const classDefinition = (await this.#getModule({className, domain, requestor}))?.classDefinition   
             if (!classDefinition) {
-                console.log(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
+                throw new Error(`⭐️ [kuinu] create FabElement || ${requestor.id} tried to create a FabElement with the class name '${className}' however such a module does not exist.`)
             }
             else {
                 const newElement = new classDefinition({
@@ -109,7 +109,7 @@ export class Kuinu {
             if (!id) {console.error(`⭐️ [kuinu] create Workspace | id is missing`)}
             if (!owner) {console.error(`⭐️ [kuinu] create Workspace | owner is missing`)}
             if (parent === undefined) {console.error(`⭐️ [kuinu] create Workspace | parent is missing`)}
-            return
+            throw new Error("Kuinu | missing mandatory workspace factory arguments")
         }        
         
         const myWorkspace = new Workspace({
@@ -134,7 +134,7 @@ export class Kuinu {
             if (!id) {console.error(`⭐️ [kuinu] create Orchestrator | id is missing`)}
             if (!owner) {console.error(`⭐️ [kuinu] create Orchestrator | owner is missing`)}
             if (!workspace) {console.error(`⭐️ [kuinu] create Orchestrator | workspace is missing`)}
-            return
+            throw new Error("Kuinu | missing mandatory orchestrator factory arguments")
         }
         else {
 
@@ -293,7 +293,7 @@ export class Kuinu {
         },       
         {
         when: {breakpoint: "laptop"},  
-        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main', backgroundColor: "transparent"}
+        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main"', backgroundColor: "transparent"}
         },      
         {
         when: {breakpoint: "mobile"},  
@@ -352,7 +352,7 @@ export class Kuinu {
                 },          
             },  
             Booting: {definition: {id: 0, priority: 0}, actions: {
-                    bootstrap: {action: () => {
+                    boot: {action: () => {
                         console.log(`⭐️ [kuinu] starting | this instance has already been booted`);
                     }},     
                     bootstrap: {action: () => {
