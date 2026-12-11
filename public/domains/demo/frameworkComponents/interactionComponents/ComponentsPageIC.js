@@ -151,6 +151,7 @@ export class ComponentsPageIC extends InteractionComponent {
                     parent: "innerShell",
                     className: "BasicInteractionComponent",
                     style: [{
+                        when: {},
                         style: {
                             display: "grid",
                             gridTemplateColumns: "minmax(0, 1fr)",
@@ -332,6 +333,7 @@ export class ComponentsPageIC extends InteractionComponent {
 
     #pageStyle(pageId) {
         return [{
+            when: {},
             style: {
                 display: () => this.#selectedItemId === pageId ? "grid" : "none",
                 gridTemplateColumns: "minmax(0, 1fr)",
