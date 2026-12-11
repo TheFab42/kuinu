@@ -476,6 +476,8 @@ export class ModuleRegistry {
 
     #unregisterLive(entity) {
         const identity = this.#identities.get(entity)
+        // Legacy recursive unregistration is registration rollback, not full destruction.
+        this.#instanceLifecycle?.failRegistration(entity)
         const owner = identity?.owner.deref()
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
         this.#live.delete(identity)
