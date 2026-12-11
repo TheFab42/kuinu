@@ -13,7 +13,7 @@ const source = (await readFile(new URL("../public/kuinuCore/FabElement.js", impo
 const {FabElement} = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 const {Gate} = await import(gateUrl);
 
-function setup(style) {
+function setup(style, parameters = {}) {
     const properties = new Map();
     const shell = {
         style: {
@@ -35,7 +35,7 @@ function setup(style) {
             registerResponsive: () => {}
         }}
     });
-    const element = new FabElement({id: "test-element", kuinu, style});
+    const element = new FabElement({id: "test-element", kuinu, style, parameters});
     const transition = action => gate.invoke({entity: element, service: "element", functionname: "stateTransition", args: {action}});
     return {element, transition, properties, created: () => created};
 }
@@ -91,4 +91,29 @@ test("stylesets reconcile without retaining obsolete properties", async () => {
     await transition("refresh");
     assert.equal(properties.get("color"), "blue");
     assert.equal(properties.has("padding"), false);
+});
+
+test("selection prevention restores declared styles when disabled", async () => {
+    let disabled = true;
+    const {transition, properties} = setup(
+        [{when: {}, style: {userSelect: "text"}}],
+        {disableSelect: async () => disabled}
+    );
+    await transition("materialize");
+    assert.equal(properties.get("user-select"), "none");
+    assert.equal(properties.get("-webkit-user-select"), "none");
+    disabled = false;
+    await transition("refresh");
+    assert.equal(properties.get("user-select"), "text");
+    assert.equal(properties.has("-webkit-user-select"), false);
+    assert.equal(properties.has("-webkit-touch-callout"), false);
+});
+
+test("selection prevention removes all overrides without a declared selection style", async () => {
+    let disabled = true;
+    const {transition, properties} = setup([], {disableSelect: () => disabled});
+    await transition("materialize");
+    disabled = false;
+    await transition("refresh");
+    assert.equal(properties.size, 0);
 });
