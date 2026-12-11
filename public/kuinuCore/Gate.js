@@ -10,6 +10,7 @@
 // -------------------------------------------------------------------------------------------------------------------------------------
 
 const handover = new WeakMap();
+const lifecycleGuards = new WeakMap();
 
 export class Gate {
 
@@ -33,6 +34,17 @@ export class Gate {
         this.#parentClass = parentClass
         this.#exposedServices = expose || {}
         this.#acceptedServices = accept || {}
+    }
+
+    // Bind once to the runtime's lifecycle authority for this Gate owner.
+    static bindLifecycle(entity, assertAlive) {
+        if (lifecycleGuards.has(entity) || typeof assertAlive !== "function") throw new Error("Gate | invalid lifecycle binding")
+        lifecycleGuards.set(entity, assertAlive)
+    }
+
+    #assertInvocationAllowed(entity) {
+        lifecycleGuards.get(this.#parent)?.(this.#parent)
+        lifecycleGuards.get(entity)?.(entity)
     }
 
     expose({entity, service, accessToken, exposeSelf}) {
@@ -154,6 +166,7 @@ export class Gate {
 
     invokeSync({entity, service, functionname, args}) {
         if (!entity || !service || !functionname) throw new Error("Gate | entity, service and functionname required")
+        this.#assertInvocationAllowed(entity)
         const fn = this.#connections.get(entity)?.[service]?.[functionname]
         if (typeof fn !== "function") throw new Error("Gate | unavailable synchronous capability")
         if (functionname !== "lookupOwnedInstance") throw new Error("Gate | capability is not synchronous")
@@ -168,6 +181,7 @@ export class Gate {
                 throw new Error("Gate | entity, service and functionname required")
             }
 
+        this.#assertInvocationAllowed(entity)
         const myConnection = this.#connections.get(entity);
         
         if (!myConnection?.[service]) {
