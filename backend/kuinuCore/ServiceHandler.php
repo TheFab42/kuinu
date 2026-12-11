@@ -33,11 +33,20 @@ final class ServiceHandler
             return [400, ['error' => 'Unexpected argument']];
         }
         $arguments = [];
-        foreach ($definition as $key => $type) {
-            if (!array_key_exists($key, $payload) || !$this->valid($payload[$key], $type)) {
-                return [400, ['error' => 'Invalid or missing argument: ' . $key]];
+        foreach ($definition as $key => $rule) {
+            $rule = is_string($rule) ? ['dataType' => $rule] : $rule;
+            $type = $rule['dataType'];
+            if (!array_key_exists($key, $payload)) {
+                if (!($rule['optional'] ?? false)) {
+                    return [400, ['error' => 'Missing argument: ' . $key]];
+                }
+                $value = $rule['defaultValue'];
+                if (!$this->valid($value, $type)) throw new \LogicException('Invalid parameter default: ' . $key);
+            } else {
+                $value = $payload[$key];
+                if (!$this->valid($value, $type)) return [400, ['error' => 'Invalid argument: ' . $key]];
             }
-            $arguments[$key] = $payload[$key];
+            $arguments[$key] = $value;
         }
         // Identity is supplied exclusively by trusted backend code, never by the payload.
         if (($service['access'] ?? null) === 'authenticated' &&
