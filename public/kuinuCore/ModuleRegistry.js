@@ -58,6 +58,7 @@ export class ModuleRegistry {
     #declarationsByClass = new WeakMap()
     #live = new Set()
     #identities = new WeakMap()
+    #ownedInstances = new WeakMap()
     #kuinuDomainModel
     #userDomainModel
     #kuinuDomainModelUrl
@@ -459,11 +460,17 @@ export class ModuleRegistry {
         const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#identities.set(entity, entry)
         this.#live.add(entry)
+        if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
+        this.#ownedInstances.get(owner).add(entity)
     }
 
     #unregisterLive(entity) {
-        this.#live.delete(this.#identities.get(entity))
+        const identity = this.#identities.get(entity)
+        const owner = identity?.owner.deref()
+        if (owner) this.#ownedInstances.get(owner)?.delete(entity)
+        this.#live.delete(identity)
         this.#identities.delete(entity)
+        this.#ownedInstances.delete(entity)
         for (const entry of [...this.#live]) {
             const child = entry.entity.deref()
             if (!child) this.#live.delete(entry)
