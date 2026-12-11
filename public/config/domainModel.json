@@ -129,6 +129,9 @@
                     "instantiate": "global"
                 }
             },
+            "ComponentsPageIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js"
+            },
             "SidebarIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/SidebarIC.js"
             },
