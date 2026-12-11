@@ -148,3 +148,8 @@ Workspace computes all slot resolutions before DOM movement. Failed present reso
 ### Per-claim presentation action recovery
 
 Show/hide use replacement records rather than mutating prior records; withdraw, show and hide resolve immediately and restore the prior record on failure, attempting reconciliation while preserving the original error. Removed redundant final batch resolution. Claims execute sequentially with per-claim recovery, not batch rollback (3d972298). Dedicated Workspace runtime tests pending; DOM recovery and original map insertion order after failed withdrawal are not guaranteed.
+
+### Configurable slot capacity
+
+Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
+Implemented in resolver af7244d6 and Workspace 07b816d7; four resolver tests added e3f182a9. Source readback verified; execution pending (expected 31 tests). Native dialog activation timing, focus behavior, Workspace integration and asynchronous priority notifications remain open.
