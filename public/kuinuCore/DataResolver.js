@@ -1,13 +1,34 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU v5 | Data Resolver
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Data Resolver:
-//       - XXXXX
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
-
-
+/**
+ * @kuinuComponent
+ * @name DataResolver
+ * @file public/kuinuCore/DataResolver.js
+ *
+ * @purpose
+ * Resolves declared internal data attributes from contract fulfillment and derived values.
+ *
+ * @responsibilities
+ * - Select the active data model and attribute
+ * - Evaluate declared resolution methods in order
+ * - Resolve bindings, values, callbacks and recursive derivations
+ * - Detect circular derivation paths
+ * - Validate resolved values and declared defaults
+ * - Resolve output fulfillment according to its type
+ *
+ * @interfaces
+ * - InteractionComponent and Orchestrator: data models and layer selection
+ * - ContractHandler: value validation and caller-supplied fulfillment lookup
+ * - Declared modifiers and model resolver: derived values and cross-layer resolution
+ *
+ * @architecturalContext
+ * Does not fetch external services or own application data. First non-undefined resolution wins, otherwise the declared default is returned. Callback resolution returns a callable lookup wrapper rather than eagerly executing the callback.
+ *
+ * @internalStructure
+ * - Default model and parent identity
+ * - Input resolution loop
+ * - Recursive derivation path tracking
+ * - Output fulfillment resolution
+ * - Type verification through ContractHandler
+ */
 
 import { ContractHandler } from "./ContractHandler.js"
 
