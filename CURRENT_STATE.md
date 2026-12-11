@@ -144,3 +144,7 @@ FabElement serializes pending/reveal changes through its refresh queue. Reveal r
 ### Workspace presentation failure recovery
 
 Workspace computes all slot resolutions before DOM movement. Failed present resolution or reveal restores the previous record or removes the new record, attempts isolation and parking of newly admitted entities, and attempts resolution of remaining claims; original errors propagate and recovery errors are logged separately (4737e635). Recovery is best effort, not a DOM transaction or destruction mechanism. Existing record restoration does not guarantee restoration of all DOM effects. Show/hide/withdraw failure recovery, final batch resolution, multi-claim semantics, modal capacity and asynchronous priority notifications remain open. Source readback verified; dedicated runtime regression pending.
+
+### Per-claim presentation action recovery
+
+Show/hide use replacement records rather than mutating prior records; withdraw, show and hide resolve immediately and restore the prior record on failure, attempting reconciliation while preserving the original error. Removed redundant final batch resolution. Claims execute sequentially with per-claim recovery, not batch rollback (3d972298). Dedicated Workspace runtime tests pending; DOM recovery and original map insertion order after failed withdrawal are not guaranteed.
