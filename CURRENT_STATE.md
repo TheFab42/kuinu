@@ -191,3 +191,5 @@ Review 08 automated checkpoint: user executed `node --test tests/*.test.mjs` on 
 
 ## Review 09 — Backend consolidation checkpoint
 Source changes: environment example TCP loopback (0c86089), optional parameters with explicit defaults (a664ffd, 03e6cd0), HTTP failures remain failures after response rules (05e07f1), policy error body (0508e22, 5c170ff). Isolated PHP dispatch checks added (01c681e); not yet executed. Run `php tests/Backend.test.php`. Existing frontend consumer compatibility, HTTP integration, and database regression remain unverified. Review 10 includes final integration regression.
+
+Review 09 automated checkpoint: user executed PHP backend checks (7/7 passed) and JavaScript regression (49/49 passed, zero failed/cancelled/skipped/todo, 67.218125 ms). Review 09 source and isolated automated verification complete. Full frontend API consumer compatibility, HTTP/database integration and browser regression remain pending in Review 10.
