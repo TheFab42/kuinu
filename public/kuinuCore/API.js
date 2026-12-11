@@ -227,8 +227,13 @@ export class API {
             throw error
         }
         const context = {response, service, inputArgs}
-        const matched = await this.#applyRules(configuration.rules, result, context)
-        if (!response.ok && !matched) throw new Error("HTTP " + response.status)
+        await this.#applyRules(configuration.rules, result, context)
+        if (!response.ok) {
+            const error = new Error("HTTP " + response.status)
+            error.status = response.status
+            error.body = result
+            throw error
+        }
         const transformed = configuration.transform ? await configuration.transform(result, context) : result
         return this.#validateServiceResult(service, transformed)
     }
