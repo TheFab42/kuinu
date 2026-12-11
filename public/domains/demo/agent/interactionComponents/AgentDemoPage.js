@@ -51,7 +51,8 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "prompt", minWidth: "0"}}))
                 },
                 selector: {
-                    parent: "shell", className: "PizzaSelector", domain: "kuinu.demo", 
+                    parent: "shell", className: "PizzaSelector", domain: "kuinu.demo",
+                    contractFulfillment: {value: {compact: false}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "selector", height: "100%", minWidth: "0"}})), subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}
                 },
                 agentResponse: {
