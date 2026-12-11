@@ -67,14 +67,8 @@ export class StateMachine {
         this.#layer = layer
         this.#token = token
         this.#current = lifecycleDefinition?.defaultState
-        this.#rules = lifecycleDefinition?.rules || {
-            Default: {
-                definition: {id: 0, priority: 0},
-                actions: {
-                    default: {target: "Default", action: async () => {}},
-                },
-            },      
-        }
+        this.#rules = this.#validateRules(lifecycleDefinition.rules)
+
     }
        
 
@@ -198,6 +192,28 @@ export class StateMachine {
 
         if (response) return {outcome: "executed", result: parameterOut, context: {previousState: currentState, currentState: this.#current}}
         return parameterOut
+    }
+
+    #validateRules(rules) {
+        if (typeof rules !== "object" || Array.isArray(rules)) throw new Error("StateMachine | invalid rules")
+        const validated = Object.create(null)
+        for (const [state, rule] of Object.entries(rules)) {
+            if (!rule || typeof rule !== "object" || Array.isArray(rule)) throw new Error("StateMachine | invalid state: " + state)
+            const actions = Object.create(null)
+            if (rule.actions !== undefined && (!rule.actions || typeof rule.actions !== "object" || Array.isArray(rule.actions))) throw new Error("StateMachine | invalid actions: " + state)
+            for (const [name, definition] of Object.entries(rule.actions ?? {})) {
+                if (!definition || typeof definition !== "object" || Array.isArray(definition)) throw new Error("StateMachine | invalid action: " + name)
+                const {interState, target, action, guard} = definition
+                if (interState !== undefined || target !== undefined) {
+                    if (typeof interState !== "string" || typeof target !== "string" || !Object.hasOwn(rules, interState) || !Object.hasOwn(rules, target)) throw new Error("StateMachine | invalid transition: " + state + "." + name)
+                }
+                if (action != null && typeof action !== "function") throw new Error("StateMachine | invalid action function: " + name)
+                if (guard !== undefined && typeof guard !== "function") throw new Error("StateMachine | invalid guard: " + name)
+                actions[name] = Object.freeze({...definition})
+            }
+            validated[state] = Object.freeze({...rule, definition: Object.freeze({...rule.definition}), actions: Object.freeze(actions)})
+        }
+        return Object.freeze(validated)
     }
 
     #notifyStateChanged(previousState, currentState) {
