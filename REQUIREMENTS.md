@@ -171,3 +171,35 @@ Balance the Orchestrator's authority over application presentation intent with t
 Fallback declaration location (request, Workspace policy or both), precedence and ordering, hard constraints versus preferences, conflict handling, resolution response structure, responsive re-resolution, and integration with the future Interface abstraction.
 
 No specific syntax or runtime implementation is prescribed.
+
+## REQ-006 — Declarative API Technical Recovery
+
+- Status: Agreed requirement; design pending
+- Priority: Unscheduled
+
+### Objective
+
+Allow APIs to recover from explicitly identified technical service failures without assuming application orchestration responsibilities.
+
+### Requirements
+
+- Support explicitly declared technical recovery policies, including bounded retries where appropriate.
+- Declare eligible failure conditions, retry limits and timing policies; do not introduce hidden retries.
+- Respect external service side-effect semantics. Retry potentially side-effecting operations only where explicitly established as safe, for example through idempotency guarantees.
+- Keep business recovery, authentication workflows and application decisions within the Orchestrator.
+- Make recovery attempts and final outcomes observable; report exhausted or ineligible recovery through the applicable protocol response.
+- Preserve existing service contracts, authorization boundaries and the distinction between execution outcomes and business results.
+
+### Proposed acceptance criteria
+
+- A transient failure of a read service can trigger a declared bounded retry.
+- An undeclared recovery policy does not trigger an automatic retry.
+- An ambiguous timeout on a potentially side-effecting operation does not cause an unsafe duplicate invocation.
+- Exhausted recovery reports failure rather than concealing it.
+- Access denial can be communicated to the Orchestrator without the API initiating a business authentication workflow.
+
+### Open design questions
+
+Policy syntax, eligible technical failures, timeout and backoff configuration, idempotency guarantees, cancellation, observability, and interaction with existing response rules and execution outcomes.
+
+Verify existing API runtime capabilities before implementation. No specific syntax or runtime implementation is prescribed.
