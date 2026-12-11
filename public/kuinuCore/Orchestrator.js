@@ -855,14 +855,18 @@ export class Orchestrator {
     #presentationWorkspaces = new Set()
 
     async #refreshPresentationPriorities() {
-        for (const workspace of this.#presentationWorkspaces) {
-            await this.#gate.invoke({
-                entity: workspace,
-                service: 'accessWorkspace',
-                functionname: 'refreshPresentations',
-                args: {}
-            })
-        }
+        await Promise.all([...this.#presentationWorkspaces].map(async workspace => {
+            try {
+                await this.#gate.invoke({
+                    entity: workspace,
+                    service: 'accessWorkspace',
+                    functionname: 'refreshPresentations',
+                    args: {}
+                })
+            } catch (error) {
+                console.error(`[${this.id}] presentation priority refresh failed for Workspace '${workspace.id}'`, error)
+            }
+        }))
     }
 
     async #requestPresentation({targetWorkspace = this.#workspace, claims = [], layer = this.#defaultLayer}) { 
@@ -881,14 +885,13 @@ export class Orchestrator {
             resolvePriority: () => this.#stateMachineForLayer(layer).priority,
             claims: verifiedClaims
         })
-        const result = await this.#gate.invoke({
+        this.#presentationWorkspaces.add(targetWorkspace)
+        return await this.#gate.invoke({
             entity: targetWorkspace,
             service: 'accessWorkspace',
             functionname: 'requestPresentation',
             args: claim
         })
-        this.#presentationWorkspaces.add(targetWorkspace)
-        return result
     }
 
 
