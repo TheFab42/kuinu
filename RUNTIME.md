@@ -75,3 +75,7 @@ This is source-inspected implementation, not a verified destruction guarantee. O
 ## 10. Audit status
 
 This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, native presentation integration, API caching and result validation, and destruction integration. Known differences or limitations include disabled DataResolver type checking, direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
+
+### Collection reconciliation
+
+Collection remains an ordinary IC. Its repeated render action reconciles normalized IDs, retaining existing instances, registering new children and removing obsolete declarations through removeUIcomponent. That helper acknowledges destruction rather than awaiting cleanup. reorderOwnedChildren validates ownership and common structural parentage and moves materialized shells. Pending removals prevent immediate reuse of the same ID. Retained item bindings preserve their original ID scope; reconciliation does not itself guarantee a retained item's data refresh. Partial successful operations are retained on failure. Runtime integration verification remains pending.
