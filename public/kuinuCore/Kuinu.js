@@ -1,16 +1,39 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | Kuinu Nadira
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Kuinu:
-//      - represents the framework layer
-//      - bootstraps the framework:
-//         - initializes kuinuCore capabilities (ModuleRegistry, Gate etc.)
-//         - creates the main Workspace
-//         - starts the first user defined Orchestrator
-//      - provides breakpoint event registration for all FabElements (DOM representation handlers)
-//
-// -------------------------------------------------------------------------------------------------------------------------------------
+/**
+ * @kuinuComponent
+ * @name Kuinu
+ * @file public/kuinuCore/Kuinu.js
+ *
+ * @purpose
+ * Central runtime coordinator and bootstrap entry point for a Kuinu application.
+ *
+ * @responsibilities
+ * - Initialize runtime infrastructure and load domain declarations
+ * - Create and register framework instances and connect their capabilities
+ * - Coordinate materialization and presentation operations
+ * - Manage responsive breakpoint registration
+ * - Coordinate owner-authorized destruction and registration failure cleanup
+ *
+ * @interfaces
+ * - ModuleRegistry: domain loading, class resolution and instance identity
+ * - Gate: framework service connections
+ * - Messenger: registration and intent routing
+ * - ContractHandler: fulfillment infrastructure
+ * - InstanceLifecycle: admission and destruction
+ * - StateMachine: bootstrap behavior
+ * - Workspace and FabElement: visual materialization
+ * - Entry Orchestrator: application startup
+ *
+ * @architecturalContext
+ * Coordinates framework mechanics rather than application business logic. Delegates domain authorization, behavioral execution and presentation policy to dedicated components. Destruction acceptance is distinct from completion.
+ *
+ * @internalStructure
+ * - Bootstrap state machine and configuration
+ * - Gate service definitions and instance factories
+ * - Materialization promise cache
+ * - Registration and subscription coordination
+ * - Presentation reverse tracking and disposal helpers
+ * - Internal BreakpointManager
+ */
 
 import { Gate } from "./Gate.js"
 import { ModuleRegistry } from "./ModuleRegistry.js";
