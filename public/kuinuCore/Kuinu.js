@@ -314,6 +314,7 @@ export class Kuinu {
 
     async #cleanupFailedRegistration(entity, originalError) {
         // Registration cleanup only; complete instance destruction is a separate lifecycle concern.
+        this.#instanceLifecycle.failRegistration(entity)
         try {
             await this.#messengerAPIprivate.unregister({entity, masterToken: this.#messengerToken})
         } catch (error) {
