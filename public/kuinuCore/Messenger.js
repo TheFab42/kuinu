@@ -190,8 +190,8 @@ export class Messenger {
                 throw new Error("Messenger | invalid result contract: " + intentType)
             }
         }
-        if (!expected) return
-        if (!provided || expected.dataType !== provided.dataType ||
+        if (!expected || !provided) return
+        if (expected.dataType !== provided.dataType ||
             (provided.optional === true && expected.optional !== true) ||
             (provided.defaultValue === null && expected.defaultValue !== null &&
                 (!provided.enum || provided.enum.includes(null))) ||
