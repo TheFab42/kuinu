@@ -17,7 +17,6 @@ import { Gate } from "./Gate.js";
 import { resolvePresentations } from "./PresentationResolver.js";
 import { mergeSettings } from "./RuntimeConstraints.js";
 
-const safebox = {}
 
 export class Workspace extends FabElement{
 
@@ -25,11 +24,6 @@ export class Workspace extends FabElement{
     //            Protected API 
     // ------------------------------------------------------------------------------------------
 
-    materialize({token}) {
-
-            this.requestState("Materialized")
-
-    }
 
     // ------------------------------------------------------------------------------------------
     //            Base attributes
@@ -38,12 +32,6 @@ export class Workspace extends FabElement{
     static type = "Workspace";
     static baseType = "Workspace"
 
-    get fabElements () {return this.instanceRegistry.fabElements}
-    get workspaces () {return this.instanceRegistry.workspaces}
-    get InteractionComponents () {return this.instanceRegistry.InteractionComponents}
-    get apis () {return this.instanceRegistry.apis}
-
-    #claims = {}
     #slots = {}
 
        
@@ -117,9 +105,7 @@ export class Workspace extends FabElement{
     }
 
 
-    async #onMaterializationWorkspace(token){
-        await this.#materializeSlots()
-    }
+
  
     async #materializeSlots() {
 
@@ -170,7 +156,6 @@ export class Workspace extends FabElement{
 
  
 
-    #presentationClaims = {}
 
     #localSettings = Object.freeze({})
     get localSettings() {return this.#localSettings}
@@ -190,184 +175,6 @@ export class Workspace extends FabElement{
     //            Add Objects
     // ------------------------------------------------------------------------------------------    
 
-
-    addSlots(slots = {}) {
-        for (let mySlot in slots) {
-            this.workspace.slots[mySlot] = slots[mySlot]
-        }
-    }
-
-
-    //            Request Materialization Actions
-    // ------------------------------------------------------------------------------------------        
-    
-
-
-
-    // ------------------------------------------------------------------------------------------
-    //            Internal Functions
-    // ------------------------------------------------------------------------------------------    
-
-    async registerEntity(entity) {
-        //console.log(entity)
-        const entityType = entity.constructor.type
-        //console.log(`[${this.id}] registering entity [${entity.id}]`)
-        let isNotRegistered = true
-        for (let elementName in this.fabElements) {
-            if (elementName == entity.id) {isNotRegistered = false}
-        }
-        if (isNotRegistered) {
-            this.instanceRegistry.fabElements[entity.id] = entity
-            if (entityType == "Workspace" || entityType == "Composite") {this.instanceRegistry.workspaces[entity.id] = entity}
-            if (entityType == "interactionComponent") {this.instanceRegistry.InteractionComponents[entity.id] = entity}
-        }
-    }
-
-
-    //            Materialization & Space Management
-    // ------------------------------------------------------------------------------------------  
-
-
-    async requestDocking_triage(intent) {
-        const myWorkspace = intent.entity 
-        let myTargetWorkspace = intent.targetWorkspace
-        //console.log(`[${this.id}] Docking of [${myWorkspace.id}] requested, for target [${myTargetWorkspace.id}] on slot ${intent.slot}`)
-        // Check if target is allowed to host objects
-        if (myTargetWorkspace.constructor.type == "Workspace" || myTargetWorkspace.constructor.type == "Workspace" || myTargetWorkspace.constructor.type == "Slot" ||(myTargetWorkspace.constructor.type == "Composite" && myWorkspace.constructor.type != "Workspace" && myWorkspace.constructor.type != "Workspace")) {
-            // Case I am the target
-            if (this.id == myTargetWorkspace.id) {
-                // Case slot is "master"
-                if (intent.slot == "master") {await this.materializeChildWorkspace(intent)}
-                else {
-                    if (Object.keys(this.workspace.slots).indexOf(intent.slot) < 0) {
-                        //console.warn(`[${this.id}] ⚠️ Docking of [${myWorkspace.id}]. Slot "${intent.slot}" does not exist. Therefore materializing on main shell.`)
-                        await this.materializeChildWorkspace(intent)
-                    }
-                    else { // Delegate to Slot
-                        await this.waitForAtLeast("Materialized")
-                        //console.log(`[${this.id}] Docking of [${myWorkspace.id}]. Slot "${intent.slot}" DOES exist. -> Delegate to Slot.`)
-                        myTargetWorkspace = this.workspace.slots[intent.slot].workspace
-                        //intent.slot = "master"
-                        intent.targetWorkspace = myTargetWorkspace
-                        await myTargetWorkspace.requestDocking_triage(intent)
-                    }
-                }
-            }
-            else { // Case I am not the target -> Delegate
-                //console.log(`⚠️ [${this.id}] Docking of [${myWorkspace.id}] delegated to [${myTargetWorkspace.id}]`)
-                await myTargetWorkspace.requestDocking_triage(intent)
-            }
-        }
-        else {console.error(`[${this.id}] requested [${myTargetWorkspace.id}] to materialize [${myWorkspace.id}]. However, this is not allowed!`)}
-    }
-
-    async materializeChildWorkspace(intent) {
-        if (!intent.entity) {
-            console.error(`[${this.id}] requested materialization of an object that does not exist`)
-        }
-        else {
-            this.instanceRegistry.materializedEntities[intent.entity.id] = intent.entity
-            intent.entity.parent = this
-            console.log(`🔲 [${this.id}] Docking [${intent.entity.id}] on shell [${this.id}]`)
-            //this.show()
-            await this.negotiatePolicy(intent)
-            if (this.constructor.type != "Workspace") {
-                await this.waitForAtLeast("Materialized")
-            }
-            // necessary due to asynchronos flows -> a Orchestrator may request docking of an InteractionComponent while the workspace still renders
-            //console.log(intent.entity.state)
-            if (intent.entity.state == "Created") {
-                //await this.#lifecycle.transition({action: "initialize", parameters: {}, token: this.#getToken('lifecycle')})
-                //await this.#lifecycle.transition({action: "render", parameters: {}, token: this.#getToken('lifecycle')})
-            }
-            else if (intent.entity.state == "Initialized" || intent.entity.state == "Materialized") {
-                //await this.#lifecycle.transition({action: "render", parameters: {}, token: this.#getToken('lifecycle')})
-            }                    
-            else if (intent.entity.state == "Rendered") {
-                if (intent.render == true) {
-                    //await this.#lifecycle.transition({action: "render", parameters: {}, token: this.#getToken('lifecycle')})
-                    await this.waitForAtLeast("Rendered")
-                }
-                await intent.entity.snapToParentShell()
-            }            
-        }
-    }
-
-
-    async negotiatePolicy(intent) { // override of Workspace
-        let requestedPolicy = intent.policy
-        const availabePolicies = this.workspace.policies
-        let match = false
-        // console.log(`[${this.id}] docking of [${intent.entity.id}] in progress. | resolving policies. Requested Policy: "${requestedPolicy}". Available Policies:`, availabePolicies)
-        // Check available policies
-        for (let myPolicy of availabePolicies) {
-            if (myPolicy === requestedPolicy) {match = true}
-        }
-        if (match == false) {requestedPolicy = "CoexistTop"} // default
-
-        // Execute Policies
-        if (requestedPolicy === "Replace") {
-            // hide all other elements
-            if (this.priorityEntity == null) { // only replace if there is not a prio entity
-                for (let myEntityName in this.instanceRegistry.materializedEntities) {
-                    //console.log("hiding: ", myEntityName, "check: ", this.instanceRegistry.materializedEntities[myEntityName].id, intent.entity.id, this.instanceRegistry.materializedEntities[myEntityName].id != intent.entity.id)
-                    if (this.instanceRegistry.materializedEntities[myEntityName].id != intent.entity.id) {
-                        //console.warn("hiding", myEntityName, this.instanceRegistry.materializedEntities[myEntityName])
-                        this.instanceRegistry.materializedEntities[myEntityName].hide()
-                    }
-                }
-                intent.entity.show()
-            }
-            else {
-                console.log(`🔲 [${this.id}] Policy resolution | tried to dock [${intent.entity.id}] on shell [${this.id}] but entity ${this.priorityEntity.id} has priority`)
-            }
-        }       
-
-        if (requestedPolicy === "Priority") {
-            // hide all other entities
-            for (let myEntityName in this.instanceRegistry.materializedEntities) {
-                if (this.instanceRegistry.materializedEntities[myEntityName].id != intent.entity.id) {
-                    //console.warn("hiding", myEntityName, this.instanceRegistry.materializedEntities[myEntityName])
-                    this.instanceRegistry.materializedEntities[myEntityName].hide()
-                }
-            }
-            this.priorityEntity = intent.entity // declare the target entity as prio 1
-            intent.entity.show()
-        }           
-        
-        if (requestedPolicy === "Coexist") {
-            intent.entity.show()
-        }            
-    }    
-
-    hide() {
-        //console.error(this.id, "hide")
-        this.visible = false
-    }
-    show() {
-        //console.error(this.id, "show")
-        this.visible = true
-    }    
-
-
-    async requestDocking({entity, slot, policy = "CoexistTop", parentWorkspace = null, render = true}){
-        let myParentWorkspace
-        if (parentWorkspace != null) {myParentWorkspace = parentWorkspace}
-        else {myParentWorkspace = kuinuWorkspace}   
-        if (!!entity) {
-            await kuinuWorkspace.requestDocking_triage({
-                type: "requestDocking",
-                slot: slot,
-                entity: entity,
-                targetWorkspace: myParentWorkspace,
-                policy: policy,
-                render: render
-            }); 
-        }
-        else {
-            console.error(`🔲 [${this.id}] requesting docking of an entity that does not exist!`)
-        }          
-    }
 
     #presentations = new Map()
     #presentationSequence = 0
@@ -433,6 +240,8 @@ export class Workspace extends FabElement{
                 const slot = this.#slots[item.slot]
                 if (!item.entity || !slot?.entity) throw new Error("Invalid presentation slot or entity")
                 const policy = (item.policy ?? "coexist").toLowerCase()
+                const reveal = (item.reveal ?? "OnComplete").toLowerCase()
+                if (!["progressive", "oncomplete"].includes(reveal)) throw new Error("Invalid presentation reveal")
                 if (!["coexist", "replace"].includes(policy)) throw new Error("Invalid presentation policy")
                 if (existing && existing.slot !== item.slot) throw new Error("Withdraw presentation before changing slots")
                 await this.#gate.invoke({
@@ -440,17 +249,29 @@ export class Workspace extends FabElement{
                     functionname: 'setParent',
                     args: {entity: item.entity, parent: slot.entity}
                 })
+                const setPending = pending => this.#gate.invoke({
+                    entity: this.#kuinu, service: 'connectKuinu',
+                    functionname: 'setPresentationPending', args: {entity: item.entity, pending}
+                })
                 if (item.entity.state !== "Materialized") {
-                    await this.#gate.invoke({
-                        entity: this.#kuinu, service: 'connectKuinu',
-                        functionname: 'materializeElement', args: item.entity
-                    })
+                    if (reveal === "oncomplete" || slot.gridArea === "modal") await setPending(true)
+                    try {
+                        await this.#gate.invoke({
+                            entity: this.#kuinu, service: 'connectKuinu',
+                            functionname: 'materializeElement', args: item.entity
+                        })
+                    } catch (error) {
+                        try { await setPending(true) } catch (cleanupError) { console.error("Presentation isolation failed", cleanupError) }
+                        throw error
+                    }
                 }
                 this.#presentations.set(item.entity, {
                     entity: item.entity, owner: caller, slot: item.slot, policy,
-                    visible: true, sequence: ++this.#presentationSequence,
+                    visible: true, reveal, sequence: ++this.#presentationSequence,
                     resolvePriority: claim.resolvePriority ?? (() => claim.priority)
                 })
+                await this.#resolvePresentationSlotsNow()
+                await setPending(false)
                 materializedEntities[item.id] = {entity: item.entity, state: item.entity.state}
             }
             await this.#resolvePresentationSlotsNow()
