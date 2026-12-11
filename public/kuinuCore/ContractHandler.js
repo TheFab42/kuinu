@@ -16,6 +16,29 @@ export class ContractHandler {
     
     #parent
     static #handlersByEntity = new WeakMap()
+    static #executionTrackers = new WeakMap()
+
+    static bindLifecycle(entity, beginExecution) {
+        if (this.#executionTrackers.has(entity) || typeof beginExecution !== "function") throw new Error("ContractHandler | invalid lifecycle binding")
+        this.#executionTrackers.set(entity, beginExecution)
+    }
+
+    #protectFulfillment(consumer, fulfiller, type, fulfillment) {
+        if (!["binding", "callback"].includes(type) || typeof fulfillment !== "function") return fulfillment
+        return (...args) => {
+            const track = ContractHandler.#executionTrackers.get(consumer) ?? ContractHandler.#executionTrackers.get(fulfiller)
+            const finish = track ? track([consumer, fulfiller]) : () => {}
+            try {
+                const result = fulfillment(...args)
+                if (result && typeof result.then === "function") return Promise.resolve(result).finally(finish)
+                finish()
+                return result
+            } catch (error) {
+                finish()
+                throw error
+            }
+        }
+    }
     #contractConsumers = new WeakMap()
     #outputFulfillers = new WeakMap()
 
@@ -473,7 +496,7 @@ export class ContractHandler {
             const fulfillment = defaultLayer === undefined ? contract?.contract?.[type]?.[name] : contract?.contract?.[layer ?? defaultLayer]?.[type]?.[name]
             //console.log("check contract", this)
             if (this.#debug) {console.log(`📋 [${consumer.id}] contract handler | fulfillment:`, fulfillment)}
-            if (fulfillment !== undefined) {return fulfillment}
+            if (fulfillment !== undefined) {return this.#protectFulfillment(consumer, contract.fulfiller, type, fulfillment)}
             else {
                 console.error(`📋 [contractHandler] calling contract | [${consumer.id}] calls contract ${type} - '${name}' from [${this.#parent.id}]. However no match was found!`)
             }
@@ -492,6 +515,6 @@ export class ContractHandler {
         if (fulfillment === undefined) {
             console.error(`Output contract call: no match for [${targetLayer}] ${type}.${name}`)
         }
-        return fulfillment
+        return this.#protectFulfillment(consumer, fulfiller, type, fulfillment)
     }
 }
