@@ -226,12 +226,15 @@ export class FabElement {
                         }
                         return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: args.parameters ?? {}})
                     },
-                    setPresentationPending: ({pending})=>{
+                    setPresentationPending: ({pending})=>this.#enqueueRefresh(async () => {
                         if (this.#presentationPending === pending) return
-                        this.#presentationPending = pending
-                        this.#applyPresentationPending(this.#shell)
-                        if (!pending && this.#shell) return this.#setStyleAttributes()
-                    },
+                        if (!pending && this.#shell) {
+                            await this.#applyResolvedStyles(true)
+                        } else {
+                            this.#presentationPending = pending
+                            this.#applyPresentationPending(this.#shell)
+                        }
+                    }),
                     setModalActive: ({active})=>{
                         const dialog = this.#shell
                         if (!(dialog instanceof HTMLDialogElement)) throw new Error("Invalid modal shell")
@@ -420,7 +423,7 @@ export class FabElement {
         return this.#enqueueRefresh(() => this.#applyResolvedStyles())
     }
 
-    async #applyResolvedStyles() {
+    async #applyResolvedStyles(revealPresentation = false) {
         if (!this.#shell) throw new Error(`[${this.id}] style | missing shell`)
         const styles = await this.validStyle()
         const resolved = new Map()
@@ -436,6 +439,10 @@ export class FabElement {
             }
         }
         const shell = this.#shell
+        if (revealPresentation) {
+            this.#presentationPending = false
+            this.#applyPresentationPending(shell)
+        }
         const protectedProperty = key => (key === "display" && shell instanceof HTMLDialogElement) ||
             (key === "opacity" && this.#presentationPending)
         // Rebuild only the declaration-owned properties, synchronously.
