@@ -94,7 +94,11 @@ export class Workspace extends FabElement{
                 if (!slot || typeof slot.gridArea !== "string" || !slot.gridArea) {
                     throw new Error(`Workspace | invalid slot definition: ${name}`)
                 }
-                return [name, {gridArea: slot.gridArea, accessibleLabel: slot.accessibleLabel}]
+                const capacity = slot.capacity === undefined ? (slot.gridArea === "modal" ? 1 : Infinity) : slot.capacity
+                if (capacity !== Infinity && (!Number.isSafeInteger(capacity) || capacity < 1)) {
+                    throw new Error(`Workspace | invalid slot capacity: ${name}`)
+                }
+                return [name, {gridArea: slot.gridArea, accessibleLabel: slot.accessibleLabel, capacity}]
             }))
         }
         this.#localSettings = mergeSettings({}, parameters?.settings ?? {})
@@ -193,7 +197,7 @@ export class Workspace extends FabElement{
     async #resolvePresentationSlotsNow() {
         const resolutions = Object.keys(this.#slots).map(slot => {
             const records = [...this.#presentations.values()].filter(record => record.slot === slot)
-            return {slot, ...resolvePresentations(records)}
+            return {slot, ...resolvePresentations(records, this.#slots[slot].capacity)}
         })
         for (const {slot, visible, parked} of resolutions) {
             const modal = this.#slots[slot].gridArea === "modal"
