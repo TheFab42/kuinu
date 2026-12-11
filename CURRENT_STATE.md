@@ -77,7 +77,7 @@ Corrections: mandatory constructor arguments and default state validation, stale
 Verification: user reported successful demo smoke tests including Pizza Factory and successful eleven-test regression suite (63abb03). This is a regression baseline, not exhaustive proof.
 Open: asynchronous observer ordering in presentation integration, legacy async argument, explicit failure transitions (REQ-004), full application declaration coverage and structured failure diagnostics.
 
-## Review 04 — Architectural components (partial)
+## Review 04 — Architectural components
 
 ### Orchestrator.js
 Responsibilities: headless workflow coordination, API access, owned component creation, layered contracts and behavioral actions, presentation claims.
@@ -88,6 +88,16 @@ Open: legacy data cache and obsolete methods, remaining factory type/error paths
 Responsibilities: deterministic local interaction, layered data and intent contracts, state machines, declarative UI composition and targeted refresh. Structural parentage is distinct from ownership.
 Corrections: debug mode no longer suppresses fulfillment; mandatory creation arguments, duplicate IDs and named structural parents checked; output fulfillment resolved once (d8bb8e4). Class recursion prohibition removed in favor of actual instance-cycle protection (dd7e796, d207897, 9ad7bad). Local instance maps replaced with owner/layer/domain-scoped registry lookup (0006a3c). Owner input fulfillment registered before onInitialize (3ee21c6, c60c892, 6842cab).
 Open: concurrent creation reservation, dynamic UI definition/version consistency, cleanup of registrations and subscriptions, initialization-time subscription availability, redundant dispatch branches.
+
+### Workspace.js
+Responsibilities: structural slots, contextual settings, serialized presentation requests and deterministic policy resolution, native modal lifecycle.
+Corrections: neutral modal styling and independent modal visibility (9e4b2b7, 777543a); isolated slot configuration, explicit ownership validation and removal of invented root settings (5496199); independent reveal option, default OnComplete, Progressive opt-in, modal completion mandatory; pending shell opacity/inert protection and legacy docking removal (dbd25b4, a260bbf, bda00f1, 0d497e1).
+Verification: user reported successful smoke test after reveal implementation. Open: transparent preparation still occupies layout space; failure isolation hides but does not destroy/park partial shells; multi-claim atomicity, resolution/reveal failure handling, hidden priority evaluation, Invisible policy (REQ-008), external consumer migration and dedicated tests.
+
+### API.js
+Responsibilities: declared service invocation, external request construction, argument validation, response parsing/transformation and outbound intent sequences; no business workflow state machine.
+Corrections: shared ContractHandler validation for service arguments and optional singular result declaration, including transformed results; integer compatibility retained; malformed inputArgs rejected; error rule failure logged without replacing original request exception (c4f9af0).
+Open: definition snapshot/validation consistency, malformed declaration validation, structured GET/HEAD serialization, unused getData/registerService capabilities, technical recovery (REQ-006), response-rule side effects before result validation, dedicated tests and external consumer migration. Exact source readback verified; runtime tests pending.
 
 ### Cross-component runtime identity consolidation
 ModuleRegistry is authoritative for instance identity, immutable owner, class/domain and layer. Runtime IDs are distinct from developer-local IDs. Uniqueness is owner + layer + domain + local ID; unqualified ambiguous lookup rejects. Gate provides restricted synchronous owner-scoped lookup (303f9d4, ad46b9d, 1b5f520, d5697e4, 314b86a, e4d9511, 92505eb). Owner retains strong child references while live metadata uses weak references (9cbf799). Legacy registry removed (f6aa90f). Actual ownership and structural cycles reject; recursive class composition is allowed.
@@ -105,8 +115,8 @@ Invalid infrastructure construction and unavailable mandatory capabilities shoul
 
 ## Remaining review groups
 
-- Architectural components: Workspace, API; Orchestrator and InteractionComponent follow-up findings remain open.
+- Architectural components: reviewed; follow-up findings remain open.
 - Rendering/composition: FabElement, BasicInteractionComponent, Collection, PresentationResolver.
 - Widgets: BasicWidgets, NavigationInteractionComponent, NavItem, NavFafa.
 
-Reviews 01–03 and partial Review 04 documented; outstanding findings above remain open. Remaining components have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
+Reviews 01–04 documented; outstanding findings above remain open. Remaining components have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
