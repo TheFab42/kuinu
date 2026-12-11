@@ -51,7 +51,6 @@ export class ModuleRegistry {
     #id
     get id() {return this.#id}
 
-    #instanceRegistry = {}
     #moduleRegistry = new Map()
     #domainModel = {}
     #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
@@ -392,13 +391,21 @@ export class ModuleRegistry {
     #buildDomainTree() {
         if (!this.#domainModel.kuinu) return {}
         const instancesByModule = new Map()
-        for (const [ownerId, instances] of Object.entries(this.#instanceRegistry)) {
-            for (const [id, entry] of Object.entries(instances)) {
-                const moduleId = this.#moduleIdsByClass.get(entry.entity.constructor)
-                if (!moduleId) continue
-                if (!instancesByModule.has(moduleId)) instancesByModule.set(moduleId, [])
-                instancesByModule.get(moduleId).push({ownerId, id, ...entry})
-            }
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            const owner = entry.owner.deref()
+            if (!entity || !owner) continue
+            if (!instancesByModule.has(entry.id)) instancesByModule.set(entry.id, [])
+            instancesByModule.get(entry.id).push(Object.freeze({
+                id: entry.instanceId,
+                runtimeId: entry.runtimeId,
+                ownerId: owner.id,
+                ownerRuntimeId: this.#identities.get(owner)?.runtimeId,
+                domain: entry.domain,
+                layer: entry.layer,
+                type: entity.constructor.type,
+                class: entity.constructor.name
+            }))
         }
         const buildNode = (domain, domainId) => {
             const node = {id: domainId}
@@ -413,77 +420,6 @@ export class ModuleRegistry {
             return node
         }
         return {kuinu: buildNode(this.#domainModel.kuinu, "kuinu")}
-    }
-
-    #readonlyRegistryView(target, level = 0) {
-        const reject = () => {throw new Error("Registry | cannot modify registry view")}
-        return new Proxy(target, {
-            get: (object, property) => {
-                const value = Reflect.get(object, property)
-                return level < 2 && value && typeof value === "object"
-                    ? this.#readonlyRegistryView(value, level + 1)
-                    : value
-            },
-            getOwnPropertyDescriptor: (object, property) => {
-                const descriptor = Reflect.getOwnPropertyDescriptor(object, property)
-                if (descriptor && "value" in descriptor && level < 2 && descriptor.value && typeof descriptor.value === "object") {
-                    return {...descriptor, value: this.#readonlyRegistryView(descriptor.value, level + 1)}
-                }
-                return descriptor
-            },
-            set: reject,
-            deleteProperty: reject,
-            defineProperty: reject,
-            setPrototypeOf: reject,
-            preventExtensions: reject
-        })
-    }
-
-    get instanceRegistry() {
-        return this.#readonlyRegistryView(this.#instanceRegistry)
-    }
-
-
-    addInstance({registeringEntity, id, type, instance}) {
-        this.#instanceRegistry[registeringEntity] ??= {}
-        if (!this.#instanceRegistry[registeringEntity][id]) {
-            this.#instanceRegistry[registeringEntity][id] = {
-                entity: instance,
-                type: instance.constructor.type,
-                class: instance.constructor.name            
-            }
-        }
-        else {
-            throw new Error(`▶️ [${registeringEntity}] attempted to register a module with the id "${id}", however this id is already used in the same orchestrator.`)
-        }
-
-    }
-
-    getInstances(parentId, prop) {
-        if (this.#instanceRegistry?.[parentId]) {
-            return new Proxy(this.instanceRegistry?.[parentId], {
-                get(target, prop) {
-                    if (target[prop]?.entity) {return target[prop]?.entity}
-                    else {
-                        console.error(`▶️ [${parentId}] attempted to access component [${prop}] however such a component does not exist or is not of the correct type.`)
-                        return null
-                    }
-                }
-            });    
-        }   
-        else {
-            console.error(`▶️ [${parentId}] attempted to access a component, however such a component does not exist or is not of the correct type.`, parentId, this.instanceRegistry)
-        } 
-    }
-
-    getInstance(parentId, id) {
-        return this.#instanceRegistry[parentId]?.[id]?.entity || null      
-    }    
-
-    clearNode(nodeName) {
-        if (this.#instanceRegistry[nodeName]) {
-            this.#instanceRegistry[nodeName] = {}
-        }
     }
 
     #createSubclass(BaseClass, className) {
