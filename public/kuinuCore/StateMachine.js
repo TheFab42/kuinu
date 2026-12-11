@@ -121,7 +121,7 @@ export class StateMachine {
         const hasTransition = (interState !== undefined || targetState !== undefined)
 
         if (hasTransition) {
-            if (!interState || !targetState || !this.#rules[interState] || !this.#rules[targetState]) {
+            if ((interState != null && !Object.hasOwn(this.#rules, interState)) || !Object.hasOwn(this.#rules, targetState)) {
                 console.error(`[${this.#diagnosticId}-Lifecycle] transition | invalid transition definition for action "${action}"`)
                 if (strict || response) throw new Error("StateMachine | action rejected: " + action)
                 return
@@ -161,8 +161,10 @@ export class StateMachine {
             if (hasTransition) {
                 revision = ++this.#revision
                 const previousState = this.#current
-                this.#current = interState
-                if (previousState !== interState) this.#notifyStateChanged(previousState, interState)
+                if (interState != null) {
+                    this.#current = interState
+                    if (previousState !== interState) this.#notifyStateChanged(previousState, interState)
+                }
             }
 
             if (typeof targetFunction === "function") {
@@ -205,7 +207,7 @@ export class StateMachine {
                 if (!definition || typeof definition !== "object" || Array.isArray(definition)) throw new Error("StateMachine | invalid action: " + name)
                 const {interState, target, action, guard} = definition
                 if (interState !== undefined || target !== undefined) {
-                    if (typeof interState !== "string" || typeof target !== "string" || !Object.hasOwn(rules, interState) || !Object.hasOwn(rules, target)) throw new Error("StateMachine | invalid transition: " + state + "." + name)
+                    if ((interState != null && (typeof interState !== "string" || !Object.hasOwn(rules, interState))) || typeof target !== "string" || !Object.hasOwn(rules, target)) throw new Error("StateMachine | invalid transition: " + state + "." + name)
                 }
                 if (action != null && typeof action !== "function") throw new Error("StateMachine | invalid action function: " + name)
                 if (guard !== undefined && typeof guard !== "function") throw new Error("StateMachine | invalid guard: " + name)
