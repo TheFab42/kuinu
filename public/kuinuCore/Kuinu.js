@@ -365,6 +365,7 @@ export class Kuinu {
                         args: {}, accessToken: this.#gateToken
                     })
                 }
+                ContractHandler.releaseEntity(target)
                 await this.#messengerAPIprivate.unregister({entity: target, masterToken: this.#messengerToken})
                 await this.#gate.invoke({
                     entity: this.#registry, service: "connectRegistry",
