@@ -113,4 +113,4 @@ Keep changes coherent, reviewable and scoped. Do not introduce unrelated renamin
 
 ## Application of these guidelines
 
-Architectural compliance is mandatory; recommended contribution conventions support maintainability without imposing one author's private programming habits. For unresolved architectural questions consult ARCHITECTURE.md, PROTOCOL.md and REQUIREMENTS.md. RUNTIME.md describes inspected implementation, not normative guarantees. Future IMPLEMENTATION_PATTERNS.md and AGENTS.md will operationalize the reference patterns and contributor workflow.
+Architectural compliance is mandatory; recommended contribution conventions support maintainability without imposing one author's private programming habits. For unresolved architectural questions consult ARCHITECTURE.md, PROTOCOL.md and REQUIREMENTS.md. RUNTIME.md describes inspected implementation, not normative guarantees. IMPLEMENTATION_PATTERNS.md provides reference patterns; a future AGENTS.md may operationalize the contributor workflow.
