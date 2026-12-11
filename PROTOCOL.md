@@ -138,6 +138,8 @@ Presentation resolution considers visible claims only. Higher finite priority ta
 
 Presentation claims execute sequentially in declaration order. Each successful claim remains effective if a subsequent claim fails. A failed claim propagates its original error and prevents execution of subsequent claims. Workspace attempts to restore the failed claim's previous presentation record and reconcile placement; recovery is best effort, not a batch-wide transaction or implicit business compensation.
 
+Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
+
 Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps the incoming composition transparent and inert until awaited materialization succeeds and presentation resolution runs. Modal presentation requires completed materialization. Failed materialization propagates its original error and leaves the incoming shell hidden; destruction, full transactionality and geometry stability remain open.
 
 Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
