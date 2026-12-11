@@ -642,6 +642,7 @@ export class Orchestrator {
                 id: id, 
                 owner: this,
                 contractHandler: this.#contractHandler,
+                registerInputContract: consumer => this.#contractHandler.registerContract({fulfiller: this, consumer, className, contract, token: this.#contractToken}),
                 parent: this.#workspace,
                 parameters: {}
             }
@@ -653,7 +654,7 @@ export class Orchestrator {
             console.error(`▶️ [${this.id}] requesting instance of entity [${className}], however the created instance is not a valid entity.`)
         }        
 
-        this.#contractHandler.registerContract({fulfiller: this, consumer: entityPromise, className, contract: contract, token: this.#contractToken})
+
         
         return entityPromise  
             
