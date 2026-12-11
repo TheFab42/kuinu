@@ -78,7 +78,7 @@ dataModel: () => ({
 
 - PROT-016 — Inbound and outbound intent contracts declare communication capabilities, parameters and results where applicable. An intent is distinct from its recipient's internal action.
 - PROT-017 — The recipient retains sovereignty over intent mapping and permitted execution. External behavioral actions of ICs and Orchestrators MUST pass through declared state-machine behavior.
-- PROT-018 — Multiple mapped actions execute sequentially and stop on rejection or failure. There is no implicit transaction, rollback or compensation.
+- PROT-018 — An inbound intent selects exactly one mapped action. Mapping alternatives are resolved by sender instance, then sender class, then unrestricted fallback; within each category the first matching declaration wins. An unmatched intent does not execute an action. Explicit action sequences belong to orchestration (such as executeActions), not inbound mapping. There is no implicit transaction, rollback or compensation.
 - PROT-019 — A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior.
 - PROT-020 — Distinguish execution completed, rejected before permitted execution, and failed during execution or result validation. Invalid results MUST NOT be represented as successful execution.
 
