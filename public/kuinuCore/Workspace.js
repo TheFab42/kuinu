@@ -222,7 +222,7 @@ export class Workspace extends FabElement{
             if (!this.#presentations.delete(entity)) return false
             // Destruction is permanent: never restore a removed claim on resolution failure.
             // Physical removal of the destroyed shell belongs to resource cleanup.
-            await this.#resolvePresentationSlotsNow()
+            if (!this.#disposalRequested) await this.#resolvePresentationSlotsNow()
             return true
         })
     }
