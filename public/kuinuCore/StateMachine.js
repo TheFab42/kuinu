@@ -207,7 +207,7 @@ export class StateMachine {
                 if (!definition || typeof definition !== "object" || Array.isArray(definition)) throw new Error("StateMachine | invalid action: " + name)
                 const {interState, target, action, guard} = definition
                 if (interState !== undefined || target !== undefined) {
-                    if ((interState != null && (typeof interState !== "string" || !Object.hasOwn(rules, interState))) || typeof target !== "string" || !Object.hasOwn(rules, target)) throw new Error("StateMachine | invalid transition: " + state + "." + name)
+                    if ((interState != null && (typeof interState !== "string" || !Object.hasOwn(rules, interState))) || typeof target !== "string" || !Object.hasOwn(rules, target)) throw new Error(`StateMachine | [${this.#parent.id}:${this.#parent.constructor.name}] layer=${this.#layer ?? "internal"} | invalid transition: ${state}.${name} (interState=${String(interState)}, target=${String(target)})`)
                 }
                 if (action != null && typeof action !== "function") throw new Error("StateMachine | invalid action function: " + name)
                 if (guard !== undefined && typeof guard !== "function") throw new Error("StateMachine | invalid guard: " + name)
