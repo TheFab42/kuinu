@@ -1,16 +1,38 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | Orchestrator
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Orchestrators:
-//      -   workflows that own the app logic and data flow ('orchestrator-applications')
-//      -   instantiate APIs and InteractionComponents (as allowed by the domain model), and tie them logically together
-//      -   request the workspace to dock/render InteractionComponents
-//      -   can receive intents from InteractionComponents and react on them (state-machine)
-//      -   can create own workspaces (within their existing workspace)
-//      -   can instantiate and start other orchestrators (as allowed by the domain model)
-//
-// -------------------------------------------------------------------------------------------------------------------------------------
+/**
+ * @kuinuComponent
+ * @name Orchestrator
+ * @file public/kuinuCore/Orchestrator.js
+ *
+ * @purpose
+ * Headless workflow controller coordinating application behavior, data flow and owned components.
+ *
+ * @responsibilities
+ * - Define and validate layer-specific workflow declarations
+ * - Execute behavioral state machines and map inbound intents to actions
+ * - Instantiate owned Orchestrators, ICs, APIs and Workspaces
+ * - Coordinate API calls, contract fulfillment and presentation requests
+ * - Notify Workspaces of priority changes
+ *
+ * @interfaces
+ * - Kuinu via Gate: instance creation, registry lookup and destruction
+ * - Messenger: authorized intent dispatch and reception
+ * - StateMachine: behavioral execution
+ * - ContractHandler and DataResolver: contract fulfillment and data resolution
+ * - Workspace: presentation claims and priority refresh
+ * - API: service execution
+ * - RuntimeConstraints: settings and enum validation
+ *
+ * @architecturalContext
+ * Owns business workflow rather than DOM rendering. Workspace decides presentation admission; ICs own interaction behavior. Ownership and presentation remain distinct.
+ *
+ * @internalStructure
+ * - Layer definitions and protected capabilities
+ * - Instance and layer state machines
+ * - Messenger and contract initialization
+ * - Factory and lookup helpers
+ * - API data access and legacy cache
+ * - Presentation claim construction and priority notification
+ */
 
 import { StateMachine } from "./StateMachine.js";
 import { Gate } from "./Gate.js";
