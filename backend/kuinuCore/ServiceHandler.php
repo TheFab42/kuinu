@@ -1,4 +1,38 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name ServiceHandler
+ * @file backend/kuinuCore/ServiceHandler.php
+ *
+ * @purpose
+ * Dispatches declared backend services and returns HTTP status and response bodies.
+ *
+ * @responsibilities
+ * - Resolve service and validate HTTP method
+ * - Validate required and optional arguments and defaults
+ * - Enforce authenticated access and declared policies
+ * - Map trusted identity and input arguments to procedure calls
+ * - Transform and validate successful results
+ * - Handle HTTP request and response serialization
+ *
+ * @interfaces
+ * - Backend: validated service definitions, policies and trusted identity
+ * - ProcedureExecutor: database execution
+ * - Frontend API: HTTP request and result contract
+ * - Developer policies and transforms: service-specific behavior
+ *
+ * @architecturalContext
+ * Dispatch is independent of global HTTP state except developer policies and database execution. Payload cannot supply trusted identity. HTTP failure remains distinct from successful result validation.
+ *
+ * @internalStructure
+ * - Service and executor configuration
+ * - Dispatch validation pipeline
+ * - Policy evaluation
+ * - Procedure argument mapping and result transformation
+ * - Type validator
+ * - HTTP adapter
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;
