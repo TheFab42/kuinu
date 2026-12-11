@@ -70,15 +70,22 @@ Open: callback fulfillment semantics and dynamic enum integration, model declara
 Responsibilities: immutable recursive settings merge, declared setting retrieval, static/dynamic enum resolution and explicit validation. Workspace uses mergeSettings; IC/Orchestrator expose layer-specific setting and enum access.
 Open: automatic dynamic enum enforcement across contract paths, validation/immutability of setting defaults, settings precedence and lifecycle review with Workspace. No confirmed high-priority defect in isolated helper inspection. No changes made. Runtime tests outstanding.
 
+## Review 03 — Behavioral execution
+
+### StateMachine.js
+Responsibilities: instance/layer-local state, token-protected action admission, guards, intermediate/target transitions, revision protection, duplicate-action exclusion, state priority and execution outcomes.
+Corrections: mandatory constructor arguments and default state validation, stale guard rejection, awaited execution, notifications on actual state changes with isolated observer failures (2dbda56); validated frozen rule snapshots (02fb0a9); default IC/Orchestrator activation corrected (cdef1f4, a14c16a).
+Verification: user reported successful demo smoke tests including Pizza Factory and successful eleven-test regression suite (63abb03). This is a regression baseline, not exhaustive proof.
+Open: asynchronous observer ordering in presentation integration, legacy async argument, explicit failure transitions (REQ-004), full application declaration coverage and structured failure diagnostics.
+
 ## Cross-cutting review decisions
 
 Invalid infrastructure construction and unavailable mandatory capabilities should throw; unauthorized capability access must explicitly reject; optional absence must be documented; application outcomes use standard protocol responses. Confirmed high-priority defects should be corrected during review when intended behavior is agreed. Suspected defects require investigation. New architecture and substantial refactoring require separate alignment. Preserve original failures during cleanup.
 
 ## Remaining review groups
 
-- Behavioral execution: StateMachine.
 - Architectural components: Orchestrator, InteractionComponent, Workspace, API.
 - Rendering/composition: FabElement, BasicInteractionComponent, Collection, PresentationResolver.
 - Widgets: BasicWidgets, NavigationInteractionComponent, NavItem, NavFafa.
 
-Reviews 01 and 02 documented; outstanding findings above remain open. Remaining groups have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
+Reviews 01–03 documented; outstanding findings above remain open. Remaining groups have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
