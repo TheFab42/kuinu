@@ -467,7 +467,7 @@ export class ModuleRegistry {
         if (this.#instanceLifecycle) {
             const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
             Gate.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
-            StateMachine.bindLifecycle(entity, assertAlive)
+            StateMachine.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
         }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
