@@ -117,7 +117,7 @@ export class Collection extends InteractionComponent {
             resolve: [{method: 'value', source: 'idField'}]
         },
         items: {
-            dataType: 'object',
+            dataType: 'array',
             resolve: [
                 {method: 'binding', source: 'items'}
 
