@@ -107,6 +107,7 @@ export class EntryOrchestrator extends Orchestrator {
                         }})  
 
                         await this.#orchestrator.instantiateInteractionComponent({id: "BigPicturePage", className: "BigPicturePage", contract: {}})
+                        await this.#orchestrator.instantiateInteractionComponent({id: "ProtocolPage", className: "ProtocolPage", contract: {}})
 
                         //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
@@ -152,6 +153,7 @@ export class EntryOrchestrator extends Orchestrator {
                                 },
                                 items: ()=>{ return [
                                     {id: 'bigPicture', type: "item", label: "Big Picture"},
+                                    {id: 'protocol', type: "item", label: "Kuinu Protocol"},
                                     {id: 'agent', type: "item", label: "Agent/Component PoC"},
                                     {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
                                     {id: 'classic', type: "item", label: "Derived Components PoC"}
@@ -226,6 +228,11 @@ export class EntryOrchestrator extends Orchestrator {
         if (id === "bigPicture") {
             return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
                 {id: "BigPicturePage", slot: "main", policy: "Replace"}
+            ]})
+        }
+        if (id === "protocol") {
+            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
+                {id: "ProtocolPage", slot: "main", policy: "Replace"}
             ]})
         }
         if (id === "pizzaFactory") {

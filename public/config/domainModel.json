@@ -132,6 +132,9 @@
             "BigPicturePage": {
                 "path": "../domains/demo/landing/interactionComponents/BigPicturePage.js"
             },
+            "ProtocolPage": {
+                "path": "../domains/demo/landing/interactionComponents/ProtocolPage.js"
+            },
             "LandingPage": {
                 "path": "../domains/demo/landing/interactionComponents/LandingPage.js"
             },
