@@ -1,13 +1,35 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | StateMachine   
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  StateMachine:
-//       - is the main state management concept of InteractionComponents and Orchestrators
-//       - keeps the interaction patterns deterministic, predictably and reproducible, while providing the max amount of flexibility
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
-
+/**
+ * @kuinuComponent
+ * @name StateMachine
+ * @file public/kuinuCore/StateMachine.js
+ *
+ * @purpose
+ * Executes declared state-dependent actions for an individual framework or application component layer.
+ *
+ * @responsibilities
+ * - Validate and snapshot state and action declarations
+ * - Authorize transitions using the instance token
+ * - Evaluate guards before state mutation
+ * - Prevent duplicate action execution and stale transition completion
+ * - Report executed, ignored or failed outcomes when requested
+ * - Notify observers of state changes
+ *
+ * @interfaces
+ * - Kuinu, Orchestrator, InteractionComponent and FabElement: behavioral declarations and transition calls
+ * - ModuleRegistry: lifecycle binding
+ * - InstanceLifecycle via callbacks: admission and execution tracking
+ * - State observers: nonblocking notifications
+ *
+ * @architecturalContext
+ * Behavioral state is independent of framework instance lifetime. Independent actions may overlap. Failed actions do not implicitly roll back intermediate states. Observer failures do not override action results.
+ *
+ * @internalStructure
+ * - Immutable rule snapshot
+ * - Current state and revision counter
+ * - Running action set
+ * - Guard and transition execution pipeline
+ * - Priority accessor and observer notification
+ */
 
 const lifecycleGuards = new WeakMap()
 const executionTrackers = new WeakMap()
