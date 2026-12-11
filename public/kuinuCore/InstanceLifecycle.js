@@ -7,7 +7,7 @@ export class InstanceLifecycle {
             throw new Error("Lifecycle | invalid instance registration")
         }
         this.assertAlive(owner)
-        this.#instances.set(entity, {owner, state: "Alive", destruction: null})
+        this.#instances.set(entity, {owner, state: "Alive", destruction: null, executions: new Set()})
     }
 
     state(entity) {
@@ -15,9 +15,29 @@ export class InstanceLifecycle {
     }
 
     assertAlive(entity) {
-        const state = this.state(entity)
-        if (state !== undefined && state !== "Alive") {
-            throw new Error("Lifecycle | instance is not alive: " + entity.id)
+        // An ancestor entering destruction immediately closes admission for its subtree.
+        let current = entity
+        while (current) {
+            const record = this.#instances.get(current)
+            if (!record) break
+            if (record.state !== "Alive") {
+                throw new Error("Lifecycle | instance or owner is not alive: " + entity.id)
+            }
+            current = record.owner
+        }
+    }
+
+    beginExecution(entities) {
+        const records = [...new Set(entities)].map(entity => {
+            this.assertAlive(entity)
+            return this.#instances.get(entity)
+        }).filter(Boolean)
+        let finish
+        const completion = new Promise(resolve => {finish = resolve})
+        for (const record of records) record.executions.add(completion)
+        return () => {
+            for (const record of records) record.executions.delete(completion)
+            finish()
         }
     }
 
@@ -55,6 +75,7 @@ export class InstanceLifecycle {
         record.state = "Destroying"
         record.destruction = Promise.resolve().then(async () => {
             try {
+                await Promise.all([...record.executions])
                 await cleanup(entity)
                 record.state = "Destroyed"
             } catch (error) {
