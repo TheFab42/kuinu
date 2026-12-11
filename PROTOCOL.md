@@ -136,6 +136,8 @@ Current settingsContract declares consumed settings; setting(name) reads context
 
 Presentation resolution considers visible claims only. Higher finite priority takes precedence; equal priority favors the most recent presentation sequence. Coexist admits the claim and continues resolution; Replace admits the claim and suppresses all lower-precedence claims, without excluding already admitted higher-precedence claims. Priority determines admission, not structural arrangement. Hidden claims do not participate in priority evaluation.
 
+Presentation claims execute sequentially in declaration order. Each successful claim remains effective if a subsequent claim fails. A failed claim propagates its original error and prevents execution of subsequent claims. Workspace attempts to restore the failed claim's previous presentation record and reconcile placement; recovery is best effort, not a batch-wide transaction or implicit business compensation.
+
 Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps the incoming composition transparent and inert until awaited materialization succeeds and presentation resolution runs. Modal presentation requires completed materialization. Failed materialization propagates its original error and leaves the incoming shell hidden; destruction, full transactionality and geometry stability remain open.
 
 Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
