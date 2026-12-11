@@ -1,0 +1,205 @@
+# Kuinu Protocol — Nadira
+
+Status: agreed normative specification, with current JavaScript implementation notes. This document is not a completed runtime conformance audit. ARCHITECTURE.md defines the architectural foundations; REQUIREMENTS.md tracks extensions; RUNTIME.md will describe implementation mechanics.
+
+MUST and MUST NOT express normative rules; SHOULD expresses recommended practice. JavaScript examples illustrate the current implementation, not a restriction on future implementations.
+
+## 1. Layers and declarations
+
+- PROT-001 — A layer is an independently declared functional unit within a component instance. It does not acquire independent identity or ownership.
+- PROT-002 — A layer MAY use explicitly exposed capabilities of underlying layers. Inheritance MUST NOT implicitly merge or overwrite protocol declarations.
+- PROT-003 — Class declarations specify contracts and semantics; instance definitions implement their fulfillment and behavior. Contract structure MUST remain stable during an instance lifetime.
+- PROT-004 — Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.
+
+Current JavaScript pattern: static declaration = {layer: "Bakery", semantics: {...}, dataContract: {...}, intentContract: {...}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the declared layer. Independent layer execution requires further runtime conformance review.
+
+## 2. Semantics
+
+- PROT-005 — Semantics describe purpose, user goals and guidance. They do not grant authority or substitute for formal contracts or state machine constraints.
+- PROT-006 — Distinguish contextual meaning from changing application facts. Availability, prices and other facts belong in data, services, enums or state, not duplicated semantic descriptions.
+- PROT-007 — Future dynamic semantic resolution MUST be explicitly declared, deterministic and descriptive, without mutating contracts. See REQ-001. Dynamic semantics are not asserted to be implemented.
+
+## 3. Data contracts
+
+- PROT-008 — Input and output contracts distinguish value, binding and callback. Values are supplied directly; bindings retrieve information on demand; callbacks delegate parameterized value-producing functionality.
+- PROT-009 — Bindings are read-only from the consumer perspective and do not imply automatic synchronization.
+- PROT-010 — Callbacks MUST NOT serve as behavioral command channels. Behavioral requests use intents. A callback's technical ability to cause side effects does not authorize that use.
+- PROT-011 — The owner fulfills input contracts; the component explicitly fulfills output contracts. Consumption does not transfer data authority.
+- PROT-012 — Runtime-resolved enums may vary their available values through declared resolvers without changing contract structure.
+
+Current declaration example:
+
+```js
+dataContract: {
+    input: {
+        value: { ovenName: {dataType: "string", defaultValue: "Pizza oven"} },
+        binding: { pizzaName: {dataType: "string"} },
+        callback: {}
+    },
+    output: {
+        value: {},
+        binding: { ovenState: {dataType: "string"} },
+        callback: {}
+    }
+}
+```
+
+## 4. Internal data model
+
+- PROT-013 — External input consumption MUST be declared and resolved through the internal data model, rather than directly accessing input fulfillment.
+- PROT-014 — Resolution dependencies and ordering MUST be explicit. The internal model SHOULD represent application-relevant data; private implementation attributes remain legitimate.
+- PROT-015 — Internal data is layer-private unless explicitly exposed. Neither data model declaration nor semantic discovery automatically grants external access.
+
+Current example:
+
+```js
+dataModel: () => ({
+    ovenName: {
+        dataType: "string",
+        resolve: [{method: "value", source: "ovenName"}],
+        default: "Pizza oven"
+    },
+    pizzaName: {
+        dataType: "string",
+        resolve: [{method: "binding", source: "pizzaName"}]
+    },
+    caption: {
+        dataType: "string",
+        resolve: [{
+            method: "derive",
+            source: "ovenName",
+            modifier: name => name + " — ready"
+        }]
+    }
+})
+```
+
+## 5. Intents and execution
+
+- PROT-016 — Inbound and outbound intent contracts declare communication capabilities, parameters and results where applicable. An intent is distinct from its recipient's internal action.
+- PROT-017 — The recipient retains sovereignty over intent mapping and permitted execution. External behavioral actions of ICs and Orchestrators MUST pass through declared state-machine behavior.
+- PROT-018 — Multiple mapped actions execute sequentially and stop on rejection or failure. There is no implicit transaction, rollback or compensation.
+- PROT-019 — A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior.
+- PROT-020 — Distinguish execution completed, rejected before permitted execution, and failed during execution or result validation. Invalid results MUST NOT be represented as successful execution.
+
+Current mapping example: intentMapping: () => ({inbound: {bakingStarted: [{action: "bakingStarted"}]}}).
+
+Current runtime response vocabulary: executed (with result and context), ignored (behavioral rejection, with reason/context), failed (execution failure), accepted (asynchronous dispatch, not completion). Certain invalid requests throw exceptions. These are implementation identifiers, not a claim that every failure path is normalized. A complete response-path audit remains necessary.
+
+## 6. State machines
+
+- PROT-021 — State machines define available actions, guards and transitions. Ordinary data attributes MUST NOT become a parallel behavioral authorization mechanism.
+- PROT-022 — A rejected guard MUST NOT initiate its transition. A successful action may complete the declared target transition.
+- PROT-023 — Failure after entering an intermediate state MUST NOT implicitly restore the source state or enter the success target. Explicit failure transitions are a future extension (REQ-004). Independent permitted concurrent actions may change state.
+- PROT-024 — No implicit rollback of side effects. A valid negative business result does not trigger failure recovery.
+
+Current StateMachine.js uses defaultState, rules, actions, guard, interState, target and action; duplicate running actions are prevented and revision checks prevent an older transition from overwriting a newer transition. Example:
+
+```js
+stateMachine: () => ({
+    defaultState: "Idle",
+    rules: {
+        Idle: {
+            definition: {id: 0, priority: 0},
+            actions: {
+                bake: {
+                    interState: "Baking",
+                    target: "Ready",
+                    action: async () => { /* perform declared behavior */ }
+                }
+            }
+        },
+        Baking: {definition: {id: 1, priority: 0}, actions: {}},
+        Ready: {definition: {id: 2, priority: 0}, actions: {}}
+    }
+})
+```
+
+## 7. Settings
+
+- PROT-025 — Settings are contextual configuration, not an alternative application-data or behavioral command channel.
+- PROT-026 — Consumed settings MUST be explicitly declared and resolved transparently. Settings MUST NOT implicitly override contracts, authorization or permitted behavior.
+
+Current settingsContract declares consumed settings; setting(name) reads contextual Workspace settings. Cumulative inherited settings and semantic context are future REQ-001; precedence and merge rules remain open.
+
+## 8. Presentation
+
+- PROT-027 — The Orchestrator determines presentation intent and constraints; the Workspace resolves presentation according to its capabilities and declared policies; the IC controls its internal representation.
+- PROT-028 — Presentation and structural accommodation MUST NOT transfer ownership.
+- PROT-029 — Unsupported presentation requests MUST NOT cause invented alternatives. Explicit fallback policies are a future extension (REQ-005).
+- PROT-030 — Presentation is modality-independent in principle. The current visual Workspace is an implementation; generalized Interface remains REQ-003.
+
+Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
+
+## 9. API services
+
+- PROT-031 — Class service contracts declare service capabilities, parameters and results; instance service definitions implement external invocation and response processing.
+- PROT-032 — APIs MAY recognize and communicate external conditions through declared intents. Business recovery and authentication workflows belong to Orchestrators.
+- PROT-033 — Technical recovery MUST be explicitly declared, bounded, observable and safe with respect to side effects. Declarative technical recovery is future REQ-006; no implicit retry guarantee is asserted.
+- PROT-034 — External technology and backend implementation are independent of the protocol. Backend security remains independently required.
+
+Current TestAPI.js uses serviceContract, defineAPI, serviceDefinition, URL/method/parameters and response rules, including a rule emitting accessDenied on a matching HTTP 401 response.
+
+## 10. Identity, authorization and subscriptions
+
+- PROT-035 — Identity, ownership, domain authorization, subscription and contract compatibility are independent concepts.
+- PROT-036 — Identity MUST be verified; domain authorization defines permitted communication; subscriptions establish intended communication.
+- PROT-037 — Compatibility is intent-specific and layer-aware. Convenience mechanisms MUST resolve to explicit intent sets without bypassing authorization or compatibility. REQ-007 tracks consolidation and inspection.
+- PROT-038 — Automatic owner subscriptions do not grant unrestricted communication. Class subscriptions do not transfer ownership.
+- PROT-039 — Class and instance subscriptions MUST preserve recipient sovereignty and explicit recipient resolution.
+
+Current Messenger uses instance identity/token verification, registry declarations, domain authorization, instance subscriptions and class subscriptions. Class subscription declarations require explicit intents and endpoint authority. Automatic instantiation connections are constrained to owned endpoints. Exact matching, lifecycle and compatibility edge cases require further runtime audit.
+
+## 11. Communication across composition boundaries
+
+- PROT-040 — Structural composition and ownership do not determine the exclusive communication path. Authorized class-based and instance-specific subscriptions permit direct communication across composition boundaries.
+- PROT-041 — No separate proxy abstraction is required. Actual behavioral interpretation and emission of another intent remain ordinary component behavior.
+- PROT-042 — Structural accommodation MUST NOT confer additional authority.
+
+### Verified source example: demo navigation
+
+Source: public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js, NavItem.js; public/kuinuCore/Collection.js; public/domains/demo/orchestrators/EntryOrchestrator.js.
+
+1. EntryOrchestrator instantiates NavigationInteractionComponent with menu items supplied through its input contract.
+2. NavigationInteractionComponent declares two class subscriptions in its initialization:
+   - NavigationInteractionComponent → NavItem: activate, inactivate.
+   - NavItem → NavigationInteractionComponent: itemClick.
+3. Navigation's UI definition declares a Collection with className NavItem and idField id. Collection creates the individual item instances. Collection's own inbound and outbound intent contracts are empty.
+4. EntryOrchestrator explicitly subscribes to NavigationInteractionComponent's event intent and presents Navigation in EntryWorkspace's header.
+5. On click, NavItem explicitly addresses its NavigationInteractionComponent ancestor with itemClick. Messenger resolves the authorized class relationship. Collection does not receive or retransmit this intent.
+6. Navigation maps itemClick to its action, sends activate to the clicked item and inactivate to other items, and emits its own event to its owner.
+7. EntryOrchestrator maps event to navigate and coordinates presentation.
+
+```js
+await this.#interactionComponent.subscribe({
+    sender: {
+        className: "NavItem",
+        domain: "kuinu.widgets.navigation"
+    },
+    recipient: {
+        className: "NavigationInteractionComponent",
+        domain: "kuinu.widgets.navigation"
+    },
+    intents: ["itemClick"]
+})
+```
+
+```text
+Ownership:      EntryOrchestrator → Navigation → Collection → NavItem
+Communication: NavItem → Navigation (itemClick)
+               Navigation → NavItem (activate/inactivate)
+               Navigation → EntryOrchestrator (event)
+```
+
+The example is verified against source, not an instrumented runtime trace. Navigation's event is a new behavioral output, not transparent forwarding. The current NavItem payload includes an extra test field (miiiieh); this is not normative protocol syntax. UI event handlers that directly emit intents require review against PROT-017; this specification does not silently declare existing code compliant.
+
+## 12. Protocol and runtime
+
+- PROT-043 — The protocol defines declarations, semantics and behavioral guarantees independently of implementation language.
+- PROT-044 — Runtime mechanisms enforce the protocol; their class names, storage and algorithms are not themselves protocol requirements.
+- PROT-045 — Human and agent interaction are subject to the same declared contracts, authorization and permitted behavior.
+- PROT-046 — Planned extensions MUST be identified separately from current capabilities. Documentation MUST NOT imply implementation or conformance without evidence.
+
+## Conformance and open work
+
+The fourteen agreed protocol decisions are consolidated above. Future work is tracked in REQ-001 through REQ-007. Remaining source audit includes complete layer initialization and execution, data resolver ordering and validation, result compatibility and all rejection paths, class subscription lifecycle, presentation policy enforcement, API response processing and direct UI event behavior. No runtime changes are implied by this specification. RUNTIME.md should record verified implementation details and discrepancies; DECISIONS.md should preserve rationale and superseded concepts.
