@@ -78,6 +78,18 @@ export class FabElement {
     
     #shell = null
     #presentationParking = null
+    #presentationPending = false
+
+    #applyPresentationPending(shell) {
+        if (!shell) return
+        if (this.#presentationPending) {
+            shell.inert = true
+            shell.style.setProperty("opacity", "0", "important")
+        } else {
+            shell.inert = false
+            shell.style.removeProperty("opacity")
+        }
+    }
     #runtimeContext
     #style = []
     #defaultStyle 
@@ -210,6 +222,11 @@ export class FabElement {
                 'connectFabelement2Kuinu': {
                     stateTransition: async (args)=>{
                         await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
+                    },
+                    setPresentationPending: ({pending})=>{
+                        this.#presentationPending = pending
+                        this.#applyPresentationPending(this.#shell)
+                        if (!pending && this.#shell) return this.#setStyleAttributes()
                     },
                     setModalActive: ({active})=>{
                         const dialog = this.#shell
@@ -389,7 +406,7 @@ export class FabElement {
         if (!!myShell && Object.keys(styles).length > 0) {
             
             for (let key in styles) {
-                if (key !== "display") {
+                if (key !== "display" && !(key === "opacity" && this.#presentationPending)) {
                     if (typeof(styles[key]) == "function") {
                         myShell.style[key] = await styles[key]();
                     }
@@ -543,6 +560,7 @@ export class FabElement {
                 myNewElement.addEventListener("cancel", event => event.preventDefault())
                 myNewElement.setAttribute("aria-label", this.#parameters?.accessibleLabel ?? "Dialog")
             }
+            if (this.#presentationPending) this.#applyPresentationPending(myNewElement)
             parentShell.appendChild(myNewElement); 
             //console.log(`⬜️ [${this.id}] create DOM element | fabElement has been materialized.`)        
     
