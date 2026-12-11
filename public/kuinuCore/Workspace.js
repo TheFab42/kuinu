@@ -281,14 +281,16 @@ export class Workspace extends FabElement{
                         throw error
                     }
                 }
-                this.#presentations.set(item.entity, {
+                const presentation = {
                     entity: item.entity, owner: caller, slot: item.slot, policy,
                     visible: true, reveal, sequence: ++this.#presentationSequence,
                     resolvePriority: claim.resolvePriority ?? (() => claim.priority)
-                })
+                }
                 try {
+                    if (slot.gridArea === "modal") await setPending(false)
+                    this.#presentations.set(item.entity, presentation)
                     await this.#resolvePresentationSlotsNow()
-                    await setPending(false)
+                    if (slot.gridArea !== "modal") await setPending(false)
                 } catch (error) {
                     if (existing) this.#presentations.set(item.entity, existing)
                     else this.#presentations.delete(item.entity)
