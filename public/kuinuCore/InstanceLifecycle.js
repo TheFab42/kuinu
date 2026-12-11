@@ -63,30 +63,41 @@ export class InstanceLifecycle {
         return Object.freeze({state: record.state, ...(record.state === "DestructionFailed" ? {error: record.failure} : {})})
     }
 
-    requestDestruction({entity, requestor, ownedInstances, cleanup}) {
+    requestDestruction({entity, requestor, ownedInstances, prepare, cleanup}) {
         this.assertAlive(requestor)
-        const completion = this.destroyTree({entity, requestor, ownedInstances, cleanup})
+        const completion = this.destroyTree({entity, requestor, ownedInstances, prepare, cleanup})
         // Acceptance never waits for completion, including when called from an admitted action.
         completion.catch(error => console.error("Lifecycle | destruction failed", error))
         return Object.freeze({outcome: "accepted", state: this.state(entity)})
     }
 
-    destroyTree({entity, requestor, ownedInstances, cleanup}) {
-        if (typeof ownedInstances !== "function" || typeof cleanup !== "function") {
-            throw new Error("Lifecycle | ownership lookup and cleanup required")
+    destroyTree({entity, requestor, ownedInstances, prepare = async () => {}, cleanup}) {
+        if (typeof ownedInstances !== "function" || typeof prepare !== "function" || typeof cleanup !== "function") {
+            throw new Error("Lifecycle | ownership lookup, preparation and cleanup required")
         }
         return this.destroy({entity, requestor, cleanup: async target => {
-            const children = await ownedInstances(target)
-            if (!Array.isArray(children)) throw new Error("Lifecycle | invalid ownership snapshot")
-            // Admit every child before awaiting completion of any sibling.
-            const results = await Promise.allSettled(children.map(async child =>
-                this.destroyTree({entity: child, requestor: target, ownedInstances, cleanup})
-            ))
-            const failures = results.filter(result => result.status === "rejected").map(result => result.reason)
-            // Retain the owner and its resources if any descendant failed cleanup.
-            if (failures.length === 1) throw failures[0]
-            if (failures.length > 1) throw new AggregateError(failures, "Lifecycle | descendant destruction failed")
-            await cleanup(target)
+            const nodes = []
+            const collect = async (current, owner) => {
+                const record = this.#instances.get(current)
+                if (!record || record.owner !== owner) throw new Error("Lifecycle | invalid subtree ownership")
+                if (current !== target && record.destruction) {
+                    await record.destruction
+                    return
+                }
+                nodes.push(current)
+                const children = await ownedInstances(current)
+                if (!Array.isArray(children)) throw new Error("Lifecycle | invalid ownership snapshot")
+                for (const child of children) await collect(child, current)
+            }
+            await collect(target, requestor)
+            // Ancestor closure prevents new admission throughout this snapshot.
+            await Promise.all(nodes.flatMap(current => [...this.#instances.get(current).executions]))
+            // Complete all structural preparation before releasing any resources.
+            for (const current of nodes) await prepare(current)
+            for (const current of nodes.reverse()) {
+                if (current === target) await cleanup(current)
+                else await this.destroy({entity: current, requestor: this.#instances.get(current).owner, cleanup})
+            }
         }})
     }
 
