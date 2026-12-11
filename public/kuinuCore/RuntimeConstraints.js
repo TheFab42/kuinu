@@ -1,4 +1,33 @@
-// Runtime helpers for immutable settings and declarative enum constraints.
+/**
+ * @kuinuComponent
+ * @name RuntimeConstraints
+ * @file public/kuinuCore/RuntimeConstraints.js
+ *
+ * @purpose
+ * Stateless helpers for immutable contextual settings and declarative enum constraints.
+ *
+ * @responsibilities
+ * - Recursively merge settings records and freeze copied values
+ * - Read only declared settings with defaults and type checks
+ * - Resolve static or named asynchronous enum options
+ * - Reject invalid, duplicate or type-incompatible options
+ * - Validate membership against current enum options
+ *
+ * @interfaces
+ * - Workspace: settings merge
+ * - Orchestrator and InteractionComponent: declared settings access and enum resolution
+ * - Caller-provided enum resolvers: contextual option computation
+ *
+ * @architecturalContext
+ * Provides validation and resolution helpers, not a runtime registry or business policy engine. Callers choose settings context and resolver declarations. Enum membership is evaluated against the resolved options at invocation time.
+ *
+ * @internalStructure
+ * - mergeSettings: recursive copy and merge
+ * - readSetting: contract lookup and type validation
+ * - resolveEnum: option resolution and validation
+ * - validateEnum: membership check
+ */
+
 export function mergeSettings(base = {}, local = {}) {
     const isRecord = value => value !== null && typeof value === "object" &&
         [Object.prototype, null].includes(Object.getPrototypeOf(value))
