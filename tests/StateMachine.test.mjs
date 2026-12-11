@@ -73,3 +73,18 @@ test("validated declarations cannot be mutated externally", async () => {
     const {run}=setup(actions); actions.go.action=()=>2;
     assert.equal((await run("go")).result,1);
 });
+
+ test("direct transitions support null or omitted intermediate state", async () => {
+    for (const interState of [null, undefined]) {
+        const states = [];
+        const {machine, run} = setup({go:{interState,target:"Done",action:()=>42}}, {}, event=>states.push(event.currentState));
+        assert.equal((await run("go")).result,42);
+        assert.equal(machine.current,"Done");
+        assert.deepEqual(states,["Done"]);
+    }
+});
+test("failed direct transition retains original state", async () => {
+    const {machine,run} = setup({go:{target:"Done",action:()=>{throw new Error("failure")}}});
+    assert.equal((await run("go")).outcome,"failed");
+    assert.equal(machine.current,"Idle");
+});
