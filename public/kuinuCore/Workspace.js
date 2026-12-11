@@ -57,6 +57,10 @@ export class Workspace extends FabElement{
                 },
                 'connectWorkspace2Kuinu': {
                     materializeSlots: async ()=>{await this.#materializeSlots()},
+                    prepareDisposal: (args, caller) => {
+                        if (caller !== this.#kuinu) throw new Error("Workspace | unauthorized disposal")
+                        return this.#prepareDisposal()
+                    },
                     releasePresentation: ({entity}, caller) => {
                         if (caller !== this.#kuinu) throw new Error("Workspace | unauthorized presentation cleanup")
                         return this.#releasePresentation(entity)
@@ -187,11 +191,22 @@ export class Workspace extends FabElement{
     #presentations = new Map()
     #presentationSequence = 0
     #presentationQueue = Promise.resolve()
+    #disposalRequested = false
 
     #enqueuePresentation(operation) {
         const result = this.#presentationQueue.then(operation)
         this.#presentationQueue = result.catch(() => {})
         return result
+    }
+
+    #prepareDisposal() {
+        this.#disposalRequested = true
+        return this.#enqueuePresentation(() => ({
+            presentations: [...this.#presentations.keys()],
+            slots: Object.values(this.#slots).filter(slot => slot.entity).map(slot => ({
+                entity: slot.entity, modal: slot.gridArea === "modal"
+            }))
+        }))
     }
 
     #trackPresentation(entity, tracked) {
@@ -213,7 +228,10 @@ export class Workspace extends FabElement{
     }
 
     async #resolvePresentationSlots() {
-        return this.#enqueuePresentation(() => this.#resolvePresentationSlotsNow())
+        return this.#enqueuePresentation(() => {
+            if (this.#disposalRequested) throw new Error("Workspace | disposal requested")
+            return this.#resolvePresentationSlotsNow()
+        })
     }
 
     async #resolvePresentationSlotsNow() {
@@ -243,6 +261,7 @@ export class Workspace extends FabElement{
 
     async #handleRequest(claim, caller) {
         return this.#enqueuePresentation(async () => {
+            if (this.#disposalRequested) throw new Error("Workspace | disposal requested")
             if (!caller || claim?.ownerOrchestrator !== caller) throw new Error("Invalid presentation owner")
             if (!Array.isArray(claim.claims)) throw new Error("Invalid presentation claims")
             const materializedEntities = {}
