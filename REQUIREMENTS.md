@@ -42,3 +42,58 @@ Provide a runtime semantic graph of the actual application instances, enabling h
 - Relationship to the future generalized Interface and migration of Workspace.
 
 No runtime implementation is prescribed by this requirement. Resolve design questions before implementation.
+
+## REQ-002 — Lightweight Layout IC and Structural Proxy
+
+- Status: Proposed extension
+- Priority: Unscheduled
+- Architecture: ARCH-018–020, ARCH-034–037
+
+### Objective
+
+Enable an Orchestrator to coordinate a dynamically composed group of ICs without requiring a dedicated Workspace for structural arrangement.
+
+### Requirements
+
+- A Layout IC provides a declared structural layout, such as a grid in its inner shell.
+- The Orchestrator retains ownership, lifecycle responsibility, data sourcing and business coordination for participating ICs.
+- Participating ICs may reference the Layout IC as structural parent and declare placement through layout styling.
+- Provide transparent intent proxying where required, following the established Collection pattern and preserving authorization and subscription boundaries.
+- Do not introduce Workspace presentation policies or business logic into the Layout IC.
+
+### Proposed acceptance criteria
+
+An Orchestrator can instantiate, arrange, coordinate and remove context-dependent ICs within a shared Layout IC without transferring ownership or requiring a dedicated Workspace. Authorized communication continues to follow the existing protocol.
+
+### Open design questions
+
+Instantiation and placement contract, proxy routing scope, cleanup, responsive layout and reuse of Collection mechanisms.
+
+## REQ-003 — Modality-Independent Interface
+
+- Status: Agreed architectural direction; investigation pending
+- Priority: Unscheduled
+- Architecture: ARCH-015, ARCH-037, ARCH-041–044
+
+### Objective
+
+Generalize Workspace into an interface abstraction supporting multiple interaction modalities, with visual rendering as one mode rather than a mandatory capability.
+
+### Requirements
+
+- Preserve the separation between application behavior and interaction exposure.
+- Investigate visual render-space, conversational and agentic modes under a common Interface abstraction.
+- Expose capabilities through existing semantics, contracts, intents and authorization boundaries.
+- Distinguish agentic interface responsibilities from the agent's reasoning and planning.
+- Permit headless application behavior and direct authorized communication without an Interface.
+- Preserve compatibility with runtime semantic graph and context resolution (REQ-001).
+
+### Proposed acceptance criteria
+
+A representative application operation can be discovered and requested through visual and agentic interaction without duplicating application behavior or granting modality-specific privileges.
+
+### Open design questions
+
+Interface lifecycle, mode composition and simultaneous use, presentation policies across modalities, semantic graph integration, compatibility and migration of existing Workspaces, and support for alternative IC rendering technologies.
+
+Implementation order relative to REQ-002 is not decided. No class structure or migration is prescribed.
