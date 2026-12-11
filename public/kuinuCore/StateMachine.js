@@ -10,11 +10,13 @@
 
 
 const lifecycleGuards = new WeakMap()
+const executionTrackers = new WeakMap()
 
 export class StateMachine {
-    static bindLifecycle(entity, assertAlive) {
+    static bindLifecycle(entity, assertAlive, beginExecution) {
         if (lifecycleGuards.has(entity) || typeof assertAlive !== "function") throw new Error("StateMachine | invalid lifecycle binding")
         lifecycleGuards.set(entity, assertAlive)
+        if (typeof beginExecution === "function") executionTrackers.set(entity, beginExecution)
     }
 
     #assertAlive() {
@@ -147,6 +149,8 @@ export class StateMachine {
 
 
         // Execute transition
+        const track = executionTrackers.get(this.#parent)
+        const finish = track ? track([this.#parent]) : () => {}
         this.#runningActions.add(action)
 
         let parameterOut
@@ -200,6 +204,7 @@ export class StateMachine {
         finally {
             //console.warn("StateMachine - killing", action)
             this.#runningActions.delete(action)
+            finish()
 
         }
 
