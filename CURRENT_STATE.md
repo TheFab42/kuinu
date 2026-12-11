@@ -152,4 +152,4 @@ Show/hide use replacement records rather than mutating prior records; withdraw, 
 ### Configurable slot capacity
 
 Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
-Implemented in resolver af7244d6 and Workspace 07b816d7; four resolver tests added e3f182a9. Source readback verified; execution pending (expected 31 tests). Native dialog activation timing, focus behavior, Workspace integration and asynchronous priority notifications remain open.
+Implemented in resolver af7244d6 and Workspace 07b816d7; four resolver tests added e3f182a9. Source readback verified; local execution confirmed by user: 31 tests passed, zero failures or skips, 62.655458 ms. Native dialog activation timing, focus behavior, Workspace integration and asynchronous priority notifications remain open.
