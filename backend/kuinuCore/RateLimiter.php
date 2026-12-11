@@ -1,4 +1,35 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name RateLimiter
+ * @file backend/kuinuCore/RateLimiter.php
+ *
+ * @purpose
+ * Database-backed fixed-window attempt limiter for trusted backend callers.
+ *
+ * @responsibilities
+ * - Validate limit configuration and scoped keys
+ * - Hash scope and key
+ * - Atomically initialize or reset expired counters
+ * - Consume an attempt only below the configured limit
+ * - Purge expired counters
+ *
+ * @interfaces
+ * - Backend and authentication attempt policy: consume calls
+ * - DatabaseConnector: PDO transaction
+ * - kuinu_rate_limits table: counter persistence
+ *
+ * @architecturalContext
+ * Technical admission control, not identity verification or business authorization. Caller determines scope and key. Database errors propagate.
+ *
+ * @internalStructure
+ * - Configuration validation
+ * - Scoped hash generation
+ * - Transactional upsert and conditional updates
+ * - Commit or rollback
+ * - Expiry cleanup
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;
