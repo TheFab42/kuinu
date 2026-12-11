@@ -124,7 +124,7 @@ export class Collection extends InteractionComponent {
             ]
         },
         contractFulfillment: {
-            dataType: 'function',
+            dataType: 'object',
             resolve: [
               {method: 'binding', source: 'contractFulfillment'}
             ],
