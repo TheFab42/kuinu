@@ -1,3 +1,39 @@
+/**
+ * @kuinuComponent
+ * @name Collection
+ * @file public/kuinuCore/Collection.js
+ *
+ * @purpose
+ * Reusable InteractionComponent that reconciles a collection of child instances against declared item identities.
+ *
+ * @responsibilities
+ * - Resolve item list, identifier field, child class and fulfillment
+ * - Validate and normalize item identifiers
+ * - Retain existing child instances and register new ones
+ * - Request destruction of obsolete children and track pending removals
+ * - Scope bindings and callbacks to raw item identifiers
+ * - Reorder children and expose the current ordered collection
+ *
+ * @interfaces
+ * - InteractionComponent: inherited layer capabilities and render hook
+ * - Owner: className, idField, items and contractFulfillment inputs
+ * - Child components: item-scoped fulfillment
+ * - IC layer API: registerUIcomponent, removeUIcomponent, destructionStatus and reorderOwnedChildren
+ * - Consumers: collectionItems output binding
+ *
+ * @architecturalContext
+ * Ordinary IC without privileged framework access. Does not own application data. Retained children are not automatically refreshed by reconciliation. Partial successful changes are retained on failure. Real materialization and ordering require integration verification. Legacy muh output remains a placeholder.
+ *
+ * @internalStructure
+ * - Static protocol declaration
+ * - Layer definition and render hook
+ * - Data model and output fulfillment
+ * - Identity and retiring-item maps
+ * - Scoped fulfillment helper
+ * - Reconciliation algorithm
+ * - Default and Rendered states
+ * - Responsive inner shell
+ */
 
 import { InteractionComponent } from "./InteractionComponent.js"
 
