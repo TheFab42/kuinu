@@ -12,14 +12,16 @@ export class Messenger {
     #classSubscriptions = new Map()
     #resolveTargets
     #assertAlive
+    #beginExecution
     #gate
     #gateToken = {}
 
-    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription, assertAlive = () => {}}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription, assertAlive = () => {}, beginExecution = () => () => {}}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
         this.#assertAlive = assertAlive
+        this.#beginExecution = beginExecution
         this.#kuinu = kuinu
         this.#masterToken = masterToken
         this.#authorizeIntent = authorizeIntent
@@ -413,19 +415,24 @@ export class Messenger {
         const execute = async () => {
             this.#assertAlive(sender)
             this.#assertAlive(recipient)
-            const response = await recipientEntry.receiveIntent({intent: intentType, args, async: true, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
-            if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
-                throw new Error("Messenger | invalid execution response: " + intentType)
-            }
-            if (response.outcome === "executed") {
-                for (const definition of [target.contract.inbound[intentType]?.result, source.contract.outbound[intentType]?.result]) {
-                    if (definition === undefined) continue
-                    if (!definition || typeof definition.dataType !== "string") throw new Error("Messenger | invalid result contract: " + intentType)
-                    if (response.result === undefined && definition.optional === true) continue
-                    if (!ContractHandler.validateValue(response.result, definition)) throw new Error("Messenger | invalid intent result: " + intentType)
+            const finish = this.#beginExecution([sender, recipient])
+            try {
+                const response = await recipientEntry.receiveIntent({intent: intentType, args, async: true, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
+                if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
+                    throw new Error("Messenger | invalid execution response: " + intentType)
                 }
+                if (response.outcome === "executed") {
+                    for (const definition of [target.contract.inbound[intentType]?.result, source.contract.outbound[intentType]?.result]) {
+                        if (definition === undefined) continue
+                        if (!definition || typeof definition.dataType !== "string") throw new Error("Messenger | invalid result contract: " + intentType)
+                        if (response.result === undefined && definition.optional === true) continue
+                        if (!ContractHandler.validateValue(response.result, definition)) throw new Error("Messenger | invalid intent result: " + intentType)
+                    }
+                }
+                return response
+            } finally {
+                finish()
             }
-            return response
         }
         if (async) return await execute()
         execute().catch(error => console.error("Messenger | asynchronous intent failed", error))
