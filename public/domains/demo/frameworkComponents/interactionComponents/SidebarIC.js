@@ -1,3 +1,5 @@
+import { InteractionComponent } from "../../../../kuinuCore/InteractionComponent.js"
+
 export class SidebarIC extends InteractionComponent {
 
     static declaration = {
