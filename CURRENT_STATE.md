@@ -140,3 +140,7 @@ PresentationResolver precedence and hidden-claim semantics documented (71bc0925)
 ### Presentation reveal synchronization
 
 FabElement serializes pending/reveal changes through its refresh queue. Reveal retains opacity/inert protection throughout asynchronous style resolution and removes protection during synchronous style application (850f188b). Failed asynchronous resolution preserves pending protection and propagates the original error; retry is supported. Two dedicated tests added (2d00d556). User confirmed all 27 automated tests passing locally, zero failures or skips, 58.844334 ms. Browser integration, synchronous DOM application failures, Workspace record recovery, native modal activation and multi-claim transactionality remain outside this verification.
+
+### Workspace presentation failure recovery
+
+Workspace computes all slot resolutions before DOM movement. Failed present resolution or reveal restores the previous record or removes the new record, attempts isolation and parking of newly admitted entities, and attempts resolution of remaining claims; original errors propagate and recovery errors are logged separately (4737e635). Recovery is best effort, not a DOM transaction or destruction mechanism. Existing record restoration does not guarantee restoration of all DOM effects. Show/hide/withdraw failure recovery, final batch resolution, multi-claim semantics, modal capacity and asynchronous priority notifications remain open. Source readback verified; dedicated runtime regression pending.
