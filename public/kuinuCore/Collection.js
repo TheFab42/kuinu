@@ -139,65 +139,73 @@ export class Collection extends InteractionComponent {
 
 
 #collectionItems = []
+    #itemsById = new Map()
+    #retiringItems = new Map()
 
-#stateMachine = {
-        //InteractionComponentinitialization: async (args)=>(this.#initialize(args)),
+    async #reconcile() {
+        const items = await this.#interactionComponent.data('items')
+        const idField = await this.#interactionComponent.data('idField')
+        const className = await this.#interactionComponent.data('className')
+        const fulfillment = await this.#interactionComponent.data('contractFulfillment')
+        if (!Array.isArray(items) || typeof idField !== "string" || !idField.trim()) throw new Error("Collection | invalid items or idField")
+        const desired = new Map()
+        for (const item of items) {
+            const rawId = item?.[idField]
+            if ((typeof rawId !== "string" && typeof rawId !== "number") || !String(rawId).trim() || (typeof rawId === "number" && !Number.isFinite(rawId))) throw new Error("Collection | invalid item id")
+            const id = String(rawId)
+            if (desired.has(id) || id === "innerShell" || Object.hasOwn(Object.prototype, id)) throw new Error("Collection | duplicate or reserved item id: " + id)
+            desired.set(id, rawId)
+        }
+        for (const [id, entity] of this.#retiringItems) {
+            const status = await this.#interactionComponent.destructionStatus(entity)
+            if (status.state === "Destroyed") this.#retiringItems.delete(id)
+            else if (status.state === "DestructionFailed") throw status.error
+            else if (desired.has(id)) throw new Error("Collection | item destruction still pending: " + id)
+        }
+        for (const [id, entity] of this.#itemsById) {
+            if (!desired.has(id)) {
+                await this.#interactionComponent.removeUIcomponent({id})
+                this.#itemsById.delete(id)
+                this.#retiringItems.set(id, entity)
+                this.#collectionItems = [...this.#itemsById.values()]
+            }
+        }
+        for (const [id, rawId] of desired) {
+            if (this.#itemsById.has(id)) continue
+            const entity = await this.#interactionComponent.registerUIcomponent({
+                version: "default", id,
+                definition: {
+                    parent: "innerShell", className,
+                    style: [
+                        {when: {breakpoint: "screen"}, style: {display: "inline", width: "100%", height: "100%"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "inline", width: "100%", height: "100%"}},
+                        {when: {breakpoint: "mobile"}, style: {display: "inline-block", width: "100%", height: "100%"}}
+                    ],
+                    contractFulfillment: this.#scopeContractFulfillment(fulfillment, rawId)
+                }
+            })
+            this.#itemsById.set(id, entity)
+            this.#collectionItems = [...this.#itemsById.values()]
+        }
+        const ordered = [...desired.keys()].map(id => this.#itemsById.get(id))
+        await this.#interactionComponent.reorderOwnedChildren({parent: "innerShell", children: ordered})
+        this.#collectionItems = ordered
+    }
+
+    #stateMachine = {
         defaultState: "Default",
         initialAction: null,
         rules: {
             Default: {
                 definition: {id: 0, priority: -1},
-                actions: {
-                    render: {interState: "Rendering", target: "Rendered", action: async (args)=>{
-                        const items = await this.#interactionComponent.data('items')
-                        const idField = await this.#interactionComponent.data('idField')
-                        const className = await this.#interactionComponent.data('className')
-                        const contractFulfillment = await this.#interactionComponent.data('contractFulfillment')
-                    
-                        for (let entity of items) {
-                            const id = entity[idField]
-                            const idText = `${this.id}-${id}`
-                            const scopedFulfillment = this.#scopeContractFulfillment(contractFulfillment, id);
-
-                            const collectionElement = await this.#interactionComponent.registerUIcomponent({
-                                version: 'default', 
-                                id: id, 
-                                definition: {
-                                    parent: 'innerShell', className: className,   
-                                    style: [
-                                        {
-                                        when: {breakpoint: "screen"},  
-                                        style: {display: "inline", width: "100%", height: "100%"}
-                                        },
-                                        {
-                                        when: {breakpoint: "laptop"},
-                                        style: {display: "inline", width: "100%", height: "100%"}
-                                        },
-                                        {
-                                        when: {breakpoint: "mobile"},
-                                        style: {display: "inline-block", width: "100%", height: "100%"}
-                                        } 
-                                    ],
-                                    contractFulfillment: scopedFulfillment,    
-                                },  
-                                
-                            })
-                            this.#collectionItems.push(collectionElement)
-                        }
-                    }},
-                },
-            },  
-            Rendering: {
-                definition: {id: 0, priority: -1},
-                actions: {},
-            }, 
+                actions: {render: {target: "Rendered", action: async () => this.#reconcile()}}
+            },
             Rendered: {
                 definition: {id: 0, priority: -1},
-                actions: {},
-            }            
-        }         
+                actions: {render: {target: "Rendered", action: async () => this.#reconcile()}}
+            }
+        }
     }
-
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Layout & UI Definition
