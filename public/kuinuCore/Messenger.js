@@ -1,3 +1,38 @@
+/**
+ * @kuinuComponent
+ * @name Messenger
+ * @file public/kuinuCore/Messenger.js
+ *
+ * @purpose
+ * Application intent communication infrastructure for registered components and declared subscriptions.
+ *
+ * @responsibilities
+ * - Register component identity and intent contracts
+ * - Validate domain authorization and contract compatibility
+ * - Establish owner, instance and class subscriptions
+ * - Resolve recipients and dispatch intents
+ * - Validate arguments and results
+ * - Track admitted execution and support action sequences
+ *
+ * @interfaces
+ * - Kuinu via Gate: runtime access and registration coordination
+ * - ModuleRegistry via callbacks: domain authorization, class identities and targets
+ * - ContractHandler: value validation
+ * - Orchestrators, ICs and APIs: declared intent contracts and handlers
+ * - InstanceLifecycle via callbacks: admission and execution tracking
+ *
+ * @architecturalContext
+ * Domain authorization permits communication, while subscriptions establish intended communication. Messenger does not own business behavior or framework service invocation. Broadcast is not implemented.
+ *
+ * @internalStructure
+ * - Identity registry and class subscription map
+ * - Contract and compatibility validation
+ * - Subscription preparation and storage
+ * - Recipient resolution and dispatch
+ * - Action sequence execution
+ * - Unregistration and unsubscribe paths
+ */
+
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
 
