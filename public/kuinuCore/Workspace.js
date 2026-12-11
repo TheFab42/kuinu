@@ -1,16 +1,36 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU v5 | Workspace
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//   Workspaces:
-//      - handle DOM representation
-//      - provide layout and slots for materializtion / rendering
-//      - materialize / render interaction comppinents on intent
-//      - provide policy-based resolution of rendering conflicts
-//      - hanlde user-settings
-//
-// -------------------------------------------------------------------------------------------------------------------------------------
-
+/**
+ * @kuinuComponent
+ * @name Workspace
+ * @file public/kuinuCore/Workspace.js
+ *
+ * @purpose
+ * Visual presentation context providing slots, settings and policy-based admission of components.
+ *
+ * @responsibilities
+ * - Materialize layout slots
+ * - Accept authorized presentation claims
+ * - Resolve visibility, priority, capacity and policy conflicts
+ * - Serialize presentation changes and attempt recovery after failures
+ * - Expose contextual settings and prepare structural disposal
+ *
+ * @interfaces
+ * - FabElement: shell and structural representation
+ * - Orchestrator via Gate: claims and priority refresh
+ * - Kuinu via Gate: slot creation, materialization, movement and cleanup
+ * - PresentationResolver: admission decisions
+ * - RuntimeConstraints: settings merge
+ *
+ * @architecturalContext
+ * Controls presentation rather than business behavior or component ownership. Hide and withdrawal do not destroy instances. Recovery is best effort; native modal behavior requires integration verification.
+ *
+ * @internalStructure
+ * - Slot configuration and presentation records
+ * - Gate service declarations
+ * - Settings accessors
+ * - Serialized presentation queue
+ * - Resolution and claim handling
+ * - Disposal preparation and release
+ */
 
 import { FabElement } from "./FabElement.js";
 import { Gate } from "./Gate.js";
