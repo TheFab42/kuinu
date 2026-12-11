@@ -1,4 +1,36 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name SessionManager
+ * @file backend/kuinuCore/SessionManager.php
+ *
+ * @purpose
+ * Creates, validates and revokes persistent server-side sessions using opaque random tokens.
+ *
+ * @responsibilities
+ * - Validate absolute and idle timeout configuration
+ * - Generate random session tokens and store hashes
+ * - Validate sessions under a database row lock
+ * - Enforce expiration and update activity
+ * - Revoke sessions and purge expired records
+ *
+ * @interfaces
+ * - AuthenticationManager: session creation
+ * - Backend: session validation and revocation
+ * - DatabaseConnector: PDO connection
+ * - kuinu_sessions table: persistent session records
+ *
+ * @architecturalContext
+ * Does not verify passwords or manage HTTP cookie attributes. Raw tokens are returned to trusted callers while hashes are persisted. Session identity is server-derived.
+ *
+ * @internalStructure
+ * - Timeout configuration
+ * - Token format and hashing
+ * - Session insertion
+ * - Transactional validation and activity update
+ * - Revocation and expiry cleanup
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;
