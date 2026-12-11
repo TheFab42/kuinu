@@ -20,7 +20,9 @@ export class BasicInteractionComponent extends InteractionComponent {
                     actions: {
                         activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
                     },
-                },   
+                },
+                Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                Activated: {definition: {id: 2, priority: -1}, actions: {}},   
             }     
         }},
         dataModel: ()=>{return {}},
