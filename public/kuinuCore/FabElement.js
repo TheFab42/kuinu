@@ -250,6 +250,15 @@ export class FabElement {
             parentClass: "FabElement",
             expose: {
                 'connectFabelement2Kuinu': {
+                    reorderChildren: ({children, owner}, caller) => {
+                        if (caller !== kuinu || this.owner !== owner) throw new Error("FabElement | unauthorized child ordering")
+                        return this.#enqueueRefresh(() => {
+                            if (!this.#shell || children.some(child => !(child instanceof FabElement) || child.owner !== owner || child.#parent !== this || child.#shell?.parentNode !== this.#shell)) {
+                                throw new Error("FabElement | invalid structural children")
+                            }
+                            for (const child of children) this.#shell.appendChild(child.#shell)
+                        })
+                    },
                     detachStructure: ({expectedParent}, caller) => {
                         if (caller !== kuinu) throw new Error("FabElement | unauthorized structural detachment")
                         return this.#enqueueRefresh(() => {
