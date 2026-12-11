@@ -235,8 +235,12 @@ export class Workspace extends FabElement{
     }
 
     async #resolvePresentationSlotsNow() {
+        const eligible = []
+        for (const record of this.#presentations.values()) {
+            if (await this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "isPresentationAlive", args: {entity: record.entity}})) eligible.push(record)
+        }
         const resolutions = Object.keys(this.#slots).map(slot => {
-            const records = [...this.#presentations.values()].filter(record => record.slot === slot)
+            const records = eligible.filter(record => record.slot === slot)
             return {slot, ...resolvePresentations(records, this.#slots[slot].capacity)}
         })
         for (const {slot, visible, parked} of resolutions) {
