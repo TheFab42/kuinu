@@ -153,3 +153,7 @@ Show/hide use replacement records rather than mutating prior records; withdraw, 
 
 Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
 Implemented in resolver af7244d6 and Workspace 07b816d7; four resolver tests added e3f182a9. Source readback verified; local execution confirmed by user: 31 tests passed, zero failures or skips, 62.655458 ms. Native dialog activation timing, focus behavior, Workspace integration and asynchronous priority notifications remain open.
+
+### Native modal readiness and activation
+
+Workspace awaits modal reveal before inserting the incoming presentation record and resolving admission (6401a829). Regular slot reveal order unchanged. FabElement removes hidden/display protection before showModal and closes before hiding; existing open dialogs are retained (967abfb8). Source readback verified. Native browser focus restoration, replacement while a dialog is already open, transient incoming shell visibility between reveal and placement, Escape/cancel behavior and Workspace integration remain unverified. No new automated tests executed.
