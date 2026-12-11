@@ -39,8 +39,7 @@ export class FabElement {
         
     #setParent(parent){
         if (!parent) {
-            console.error(`[${this.id}] set parent | parent is not defined.`)
-            return
+            throw new Error(`[${this.id}] set parent | parent is not defined.`)
         }
         const visited = new Set([this])
         let ancestor = parent
@@ -221,7 +220,7 @@ export class FabElement {
             expose: {
                 'connectFabelement2Kuinu': {
                     stateTransition: async (args)=>{
-                        await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
+                        return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: args.parameters ?? {}})
                     },
                     setPresentationPending: ({pending})=>{
                         if (this.#presentationPending === pending) return
@@ -355,7 +354,7 @@ export class FabElement {
         this.#propertiesDynamic.disableSelect = this.#parameters?.disableSelect || false
         this.#propertiesDynamic.readonly = this.#parameters?.readonly || false
         this.#propertiesDynamic.disabled = this.#parameters?.disabled || false
-        this.#propertiesDynamic.visible = this.#parameters?.visible || true
+        this.#propertiesDynamic.visible = this.#parameters?.visible ?? true
         this.#propertiesDynamic.addClass = this.#parameters?.addClass || null      
         this.#propertiesDynamic.binding = this.#parameters?.binding || null
     
@@ -374,10 +373,10 @@ export class FabElement {
     async #refresh() {
        // await this.updateValue()
         //this.#refreshText();
-        this.#setElementAttributes();
+        await this.#setElementAttributes();
         await this.#setStyleAttributes();
         //console.log(`⬜️ [${this.id}] refresh | fabElement has been refreshed.`)
-        if (this.disableSelect) this.#disableSelectActivate();
+        if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate();
     }
 
     async #valueOf(input) {
@@ -404,7 +403,7 @@ export class FabElement {
         const styles = await this.validStyle();
         const myShell = this.#shell
         
-        if (!!myShell && Object.keys(styles).length > 0) {
+        if (myShell) {
             
             for (let key in styles) {
                 if (key !== "display" && !(key === "opacity" && this.#presentationPending)) {
@@ -419,7 +418,7 @@ export class FabElement {
             }
             // Native dialog visibility is controlled exclusively by modal presentation.
             if (!(myShell instanceof HTMLDialogElement)) {
-                myShell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
+                myShell.style.display = await this.#visible ? (await this.#valueOf(styles?.display) ?? "") : "none";
             }
         }
     }    
@@ -523,7 +522,7 @@ export class FabElement {
     #calcBreakpoint() {
         const width = window.innerWidth;
 
-        return this.#layout
+        return [...this.#layout]
             .sort((a, b) => b.breakpoint - a.breakpoint)
             .find(item => width >= item.breakpoint)
             ?.layout;        
@@ -550,8 +549,7 @@ export class FabElement {
         const parentShell = this.#parent ? this.#parent.#shell : document.body
 
         if (!parentShell) {
-            console.error(`⬜️ [${this.id}] create DOM shell | CRITICAL ERROR: DOM shell could not be created for [${this.id}], parent [${this.#parent.id}]`, this.#parent)
-            return
+            throw new Error(`[${this.id}] DOM shell could not be created: parent [${this.#parent?.id}] has no shell`)
         }
         const myNewElement = document.createElement(this.#tag);
             myNewElement.id = `[${this.#id}]`;
