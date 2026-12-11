@@ -341,8 +341,10 @@ export class Kuinu {
         return this.#instanceLifecycle.destroyTree({
             entity,
             requestor,
+            prepare: async target => {
+                if (target instanceof Workspace) await this.#prepareWorkspaceDisposal(target)
+            },
             ownedInstances: async owner => {
-                if (owner instanceof Workspace) await this.#prepareWorkspaceDisposal(owner)
                 return await this.#gate.invoke({
                     entity: this.#registry, service: "connectRegistry",
                     functionname: "ownedInstances", args: {owner}
