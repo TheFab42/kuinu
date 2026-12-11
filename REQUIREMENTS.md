@@ -203,3 +203,36 @@ Allow APIs to recover from explicitly identified technical service failures with
 Policy syntax, eligible technical failures, timeout and backoff configuration, idempotency guarantees, cancellation, observability, and interaction with existing response rules and execution outcomes.
 
 Verify existing API runtime capabilities before implementation. No specific syntax or runtime implementation is prescribed.
+
+## REQ-007 — Explicit Intent-Level Subscription Resolution
+
+- Status: Agreed requirement; existing runtime capabilities to be assessed
+- Priority: Unscheduled
+- Architecture: ARCH-006, ARCH-019–023
+
+### Objective
+
+Ensure that communication relationships resolve to explicit, layer-aware sets of intents, without coupling participants to unrelated capabilities.
+
+### Requirements
+
+- The unit of subscription compatibility is the individual intent, including its relevant source and target layers.
+- Validate compatibility for subscribed intents, not unrelated declarations.
+- Explicit, complete, class-based and automatic owner subscription mechanisms must resolve to explicit intent sets within the applicable authorization boundaries.
+- Convenience subscription mechanisms must not bypass identity, domain authorization or contract compatibility checks.
+- Preserve the distinction between ownership, authorization and intended communication.
+- Make resolved subscription relationships available for authorized inspection, including future semantic graph integration (REQ-001).
+
+### Proposed acceptance criteria
+
+- A participant subscribing only to pizzaAvailable need not implement ingredientShortage or ovenTemperatureChanged.
+- Adding an unrelated outbound intent does not invalidate an existing explicit subscription.
+- Complete and automatic owner subscriptions resolve predictably to identifiable intent sets.
+- Unauthorized or incompatible intent subscriptions are rejected, including those established automatically.
+- Layer-specific intents remain distinguishable.
+
+### Open design questions
+
+Assess current Messenger support before defining implementation changes. Clarify complete-subscription expansion, automatic owner subscription scope, class-based subscription lifecycle, layer resolution, compatibility validation timing and inspection interfaces.
+
+This requirement may consolidate existing functionality rather than introduce an entirely new mechanism. No specific syntax or runtime implementation is prescribed.
