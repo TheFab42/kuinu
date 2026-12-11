@@ -140,10 +140,10 @@ export class Orchestrator {
             unsubscribe: async ({target}) => {
                 return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
             },
-            apis: (id)=>{return this.#registryGetByType({id: id, type: 'api'})},
-            InteractionComponents: (id)=>{return this.#registryGetByType({id: id, type: 'interactionComponent'})},
-            orchestrators: (id)=>{return this.#registryGetByType({id: id, type: 'orchestrator'})},
-            workspaces: (id)=>{return this.#registryGetByType({id: id, type: 'workspace'})},
+            apis: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'api', domain, layer})},
+            InteractionComponents: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'interactionComponent', domain, layer})},
+            orchestrators: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'orchestrator', domain, layer})},
+            workspaces: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'workspace', domain, layer})},
             getStateMachine: ()=>{return this.#layers.get(layer).stateMachine()},
             getCurrentState: () => this.#stateMachineForLayer(layer).current,
         });  
@@ -183,7 +183,6 @@ export class Orchestrator {
     #defined
     #definition       
 
-    #instanceRegistry = Object.create(null)
 
     #consumerContractHandler
     #contractHandler
@@ -599,9 +598,8 @@ export class Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace}) {
-        this.#assertAvailableId(id)
-        const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGet(targetWorkspace)?.entity
-        if (!workspace || (targetWorkspace !== undefined && this.#registryGet(targetWorkspace)?.type !== 'workspace')) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
+        const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGetByType({id: targetWorkspace, type: 'workspace'})
+        if (!workspace) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
         const newOrchestrator = await this.#gate.invoke({
             entity: this.#kuinu,
@@ -622,11 +620,6 @@ export class Orchestrator {
             }
         })
         
-        this.#registryAdd({
-            id: id,
-            type: 'orchestrator',
-            entity: newOrchestrator
-        })
         
         return newOrchestrator
     }
@@ -634,7 +627,6 @@ export class Orchestrator {
 
 
     async #instantiateInteractionComponent({id, className, domain, contract, subscriptions}) {
-        this.#assertAvailableId(id)
 
         if (!className || !contract) throw new Error(`[${this.id}] InteractionComponent className and contract required`)
 
@@ -655,11 +647,6 @@ export class Orchestrator {
             }
         })
 
-        this.#registryAdd({
-            id: id,
-            type: 'interactionComponent',
-            entity: newInteractionComponent
-        })
 
         const entityPromise = await newInteractionComponent
         if (entityPromise?.constructor?.type !== "interactionComponent" && entityPromise?.constructor?.type !== "Workspace") {
@@ -673,7 +660,6 @@ export class Orchestrator {
     }    
 
     async #instantiateWorkspace({id, style, slots, settings}) {
-        this.#assertAvailableId(id)
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
@@ -692,11 +678,6 @@ export class Orchestrator {
             }
         })
 
-        this.#registryAdd({
-            id: id,
-            type: 'workspace',
-            entity: newWorkspace
-        })
 
         await this.#gate.invoke({
             entity: this.#kuinu,
@@ -714,46 +695,23 @@ export class Orchestrator {
     }    
 
     async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions}) {
-        this.#assertAvailableId(id)  
 
         const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions}})
-        this.#registryAdd({id, type: "api", entity: myAPI})
         return myAPI
     }
 
     //         Instance Registry
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #registryGet(id) {
-        if (!this.#instanceRegistry[id]) {
-            console.error(`▶️ [${this.id}] registry | no entity with the id ${id} exists!`)
-            return
-        }
-        else {
-            return this.#instanceRegistry[id]
-        }        
+    #registryGetByType({id, type, domain, layer}) {
+        const runtimeTypes = {api: "API", orchestrator: "Orchestrator", workspace: "Workspace", interactionComponent: "interactionComponent"}
+        return this.#gate.invokeSync({
+            entity: this.#kuinu,
+            service: "accessKuinu",
+            functionname: "lookupOwnedInstance",
+            args: {id, type: type === undefined ? undefined : runtimeTypes[type], domain, layer}
+        })
     }
-
-    #registryGetByType({id, type}) {
-        if (this.#instanceRegistry[id] && this.#instanceRegistry[id]?.type === type) {
-            return this.#instanceRegistry[id].entity
-        }
-        else {
-            console.error(`[${this.id}] get instance by type | no instance with the id ${id} and type ${type} exists`)
-        }
-    }
-
-    #assertAvailableId(id) {
-        if (typeof id !== 'string' || !id.trim()) throw new Error(`[${this.id}] instance id required`)
-        if (Object.hasOwn(this.#instanceRegistry, id)) throw new Error(`[${this.id}] duplicate instance id: ${id}`)
-    }
-
-    #registryAdd({id, type, entity}) {
-        this.#assertAvailableId(id)
-        if (!entity) throw new Error(`[${this.id}] missing instance: ${id}`)
-        this.#instanceRegistry[id] = {id, type, entity}
-
-    }    
 
     #debugLog(type, msg) {
         if (this.#debug) {
@@ -913,7 +871,7 @@ export class Orchestrator {
         if (!targetWorkspace) throw new Error(`[${this.id}] unknown presentation workspace`)
         if (!Array.isArray(claims)) throw new Error(`[${this.id}] presentation claims must be an array`)
         const verifiedClaims = claims.map(claim => {
-            const entity = this.#registryGet(claim?.id)?.entity
+            const entity = this.#registryGetByType({id: claim?.id, domain: claim?.domain, layer: claim?.layer})
             if (!entity) throw new Error(`[${this.id}] unknown presentation instance: ${claim?.id}`)
             return {...claim, entity}
         })
