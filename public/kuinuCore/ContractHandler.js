@@ -19,7 +19,7 @@ export class ContractHandler {
     #fulfillers = new WeakMap() // registry fulfillers
     #consumers = new WeakMap() // registry consumers
     #entityContracts = new WeakMap()  // contracts stored by entity  
-    #classContracts = {} // contracts stored by class name
+    #classContracts = new Map() // contracts stored by class name
     #debug = false
 
     constructor({parent}) {
@@ -32,6 +32,7 @@ export class ContractHandler {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     registerFulfiller({requestor, entity, type, token}) { // fulfiller is set at construction
+        if (!requestor || !entity || !token) throw new Error("ContractHandler | invalid registerFulfiller arguments")
         if (!entity) {
             console.error(`📄 [${requestor.id}] |registering fulfiller | provided entity is not valid!`)
             return
@@ -45,6 +46,7 @@ export class ContractHandler {
     }
 
     registerConsumer({requestor, entity, type, token, contractDefinition, defaultLayer}) {
+        if (!requestor || !entity || !token) throw new Error("ContractHandler | invalid registerConsumer arguments")
         if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | registering consumer [${entity.id}]`)}
         if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | contract definition:`, contractDefinition)}
         if (!entity) {
@@ -75,8 +77,7 @@ export class ContractHandler {
     registerOutputContract({fulfiller, consumer, contract, outputContracts, defaultLayer, token}) {
         // NADIRA — LAYER MIGRATION: output declarations must not overwrite input registrations.
         if (!fulfiller || !consumer || !token || this.#fulfillers.get(fulfiller)?.token !== token) {
-            console.error('Output contract registration: invalid fulfiller, consumer or token')
-            return
+            throw new Error('Output contract registration: invalid fulfiller, consumer or token')
         }
         if (!this.#outputContracts.has(fulfiller)) this.#outputContracts.set(fulfiller, new WeakMap())
         this.#outputContracts.get(fulfiller).set(consumer, {
@@ -100,6 +101,7 @@ export class ContractHandler {
             if (!consumer) {console.error(`[${this.#parent.id}] contract registration | consumer not defined`)}
             if (!contract) {console.error(`[${this.#parent.id}] contract registration | contract not defined`)}
             if (!token) {console.error(`[${this.#parent.id}] contract registration | token not defined`)}
+            throw new Error("ContractHandler | missing mandatory registration arguments")
         }
         if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | registering contract for consumer [${consumer.id}], fulfiller [${fulfiller.id}]`)}
         if (this.#debug) {console.log(`📄 [${this.#parent.id}] | contractHandler | fulfillment:`, contract)}
@@ -109,19 +111,16 @@ export class ContractHandler {
         // validate fulfiller
         const fulfillerEntry = this.#fulfillers.get(fulfiller)
         if (!fulfillerEntry) {
-            console.error(`[${this.#parent.id}] contract registration - fulfiller | [${fulfiller?.id}] is not registered as fulfiller`)
-            return
+            throw new Error(`[${this.#parent.id}] contract registration - fulfiller | [${fulfiller?.id}] is not registered as fulfiller`)
         }
         if (fulfillerEntry.token !== token) {
-            console.error(`[${this.#parent.id}] contract registration - fulfiller | invalid token for fulfiller [${fulfiller?.id}]`)
-            return
+            throw new Error(`[${this.#parent.id}] contract registration - fulfiller | invalid token for fulfiller [${fulfiller?.id}]`)
         }
 
         // validate consumer
         const consumerEntry = this.#consumers.get(consumer)
         if (!consumerEntry) {
-            console.error(`[${this.#parent.id}] contract registration - consumer | [${consumer?.id}] is not registered as consumer`)
-            return
+            throw new Error(`[${this.#parent.id}] contract registration - consumer | [${consumer?.id}] is not registered as consumer`)
         }
 
 
@@ -149,7 +148,7 @@ export class ContractHandler {
                 errors.map(error => `   - ${error}`).join('\n')
             )
 
-            //return
+            throw new Error(`ContractHandler | incompatible contract for ${consumer.id}: ${errors.join('; ')}`)
         }
 
         // store normalized fulfillment
@@ -409,7 +408,7 @@ export class ContractHandler {
                 console.error(`📋 [${this.#parent.id}] registering contract for entity [${entity.id}], but no className was provided.`)
                 return
             }
-            this.#classContracts[className] = entry
+            this.#classContracts.set(className, entry)
         } else {
             this.#entityContracts.set(consumer, entry)
         }
@@ -420,11 +419,10 @@ export class ContractHandler {
     callContract({consumer, type, name, token, layer}) {
         // consumer: call the contract to be fulfilled
         if (this.#debug) {console.log(`📋 [${consumer.id}] contract handler | calling name '${name}', type '${type}'`)}
-        const tokenIsValid = this.#consumers.get(consumer)?.token === token
+        const tokenIsValid = !!token && this.#consumers.has(consumer) && this.#consumers.get(consumer)?.token === token
         const className = consumer.constructor._className
         if (!tokenIsValid) {
-            if (!tokenIsValid) {console.error(`📋 [${this.#parent.id}] calling contract for entity [${consumer.id}], but the token is invalid.`)}
-            return
+            throw new Error("ContractHandler | invalid consumer token")
         }
         else {
 
@@ -443,8 +441,7 @@ export class ContractHandler {
 
     callContract2({consumer, type, fulfiller, name, token, layer}) {
         if (!token || this.#fulfillers.get(consumer)?.token !== token) {
-            console.error('Output contract call: invalid consumer token')
-            return
+            throw new Error('Output contract call: invalid consumer token')
         }
         // The child is the output fulfiller; its layer is independent of the caller's layer.
         const entry = this.#outputContracts.get(fulfiller)?.get(consumer)
