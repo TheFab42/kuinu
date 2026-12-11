@@ -20,7 +20,7 @@ async function setup(slots = {main: {gridArea: "main"}}) {
     const token = {};
     const runtime = {id: "runtime", accept: connection => runtimeGate.accept({accessToken: token, connection})};
     const runtimeGate = new Gate({parent: runtime, accessToken: token,
-        accept: {connectWorkspace2Kuinu: {localId: "workspace"}},
+        accept: {connectWorkspace2Kuinu: {localId: "workspace", return: "connectKuinu2Workspace"}},
         expose: {connectKuinu2Workspace: {
             createWorkspace: args => ({id: args.id}),
             setParent: ({entity, parent}) => {entity.parent = parent;},
@@ -44,7 +44,6 @@ async function setup(slots = {main: {gridArea: "main"}}) {
         accept: {connectOrchestrator2Workspace: {localId: "workspace"}}
     });
     const workspace = new Workspace({id: "workspace", owner, kuinu: runtime, parameters: {slots}});
-    runtimeGate.expose({entity: workspace, service: "connectKuinu2Workspace", accessToken: token});
     const invokeRuntime = (functionname, args) => runtimeGate.invoke({entity: workspace, service: "workspace", functionname, args});
     await invokeRuntime("materializeSlots");
     await invokeRuntime("registerOrchestrator", owner);
