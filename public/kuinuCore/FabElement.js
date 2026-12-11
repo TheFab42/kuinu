@@ -42,6 +42,13 @@ export class FabElement {
             console.error(`[${this.id}] set parent | parent is not defined.`)
             return
         }
+        const visited = new Set([this])
+        let ancestor = parent
+        while (ancestor) {
+            if (visited.has(ancestor)) throw new Error("FabElement | circular structural parentage")
+            visited.add(ancestor)
+            ancestor = ancestor.parent
+        }
         this.#parent = parent
         //this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
     }
