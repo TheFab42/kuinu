@@ -316,16 +316,38 @@ export class Kuinu {
         }
     }
 
+    async #prepareWorkspaceDisposal(workspace) {
+        const invokeCleanup = (entity, service, functionname, args) => this.#gate.invokeCleanup({
+            entity, service, functionname, args, accessToken: this.#gateToken
+        })
+        const inventory = await invokeCleanup(workspace, "connectWorkspace", "prepareDisposal", {})
+        const slots = new Set(inventory.slots.map(slot => slot.entity))
+        for (const entity of inventory.presentations) {
+            const parent = entity.parent
+            if (slots.has(parent)) await invokeCleanup(entity, "connectFabelement", "detachStructure", {expectedParent: parent})
+            await invokeCleanup(workspace, "connectWorkspace", "releasePresentation", {entity})
+            const workspaces = this.#presentationWorkspaces.get(entity)
+            workspaces?.delete(workspace)
+            if (!workspaces?.size) this.#presentationWorkspaces.delete(entity)
+        }
+        for (const slot of inventory.slots) {
+            await invokeCleanup(slot.entity, "connectFabelement", "detachStructure", {expectedParent: workspace})
+        }
+    }
+
     // Internal coordination only. Do not expose destruction until resource cleanup is complete.
     #destroyOwnedTree({entity, requestor, cleanupResources}) {
         if (typeof cleanupResources !== "function") throw new Error("Kuinu | destruction resource cleanup required")
         return this.#instanceLifecycle.destroyTree({
             entity,
             requestor,
-            ownedInstances: owner => this.#gate.invoke({
-                entity: this.#registry, service: "connectRegistry",
-                functionname: "ownedInstances", args: {owner}
-            }),
+            ownedInstances: async owner => {
+                if (owner instanceof Workspace) await this.#prepareWorkspaceDisposal(owner)
+                return await this.#gate.invoke({
+                    entity: this.#registry, service: "connectRegistry",
+                    functionname: "ownedInstances", args: {owner}
+                })
+            },
             cleanup: async target => {
                 for (const workspace of [...(this.#presentationWorkspaces.get(target) ?? [])]) {
                     await this.#gate.invokeCleanup({
