@@ -1,4 +1,36 @@
-// Framework instance lifecycle, independent of application state machines.
+/**
+ * @kuinuComponent
+ * @name InstanceLifecycle
+ * @file public/kuinuCore/InstanceLifecycle.js
+ *
+ * @purpose
+ * Tracks framework instance ownership, execution admission and permanent destruction independently of application state machines.
+ *
+ * @responsibilities
+ * - Register instance ownership and lifecycle state
+ * - Reject new work involving closing ownership subtrees
+ * - Track admitted executions until settlement
+ * - Authorize destruction and status queries by owner identity
+ * - Separate immediate acceptance from asynchronous completion
+ * - Prepare the subtree before descendant-first cleanup
+ *
+ * @interfaces
+ * - ModuleRegistry: registration and ownership lookup
+ * - Kuinu: destruction coordination and resource cleanup callbacks
+ * - Gate, Messenger, StateMachine, ContractHandler and FabElement via runtime bindings: admission and execution tracking
+ *
+ * @architecturalContext
+ * Does not define application behavior or directly release DOM and communication resources. Cleanup is delegated. Settlement is cooperative and failure is terminal. Overlapping destruction and detached asynchronous work remain integration concerns.
+ *
+ * @internalStructure
+ * - WeakMap of instance records
+ * - Ancestor-aware admission checks
+ * - Execution completion tracking
+ * - Owner-authorized request and status methods
+ * - Subtree discovery, preparation and cleanup
+ * - Terminal success and failure recording
+ */
+
 export class InstanceLifecycle {
     #instances = new WeakMap()
 
