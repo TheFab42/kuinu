@@ -76,6 +76,8 @@ export class FabElement {
     #initializeInteractionComponent = null
     
     #shell = null
+    #resourceReleaseRequested = false
+    #eventController = new AbortController()
     #presentationParking = null
     #presentationPending = false
 
@@ -220,6 +222,10 @@ export class FabElement {
             parentClass: "FabElement",
             expose: {
                 'connectFabelement2Kuinu': {
+                    releaseResources: (args, caller) => {
+                        if (caller !== kuinu) throw new Error("FabElement | unauthorized resource cleanup")
+                        return this.#releaseResources()
+                    },
                     stateTransition: async (args)=>{
                         if (args.action === "refresh" || args.action === "renderContent") {
                             return await this.#refresh(args.action, args.parameters ?? {})
@@ -381,6 +387,21 @@ export class FabElement {
     //            Rendering
     // ------------------------------------------------------------------------------------------
 
+    #releaseResources() {
+        this.#resourceReleaseRequested = true
+        this.#eventController.abort()
+        return this.#enqueueRefresh(() => {
+            const shell = this.#shell
+            if (shell) {
+                if (shell instanceof HTMLDialogElement && shell.open) shell.close()
+                shell.remove()
+            }
+            this.#shell = null
+            this.#presentationParking = null
+            this.#appliedStyles.clear()
+        })
+    }
+
     #refreshQueue = Promise.resolve()
     #appliedStyles = new Set()
 
@@ -523,6 +544,7 @@ export class FabElement {
 
     async #onBreakpointChange({breakpoint, width}) {
 
+        if (this.#resourceReleaseRequested) return
         // Remember the current global breakpoint.
         this.#activeBreakpoint = breakpoint;
 
@@ -581,7 +603,7 @@ export class FabElement {
             if (myNewElement instanceof HTMLDialogElement) {
                 myNewElement.hidden = true
                 myNewElement.style.setProperty("display", "none", "important")
-                myNewElement.addEventListener("cancel", event => event.preventDefault())
+                myNewElement.addEventListener("cancel", event => event.preventDefault(), {signal: this.#eventController.signal})
                 myNewElement.setAttribute("aria-label", this.#parameters?.accessibleLabel ?? "Dialog")
             }
             if (this.#presentationPending) this.#applyPresentationPending(myNewElement)
@@ -597,12 +619,12 @@ export class FabElement {
             this.#properties.fabElement.isHovered = true
             //console.log(this.id, "hover ON")
             //this.#refresh()
-        })
+        }, {signal: this.#eventController.signal})
         this.#shell.addEventListener('mouseout', ()=>{
             this.#properties.fabElement.isHovered = false
             //console.log(this.id, "hover OFF")
             //this.#refresh()
-        })
+        }, {signal: this.#eventController.signal})
     }
 
 
@@ -613,8 +635,8 @@ export class FabElement {
         if (this.id === "homeButton") {
         }
         for (let myEvent of this.#events) {
-            const options = ["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? { passive: false } : false;
-            this.#shell.addEventListener(myEvent.event, e => myEvent.function(e, this), options);
+            const options = {signal: this.#eventController.signal, ...(["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? {passive: false} : {})};
+            this.#shell.addEventListener(myEvent.event, e => {if (!this.#resourceReleaseRequested) return myEvent.function(e, this)}, options);
         }
     }
 
