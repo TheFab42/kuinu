@@ -9,7 +9,7 @@ export class ActiveInactiveItem2 extends InteractionComponent {
             backgroundColorActive: {dataType: "string"},
             backgroundColorInactive: {dataType: "string"},
             initiallyActive: {dataType: "boolean"},
-            clickRecipient: {dataType: "object"}
+            clickRecipient: {dataType: "object", defaultValue: null}
         }, callback: {}}},
         intentContract: {inbound: {activate: {}, inactivate: {}, refreshItem: {}}, outbound: {clicked: {}}}
     }
@@ -19,7 +19,7 @@ export class ActiveInactiveItem2 extends InteractionComponent {
         intentMapping: () => ({inbound: {activate: [{action: "activate"}], inactivate: [{action: "inactivate"}], refreshItem: [{action: "refreshItem"}]}}),
         dataModel: () => Object.fromEntries(Object.entries({
             label: "string", backgroundColorActive: "string", backgroundColorInactive: "string", initiallyActive: "boolean", clickRecipient: "object"
-        }).map(([name, dataType]) => [name, {dataType, resolve: [{method: "binding", source: name}]}])),
+        }).map(([name, dataType]) => [name, {dataType, ...(name === "clickRecipient" ? {default: null} : {}), resolve: [{method: "binding", source: name}]}])),
         stateMachine: () => ({defaultState: "Inactive", rules: {
             Inactive: {definition: {id: 0, priority: 0}, actions: this.#actions("Inactive")},
             Active: {definition: {id: 1, priority: 0}, actions: this.#actions("Active")}
