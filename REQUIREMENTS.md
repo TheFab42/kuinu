@@ -16,6 +16,10 @@ Provide a runtime semantic graph of the actual application instances, enabling h
 
 - User settings accumulate through nested Workspace compositions; each Workspace may contribute settings, and an IC can resolve its complete effective context.
 - Components explicitly declare their own semantics. Semantic resolution must support instance-specific meaning in addition to class-level declarations.
+- Support explicitly declared semantic resolution mechanisms for context-specific meaning at runtime, including changes during an instance's lifetime. Dynamic semantics complement static semantics; they must not modify immutable contract structures.
+- Keep semantic resolution dependencies explicit and resolution deterministic. Contextual meaning may be supplied through existing input contracts, without requiring components to know their wider application context.
+- Distinguish dynamic meaning (why an instance exists in its current context) from dynamic knowledge (what is currently true). Changing data, availability and behavioral constraints should be exposed through data, bindings, services, dynamic enums and state machines rather than duplicated in semantic descriptions.
+- Semantics remain descriptive. Neither static nor resolved semantic descriptions implicitly introduce executable constraints or alter authorization, contracts or permitted behavior.
 - Semantic discovery must represent actual runtime instances and their relationships, not merely static class definitions.
 - Preserve ownership and presentation/composition relationships as distinct graph edges; do not conflate structural parentage with lifecycle responsibility.
 - Allow explicitly exposed runtime data, behavioral state, available actions and capabilities to enrich the graph without duplicating information already maintained by the framework.
@@ -28,6 +32,8 @@ Provide a runtime semantic graph of the actual application instances, enabling h
 - A nested Workspace example demonstrates effective settings accumulated from its ancestors.
 - A semantic query can distinguish multiple instances of the same class and preserve their ownership and presentation relationships.
 - Creating, removing or moving an instance is reflected in subsequent graph resolution.
+- Multiple PizzaSelector instances can expose distinct contextual purposes (e.g. selecting pizza for different consumers or quality inspection) while retaining identical class contracts. A changed contextual purpose is reflected in subsequent semantic resolution without changing the contract.
+- A pizza ingredient shortage is represented by current availability through a service, binding or dynamic enum, not by rewriting the Bakery's semantic purpose.
 - An authorized agent can discover relevant context and exposed capabilities of the current application composition.
 - Unauthorized semantic information and capabilities are not exposed; action requests still use existing protocol and state-machine boundaries.
 - The Pizza Factory or Pizza Agent demo demonstrates contextual discovery without a separately maintained knowledge description.
@@ -36,7 +42,7 @@ Provide a runtime semantic graph of the actual application instances, enabling h
 
 - Settings merge and conflict precedence, including removal and overrides.
 - Graph traversal scope, edge types, identity, cycle handling and authorization granularity.
-- Class versus instance semantic declaration and resolution syntax.
+- Class versus instance semantic declaration and resolution syntax, including explicit resolver declarations, fulfillment, dependency tracking and refresh/invalidation of contextual meaning. Investigate reuse of the dynamic enum resolution pattern; no specific syntax is prescribed.
 - Exposure of runtime attributes and currently permitted actions.
 - Query interface, snapshots, caching and invalidation.
 - Relationship to the future generalized Interface and migration of Workspace.
