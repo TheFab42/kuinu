@@ -103,3 +103,35 @@ A representative application operation can be discovered and requested through v
 Interface lifecycle, mode composition and simultaneous use, presentation policies across modalities, semantic graph integration, compatibility and migration of existing Workspaces, and support for alternative IC rendering technologies.
 
 Implementation order relative to REQ-002 is not decided. No class structure or migration is prescribed.
+
+## REQ-004 — Explicit State Machine Failure Transitions
+
+- Status: Agreed requirement; design pending
+- Priority: Unscheduled
+- Architecture: ARCH-026–029
+
+### Objective
+
+Allow developers to explicitly declare recovery transitions for failed state-machine actions, without introducing implicit rollback or concealing partial execution.
+
+### Requirements
+
+- If an action fails after entering its declared intermediate state, the default behavior is to remain in that intermediate state.
+- Support an optional, explicitly declared failure transition to a developer-selected state.
+- Do not automatically restore the source state or enter the successful target state on failure.
+- Preserve the distinction between execution failure and a valid negative business result. A negative business result must not implicitly trigger a failure transition.
+- A failure transition changes behavioral state; it does not implicitly undo side effects, compensate completed actions or provide transactional guarantees.
+- Preserve the original execution failure in the protocol response, including when a declared failure transition is performed.
+
+### Proposed acceptance criteria
+
+- An action entering Baking and subsequently throwing remains in Baking when no failure transition is declared.
+- With an explicitly declared failure transition to BakingFailed, the same failure enters BakingFailed and remains observable as an execution failure.
+- A valid negative business result does not implicitly trigger the failure transition.
+- Previously completed side effects are not automatically rolled back.
+
+### Open design questions
+
+Declaration syntax, eligible failure categories and execution phases, failure-transition validation, handling failures during recovery, and interaction with concurrent actions and sequential intent mappings.
+
+Verify current intermediate-state failure behavior against the runtime before implementation. No specific syntax or runtime implementation is prescribed.
