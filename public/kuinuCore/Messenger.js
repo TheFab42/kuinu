@@ -11,13 +11,15 @@ export class Messenger {
     #resolveClassSubscription
     #classSubscriptions = new Map()
     #resolveTargets
+    #assertAlive
     #gate
     #gateToken = {}
 
-    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription, assertAlive = () => {}}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
+        this.#assertAlive = assertAlive
         this.#kuinu = kuinu
         this.#masterToken = masterToken
         this.#authorizeIntent = authorizeIntent
@@ -391,6 +393,8 @@ export class Messenger {
     async #dispatch({sender, recipient, token, intentType, args = {}, async = true, strict = false, sourceLayer, targetLayer}) {
         const senderEntry = this.#verifyIdentity(sender, token)
         const recipientEntry = this.#entry(recipient)
+        this.#assertAlive(sender)
+        this.#assertAlive(recipient)
         const source = this.#contract(senderEntry, sourceLayer)
         const target = this.#contract(recipientEntry, targetLayer)
         if (typeof intentType !== "string" || !intentType) throw new Error("Messenger | invalid intent")
@@ -407,6 +411,8 @@ export class Messenger {
         this.#validateParameters(source.contract.outbound[intentType], args, intentType)
         this.#validateParameters(target.contract.inbound[intentType], args, intentType)
         const execute = async () => {
+            this.#assertAlive(sender)
+            this.#assertAlive(recipient)
             const response = await recipientEntry.receiveIntent({intent: intentType, args, async: true, strict, sourceLayer: source.layer, targetLayer: target.layer, senderId: sender.id, senderClass})
             if (!response || !["executed", "ignored", "failed"].includes(response.outcome)) {
                 throw new Error("Messenger | invalid execution response: " + intentType)
@@ -427,6 +433,7 @@ export class Messenger {
     }
 
     async #sendIntent({intent = {}, ancestor, ...args}) {
+        this.#assertAlive(args.sender)
         if (ancestor !== undefined) {
             this.#verifyIdentity(args.sender, args.token)
             if (args.recipient !== undefined || typeof ancestor?.domain !== "string" || typeof ancestor?.className !== "string") throw new Error("Messenger | invalid ancestor selector")
@@ -448,6 +455,7 @@ export class Messenger {
     }
 
     async #executeActions({sender, token, sequence, sourceLayer}) {
+        this.#assertAlive(sender)
         this.#verifyIdentity(sender, token)
         const {execution = "sequential", actions} = Array.isArray(sequence) ? {actions: sequence} : sequence ?? {}
         if (!Array.isArray(actions) || !["sequential", "parallel"].includes(execution)) throw new Error("Messenger | invalid sequence")
