@@ -621,6 +621,12 @@ export class Kuinu {
                     getRuntimeContext: ()=>{return this.#runtimeContext},
                 },
                 'connectKuinu2InteractionComponent': {
+                    reorderOwnedChildren: ({parent, children}, caller) => {
+                        if (!Array.isArray(children) || new Set(children).size !== children.length || parent.owner !== caller || children.some(child => child.owner !== caller || child.parent !== parent || !this.#instanceLifecycle.isAlive(child))) {
+                            throw new Error("Kuinu | invalid owned child ordering")
+                        }
+                        return this.#gate.invoke({entity: parent, service: "connectFabelement", functionname: "reorderChildren", args: {children, owner: caller}})
+                    },
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
