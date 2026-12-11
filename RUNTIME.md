@@ -48,7 +48,11 @@ Workspace serializes presentation operations through its presentation queue. It 
 
 show and hide update visibility of an existing record; withdraw parks the entity and deletes the presentation record. Slot resolution calls resolvePresentations and moves visible/parked entities accordingly; modal activation follows whether visible records exist. Withdrawal is not equivalent to destruction.
 
-Priority is governed by state priority, not a presentation policy. Invisible remains in the default and demo slot declarations but is not accepted by the current request handler; initially hidden materialization is REQ-008. Fallback policy is REQ-005. Detailed slot resolution and capacity rules require further inspection.
+Priority, capacity, hidden claims and Replace/Coexist follow PROTOCOL.md §8. Workspace computes all slot resolutions before moving shells. Claims execute sequentially; failed admission, reveal or show/hide/withdraw attempts restore the prior record and reconcile placement, preserving the original error. Recovery is not a DOM transaction; failed withdrawal may change record insertion order.
+
+FabElement queues pending/reveal changes with style refresh. Modal reveal precedes admission; native dialog display is restored before showModal, and close precedes hiding. Existing open dialogs are retained. Orchestrator tracks Workspaces before requesting presentation and independently notifies them on state changes; failures are logged per Workspace. StateMachine does not await these notifications. No coalescing or tracking cleanup is implemented.
+
+Invisible remains in the default and demo slot declarations but is not accepted by the current request handler (REQ-008). Fallback policy is REQ-005. Native focus, Escape/cancel, transient replacement visibility and notification fan-out remain unverified. See CURRENT_STATE.md for regression evidence.
 
 IC setting access traverses structural parents to the nearest Workspace; Orchestrator reads its associated Workspace settings. Consumed settings are declared in settingsContract. Cumulative context inheritance is future REQ-001.
 
@@ -64,4 +68,4 @@ Messenger and ModuleRegistry expose unregister mechanisms. Workspace withdrawal 
 
 ## 10. Audit status
 
-This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, presentation priority/capacity, API caching and result validation, and destruction. Known differences or limitations include disabled DataResolver type checking, direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
+This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, native presentation integration, API caching and result validation, and destruction. Known differences or limitations include disabled DataResolver type checking, direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
