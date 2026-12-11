@@ -168,6 +168,7 @@ export class FabElement {
             },  
             Rendering: {definition: {id: 0, priority: 0}, actions: {}},
             Dematerializing: {definition: {id: 0, priority: 0}, actions: {}},
+            Dematerialized: {definition: {id: 0, priority: 0}, actions: {}},
             Rendered: {
                 definition: {id: 0, priority: 0},
                 actions: {},  
