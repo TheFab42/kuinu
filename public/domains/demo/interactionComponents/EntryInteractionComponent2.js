@@ -67,6 +67,7 @@ export class EntryInteractionComponent2 extends InteractionComponent {
                 actions: {
                     instantiate: {interState: null, target: "Instantiated", action: async ()=>{return this.#initialize()}},
                 },
+            Instantiated: {definition: {id: 1, priority: -1}, actions: {}},
             },  
         }         
     }    
