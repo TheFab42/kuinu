@@ -654,6 +654,7 @@ export class Kuinu {
 
         this.#messenger = new Messenger({
             assertAlive: entity => this.#instanceLifecycle.assertAlive(entity),
+            beginExecution: entities => this.#instanceLifecycle.beginExecution(entities),
             kuinu: this, 
             masterToken: this.#messengerToken,
             authorizeIntent: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'authorizeIntent', args}),
