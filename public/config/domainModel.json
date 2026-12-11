@@ -129,6 +129,9 @@
                     "instantiate": "global"
                 }
             },
+            "SidebarIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/SidebarIC.js"
+            },
             "BigPicturePage": {
                 "path": "../domains/demo/landing/interactionComponents/BigPicturePage.js"
             },
