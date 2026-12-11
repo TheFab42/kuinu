@@ -464,6 +464,9 @@ export class Kuinu {
                         await this.#materializeFabElement(myWorkspace)
                         return myWorkspace
                     },
+                    setPresentationPending: async ({entity, pending})=>{
+                        return await this.#gate.invoke({entity, service: 'connectFabelement', functionname: 'setPresentationPending', args: {pending}})
+                    },
                     setModalActive: async ({entity, active})=>{
                         return await this.#gate.invoke({
                             entity, service: 'connectFabelement',
