@@ -140,7 +140,9 @@ Presentation claims execute sequentially in declaration order. Each successful c
 
 Workspace slots may declare capacity as a positive safe integer or Infinity. Omitted capacity defaults to one for native modal slots and Infinity for regular slots. Capacity limits admission in precedence order independently of Replace/Coexist; excess claims remain parked and eligible for later resolution. Structural order is not determined by priority.
 
-Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps the incoming composition transparent and inert until awaited materialization succeeds and presentation resolution runs. Modal presentation requires completed materialization. Failed materialization propagates its original error and leaves the incoming shell hidden; destruction, full transactionality and geometry stability remain open.
+Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps newly materializing compositions transparent and inert through awaited materialization and asynchronous reveal style reconciliation. Regular slots resolve admission before reveal; native modal slots await reveal before admitting the incoming claim and activating the dialog. Failed materialization or reveal propagates the original error; isolation and placement recovery are best effort. Destruction, full transactionality and geometry stability remain open.
+
+State changes trigger asynchronous priority reevaluation of tracked Workspaces. Notification failures MUST NOT change the lifecycle action outcome or prevent notification of other Workspaces. Each Workspace serializes its own presentation operations and evaluates current priorities.
 
 Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
 
