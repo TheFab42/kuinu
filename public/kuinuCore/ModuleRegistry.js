@@ -93,6 +93,7 @@ export class ModuleRegistry {
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
+                    unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
                     ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
                     resolveTargets: args => this.#resolveTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
@@ -472,6 +473,21 @@ export class ModuleRegistry {
         this.#live.add(entry)
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
         this.#ownedInstances.get(owner).add(entity)
+    }
+
+    #unregisterDestroyedInstance(entity) {
+        const identity = this.#identities.get(entity)
+        if (!identity || this.#instanceLifecycle?.state(entity) !== "Destroying") {
+            throw new Error("Registry | invalid destruction unregistration")
+        }
+        if (this.#ownedInstances.get(entity)?.size) {
+            throw new Error("Registry | owned instances remain during destruction")
+        }
+        const owner = identity.owner.deref()
+        if (owner) this.#ownedInstances.get(owner)?.delete(entity)
+        this.#live.delete(identity)
+        this.#identities.delete(entity)
+        this.#ownedInstances.delete(entity)
     }
 
     #unregisterLive(entity) {
