@@ -371,6 +371,7 @@ export class Kuinu {
                     entity: this.#registry, service: "connectRegistry",
                     functionname: "unregisterDestroyedInstance", args: {entity: target}
                 })
+                this.#gate.releaseEntity({entity: target, accessToken: this.#gateToken})
             }
         })
     }
