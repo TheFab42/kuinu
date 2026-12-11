@@ -238,12 +238,16 @@ export class FabElement {
                     setModalActive: ({active})=>{
                         const dialog = this.#shell
                         if (!(dialog instanceof HTMLDialogElement)) throw new Error("Invalid modal shell")
-                        dialog.hidden = !active
-                        if (active && !dialog.open) dialog.showModal()
-                        else if (!active && dialog.open) dialog.close()
-                        else if (active && !dialog.contains(document.activeElement)) dialog.focus()
-                        if (active) dialog.style.removeProperty("display")
-                        else dialog.style.setProperty("display", "none", "important")
+                        if (active) {
+                            dialog.hidden = false
+                            dialog.style.removeProperty("display")
+                            if (!dialog.open) dialog.showModal()
+                            else if (!dialog.contains(document.activeElement)) dialog.focus()
+                        } else {
+                            if (dialog.open) dialog.close()
+                            dialog.hidden = true
+                            dialog.style.setProperty("display", "none", "important")
+                        }
                     },
                     movePresentation: ({workspace, parked})=>{
                         if (!this.#shell || !this.#parent.#shell || !workspace.#shell) {
