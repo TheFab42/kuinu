@@ -96,7 +96,7 @@ export class Orchestrator {
             },   
             callContract: async(args) => {
                 if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-                else {
+                {
                     return await this.#dataResolver.resolveOutputContract({
                         attribute: args.name, 
                         type: args.type,
@@ -106,8 +106,7 @@ export class Orchestrator {
                                 type: type,
                                 name: attribute,
                                 fulfiller: args.fulfiller,
-                                layer: args.layer,
-                                inputOutput: 'output'
+                                layer: args.layer ?? layer
                             })
                             return fulfilmnent
                         },
@@ -184,7 +183,7 @@ export class Orchestrator {
     #defined
     #definition       
 
-    #instanceRegistry = {}
+    #instanceRegistry = Object.create(null)
 
     #consumerContractHandler
     #contractHandler
@@ -600,6 +599,7 @@ export class Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace}) {
+        this.#assertAvailableId(id)
         const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGet(targetWorkspace)?.entity
         if (!workspace || (targetWorkspace !== undefined && this.#registryGet(targetWorkspace)?.type !== 'workspace')) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
@@ -634,12 +634,9 @@ export class Orchestrator {
 
 
     async #instantiateInteractionComponent({id, className, domain, contract, subscriptions}) {
+        this.#assertAvailableId(id)
 
-        if (!id || !className || !contract) {
-            if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
-            if (!className) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | className is missing`)}
-            if (!contract) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | contract is missing`)}
-        }
+        if (!className || !contract) throw new Error(`[${this.id}] InteractionComponent className and contract required`)
 
         const newInteractionComponent = await this.#gate.invoke({
             entity: this.#kuinu,
@@ -676,6 +673,7 @@ export class Orchestrator {
     }    
 
     async #instantiateWorkspace({id, style, slots, settings}) {
+        this.#assertAvailableId(id)
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
@@ -715,7 +713,8 @@ export class Orchestrator {
         return entityPromise          
     }    
 
-    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions}) {  
+    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions}) {
+        this.#assertAvailableId(id)  
 
         const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions}})
         this.#registryAdd({id, type: "api", entity: myAPI})
@@ -744,18 +743,15 @@ export class Orchestrator {
         }
     }
 
+    #assertAvailableId(id) {
+        if (typeof id !== 'string' || !id.trim()) throw new Error(`[${this.id}] instance id required`)
+        if (Object.hasOwn(this.#instanceRegistry, id)) throw new Error(`[${this.id}] duplicate instance id: ${id}`)
+    }
+
     #registryAdd({id, type, entity}) {
-        if (this.#instanceRegistry[id]) {
-            console.error(`▶️ [${this.id}] registry | an entity with the id ${id} already exists!`)
-            return
-        }
-        else {
-            this.#instanceRegistry[id] = {
-                id: id,
-                type: type,
-                entity: entity
-            }
-        }
+        this.#assertAvailableId(id)
+        if (!entity) throw new Error(`[${this.id}] missing instance: ${id}`)
+        this.#instanceRegistry[id] = {id, type, entity}
 
     }    
 
@@ -911,41 +907,29 @@ export class Orchestrator {
     }
 
     async #requestPresentation({targetWorkspace = this.#workspace, claims = [], layer = this.#defaultLayer}) { 
-        if (typeof(targetWorkspace) === "string") {
-           targetWorkspace = this.#instanceRegistry[targetWorkspace]?.entity
+        if (typeof targetWorkspace === "string") {
+            targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
         }
-        if (!targetWorkspace) {
-            console.error(`▶️ [${this.id}] requesting presentation, however the target workspace does not exist`, targetWorkspace)
-        }
-            if (this.isArray(claims)) {
-                const verifiedClaims = []
-                for (let myClaim of claims) {
-                //console.log(myClaim, this.#instanceRegistry)
-                    const myEntity = this.#registryGet(myClaim.id)?.entity
-                    if (myEntity) {
-                        myClaim.entity = myEntity
-                        verifiedClaims.push(myClaim)
-                    }
-                    else {
-                        console.error(`▶️ [${this.id}] requesting presentation of [${myClaim.id}] however there is no entity with this id`)
-                    }
-
-                }
-                const claim = new PresentationClaim({
-                        ownerOrchestrator: this,
-                        resolvePriority: () => this.#stateMachineForLayer(layer).priority,
-                    claims: verifiedClaims
-                })                
-                
-                const myResult = await this.#gate.invoke({
-                    entity: targetWorkspace,
-                    service: 'accessWorkspace',
-                    functionname: 'requestPresentation',
-                    args: claim
-                })                   
-                this.#presentationWorkspaces.add(targetWorkspace)
-                return myResult
-            }
+        if (!targetWorkspace) throw new Error(`[${this.id}] unknown presentation workspace`)
+        if (!Array.isArray(claims)) throw new Error(`[${this.id}] presentation claims must be an array`)
+        const verifiedClaims = claims.map(claim => {
+            const entity = this.#registryGet(claim?.id)?.entity
+            if (!entity) throw new Error(`[${this.id}] unknown presentation instance: ${claim?.id}`)
+            return {...claim, entity}
+        })
+        const claim = new PresentationClaim({
+            ownerOrchestrator: this,
+            resolvePriority: () => this.#stateMachineForLayer(layer).priority,
+            claims: verifiedClaims
+        })
+        const result = await this.#gate.invoke({
+            entity: targetWorkspace,
+            service: 'accessWorkspace',
+            functionname: 'requestPresentation',
+            args: claim
+        })
+        this.#presentationWorkspaces.add(targetWorkspace)
+        return result
     }
 
 
