@@ -57,6 +57,10 @@ export class Workspace extends FabElement{
                 },
                 'connectWorkspace2Kuinu': {
                     materializeSlots: async ()=>{await this.#materializeSlots()},
+                    releasePresentation: ({entity}, caller) => {
+                        if (caller !== this.#kuinu) throw new Error("Workspace | unauthorized presentation cleanup")
+                        return this.#releasePresentation(entity)
+                    },
                     registerOrchestrator: (orchestrator)=>{
                         this.#connectOrchestrator(orchestrator)
                         //this.#gate.expose({entity: orchestrator, service: 'connectOrchestrator2Workspace', accessToken: this.#gateToken}) 
@@ -188,6 +192,17 @@ export class Workspace extends FabElement{
         const result = this.#presentationQueue.then(operation)
         this.#presentationQueue = result.catch(() => {})
         return result
+    }
+
+    #releasePresentation(entity) {
+        return this.#enqueuePresentation(async () => {
+            if (!entity) throw new Error("Workspace | presentation entity required")
+            if (!this.#presentations.delete(entity)) return false
+            // Destruction is permanent: never restore a removed claim on resolution failure.
+            // Physical removal of the destroyed shell belongs to resource cleanup.
+            await this.#resolvePresentationSlotsNow()
+            return true
+        })
     }
 
     async #resolvePresentationSlots() {
