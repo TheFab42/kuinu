@@ -144,7 +144,7 @@ export class FabElement {
                         })
                         this. #setBaseListeners()
                         await this.#setupEvents();
-                        await this.#refresh()
+                        await this.#enqueueRefresh(()=>this.#refreshElement())
                         await this.#renderContent()
                     }},
                 },               
@@ -153,8 +153,8 @@ export class FabElement {
             Materialized: {
                 definition: {id: 0, priority: 0},
                 actions: {
-                    refresh: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
-                    renderContent: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
+                    refresh: {interState: "Refreshing", target: "Materialized", action: async ()=>{await this.#refreshElement()}},
+                    renderContent: {interState: "Refreshing", target: "Materialized", action: async (parameters)=>{await this.#renderContent(parameters)}},
                     dematerialize: {interState: "Dematerializing", target: "Dematerialized", action: async (parameters)=>{
 
                     }},
@@ -220,6 +220,9 @@ export class FabElement {
             expose: {
                 'connectFabelement2Kuinu': {
                     stateTransition: async (args)=>{
+                        if (args.action === "refresh" || args.action === "renderContent") {
+                            return await this.#refresh(args.action, args.parameters ?? {})
+                        }
                         return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: args.parameters ?? {}})
                     },
                     setPresentationPending: ({pending})=>{
@@ -379,12 +382,16 @@ export class FabElement {
         return request
     }
 
-    async #refresh() {
+    async #refresh(action = "refresh", parameters = {}) {
         return this.#enqueueRefresh(async () => {
-            await this.#setElementAttributes()
-            await this.#applyResolvedStyles()
-            if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate()
+            return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action, parameters, strict: true})
         })
+    }
+
+    async #refreshElement() {
+        await this.#setElementAttributes()
+        await this.#applyResolvedStyles()
+        if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate()
     }
 
     async #valueOf(input) {
@@ -502,7 +509,7 @@ export class FabElement {
         this.#activeBreakpoint = breakpoint;
 
         // Only refresh elements that are already materialized.
-        if (this.state !== "Rendered" &&
+        if (this.state !== "Refreshing" &&
             this.state !== "Materialized") {
             return;
         }
