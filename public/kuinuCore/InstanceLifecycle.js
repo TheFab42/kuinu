@@ -7,7 +7,7 @@ export class InstanceLifecycle {
             throw new Error("Lifecycle | invalid instance registration")
         }
         this.assertAlive(owner)
-        this.#instances.set(entity, {owner, state: "Alive", destruction: null, executions: new Set()})
+        this.#instances.set(entity, {owner, state: "Alive", destruction: null, failure: undefined, executions: new Set()})
     }
 
     state(entity) {
@@ -46,6 +46,20 @@ export class InstanceLifecycle {
         if (record?.state === "Alive") record.state = "InitializationFailed"
     }
 
+    destructionStatus({entity, requestor}) {
+        const record = this.#instances.get(entity)
+        if (!record || record.owner !== requestor) throw new Error("Lifecycle | unauthorized destruction status")
+        return Object.freeze({state: record.state, ...(record.state === "DestructionFailed" ? {error: record.failure} : {})})
+    }
+
+    requestDestruction({entity, requestor, ownedInstances, cleanup}) {
+        this.assertAlive(requestor)
+        const completion = this.destroyTree({entity, requestor, ownedInstances, cleanup})
+        // Acceptance never waits for completion, including when called from an admitted action.
+        completion.catch(error => console.error("Lifecycle | destruction failed", error))
+        return Object.freeze({outcome: "accepted", state: this.state(entity)})
+    }
+
     destroyTree({entity, requestor, ownedInstances, cleanup}) {
         if (typeof ownedInstances !== "function" || typeof cleanup !== "function") {
             throw new Error("Lifecycle | ownership lookup and cleanup required")
@@ -79,6 +93,7 @@ export class InstanceLifecycle {
                 await cleanup(entity)
                 record.state = "Destroyed"
             } catch (error) {
+                record.failure = error
                 record.state = "DestructionFailed"
                 throw error
             }
