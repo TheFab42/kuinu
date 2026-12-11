@@ -9,6 +9,8 @@
 
 
 
+import { ContractHandler } from "./ContractHandler.js"
+
 export class DataResolver {
 
     #model
@@ -47,10 +49,14 @@ export class DataResolver {
         return value
     }
 
-    async resolveInputContract({attribute, contractFulfillment, model, interactionComponent, layer, resolveModel}) {
+    async resolveInputContract({attribute, contractFulfillment, model, interactionComponent, layer, resolveModel, resolutionPath = []}) {
         //console.log("Resolve:", attribute, interactionComponent, model)
         // NADIRA — LAYER MIGRATION: the caller selects the model; the constructor model remains the default for existing callers.
         const activeModel = model ?? this.#model
+        if (resolutionPath.some(entry => entry.model === activeModel && entry.attribute === attribute)) {
+            throw new Error(`DataResolver | circular derivation: ${attribute}`)
+        }
+        const nextPath = [...resolutionPath, {model: activeModel, attribute}]
         const entry = activeModel?.[attribute]
         if (!entry) {
             throw new Error(`[${this.#parent.id}] data resolver | Attribute '${attribute}' is not in data model`)
@@ -68,7 +74,8 @@ export class DataResolver {
                         name: method.source,
                         layer: layer
                     })
-                    value = await binding() // resolve
+                    if (typeof binding !== 'function') throw new Error(`DataResolver | missing or invalid binding: ${method.source}`)
+                    value = await binding()
                     break
 
                 case "derive":
@@ -79,10 +86,11 @@ export class DataResolver {
                         model: method.layer === undefined ? activeModel : resolveModel(method.layer),
                         layer: method.layer ?? layer,
                         resolveModel: resolveModel,
+                        resolutionPath: nextPath,
                         interactionComponent: interactionComponent
                     })
                     //console.log(method)
-                    value = method.modifier(baseValue)
+                    value = await method.modifier(baseValue)
                     break
 
                 case "value":
@@ -101,7 +109,9 @@ export class DataResolver {
                         layer: layer
                     })
                     //console.error(value)
-                    break                    
+                    break
+                default:
+                    throw new Error(`DataResolver | unknown resolution method: ${method.method}`)
             }
 
             if (this.#debug) {
@@ -110,19 +120,19 @@ export class DataResolver {
             }
             if (value !== undefined) {
                 //console.log(value)
-                this.#verifyType(attribute, value, entry.dataType)
+                this.#verifyType(attribute, value, entry)
                 return value
             }
         }
 
+        if (entry.default !== undefined) this.#verifyType(attribute, entry.default, entry)
         return entry.default
     }
 
-    #verifyType(attribute, value, expected) {
-/*         if (typeof value !== expected) {
-            throw new TypeError(
-                `${attribute}: expected '${expected}', got '${typeof value}'`
-            )
-        } */
+    #verifyType(attribute, value, definition) {
+        const rule = {...definition, defaultValue: definition.default}
+        if (!ContractHandler.validateValue(value, rule)) {
+            throw new TypeError(`DataResolver | ${attribute}: incompatible value for '${definition.dataType}'`)
+        }
     }
 }
