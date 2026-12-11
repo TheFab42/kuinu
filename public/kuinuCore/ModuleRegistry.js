@@ -414,22 +414,32 @@ export class ModuleRegistry {
         return {kuinu: buildNode(this.#domainModel.kuinu, "kuinu")}
     }
 
-    #instanceRegistryView = new Proxy(this.#instanceRegistry, {
-        set() {
-            throw new Error("Cannot modify nodes from outside");
-        },
-        deleteProperty() {
-            throw new Error("Cannot delete nodes");
-        },
-        defineProperty() {
-            throw new Error("Cannot define nodes from outside");
-        }
-    });
-
-
+    #readonlyRegistryView(target, level = 0) {
+        const reject = () => {throw new Error("Registry | cannot modify registry view")}
+        return new Proxy(target, {
+            get: (object, property) => {
+                const value = Reflect.get(object, property)
+                return level < 2 && value && typeof value === "object"
+                    ? this.#readonlyRegistryView(value, level + 1)
+                    : value
+            },
+            getOwnPropertyDescriptor: (object, property) => {
+                const descriptor = Reflect.getOwnPropertyDescriptor(object, property)
+                if (descriptor && "value" in descriptor && level < 2 && descriptor.value && typeof descriptor.value === "object") {
+                    return {...descriptor, value: this.#readonlyRegistryView(descriptor.value, level + 1)}
+                }
+                return descriptor
+            },
+            set: reject,
+            deleteProperty: reject,
+            defineProperty: reject,
+            setPrototypeOf: reject,
+            preventExtensions: reject
+        })
+    }
 
     get instanceRegistry() {
-        return this.#instanceRegistryView
+        return this.#readonlyRegistryView(this.#instanceRegistry)
     }
 
 
@@ -443,7 +453,7 @@ export class ModuleRegistry {
             }
         }
         else {
-            console.error(`▶️ [${registeringEntity}] attempted to register a module with the id "${id}", however this id is already used in the same orchestrator.`)
+            throw new Error(`▶️ [${registeringEntity}] attempted to register a module with the id "${id}", however this id is already used in the same orchestrator.`)
         }
 
     }
