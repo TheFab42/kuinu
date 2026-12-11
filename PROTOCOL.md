@@ -134,6 +134,8 @@ Current settingsContract declares consumed settings; setting(name) reads context
 - PROT-029 — Unsupported presentation requests MUST NOT cause invented alternatives. Explicit fallback policies are a future extension (REQ-005).
 - PROT-030 — Presentation is modality-independent in principle. The current visual Workspace is an implementation; generalized Interface remains REQ-003.
 
+Presentation reveal is independent of replacement/coexistence policy: claim.reveal accepts "OnComplete" (default) or "Progressive". OnComplete keeps the incoming composition transparent and inert until awaited materialization succeeds and presentation resolution runs. Modal presentation requires completed materialization. Failed materialization propagates its original error and leaves the incoming shell hidden; destruction, full transactionality and geometry stability remain open.
+
 Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims: [{id: "NavigationInteractionComponent", slot: "header", policy: "Replace"}]}).
 
 ## 9. API services
@@ -142,6 +144,8 @@ Current example: requestPresentation({targetWorkspace: "EntryWorkspace", claims:
 - PROT-032 — APIs MAY recognize and communicate external conditions through declared intents. Business recovery and authentication workflows belong to Orchestrators.
 - PROT-033 — Technical recovery MUST be explicitly declared, bounded, observable and safe with respect to side effects. Declarative technical recovery is future REQ-006; no implicit retry guarantee is asserted.
 - PROT-034 — External technology and backend implementation are independent of the protocol. Backend security remains independently required.
+
+Service contracts may declare a singular result using the same value declaration conventions as service parameters. Declared results are validated after response transformation (or against the raw response when no response configuration exists); omission does not impose a result constraint. Error-rule execution failure must not replace the original request exception.
 
 Current TestAPI.js uses serviceContract, defineAPI, serviceDefinition, URL/method/parameters and response rules, including a rule emitting accessDenied on a matching HTTP 401 response.
 
