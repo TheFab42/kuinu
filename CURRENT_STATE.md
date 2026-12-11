@@ -49,16 +49,36 @@ Open findings:
 
 Verification: source readback verified; user smoke test of initial Gate and Kuinu corrections generally successful with unspecified minor errors. No dedicated handshake regression tests executed.
 
+## Review 02 — Communication and contracts
+
+### Messenger.js
+Responsibilities: identity, domain authorization, instance/class subscriptions, layered intent dispatch, execution responses and action sequences. Protected Gate access exposes registration, subscription, dispatch and sequence services.
+Corrections: optional parameter declarations, compatibility and runtime validation; sequential sequences interrupt on ignored/failed outcomes, preserving response (4f18dbd). Unconstrained result endpoints permitted; declared results still validated (4085aeb).
+Open: dynamic enum integration, declaration immutability and complete schema validation, class subscription lifetime/revocation, asynchronous failure observability, broadcast not implemented. Parallel actions already initiated are not cancelled. Targeted readback confirmed parameter changes; exact comparison discrepancy unexplained. Result correction exact readback verified. Runtime regression tests outstanding.
+
+### ContractHandler.js
+Responsibilities: register data consumers/fulfillers and layered contracts; validate compatibility; authenticate retrieval; shared static value validation.
+Corrections: incompatible input registration throws, mandatory registration arguments and invalid tokens reject, undefined-token bypass closed, class storage Map corrected (88b9b7f).
+Open: class fulfillment retrieval/lifetime not established, legacy registration method remains, validation mutates fulfillment, output registration compatibility and dynamic binding/callback result validation need review. Exact source readback verified; runtime tests outstanding.
+
+### DataResolver.js
+Responsibilities: resolve declared model attributes in ordered chains, derive across layers, retrieve output fulfillment.
+Corrections: validate resolved values and defaults using ContractHandler, reject unknown methods and circular derivation, explicitly reject invalid binding, await modifiers (a9d477c).
+Open: callback fulfillment semantics and dynamic enum integration, model declaration consistency across existing consumers, output validation and default naming consistency. Undefined permits fallback; invalidity does not. Exact source readback verified; runtime tests outstanding.
+
+### RuntimeConstraints.js
+Responsibilities: immutable recursive settings merge, declared setting retrieval, static/dynamic enum resolution and explicit validation. Workspace uses mergeSettings; IC/Orchestrator expose layer-specific setting and enum access.
+Open: automatic dynamic enum enforcement across contract paths, validation/immutability of setting defaults, settings precedence and lifecycle review with Workspace. No confirmed high-priority defect in isolated helper inspection. No changes made. Runtime tests outstanding.
+
 ## Cross-cutting review decisions
 
 Invalid infrastructure construction and unavailable mandatory capabilities should throw; unauthorized capability access must explicitly reject; optional absence must be documented; application outcomes use standard protocol responses. Confirmed high-priority defects should be corrected during review when intended behavior is agreed. Suspected defects require investigation. New architecture and substantial refactoring require separate alignment. Preserve original failures during cleanup.
 
 ## Remaining review groups
 
-- Communication and contracts: Messenger, ContractHandler, DataResolver, RuntimeConstraints.
 - Behavioral execution: StateMachine.
 - Architectural components: Orchestrator, InteractionComponent, Workspace, API.
 - Rendering/composition: FabElement, BasicInteractionComponent, Collection, PresentationResolver.
 - Widgets: BasicWidgets, NavigationInteractionComponent, NavItem, NavFafa.
 
-Review 01 documented; outstanding findings above remain open. Remaining groups have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
+Reviews 01 and 02 documented; outstanding findings above remain open. Remaining groups have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
