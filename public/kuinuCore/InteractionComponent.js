@@ -280,7 +280,7 @@ export class InteractionComponent extends FabElement {
             rules: { 
                 Default: {definition: {id: 0, priority: -1},
                     actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
+                        activate: {action: async ()=>{}},                     
                     },
                 },   
             }     
