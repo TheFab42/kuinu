@@ -11,6 +11,9 @@
 
 const handover = new WeakMap();
 const lifecycleGuards = new WeakMap();
+const gatesByEntity = new WeakMap();
+const incomingGates = new WeakMap();
+const releasedEntities = new WeakSet();
 
 export class Gate {
 
@@ -21,6 +24,7 @@ export class Gate {
     #exposedServices = {}
     #acceptedServices = {}
     #connections = new WeakMap();
+    #connectedEntities = new Set();
     get parentClass() {
         return this.#parentClass
     }
@@ -34,6 +38,10 @@ export class Gate {
         this.#parentClass = parentClass
         this.#exposedServices = expose || {}
         this.#acceptedServices = accept || {}
+        if (releasedEntities.has(parent)) throw new Error("Gate | released owner")
+        const gates = gatesByEntity.get(parent) ?? new Set()
+        gates.add(this)
+        gatesByEntity.set(parent, gates)
     }
 
     // Bind once to the runtime's lifecycle authority for this Gate owner.
@@ -42,7 +50,38 @@ export class Gate {
         lifecycleGuards.set(entity, assertAlive)
     }
 
+    #rememberConnection(entity) {
+        this.#connectedEntities.add(entity)
+        const gates = incomingGates.get(entity) ?? new Set()
+        gates.add(this)
+        incomingGates.set(entity, gates)
+    }
+
+    #forgetConnection(entity) {
+        this.#connections.delete(entity)
+        this.#connectedEntities.delete(entity)
+        const gates = incomingGates.get(entity)
+        gates?.delete(this)
+        if (!gates?.size) incomingGates.delete(entity)
+    }
+
+    releaseEntity({entity, accessToken}) {
+        if (this.#parentClass !== "Kuinu" || !accessToken || accessToken !== this.#accessToken) {
+            throw new Error("Gate | unauthorized connection cleanup")
+        }
+        releasedEntities.add(entity)
+        for (const gate of [...(incomingGates.get(entity) ?? [])]) gate.#forgetConnection(entity)
+        for (const gate of gatesByEntity.get(entity) ?? []) {
+            for (const target of [...gate.#connectedEntities]) gate.#forgetConnection(target)
+            gate.#exposedServices = {}
+            gate.#acceptedServices = {}
+        }
+        gatesByEntity.delete(entity)
+        incomingGates.delete(entity)
+    }
+
     #assertInvocationAllowed(entity) {
+        if (releasedEntities.has(this.#parent) || releasedEntities.has(entity)) throw new Error("Gate | released connection endpoint")
         lifecycleGuards.get(this.#parent)?.(this.#parent)
         lifecycleGuards.get(entity)?.(entity)
     }
@@ -55,7 +94,8 @@ export class Gate {
             if (!accessToken) {console.error(`[gate] expose | ${this.#parent.id} - accessToken not defined`)}         
             return
         }
-        if (this.#compareToken(accessToken)) { // make sure only the owner can expose the service  
+        if (this.#compareToken(accessToken)) { // make sure only the owner can expose the service
+            this.#assertInvocationAllowed(entity)  
             if (this.#debug) {console.log(`[gate] | service "${service}" exposed - ${this.#parentClass}[${this.#parent.id}] to ${entity.constructor.type}[${entity.id}]`)}
             if (!entity.accept) {
                 console.error(entity)
@@ -99,6 +139,7 @@ export class Gate {
             }
 
 
+            this.#assertInvocationAllowed(myConnection.exposingEntity)
             const localProperties = this.#acceptedServices[myConnection.id]
             const entityCheck = (myConnection.targetEntity === this.#parent)
 
@@ -122,7 +163,8 @@ export class Gate {
             this.#connections.set(entity, {
                 ...myService,
                 [localProperties.localId]: myConnection.service
-            });  
+            });
+            this.#rememberConnection(entity)
 
                 const targetGate = myConnection.proposerGate
                 const exposingEntity = myConnection.exposingEntity
@@ -144,6 +186,7 @@ export class Gate {
     
     #acceptReturn({entity, serviceName, service, exposer, exposingGate}) {
         if (this.#parent === entity) {
+            this.#assertInvocationAllowed(exposer)
             const localId = this.#acceptedServices[serviceName]?.localId
             
             const storedServices = this.#connections.get(exposer) || {}
@@ -161,6 +204,7 @@ export class Gate {
                 ...storedServices,
                 [localId]: Object.freeze({...service})
             })
+            this.#rememberConnection(exposer)
         }
     }
 
