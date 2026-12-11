@@ -177,3 +177,7 @@ Current interface: Orchestrator layer destroyOwnedInstance(entity) and destructi
 Known verification concerns: overlapping independent destruction operations do not share a preparation barrier; eligibility can change during asynchronous resolution; independent Workspace destruction leaves sibling-owned slots; arbitrary external structural children, detached promises/timers and asynchronous state observers are not comprehensively tracked; contract reverse-index retention and Gate strong connection references need review; partial cleanup failure is terminal and may leave resources. These are not verified guarantees. No forced cancellation or rollback. Sequential cleanup stops on failure, unlike the earlier parallel sibling implementation.
 
 Frozen remaining scope: prepare lifecycle tests and run final regression locally; correct demonstrated defects and consolidate documentation. Other improvements remain backlog unless they demonstrably compromise correctness. Collection reconciliation and backend protocol review remain separate review groups.
+
+### Review 07 — Automated regression checkpoint
+
+2026-12-11: local Mac Studio execution of `node --test tests/*.test.mjs` reported 44 tests passed, zero failures, cancellations, skips or todos, duration 62.632291 ms. Includes eight InstanceLifecycle tests introduced in 4caa6fc and the existing 36-test suite. This supersedes the previous automated baseline; full runtime destruction integration and native browser verification remain outstanding.
