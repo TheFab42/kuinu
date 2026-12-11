@@ -236,3 +236,26 @@ Ensure that communication relationships resolve to explicit, layer-aware sets of
 Assess current Messenger support before defining implementation changes. Clarify complete-subscription expansion, automatic owner subscription scope, class-based subscription lifecycle, layer resolution, compatibility validation timing and inspection interfaces.
 
 This requirement may consolidate existing functionality rather than introduce an entirely new mechanism. No specific syntax or runtime implementation is prescribed.
+
+## REQ-008 — Invisible Presentation
+
+- Status: Agreed requirement; implementation pending
+- Priority: Unscheduled
+
+### Objective
+
+Allow an Orchestrator to request materialization of a component without making it visible yet.
+
+### Requirements
+
+- Preserve Invisible as a declared presentation concept; implement explicit initially hidden presentation behavior.
+- Keep materialization distinct from visibility and preserve ownership and authorization.
+- Priority is governed by state priority, not a separate presentation policy.
+
+### Proposed acceptance criteria
+
+A component can be materialized without becoming visible and subsequently shown through an authorized presentation request, without unnecessary recreation.
+
+### Open design questions
+
+Define interaction with Replace/Coexist, slot capacity, show/hide, state priority and responsive resolution. Assess existing visibility mechanisms before implementation.
