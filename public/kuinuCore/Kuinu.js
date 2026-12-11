@@ -55,7 +55,7 @@ export class Kuinu {
         this.#responsiveLayoutRegister(args)     
     }
 
-    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer}) {
+    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer, registerInputContract}) {
 
         if (!requestor || !className ||!id || !owner || !parent) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
@@ -92,7 +92,7 @@ export class Kuinu {
                         entity: newElement,
                         service: 'connectInteractionComponent',
                         functionname: 'activate',
-                        args: {}
+                        args: {registerInputContract: registerInputContract ? () => registerInputContract(newElement) : undefined}
                     })
                     if (isActivated !== true) throw new Error("Kuinu | IC activation failed: " + id)
                 }
