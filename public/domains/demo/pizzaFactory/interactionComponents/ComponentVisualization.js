@@ -100,7 +100,7 @@ export class ComponentVisualization extends InteractionComponent {
                 }}]
             },
             availableActions: {
-                dataType: "object",
+                dataType: "array",
                 resolve: [{method: "derive", source: "states", modifier: async states => {
                     const currentState = await this.#interactionComponent.data("currentState")
                     return states.find(state => state.value === currentState)?.actions ?? []
