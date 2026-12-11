@@ -399,7 +399,10 @@ export class FabElement {
                     }                    
                 }
             }
-            this.#shell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
+            // Native dialog visibility is controlled exclusively by modal presentation.
+            if (!(myShell instanceof HTMLDialogElement)) {
+                myShell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
+            }
         }
     }    
 
