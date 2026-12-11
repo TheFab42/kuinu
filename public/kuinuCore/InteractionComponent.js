@@ -82,7 +82,7 @@ export class InteractionComponent extends FabElement {
         data: async(args, targetLayer = layer) => {
             
             if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-            else {
+            {
                 return await this.#dataResolver.resolveInputContract({
                     attribute: args,
                     layer: targetLayer,
@@ -103,7 +103,7 @@ export class InteractionComponent extends FabElement {
         },
         callContract: async(args) => {
             if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-            else {
+            {
                 return await this.#dataResolver.resolveOutputContract({
                     attribute: args.name, 
                     type: args.type,
@@ -522,7 +522,8 @@ export class InteractionComponent extends FabElement {
         this.#ownerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
         this.#consumerContractHandler.registerConsumer({requestor: this, entity: this, type: "interactionComponent", contractDefinition: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#inputContract(layer)])), defaultLayer: this.#layer, token: this.#contractToken})   
         this.#consumerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
-        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: this.#outputFulfillment(this.#layer), outputContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)])), defaultLayer: this.#layer, token: this.#contractToken})
+        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)]))
+        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: outputContracts[this.#layer], outputContracts, defaultLayer: this.#layer, token: this.#contractToken})
 
         this.#dataResolver = new DataResolver({
             parent: this,
@@ -689,11 +690,9 @@ export class InteractionComponent extends FabElement {
 
     async #createFabElement({className, domain, subscriptions, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
 
-        if (!id || !className || !contractFulfillment) {
-            if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
-            if (!className) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | className is missing`)}
-            if (!contractFulfillment) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | contractFulfillment is missing`)}
-        }
+        if (typeof id !== "string" || !id.trim() || typeof className !== "string" || !className.trim() || !contractFulfillment) throw new Error(`[${this.id}] invalid child creation arguments`)
+        if (Object.hasOwn(this.#layerContent(layer), id)) throw new Error(`[${this.id}] duplicate child id '${layer}.${id}'`)
+        if (!parent) throw new Error(`[${this.id}] missing structural parent for '${layer}.${id}'`)
 
         const newFabelement = await this.#gate.invoke({
             entity: this.#kuinu,
