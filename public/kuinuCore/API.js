@@ -1,12 +1,35 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU v5 | Micro-Frontends (InteractionComponents)
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-// APIs:
-// - source / fetch data (async)
-// - can be used in Workspaces and orchestrators
-// - provide data for InteractionComponents
-// - can take care of mapping / conversions etc.
+/**
+ * @kuinuComponent
+ * @name API
+ * @file public/kuinuCore/API.js
+ *
+ * @purpose
+ * Frontend service adapter connecting declared application services to external HTTP endpoints.
+ *
+ * @responsibilities
+ * - Validate service definitions against class contracts
+ * - Validate request arguments and successful results
+ * - Construct and execute HTTP requests
+ * - Parse and transform configured responses
+ * - Execute declared outbound intent rules while preserving HTTP failure semantics
+ *
+ * @interfaces
+ * - Orchestrator: service invocation
+ * - Gate and Kuinu: runtime connection
+ * - Messenger: outbound intent actions
+ * - ContractHandler: value validation
+ * - External HTTP endpoint: request and response
+ *
+ * @architecturalContext
+ * Owns technical service access rather than business workflow or UI. HTTP failure and intent outcomes are distinct. Legacy getData and registerService capabilities are incomplete.
+ *
+ * @internalStructure
+ * - Single-layer declaration and definition validation
+ * - Gate and Messenger initialization
+ * - Service lookup and value validation
+ * - Fetch pipeline
+ * - Response rule evaluation and transformation
+ */
 
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
