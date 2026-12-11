@@ -181,3 +181,7 @@ Frozen remaining scope: prepare lifecycle tests and run final regression locally
 ### Review 07 — Automated regression checkpoint
 
 2026-12-11: local Mac Studio execution of `node --test tests/*.test.mjs` reported 44 tests passed, zero failures, cancellations, skips or todos, duration 62.632291 ms. Includes eight InstanceLifecycle tests introduced in 4caa6fc and the existing 36-test suite. This supersedes the previous automated baseline; full runtime destruction integration and native browser verification remain outstanding.
+
+## Review 08 — Collection reconciliation (source checkpoint)
+
+Ordinary IC helpers destroyOwnedInstance and destructionStatus are exposed (82134ee). Generic removeUIcomponent and reorderOwnedChildren use owner-authorized runtime operations (3b3afaa, a441b0d, 7e524f9). Collection reconciles stable IDs on repeated render, preserves retained instances, requests destruction for removed IDs and reorders materialized children (6813ce0). IDs normalize to strings for registry identity; original IDs scope bindings/callbacks. Duplicate/reserved IDs reject before mutation. Reintroduced IDs wait for terminal destruction; failures propagate without transaction rollback. Five isolated Collection tests added (aaf8def); not executed yet. Expected suite total 49; last confirmed baseline 44. Actual IC render/materialization ordering, refresh of retained items, asynchronous removal and native DOM ordering remain integration verification concerns.
