@@ -146,10 +146,10 @@ export class InteractionComponent extends FabElement {
         getCurrentState: (targetLayer = layer) => this.#externalStatemachines.get(targetLayer).current,
         getStateMachine: (targetLayer = layer) => this.#layerDefinition(targetLayer).stateMachine(),
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
-        getInteractionComponent: (args) => {return this.#getInteractionComponent(args, layer)},
+        getInteractionComponent: (id, {domain, targetLayer = layer} = {}) => {return this.#getInteractionComponent(id, targetLayer, domain)},
         getGeometry: async (id, targetLayer = layer) => {
             return await this.#gate.invoke({
-                entity: this.#layerContent(targetLayer)[id].entity,
+                entity: this.#requireOwnedInstance(id, targetLayer),
                 service: "connectOwnedFabelement",
                 functionname: "getGeometry",
                 args: {}
@@ -160,14 +160,14 @@ export class InteractionComponent extends FabElement {
 }
 
 
-    #getInteractionComponent(id, layer = this.#layer) {
-        return this.#layerContent(layer)[id].entity
+    #getInteractionComponent(id, layer = this.#layer, domain) {
+        return this.#requireOwnedInstance(id, layer, domain)
     }
 
     async #refreshInteractionComponent(id, layer = this.#layer) {
         // trigger style refresh of owned component via Gate (protected API)
         await this.#gate.invoke({
-            entity: this.#layerContent(layer)[id].entity,
+            entity: this.#requireOwnedInstance(id, layer),
             service: 'connectOwnedFabelement',
             functionname: 'refresh',
             args: {}
@@ -182,7 +182,7 @@ export class InteractionComponent extends FabElement {
                 const definition = components[component]
                 let parent
                 if (typeof(definition.parent) === 'string') {
-                    parent = this.#layerContent(definition.parentLayer ?? layer)[definition.parent].entity
+                    parent = this.#requireOwnedInstance(definition.parent, definition.parentLayer ?? layer, definition.parentDomain)
                 }
                 else {
                     parent = definition.parent
@@ -212,7 +212,7 @@ export class InteractionComponent extends FabElement {
 
         let parent
         if (typeof(definition.parent) === 'string') {
-            parent = this.#layerContent(definition.parentLayer ?? layer)[definition.parent].entity
+            parent = this.#requireOwnedInstance(definition.parent, definition.parentLayer ?? layer, definition.parentDomain)
         }
         else {
             parent = definition.parent
@@ -331,15 +331,24 @@ export class InteractionComponent extends FabElement {
         }         
     }    
 
-    #content = new Map()
     #uiDefinitions = new Map()
     #layers = new Map()
     #defaultLayer
 
-    #layerContent(layer) {
+    #lookupOwnedInstance(id, layer, domain) {
         this.#layerDefinition(layer)
-        if (!this.#content.has(layer)) this.#content.set(layer, Object.create(null))
-        return this.#content.get(layer)
+        return this.#gate.invokeSync({
+            entity: this.#kuinu,
+            service: "connectKuinu",
+            functionname: "lookupOwnedInstance",
+            args: {id, layer, domain}
+        })
+    }
+
+    #requireOwnedInstance(id, layer, domain) {
+        const entity = this.#lookupOwnedInstance(id, layer, domain)
+        if (!entity) throw new Error(`[${this.id}] unknown child '${layer}.${id}'`)
+        return entity
     }
 
     #layerDefinition(layer = this.#layer) {
@@ -628,7 +637,7 @@ export class InteractionComponent extends FabElement {
         for (let elId in this.#UIdefinition(layer)[version]) {
             const elDefinition = this.#UIdefinition(layer)[version][elId]
 
-            if (!this.#layerContent(layer)[elId]) {
+            if (!this.#lookupOwnedInstance(elId, layer, elDefinition.domain)) {
 
                 // create element if not yet existing && condition is met
                 const condition = typeof elDefinition.condition === 'function' ? await elDefinition.condition() : (elDefinition.condition ?? true)
@@ -636,7 +645,7 @@ export class InteractionComponent extends FabElement {
 
                     let parent
                     if (typeof(elDefinition.parent) === 'string') {
-                        parent = this.#layerContent(elDefinition.parentLayer ?? layer)[elDefinition.parent].entity
+                        parent = this.#requireOwnedInstance(elDefinition.parent, elDefinition.parentLayer ?? layer, elDefinition.parentDomain)
                     }
                     else {
                         parent = elDefinition.parent
@@ -671,7 +680,7 @@ export class InteractionComponent extends FabElement {
     async #createFabElement({className, domain, subscriptions, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
 
         if (typeof id !== "string" || !id.trim() || typeof className !== "string" || !className.trim() || !contractFulfillment) throw new Error(`[${this.id}] invalid child creation arguments`)
-        if (Object.hasOwn(this.#layerContent(layer), id)) throw new Error(`[${this.id}] duplicate child id '${layer}.${id}'`)
+        if (this.#lookupOwnedInstance(id, layer, domain)) throw new Error(`[${this.id}] duplicate child id '${layer}.${id}'`)
         if (!parent) throw new Error(`[${this.id}] missing structural parent for '${layer}.${id}'`)
 
         const newFabelement = await this.#gate.invoke({
@@ -702,10 +711,6 @@ export class InteractionComponent extends FabElement {
                 this.#ownerContractHandler.registerContract({fulfiller: this, consumer: newFabelement, className: className, contract: contractFulfillment, token: this.#contractToken})
             }
             
-            this.#layerContent(layer)[id] = {
-                entity: newFabelement,
-                version: version
-            }
 
             if (this.#debug) {console.log(`✴️ [${this.id}] InteractionComponent | materializing ${newFabelement.id}`)}
             await this.#gate.invoke({
