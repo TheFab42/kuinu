@@ -62,7 +62,11 @@ final class ServiceHandler
             if ($decision === true) continue;
             if (is_array($decision) && isset($decision['status'], $decision['body'])
                 && is_int($decision['status']) && $decision['status'] >= 400 && $decision['status'] <= 499) {
-                return [$decision['status'], $decision['body']];
+                $body = $decision['body'];
+                if (!is_array($body) || !is_string($body['error'] ?? null) || trim($body['error']) === '') {
+                    throw new \LogicException('Policy denial requires an error message');
+                }
+                return [$decision['status'], $body];
             }
             return [403, ['error' => 'Access denied']];
         }
