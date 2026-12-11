@@ -157,3 +157,7 @@ Implemented in resolver af7244d6 and Workspace 07b816d7; four resolver tests add
 ### Native modal readiness and activation
 
 Workspace awaits modal reveal before inserting the incoming presentation record and resolving admission (6401a829). Regular slot reveal order unchanged. FabElement removes hidden/display protection before showModal and closes before hiding; existing open dialogs are retained (967abfb8). Source readback verified. Native browser focus restoration, replacement while a dialog is already open, transient incoming shell visibility between reveal and placement, Escape/cancel behavior and Workspace integration remain unverified. No new automated tests executed.
+
+### Asynchronous presentation priority notifications
+
+Orchestrator tracks target Workspaces before submitting claims, including requests that partially succeed. Priority refresh notifications fan out independently with per-Workspace error logging (304ccc87). StateMachine notifications remain non-blocking; Workspace queues serialize local resolution and evaluate live priorities. Failed requests may leave tracked Workspaces without claims; tracking cleanup belongs to lifecycle/destruction review. No notification coalescing introduced. Source readback verified; dedicated integration tests pending.
