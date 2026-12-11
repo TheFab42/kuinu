@@ -204,22 +204,38 @@ export class Kuinu {
         })              
     }    
 
-    async #materializeFabElement(FabElement) {
-        await this.#gate.invoke({
-            entity: FabElement,
-            service: 'connectFabelement',
-            functionname: 'stateTransition',
-            args: {action: "materialize"}
-        }) 
+    #materializationRequests = new WeakMap()
 
-        if (FabElement.constructor.type === 'Workspace') {
-            await this.#gate.invoke({
-                entity: FabElement,
-                service: 'connectWorkspace',
-                functionname: 'materializeSlots',
-                args: {}
-            })  
+    async #materializeFabElement(element) {
+        // One materialization attempt per instance, including Workspace slots.
+        // Retain failures: a partially materialized instance must not be retried implicitly.
+        let request = this.#materializationRequests.get(element)
+        if (!request) {
+            request = Promise.resolve().then(async () => {
+                if (element.state !== "Materialized") {
+                    await this.#gate.invoke({
+                        entity: element,
+                        service: 'connectFabelement',
+                        functionname: 'stateTransition',
+                        args: {action: "materialize"}
+                    })
+                }
+                if (element.state !== "Materialized") {
+                    throw new Error(`Kuinu | [${element.id}] materialization did not complete: ${element.state}`)
+                }
+                if (element.constructor.type === 'Workspace') {
+                    await this.#gate.invoke({
+                        entity: element,
+                        service: 'connectWorkspace',
+                        functionname: 'materializeSlots',
+                        args: {}
+                    })
+                }
+                return true
+            })
+            this.#materializationRequests.set(element, request)
         }
+        return await request
     }
 
 
