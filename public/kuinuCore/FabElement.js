@@ -403,7 +403,6 @@ export class FabElement {
     async #refreshElement() {
         await this.#setElementAttributes()
         await this.#applyResolvedStyles()
-        if (await this.#dynResolve(this.#propertiesDynamic.disableSelect)) this.#disableSelectActivate()
     }
 
     async #valueOf(input) {
@@ -430,6 +429,12 @@ export class FabElement {
             resolved.set(property, await this.#valueOf(value))
         }
         const visible = await this.#visible
+        const disableSelect = await this.#dynResolve(this.#propertiesDynamic.disableSelect)
+        if (disableSelect) {
+            for (const property of ["-webkit-touch-callout", "-webkit-user-select", "-khtml-user-select", "-moz-user-select", "-ms-user-select", "user-select"]) {
+                resolved.set(property, "none")
+            }
+        }
         const shell = this.#shell
         const protectedProperty = key => (key === "display" && shell instanceof HTMLDialogElement) ||
             (key === "opacity" && this.#presentationPending)
@@ -448,16 +453,6 @@ export class FabElement {
         }
         this.#appliedStyles = new Set(resolved.keys())
     }
-
-    #disableSelectActivate() {
-        const style = this.#shell.style;
-        style['-webkit-touch-callout'] = "none";
-        style['-webkit-user-select'] = "none";
-        style['-khtml-user-select'] = "none";
-        style['-moz-user-select'] = "none";
-        style['-ms-user-select'] = "none";
-        style['user-select'] = "none";
-    }    
 
     async validStyle() {
         const validStyle = await this.getValidSet(this.#style)
