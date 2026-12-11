@@ -133,7 +133,7 @@ Confirmed source observations: missing when is silently skipped; disableSelect p
 
 Before major regression: verify lifecycle callers and behavior, presentation visibility and browser regression; automated deterministic styling/refresh/selection tests passed. Selection-style cleanup implemented. Deferred until after regression: destruction/dematerialization and registry, Messenger, contract, responsive and DOM cleanup; review destruction together with Collection identity reconciliation and incremental rendering. Temporary geometry preservation and nonessential legacy parameter cleanup are also deferred.
 
-## Review 06 — Presentation & Workspace (partial)
+## Review 06 — Presentation & Workspace (implementation and automated checkpoint complete)
 
 PresentationResolver precedence and hidden-claim semantics documented (71bc0925). Hidden claims excluded before priority evaluation (3b86caca). Seven dedicated resolver tests added (70626301). User reported all 25 automated tests passing locally (59.050833 ms), following successful browser smoke testing of the preceding FabElement changes. Open: presentation reveal synchronization, resolution failure handling, modal capacity, asynchronous priority notifications and multi-claim semantics. No Workspace changes in this step.
 
@@ -164,4 +164,4 @@ Orchestrator tracks target Workspaces before submitting claims, including reques
 
 ### Workspace regression checkpoint
 
-Five Workspace integration tests added in f61a83ae, with reciprocal Gate fixture handshake corrected in 759f0f34. User confirmed local execution on 2026-12-11: 36 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; 63.516042 ms. Workspace, Gate and PresentationResolver are real implementations; FabElement base and runtime services are simulated. Native DOM/focus behavior and Orchestrator notification fan-out remain unverified by this suite. Next: documentation consolidation and browser regression.
+Five Workspace integration tests added in f61a83ae, with reciprocal Gate fixture handshake corrected in 759f0f34. User confirmed local execution on 2026-12-11: 36 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo; 63.516042 ms. Workspace, Gate and PresentationResolver are real implementations; FabElement base and runtime services are simulated. Native DOM/focus behavior and Orchestrator notification fan-out remain unverified by this suite. Documentation consolidated in PROTOCOL.md §8 and RUNTIME.md §7. Earlier open items in this review are historical checkpoints, superseded by subsequent entries where implemented. Remaining: browser regression (native focus, Escape/cancel, transient replacement visibility), dedicated Orchestrator notification fan-out verification, best-effort recovery limitations and deferred lifecycle cleanup. Review 06 is not fully browser-verified.
