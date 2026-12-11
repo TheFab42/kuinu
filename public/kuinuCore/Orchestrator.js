@@ -106,7 +106,7 @@ export class Orchestrator {
                                 type: type,
                                 name: attribute,
                                 fulfiller: args.fulfiller,
-                                layer: args.layer ?? layer
+                                layer: args.layer
                             })
                             return fulfilmnent
                         },
