@@ -55,7 +55,7 @@ export class Kuinu {
         this.#responsiveLayoutRegister(args)     
     }
 
-    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions}) {
+    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer}) {
 
         if (!requestor || !className ||!id || !owner || !parent) {
             if (!requestor) {console.error(`⭐️ [kuinu] create Element | requestor is missing`)}
@@ -84,7 +84,7 @@ export class Kuinu {
                     style: style,
                 });  
                 
-                await this.#registerInstance(newElement, requestor)
+                await this.#registerInstance(newElement, owner, undefined, layer)
                 try {
                 // initialize post-constructor activities for InteractionComponents
                 if (newElement.constructor.type != 'FabElement') {
@@ -128,7 +128,7 @@ export class Kuinu {
             parameters: parameters
         });       
 
-        await this.#registerInstance(myWorkspace, requestor, 'kuinu.Workspace')
+        await this.#registerInstance(myWorkspace, owner, 'kuinu.Workspace')
         return myWorkspace
     
     }    
@@ -159,7 +159,7 @@ export class Kuinu {
             })
 
 
-            await this.#registerInstance(myOrchestrator, requestor)
+            await this.#registerInstance(myOrchestrator, owner)
             try {
             const initialized = await this.#gate.invoke({
                 entity: myOrchestrator,
@@ -223,8 +223,8 @@ export class Kuinu {
     }
 
 
-    async #registerInstance(entity, owner, moduleId) {
-        await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId}})
+    async #registerInstance(entity, owner, moduleId, layer) {
+        await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId, layer}})
     }
 
     async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions}, requestor) {
