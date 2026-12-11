@@ -312,6 +312,27 @@ export class Kuinu {
         }
     }
 
+    // Internal coordination only. Do not expose destruction until resource cleanup is complete.
+    #destroyOwnedTree({entity, requestor, cleanupResources}) {
+        if (typeof cleanupResources !== "function") throw new Error("Kuinu | destruction resource cleanup required")
+        return this.#instanceLifecycle.destroyTree({
+            entity,
+            requestor,
+            ownedInstances: owner => this.#gate.invoke({
+                entity: this.#registry, service: "connectRegistry",
+                functionname: "ownedInstances", args: {owner}
+            }),
+            cleanup: async target => {
+                await cleanupResources(target)
+                await this.#messengerAPIprivate.unregister({entity: target, masterToken: this.#messengerToken})
+                await this.#gate.invoke({
+                    entity: this.#registry, service: "connectRegistry",
+                    functionname: "unregisterDestroyedInstance", args: {entity: target}
+                })
+            }
+        })
+    }
+
     async #cleanupFailedRegistration(entity, originalError) {
         // Registration cleanup only; complete instance destruction is a separate lifecycle concern.
         this.#instanceLifecycle.failRegistration(entity)
