@@ -24,13 +24,12 @@ Verification: first factory corrections received user smoke-test feedback (works
 
 Responsibilities: load Domain Model, validate class declarations, resolve modules and class subscriptions, enforce domain instantiation/intent authorization, track live instance identities.
 
-Interfaces: protected Gate registration/unregistration, module resolution and authorization; legacy public instanceRegistry/addInstance/getInstances/getInstance/clearNode.
+Interfaces: protected Gate registration/unregistration, module resolution, authorization and owner-scoped synchronous lookup; domainTree exposes metadata rather than live entities. Legacy public instance registry interfaces removed (f6aa90f).
 
 Implemented: explicit domain authorization, ambiguity rejection, class metadata before construction, weak live-instance references and recursive live identity removal. Legacy registry view now protects nested owner nodes and metadata while preserving component identity; duplicate legacy registration throws (13776c2).
 
 Open findings:
-- High: verify consistency between legacy instance registry and newer live identity registry, including failure/removal paths.
-- Medium: consolidate mechanisms only after dependency analysis; public legacy mutation interfaces remain.
+- High: verify consolidated registry failure/removal paths and add identity/ownership regression tests. Legacy parallel registry removed; owner-scoped lookup rejects ambiguity.
 - Medium: transitional unqualified class lookup remains; review migration when appropriate.
 - Verification: targeted changes confirmed on readback, full-file equality check did not pass; runtime tests outstanding. Do not classify encapsulation as comprehensively verified.
 
@@ -78,14 +77,36 @@ Corrections: mandatory constructor arguments and default state validation, stale
 Verification: user reported successful demo smoke tests including Pizza Factory and successful eleven-test regression suite (63abb03). This is a regression baseline, not exhaustive proof.
 Open: asynchronous observer ordering in presentation integration, legacy async argument, explicit failure transitions (REQ-004), full application declaration coverage and structured failure diagnostics.
 
+## Review 04 — Architectural components (partial)
+
+### Orchestrator.js
+Responsibilities: headless workflow coordination, API access, owned component creation, layered contracts and behavioral actions, presentation claims.
+Corrections: debug mode no longer suppresses output fulfillment; mandatory IC factory arguments and presentation claims validated; claims copied rather than mutated (2842ce6). Local instance registry removed in favor of synchronous owner-scoped registry lookup (63e4312). Output contract retrieval preserves requested layer (0d6fe3a). Owner input fulfillment registered before IC initialization (0fdf701, c60c892).
+Open: legacy data cache and obsolete methods, remaining factory type/error paths, presentation target validation and Workspace policy integration, destruction and contract cleanup.
+
+### InteractionComponent.js
+Responsibilities: deterministic local interaction, layered data and intent contracts, state machines, declarative UI composition and targeted refresh. Structural parentage is distinct from ownership.
+Corrections: debug mode no longer suppresses fulfillment; mandatory creation arguments, duplicate IDs and named structural parents checked; output fulfillment resolved once (d8bb8e4). Class recursion prohibition removed in favor of actual instance-cycle protection (dd7e796, d207897, 9ad7bad). Local instance maps replaced with owner/layer/domain-scoped registry lookup (0006a3c). Owner input fulfillment registered before onInitialize (3ee21c6, c60c892, 6842cab).
+Open: concurrent creation reservation, dynamic UI definition/version consistency, cleanup of registrations and subscriptions, initialization-time subscription availability, redundant dispatch branches.
+
+### Cross-component runtime identity consolidation
+ModuleRegistry is authoritative for instance identity, immutable owner, class/domain and layer. Runtime IDs are distinct from developer-local IDs. Uniqueness is owner + layer + domain + local ID; unqualified ambiguous lookup rejects. Gate provides restricted synchronous owner-scoped lookup (303f9d4, ad46b9d, 1b5f520, d5697e4, 314b86a, e4d9511, 92505eb). Owner retains strong child references while live metadata uses weak references (9cbf799). Legacy registry removed (f6aa90f). Actual ownership and structural cycles reject; recursive class composition is allowed.
+Open: preconstruction reservation, coordinated descendant cleanup, initial structural parent validation, external consumer migration and dedicated regression tests.
+
+### Materialization protection
+Kuinu coalesces materialization requests by instance identity using a WeakMap of promises, including Workspace slot initialization (a4ee83e). Concurrent requests await the same operation; completed requests reuse success; failed requests retain and propagate the original rejection. No implicit retry or rollback. A non-Materialized final state rejects. Current scope is one attempt per instance lifetime; explicit dematerialization/rematerialization, reentrant dependency cycles and dedicated concurrency/failure tests remain open. Source readback verified; runtime verification pending.
+
+### Integration verification
+User reported all tested demo flows working after registry consolidation, initialization ordering, strict resolved-type corrections and missing state declarations (through c206409). This includes visible Pizza Factory oven and successful subsequent smoke test. StateMachine diagnostics now identify instance, layer and invalid transition targets (51170fc). Direct transitions without an intermediate state supported (e8e3999); additional tests added (bb159c6), not yet reported executed. SidebarIC remains a shell with placeholder refresh behavior in inspected source; full navigation functionality not established. Smoke testing does not establish complete framework conformance.
+
 ## Cross-cutting review decisions
 
 Invalid infrastructure construction and unavailable mandatory capabilities should throw; unauthorized capability access must explicitly reject; optional absence must be documented; application outcomes use standard protocol responses. Confirmed high-priority defects should be corrected during review when intended behavior is agreed. Suspected defects require investigation. New architecture and substantial refactoring require separate alignment. Preserve original failures during cleanup.
 
 ## Remaining review groups
 
-- Architectural components: Orchestrator, InteractionComponent, Workspace, API.
+- Architectural components: Workspace, API; Orchestrator and InteractionComponent follow-up findings remain open.
 - Rendering/composition: FabElement, BasicInteractionComponent, Collection, PresentationResolver.
 - Widgets: BasicWidgets, NavigationInteractionComponent, NavItem, NavFafa.
 
-Reviews 01–03 documented; outstanding findings above remain open. Remaining groups have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
+Reviews 01–03 and partial Review 04 documented; outstanding findings above remain open. Remaining components have not yet received this component-level review. No claim of complete runtime conformance or release readiness.
