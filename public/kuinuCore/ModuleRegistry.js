@@ -1,3 +1,4 @@
+import { ContractHandler } from "./ContractHandler.js"
 import { StateMachine } from "./StateMachine.js"
 // -------------------------------------------------------------------------------------------------------------------------------------------
 //         KUINU Nadira | Registry
@@ -468,6 +469,7 @@ export class ModuleRegistry {
             const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
             Gate.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
             StateMachine.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
+            ContractHandler.bindLifecycle(entity, entities => this.#instanceLifecycle.beginExecution(entities))
         }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
