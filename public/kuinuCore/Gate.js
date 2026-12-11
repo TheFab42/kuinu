@@ -26,8 +26,7 @@ export class Gate {
     
     constructor({parentClass, accessToken, parent, expose, accept}) {
         if (!accessToken || !parent) {
-            console.error(`[Gate] initialization | token or parent or exposed services not defined!`)
-            return
+            throw new Error("Gate | token and parent required")
         }
         this.#accessToken = accessToken
         this.#parent = parent
@@ -156,21 +155,16 @@ export class Gate {
     async invoke({entity, service, functionname, args}){
 
             if (!entity || !service || !functionname) {
-                if (!entity) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however entity is not defined!`)} 
-                if (!service) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however service is not defined!`)} 
-                if (!functionname) {console.error(`[gate] invoke service | ${this.#parentClass}[${this.#parent.id}] wanted to invoke a service, however functionname is not defined!`)} 
-                return
+                throw new Error("Gate | entity, service and functionname required")
             }
 
         const myConnection = this.#connections.get(entity);
         
         if (!myConnection?.[service]) {
-            console.error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}' on entity [${entity?.id}]. However, such a service does not exist.`)
-            return
+            throw new Error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}' on entity [${entity?.id}]. However, such a service does not exist.`)
         }
         if (!myConnection?.[service]?.[functionname]) {
-            console.error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}', function '${functionname}'. However, such a function does not exist.`)
-            return
+            throw new Error(`[gate] invoke function | ${this.#parentClass}[${this.#parent.id}] tried to invoke service '${service}', function '${functionname}'. However, such a function does not exist.`)
         }        
         if (myConnection[service][functionname]) {
             const myResult = await myConnection[service][functionname](args, this.#parent)
