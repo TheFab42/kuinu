@@ -135,3 +135,39 @@ Allow developers to explicitly declare recovery transitions for failed state-mac
 Declaration syntax, eligible failure categories and execution phases, failure-transition validation, handling failures during recovery, and interaction with concurrent actions and sequential intent mappings.
 
 Verify current intermediate-state failure behavior against the runtime before implementation. No specific syntax or runtime implementation is prescribed.
+
+## REQ-005 — Declarative Presentation Fallback Policies
+
+- Status: Agreed requirement; design pending
+- Priority: Unscheduled
+- Architecture: ARCH-015, ARCH-035–037, ARCH-041
+- Related requirement: REQ-003
+
+### Objective
+
+Balance the Orchestrator's authority over application presentation intent with the Workspace's authority over presentation resolution, allowing predictable adaptation without silently overriding the request.
+
+### Requirements
+
+- The Orchestrator expresses presentation intent and requested presentation constraints; the Workspace resolves the request according to its declared capabilities and policies.
+- Support explicitly declared fallback options for presentation requests that cannot be fulfilled as originally requested.
+- Fallback resolution must be deterministic, transparent and consistent with declared presentation constraints and authority boundaries.
+- The Workspace must not invent alternative locations or policies outside explicitly declared resolution options.
+- If neither the original request nor an applicable declared fallback can be fulfilled, reject the request.
+- Preserve ownership, lifecycle responsibility and communication authorization during presentation adaptation.
+- Make the actual resolution or rejection observable to the requester.
+- Keep the concept compatible with the future modality-independent Interface abstraction.
+
+### Proposed acceptance criteria
+
+- A request that can be fulfilled normally follows the applicable declared presentation policy.
+- An unavailable presentation location can resolve to a declared alternative, such as a panel resolving to a modal on a mobile device.
+- Without an applicable fallback, an unfulfillable request is rejected rather than silently relocated.
+- Priority conflicts and unsupported policies cannot be bypassed by undeclared adaptation.
+- Equivalent relevant context and requests produce equivalent resolution behavior.
+
+### Open design questions
+
+Fallback declaration location (request, Workspace policy or both), precedence and ordering, hard constraints versus preferences, conflict handling, resolution response structure, responsive re-resolution, and integration with the future Interface abstraction.
+
+No specific syntax or runtime implementation is prescribed.
