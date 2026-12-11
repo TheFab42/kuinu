@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+
+async function moduleUrl(name) {
+    const source = await readFile(new URL("../public/kuinuCore/" + name, import.meta.url), "utf8");
+    return "data:text/javascript;base64," + Buffer.from(source).toString("base64");
+}
+const gateUrl = await moduleUrl("Gate.js");
+const machineUrl = await moduleUrl("StateMachine.js");
+const source = (await readFile(new URL("../public/kuinuCore/FabElement.js", import.meta.url), "utf8"))
+    .replace("./Gate.js", gateUrl).replace("./StateMachine.js", machineUrl);
+const {FabElement} = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+const {Gate} = await import(gateUrl);
+
+function setup(style) {
+    const properties = new Map();
+    const shell = {
+        style: {
+            setProperty: (key, value) => properties.set(key, value),
+            removeProperty: key => properties.delete(key)
+        },
+        addEventListener() {}
+    };
+    globalThis.HTMLDialogElement = class {};
+    globalThis.window = {innerWidth: 1400};
+    let created = 0;
+    globalThis.document = {body: {appendChild() {}}, createElement: () => {created++; return shell}};
+    const token = {};
+    const kuinu = {id: "test-runtime", accept: connection => gate.accept({accessToken: token, connection})};
+    const gate = new Gate({parent: kuinu, accessToken: token,
+        accept: {connectFabelement2Kuinu: {localId: "element", return: "runtime"}},
+        expose: {runtime: {
+            getRuntimeContext: () => ({layout: () => [{breakpoint: 0, layout: "mobile"}]}),
+            registerResponsive: () => {}
+        }}
+    });
+    const element = new FabElement({id: "test-element", kuinu, style});
+    const transition = action => gate.invoke({entity: element, service: "element", functionname: "stateTransition", args: {action}});
+    return {element, transition, properties, created: () => created};
+}
+
+test("refresh serializes transitions and preserves the shell", async () => {
+    let calls = 0;
+    let release;
+    let entered;
+    const started = new Promise(resolve => {entered = resolve});
+    const blocked = new Promise(resolve => {release = resolve});
+    const {element, transition, created} = setup([{when: {}, style: {color: async () => {
+        calls++;
+        if (calls === 2) {entered(); await blocked;}
+        return "red";
+    }}}]);
+    await transition("materialize");
+    const first = transition("refresh");
+    await started;
+    assert.equal(element.state, "Refreshing");
+    const second = transition("refresh");
+    release();
+    await Promise.all([first, second]);
+    assert.equal(element.state, "Materialized");
+    assert.equal(calls, 3);
+    assert.equal(created(), 1);
+});
+
+test("failed refresh preserves original error and permits queued refresh", async () => {
+    const original = new Error("style resolution failed");
+    let calls = 0;
+    const {element, transition, created} = setup([{when: {}, style: {color: () => {
+        if (++calls === 2) throw original;
+        return "red";
+    }}}]);
+    await transition("materialize");
+    const failed = transition("refresh");
+    const next = transition("refresh");
+    await assert.rejects(failed, error => error === original);
+    await next;
+    assert.equal(element.state, "Materialized");
+    assert.equal(calls, 3);
+    assert.equal(created(), 1);
+});
+
+test("stylesets reconcile without retaining obsolete properties", async () => {
+    let selected = true;
+    const {transition, properties} = setup([
+        {when: () => selected, style: {color: "red", padding: "4px"}},
+        {when: () => !selected, style: {color: "blue"}}
+    ]);
+    await transition("materialize");
+    selected = false;
+    await transition("refresh");
+    assert.equal(properties.get("color"), "blue");
+    assert.equal(properties.has("padding"), false);
+});
