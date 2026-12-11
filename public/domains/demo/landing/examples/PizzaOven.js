@@ -151,7 +151,7 @@ export class PizzaOven extends InteractionComponent {
                 shell: {
                     parent: this,
                     className: "BasicInteractionComponent",
-                    style: [{style: {display: "grid", gap: "12px", padding: "16px"}}]
+                    style: [{when: {}, style: {display: "grid", gap: "12px", padding: "16px"}}]
                 },
                 heading: {
                     parent: "shell",
@@ -166,7 +166,7 @@ export class PizzaOven extends InteractionComponent {
                     contractFulfillment: {
                         binding: {value: () => this.#interactionComponent.getCurrentState()}
                     },
-                    style: [{style: {color: () => this.#interactionComponent.setting("color") ?? "#333333"}}]
+                    style: [{when: {}, style: {color: () => this.#interactionComponent.setting("color") ?? "#333333"}}]
                 },
                 bakeButton: {
                     parent: "shell",
