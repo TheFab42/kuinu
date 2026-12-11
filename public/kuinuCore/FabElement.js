@@ -15,6 +15,34 @@ import { Gate } from "./Gate.js";
 
 
 export class FabElement {
+    static #executionTrackers = new WeakMap()
+
+    static bindLifecycle(entity, beginExecution) {
+        if (this.#executionTrackers.has(entity) || typeof beginExecution !== "function") throw new Error("FabElement | invalid lifecycle binding")
+        this.#executionTrackers.set(entity, beginExecution)
+    }
+
+    #runCallback(callback) {
+        if (this.#resourceReleaseRequested) return
+        const track = FabElement.#executionTrackers.get(this)
+        let finish
+        try {
+            finish = track ? track([this]) : () => {}
+        } catch (error) {
+            console.warn("FabElement | callback admission rejected", error)
+            return
+        }
+        try {
+            const result = callback()
+            if (result && typeof result.then === "function") return Promise.resolve(result).finally(finish)
+            finish()
+            return result
+        } catch (error) {
+            finish()
+            throw error
+        }
+    }
+
 
     static type = "FabElement"
 
@@ -555,6 +583,7 @@ export class FabElement {
     }
 
     async #onBreakpointChange({breakpoint, width}) {
+        return await this.#runCallback(async () => {
 
         if (this.#resourceReleaseRequested) return
         // Remember the current global breakpoint.
@@ -568,6 +597,7 @@ export class FabElement {
 
         await this.#refresh();
         await this.#breakpointFunction();
+        })
     }
 
 
@@ -590,7 +620,7 @@ export class FabElement {
     
     async #breakpointFunction() {
         const base = this.#style;
-        if (typeof base.function === "function") base.function();
+        if (typeof base.function === "function") await base.function();
     }    
 
 
@@ -627,16 +657,16 @@ export class FabElement {
     }    
 
     #setBaseListeners() {
-        this.#shell.addEventListener('mouseover', ()=>{
+        this.#shell.addEventListener('mouseover', ()=>this.#runCallback(()=>{
             this.#properties.fabElement.isHovered = true
             //console.log(this.id, "hover ON")
             //this.#refresh()
-        }, {signal: this.#eventController.signal})
-        this.#shell.addEventListener('mouseout', ()=>{
+        }), {signal: this.#eventController.signal})
+        this.#shell.addEventListener('mouseout', ()=>this.#runCallback(()=>{
             this.#properties.fabElement.isHovered = false
             //console.log(this.id, "hover OFF")
             //this.#refresh()
-        }, {signal: this.#eventController.signal})
+        }), {signal: this.#eventController.signal})
     }
 
 
@@ -648,7 +678,14 @@ export class FabElement {
         }
         for (let myEvent of this.#events) {
             const options = {signal: this.#eventController.signal, ...(["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? {passive: false} : {})};
-            this.#shell.addEventListener(myEvent.event, e => {if (!this.#resourceReleaseRequested) return myEvent.function(e, this)}, options);
+            this.#shell.addEventListener(myEvent.event, e => {
+                try {
+                    const result = this.#runCallback(() => myEvent.function(e, this))
+                    if (result && typeof result.then === "function") result.catch(error => console.error("FabElement | event callback failed", error))
+                } catch (error) {
+                    console.error("FabElement | event callback failed", error)
+                }
+            }, options);
         }
     }
 
