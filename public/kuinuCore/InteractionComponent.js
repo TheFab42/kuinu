@@ -123,6 +123,8 @@ export class InteractionComponent extends FabElement {
         },
 
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
+        destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "requestDestruction", args: {entity}}),
+        destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "destructionStatus", args: {entity}}),
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
         subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
