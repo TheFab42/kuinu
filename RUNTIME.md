@@ -1,0 +1,67 @@
+# Kuinu Nadira — Runtime
+
+Descriptive source-level baseline, not a normative specification or an instrumented runtime test. Read ARCHITECTURE.md and PROTOCOL.md for intended guarantees; REQUIREMENTS.md for future work. Source paths below are relative to public/kuinuCore unless otherwise stated.
+
+## 1. Bootstrap and registry
+
+Kuinu.js is the runtime entry point. start initiates its lifecycle; bootstrap constructs Messenger, connects registry authorization and class/target resolution through Gate, exposes a restricted Messenger capability object, and initializes breakpoint management. ModuleRegistry resolves domain/class declarations and registers live instances. Gate provides protected service invocation. The domain model is configured in public/config/domainModel.json. Exact bootstrap ordering beyond these verified operations remains to be audited.
+
+## 2. Instantiation and layers
+
+Kuinu provides factories for FabElements, Workspaces, Orchestrators and APIs. Orchestrator maintains a local typed instance registry and delegates creation through Gate. Instance registration records identity and owner in ModuleRegistry. API creation explicitly registers the instance, initializes Messenger, then applies instantiation subscriptions.
+
+InteractionComponent and Orchestrator keep instance definitions by layer. Class declarations provide contracts; protected layer APIs select the corresponding definitions. Both maintain separate external state machines per layer. Orchestrator retains a shared internal lifecycle and a default-layer state-machine compatibility reference. Its older storage-only migration comment does not describe the entire current implementation.
+
+## 3. Identity and subscriptions
+
+Messenger.js registers entity identity, token, owner, layer contracts and receive handler. Registry authorization and subscription compatibility are distinct. Kuinu's applyInstantiationSubscriptions first attempts the automatic child-to-owner connection, then applies explicitly declared owner-to-child outbound intents and child-to-recipient connections. Instantiation connection failures trigger Messenger and registry unregister operations; full cleanup of other resources is not established by this observation.
+
+Class subscriptions require explicit intents and endpoint authority. See PROTOCOL.md section 11 for the source-verified Navigation/Collection example. Collection has empty intent contracts and does not relay NavItem messages. NavItem addresses its Navigation ancestor; Navigation emits its own event after handling itemClick.
+
+## 4. Data resolution
+
+DataResolver.resolveInputContract selects the requested layer model and rejects undeclared attributes. It tries resolve entries in declaration order:
+- value: retrieve supplied fulfillment.
+- binding: retrieve and invoke the binding, awaiting its result.
+- derive: recursively resolve the source attribute, then apply modifier; an explicit method.layer can select another model.
+- callback: return an asynchronous function that retrieves callback fulfillment.
+
+The first non-undefined result wins; otherwise entry.default is returned. The type verification function in DataResolver is currently commented out; do not infer that all data types are enforced here. Other contract validation paths require separate review. Output resolution retrieves fulfillment, invokes bindings, and returns values or callbacks. Callback invocation semantics and recursive dependency cycle handling warrant further audit.
+
+## 5. Intent dispatch and state machines
+
+Messenger resolves recipients, checks identity, authorization, subscription and contracts. Synchronous dispatch returns the execution response; asynchronous dispatch can return accepted before completion. Exact validation and error paths require further audit.
+
+Both InteractionComponent and Orchestrator resolve inbound mapping alternatives using first matching instance selector, then class selector, then generic rule. Rules must have a nonempty action string; instance and class selectors cannot coexist in one rule. Exactly one action is selected. Missing mapping returns ignored with reason intentNotMapped. The selected layer's external state machine executes the action. This agrees with revised PROT-018.
+
+StateMachine.js validates requestor/token, action availability and transition definition, prevents duplicate running actions, evaluates guards before state mutation, enters interState, invokes the action, and enters target if the transition revision still matches. Failure does not automatically restore source state. The finally block removes the running-action lock and invokes the state-change hook for entered transitions. Responses include executed, ignored and failed; strict or non-response paths may throw. A valid false result is not inherently a failed action. Explicit failure transitions are REQ-004.
+
+## 6. UI composition and rendering
+
+InteractionComponent.renderContent iterates registered layers in order. renderLayer selects a UIdefinition version, iterates declared element IDs, evaluates creation conditions for missing elements, resolves parent references (including explicit parentLayer), and delegates element creation with style, events, parameters, subscriptions and contract fulfillment. Existing elements are not recreated by this creation loop. Each layer's onRender hook runs afterward.
+
+Collection resolves className, idField and contract fulfillment to create item components. FabElement is the rendering primitive. Detailed refresh, responsive reparenting, collection caching and disposal paths remain to be verified. Direct UI event handlers emitting intents exist and should be reviewed against PROT-017.
+
+## 7. Workspace presentation and settings
+
+Workspace serializes presentation operations through its presentation queue. It verifies the claim owner and existing presentation owner. A present request validates the entity and slot, accepts coexist or replace (case normalized), sets structural parent, materializes if necessary, and records visibility. Moving an existing presentation to another slot requires withdrawal first.
+
+show and hide update visibility of an existing record; withdraw parks the entity and deletes the presentation record. Slot resolution calls resolvePresentations and moves visible/parked entities accordingly; modal activation follows whether visible records exist. Withdrawal is not equivalent to destruction.
+
+Priority is governed by state priority, not a presentation policy. Invisible remains in the default and demo slot declarations but is not accepted by the current request handler; initially hidden materialization is REQ-008. Fallback policy is REQ-005. Detailed slot resolution and capacity rules require further inspection.
+
+IC setting access traverses structural parents to the nearest Workspace; Orchestrator reads its associated Workspace settings. Consumed settings are declared in settingsContract. Cumulative context inheritance is future REQ-001.
+
+## 8. API invocation
+
+API.js resolves a declared service and rejects unknown or reserved input arguments. It validates declared parameter types and optionality, merges configured parameters, resolves URL relative to document.baseURI and constructs a fetch request. Same-origin requests add X-Kuinu-Request and same-origin credentials. GET/HEAD use query parameters; other methods serialize JSON.
+
+Response configuration supports json, text and raw formats. Fetch/parse errors invoke configured error rules before rethrowing. Response rules can match external conditions and dispatch declared action sequences; unmatched non-success HTTP responses throw. Optional transform processes the result. No declarative retry guarantee is established (REQ-006). Orchestrator has API data caching helpers; cache semantics remain to be audited.
+
+## 9. Removal and cleanup
+
+Messenger and ModuleRegistry expose unregister mechanisms. Workspace withdrawal parks presentations rather than destroying them. Instantiation subscription failure explicitly unregisters the entity. Full ownership-recursive destruction, DOM cleanup, responsive registration cleanup and cache invalidation are not yet verified. Do not assume withdrawal performs these operations.
+
+## 10. Audit status
+
+This baseline records inspected source behavior, not exhaustive conformance. Open inspection: complete bootstrap and factory ordering, Gate handshake, contract validation and result compatibility, class subscription lifetime, action-sequence execution, responsive and collection refresh, presentation priority/capacity, API caching and result validation, and destruction. Known differences or limitations include disabled DataResolver type checking, direct UI intent emission, and unimplemented Invisible presentation. The single-action mapping decision is resolved, not a runtime defect. No runtime modifications are made by this document.
