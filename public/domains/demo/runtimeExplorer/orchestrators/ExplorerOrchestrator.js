@@ -1,4 +1,5 @@
 import { Orchestrator } from "kuinu/Orchestrator.js"
+import {buildAuthorizedProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
 
 /**
  * Runtime Explorer controller. Only the existing caller-bound semantic adapter is used;
@@ -15,6 +16,7 @@ export class ExplorerOrchestrator extends Orchestrator {
     }
 
     #page = null
+    #snapshot = null
     #generation = 0
     #orchestrator = this.defineOrchestrator({
         layer: ExplorerOrchestrator.declaration.layer,
@@ -65,25 +67,9 @@ export class ExplorerOrchestrator extends Orchestrator {
             const descriptions = await Promise.all(nodes.map(node =>
                 this.describeSemantics({semanticId: node.id})))
             if (generation !== this.#generation) return
-            const visibleIds = new Set(nodes.map(node => node.id))
-            const edges = new Map()
-            for (const description of descriptions) {
-                if (description.status !== "resolved") continue
-                for (const edge of description.edges ?? []) {
-                    if (!visibleIds.has(edge.from) || !visibleIds.has(edge.to)) continue
-                    const id = JSON.stringify([edge.from, edge.type, edge.to])
-                    edges.set(id, {id, from: edge.from, to: edge.to, kind: edge.type, provenance: "authorized resolver"})
-                }
-            }
-            await this.#deliver("applyView", {snapshot: {
-                revision: null, // Consumer revision not available in REQ-001 adapter.
-                nodes: nodes.map(node => ({id: node.id, kind: node.kind, label: node.id, provenance: "authorized resolver"})),
-                edges: [...edges.values()],
-                truncated: nodes.length === 100,
-                limitations: ["Instances and presentation are unavailable from current authorized API.",
-                    "No consumer-visible revision, live subscription or protocol activity feed.",
-                    "Discover supports at most 100 visible nodes per request."]
-            }, status: "ready"})
+            const snapshot = buildAuthorizedProjection(nodes, descriptions)
+            this.#snapshot = snapshot
+            await this.#deliver("applyView", {snapshot, status: "ready"})
         } catch (error) {
             if (generation !== this.#generation) return
             await this.#deliver("applyView", {snapshot: {revision: null, nodes: [], edges: [],
@@ -108,8 +94,8 @@ export class ExplorerOrchestrator extends Orchestrator {
         const trace = [{operation: "discoverSemantics", outcome: "requested"}]
         try {
             const nodes = await this.discoverSemantics({limit: 100})
-            const terms = question.toLocaleLowerCase().split(/\s+/).filter(term => term.length > 3)
-            const matches = nodes.filter(node => terms.some(term => node.id.toLocaleLowerCase().includes(term))).slice(0, 12)
+            const matches = findAuthorizedSemanticMatches(question, nodes).filter(node =>
+                this.#snapshot?.nodes.some(visible => visible.id === node.id))
             trace[0].outcome = "resolved"
             await this.#deliver("applyAgentResult", {message: matches.length ?
                 "Authorized semantic matches (not an AI inference):\n" + matches.map(node => node.id).join("\n") :
