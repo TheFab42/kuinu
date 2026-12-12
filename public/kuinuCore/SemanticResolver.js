@@ -13,7 +13,10 @@ export class SemanticResolver {
     async #visible(context) {
         const snapshot = await this.#readSnapshot()
         const graph = new SemanticGraph(snapshot).snapshot()
-        const nodes = graph.nodes.filter(node => this.#canRead(context, node) === true)
+        const nodes = []
+        for (const node of graph.nodes) {
+            if (await this.#canRead(context, node) === true) nodes.push(node)
+        }
         const ids = new Set(nodes.map(node => node.id))
         return {revision: snapshot.revision ?? null, nodes, edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))}
     }
