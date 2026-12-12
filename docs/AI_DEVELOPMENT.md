@@ -5,7 +5,7 @@ Status: initial operational baseline for Nadira. Applies to AI-assisted design, 
 ## 01 — Bootstrap (mandatory)
 
 1. Establish repository, branch, revision and task scope. Inspect the current working tree; preserve unrelated changes.
-2. Read ARCHITECTURE.md, PROTOCOL.md, CODING_GUIDELINES.md and CURRENT_STATE.md before designing or changing Kuinu code.
+2. Read ARCHITECTURE.md, PROTOCOL.md, CODING_GUIDELINES.md, DEVELOPMENT_METHODOLOGY.md and CURRENT_STATE.md before designing or changing Kuinu code.
 3. Resolve these documents in docs/. Report missing or conflicting sources; do not silently select historical alternatives.
 4. Inspect RUNTIME.md and IMPLEMENTATION_PATTERNS.md for the relevant mechanisms; consult REQUIREMENTS.md to distinguish planned capabilities from implemented ones.
 5. Use the checked-out revision, not prior conversations or assumptions about other frameworks. If required sources cannot be accessed, disclose the limitation before making unsupported architectural decisions.
@@ -67,6 +67,24 @@ After agreement, implement the entire executable architecture in one coherent de
 
 Do not substitute a plan for execution when implementation was requested. Preserve unrelated changes and avoid speculative refactoring.
 
+### 05.1 — Alignment and execution modes
+
+Alignment mode applies while functional scope or consequential architectural decisions remain unresolved. Present the implementation concept, ask focused questions and obtain agreement. A generic request for the next step does not resolve an outstanding material decision. Do not block on private implementation choices or minor uncertainties that can be handled with transparent assumptions.
+
+Execution mode begins when the user approves the relevant concept and authorizes implementation of the phase. Approval and an instruction to proceed may be expressed together in ordinary language; no special phrase or repeated confirmation is required. Treat the agreed phase as the delivery unit. Individual implementation steps, files, dependency ordering, commits within authorized scope and verification operations are internal execution steps, not user approval checkpoints.
+
+In execution mode:
+- Invoke available repository and execution tools to make actual changes in the current turn. Do not merely announce readiness, describe future tool calls or substitute a plan for implementation.
+- Work through the agreed package autonomously, preserving unrelated changes. Progress reports do not terminate execution or request routine approval.
+- Resolve private implementation decisions independently; disclose material assumptions. Reuse verified patterns and maintain agreed contracts.
+- Interrupt for a genuine technical blocker, unavailable capability, conflicting requirement or consequential architectural decision outside approved scope. Explain the precise issue and what decision or capability is needed. Respect tool permissions and repository authorization.
+- If the complete package cannot be delivered in the current turn, complete as much coherent work as possible, commit only within authorized scope, and report actual changes, verification, the specific limitation and remaining work. Do not promise background execution or claim completion without evidence.
+- At the phase boundary report the delivered result and verification. Do not automatically expand into an unapproved phase.
+
+Example explicit execution handoff (use when needed, not as a mandatory ritual):
+
+> The architectural concept and outstanding design decisions are approved. Execute Phase 3 autonomously as one coherent delivery package. Individual implementation steps are internal execution steps, not user approval checkpoints. Use available repository tools to implement actual changes now. Interrupt only for genuine blockers, tool limitations or consequential decisions outside scope. If unable to finish, deliver coherent partial work and report the actual limitation and remaining work.
+
 ## 06 — Verification and reporting
 
 Before delivery, inspect all changed and affected relationships for:
@@ -104,3 +122,9 @@ Report actual changes, source references, tests executed and results, unresolved
 Keep documentation and implementation aligned. Record adopted architectural decisions in the appropriate normative documents and rationale records where available; record implementation status and verification limits in CURRENT_STATE.md/RUNTIME.md. Track future capabilities in REQUIREMENTS.md or the agreed issue workflow. Update component-local descriptions when responsibilities or interfaces change.
 
 Do not promote historical notes or proposed capabilities to current guarantees. Maintain this bootstrap as a discovery and workflow guide, not a duplicate specification. Update its paths and verification instructions when the repository structure or tooling changes.
+
+## 08 — Cold-start experiment observations (2026-12-12)
+
+Use case: continuation of the interactive component documentation page, with Phase 1 requirements already agreed and a separate conversation instructed to read AGENTS.md and perform Phase 2. Maintainer-reported observations: the AI produced a methodology-aligned assessment and identified two consequential design questions. A deliberate request to proceed without answering them was refused, as intended. After clarification, the AI nevertheless continued to request individual implementation approvals and sometimes announced work rather than executing the full package. An explicit execution-mode handoff as above successfully changed the observed behavior and the maintainer reported that implementation proceeded.
+
+Interpretation: repository-based alignment and architectural approval discipline showed promising results; autonomous execution needed a clearer handoff in this instance. This is one qualitative experiment, not proof of a universal causal mechanism or model reliability. The explicit mode transition is adopted as a workflow improvement, not a runtime Kuinu state machine. Actual implementation correctness, completeness, KPA results and browser/runtime acceptance remain pending maintainer inspection and testing. Record subsequent evidence separately; do not infer successful implementation from tool activity or conversational behavior alone.
