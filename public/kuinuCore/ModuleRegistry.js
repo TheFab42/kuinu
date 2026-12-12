@@ -550,7 +550,7 @@ export class ModuleRegistry {
                 const owner = entry.owner.deref()
                 if (!entity || !owner) return []
                 return [Object.freeze({
-                    id: entry.runtimeId, classId: entry.id, layer: entry.layer ?? null,
+                    id: entry.runtimeId, name: entry.instanceId, classId: entry.id, layer: entry.layer ?? null,
                     domain: entry.domain, ownerId: this.#identities.get(owner)?.runtimeId ?? null,
                     lifecycle: this.#instanceLifecycle?.state(entity) ?? null
                 })]
