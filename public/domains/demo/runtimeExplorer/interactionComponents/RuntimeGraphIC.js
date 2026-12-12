@@ -333,8 +333,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                 type: component.componentType
             }))
         }
-        const ownershipEdges = this.#mode === "Live" ?
-            this.#snapshot.edges.filter(edge => edge.kind === "owns") : []
+        // In either mode, only explicit ownership is eligible. Class-to-class
+        // ownership is currently not published; if authorized declarations are
+        // added later, the same renderer will honor them without mode-specific layout.
+        const ownershipEdges = this.#snapshot.edges.filter(edge => edge.kind === "owns")
         const search = this.#filter.trim().toLocaleLowerCase()
         // Search preserves authorized ancestors, so matching descendants are not shown as fabricated roots.
         const parent = new Map()
