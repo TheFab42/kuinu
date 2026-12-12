@@ -48,6 +48,7 @@ Exit: agreed UX and functional acceptance criteria met, verification evidence an
 - Contract first: establish interfaces before dependent private implementation. Do not weaken contracts to silence diagnostics.
 - Controlled iteration: revisit earlier stages when evidence warrants it. Obtain agreement for material changes to scope or architecture, update affected requirements/contracts and repeat relevant verification. This is not a rigid waterfall.
 - Coherent execution: after architectural approval, execute the agreed stage as a package. Internal implementation may involve multiple files or commits; do not equate one delivery step with one giant file or mandatory single commit. Pause for genuine blockers or consequential new decisions.
+- Verification evidence: use local KPA execution or the GitHub Actions KPA workflow for the exact baseline and candidate revisions. Retrieve actual execution evidence and compare diagnostic identities; pending or missing evidence does not satisfy verification. See AI_DEVELOPMENT.md for remote execution and reporting.
 - Verification throughout: KPA is a development-time aid, not a substitute for runtime tests. Follow KPA_ARCHITECTURE.md and AI_DEVELOPMENT.md for commands, coverage and reporting. Distinguish implemented, statically assessed, execution-tested and user-confirmed behavior.
 - Scale to scope: small fixes need not produce five separate artifacts or approval rounds. Existing agreed requirements and architecture remain valid unless affected.
 

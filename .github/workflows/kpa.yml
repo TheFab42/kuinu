@@ -1,0 +1,55 @@
+name: Kuinu Protocol Analysis
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kpa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install KPA dependencies
+        run: npm --prefix tools/kpa install --no-audit --no-fund
+      - name: Execute KPA tests and analysis
+        shell: bash
+        run: |
+          mkdir -p kpa-results
+          set +e
+          npm --prefix tools/kpa test 2>&1 | tee kpa-results/tests.log
+          test_exit=${PIPESTATUS[0]}
+          node tools/kpa/analyze.mjs --all --format json > kpa-results/analysis.json 2> kpa-results/analysis.stderr
+          analysis_exit=$?
+          set -e
+          export test_exit analysis_exit
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          const read = path => fs.readFileSync(path, 'utf8')
+          let analysis = null
+          try { analysis = JSON.parse(read('kpa-results/analysis.json')) } catch {}
+          const evidence = {
+            commit: process.env.GITHUB_SHA,
+            runId: process.env.GITHUB_RUN_ID,
+            runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+            tests: { command: 'npm --prefix tools/kpa test', exitCode: Number(process.env.test_exit) },
+            analysis: { command: 'node tools/kpa/analyze.mjs --all --format json', exitCode: Number(process.env.analysis_exit), summary: analysis?.diagnostics?.summary ?? null, coverage: analysis?.coverage ?? null }
+          }
+          fs.writeFileSync('kpa-results/execution.json', JSON.stringify(evidence, null, 2))
+          console.log(JSON.stringify(evidence, null, 2))
+          if (analysis) for (const finding of analysis.diagnostics.findings.filter(f => f.status !== 'compatible')) console.log(JSON.stringify(finding))
+          else console.error(read('kpa-results/analysis.stderr'))
+          if (!analysis || evidence.tests.exitCode !== 0 || evidence.analysis.exitCode !== 0) process.exitCode = 1
+          JS
+      - name: Upload KPA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kpa-evidence
+          path: kpa-results/
+          if-no-files-found: warn
+          retention-days: 30

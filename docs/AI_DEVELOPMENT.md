@@ -117,6 +117,12 @@ Discover and run applicable existing tests using repository instructions. Add ta
 
 Report actual changes, source references, tests executed and results, unresolved compatibility questions, blockers and any decisions made without explicit guidance. Commit only as authorized by the task and repository workflow.
 
+### Remote KPA execution through GitHub Actions
+
+The workflow `.github/workflows/kpa.yml` runs on pushes and pull requests and supports manual dispatch when available. For agents without a local checkout, retrieve the push workflow run for the exact commit SHA, then its job status, logs and `kpa-evidence` artifact. The artifact contains execution.json (commit, run identity, commands, exit codes, summary and coverage), analysis.json (native KPA report), analysis.stderr and tests.log. For pull requests distinguish the analyzed merge SHA from the branch head; prefer push runs for exact branch revisions.
+
+Before architectural design retrieve baseline evidence; after implementation retrieve candidate evidence and compare diagnostic identities and source evidence. Verify that the run and report refer to the intended SHA and that execution completed. Pending, missing, expired, failed-to-start or stale evidence is not verification. A failed analysis with exit 1 is valid evidence of incompatibility, not successful verification; exit 2 is an execution failure. Report run links, commit, command exit codes, findings and unresolved limitations. Do not claim KPA execution based on manual inspection or a successful commit. If neither local nor remote execution is available, follow the limitation procedure above. GitHub Actions does not replace runtime tests.
+
 ## 07 — Knowledge maintenance
 
 Keep documentation and implementation aligned. Record adopted architectural decisions in the appropriate normative documents and rationale records where available; record implementation status and verification limits in CURRENT_STATE.md/RUNTIME.md. Track future capabilities in REQUIREMENTS.md or the agreed issue workflow. Update component-local descriptions when responsibilities or interfaces change.
