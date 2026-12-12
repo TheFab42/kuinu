@@ -24,6 +24,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #authorizationOperation = "receiveIntents"
     #selected = null
     #collapsed = new Set()
+    #expandedDomainGroups = new Set()
     #camera = {x: 0, y: 0, scale: 1}
     #drag = null
     #offsetX = 0
@@ -70,7 +71,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                 }},
                 toggleBranch: {action: async ({nodeId}) => {
                     if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                    if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
+                    if (this.#perspective === "Domain Model" && nodeId.startsWith('["componentGroup",')) {
+                        if (this.#expandedDomainGroups.has(nodeId)) this.#expandedDomainGroups.delete(nodeId)
+                        else this.#expandedDomainGroups.add(nodeId)
+                    } else if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
                     else this.#collapsed.add(nodeId)
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
@@ -454,7 +458,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const projection = this.#snapshot.domainModel
         if (!projection) return '<p role="status">Caller-authorized Domain Model discovery is unavailable.</p>'
         const layout = buildDomainTreeLayout(projection, {
-            mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed
+            mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed, expandedGroups: this.#expandedDomainGroups
         })
         const {nodes,byId,positions,children,width,height,gapX,canvasWidth,canvasHeight} = layout
         const visible = new Set(nodes.map(node => node.id))
@@ -463,7 +467,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const domainId = domain => JSON.stringify(["domain",domain])
         const operation = this.#authorizationOperation
         const authorized = projection.authorization.filter(edge =>
-            edge.operation === operation && visible.has(edge.from) && visible.has(edge.to))
+            edge.operation === operation && byId.has(edge.from) && byId.has(edge.to))
         const pairs = new Set(authorized.map(edge => edge.from + "|" + edge.to))
         const connected = new Set()
         if (selected) connected.add(selected.id)
@@ -540,15 +544,15 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const hierarchy=[...children].map(([id,descendants])=>{
             if (!descendants.length) return ""
-            const p=positions.get(id),center=p.y+height/2
+            const p=positions.get(id),center=p.y+p.height/2
             const branchX=p.x+width+gapX/2
-            const ys=descendants.map(child=>positions.get(child).y+height/2)
+            const ys=descendants.map(child=>positions.get(child).y+positions.get(child).height/2)
             return '<path d="M'+(p.x+width)+' '+center+' H'+branchX+
                 ' M'+branchX+' '+Math.min(center,...ys)+' V'+Math.max(center,...ys)+
                 '" fill="none" stroke="#81949D" stroke-width="1.6"/>'+
                 descendants.map(child=>{
                     const point=positions.get(child)
-                    return '<path d="M'+branchX+' '+(point.y+height/2)+' H'+point.x+
+                    return '<path d="M'+branchX+' '+(point.y+point.height/2)+' H'+point.x+
                         '" fill="none" stroke="#81949D" stroke-width="1.6"/>'
                 }).join("")
         }).join("")
@@ -558,6 +562,11 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const cards=nodes.map(node=>{
             const p=positions.get(node.id)
+            if (node.kind === "group") {
+                const appearance=componentAppearance[node.componentType]
+                const expanded=Boolean(children.get(node.id)?.length)
+                return '<g data-explorer-expand="'+this.#escape(node.id)+'" role="button" tabindex="0" aria-label="'+this.#escape(node.name)+'" aria-expanded="'+expanded+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="24" rx="5" fill="'+appearance.color+'"/><text x="9" y="16" font-size="12" fill="#172020">'+this.#escape(node.name+" ("+node.count+")")+'</text><text x="174" y="16" font-size="14" fill="#172020">'+(expanded?"−":"+")+'</text></g>'
+            }
             const active=selected?.id===node.id
             const isDomain=node.kind==="domain"
             const appearance=isDomain?{color:"#D6C9EC",
@@ -602,7 +611,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             selected?"Selected authorization only.":"Hierarchy only; select a domain or component to inspect authorization."
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">'+
             this.#escape(this.#mode+" · Domain Model · "+nodes.filter(n=>n.kind==="domain").length+
-                " domains · "+nodes.filter(n=>n.kind!=="domain").length+" "+authored)+
+                " domains · "+projection.nodes.filter(n=>n.kind===(this.#mode==="Declared"?"class":"instance")).length+" "+authored)+
             " · "+show+" permission links</div>"+
             '<div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">'+
             this.#escape(note)+" "+legend+
