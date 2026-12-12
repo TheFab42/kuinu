@@ -1,5 +1,11 @@
 # Kuinu Nadira — Current State
 
+## REQ-001 structural discovery implementation checkpoint — 2026-12-12
+
+Independent `discovery.structure` with nearest enclosing domain inheritance and component-level override has been implemented in ModuleRegistry; existing semantic `discovery.read` remains unchanged. Kuinu's authenticated Gate and the Orchestrator facade now expose a bounded structural-only DTO. Demonstration and framework Workspace/widget policies grant structural identity without global semantic visibility. Runtime Explorer's **Live Ownership Tree** is the default and uses the structural projection; semantic perspectives, local queries and semantic inspection remain separately authorized. Component lifecycle `Alive` records, deterministic sorting, authorized endpoints and explicit truncation are enforced. The structural tests validate caller identity, domain inheritance, negative overrides, bounded discovery, semantic isolation and lifecycle unregister; Explorer's mock harness validates structural-only rendering and perspective boundaries. Source-confirmed PizzaOven is documentation-only, not a registered or instantiated Factory component.
+
+The previous Ownership Tree screenshot remains historical and is **not** proof of new browser acceptance. Class-to-class *declared ownership* is not implemented because no authoritative class-ownership declaration is currently available. Browser validation of activated Pizza Factory's full actual subtree, Workspace visibility, refresh after page changes, and responsive SVG rendering is outstanding. See issue #2 for exact branch commits and CI evidence.
+
 Living component-level implementation review. Baseline: feature/protocol-response, Nadira 5.0.0-rc.1 source version marker. This is not release certification. Architecture and protocol documents define intended guarantees; this document records inspected implementation, deviations and verification limits.
 
 ## REQ-001 Ownership Tree implementation checkpoint — 2026-12-12
