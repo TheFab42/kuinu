@@ -54,13 +54,20 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const base = new SyntheticModule(["InteractionComponent"], function () {
         this.setExport("InteractionComponent", MockInteractionComponent)
     }, {context, identifier:"mock:kuinu/InteractionComponent"})
+    const appearancePath = resolve(root, "../../frameworkComponents/interactionComponents/componentAppearance.js")
+    const appearanceModule = new SourceTextModule(readFileSync(appearancePath, "utf8"), {
+        context, identifier: appearancePath
+    })
+    await appearanceModule.link(() => {throw new Error("Unexpected Components appearance import")})
+    await appearanceModule.evaluate()
     const constructors = {}
     for (const name of ["GraphControlsIC", "RuntimeGraphIC", "NodeInspectorIC", "ExplorerPageIC"]) {
         const path = resolve(root, name + ".js")
         const module = new SourceTextModule(readFileSync(path, "utf8"), {context, identifier:path})
         await module.link(async specifier => {
-            assert.equal(specifier, "kuinu/InteractionComponent.js")
-            return base
+            if (specifier === "kuinu/InteractionComponent.js") return base
+            if (specifier === "../../frameworkComponents/interactionComponents/componentAppearance.js") return appearanceModule
+            throw new Error("Unexpected Explorer import: " + specifier)
         })
         await module.evaluate()
         constructors[name] = module.namespace[name]
