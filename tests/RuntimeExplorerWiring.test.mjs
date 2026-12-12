@@ -263,7 +263,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.doesNotMatch(semanticOnlyMarkup,/Factory one/)
     assert.match(semanticOnlyMarkup,/Semantics · 0 nodes · 0 relationships/)
     await page.execute("changeView", {perspective:"Ownership Tree",mode:"Declared"})
-    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/2 components · 0 ownership relationships/)
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/2 components · 1 ownership relationships/)
     await page.execute("applyView", {snapshot:{...structuralSnapshot,
         truncated:true,structuralTruncated:true},status:"ready"})
     assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/Structural discovery limit reached/)
