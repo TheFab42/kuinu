@@ -136,6 +136,13 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
         return component
     }
     const wrapper = instantiate("OrchestratorExampleIC")
+    // The real host is DocumentationPageIC; model its declared observer here.
+    const observations = []
+    wrapper.owner = {
+        constructor: {declaration: {layer: "DocumentationPageIC", intentContract: {inbound: {exampleObserved: {}}}}},
+        definition: {intentMapping: () => ({inbound: {exampleObserved: [{action: "observe"}]}})},
+        execute: async (action, args) => {observations.push(args); return {outcome: "executed"}}
+    }
     const bakery = wrapper.children.bakery
     const processing = bakery.children.workflow
     const api = processing.children.api
@@ -198,4 +205,5 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.ok(traffic.some(item => item.intentType === "receivePizza" && item.outcome === "executed"))
     assert.ok(traffic.some(item => item.intentType === "pizzaEaten" && item.outcome === "executed"))
     assert.ok(traffic.some(item => item.intentType === "exampleObserved" && item.outcome === "executed"))
+    assert.ok(observations.length > 0)
 })
