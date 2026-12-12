@@ -130,6 +130,7 @@ export class ModuleRegistry {
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
                     semanticSnapshot: ()=>this.#semanticSnapshot(),
+                    authorizeSemanticRead: args => this.#authorizeSemanticRead(args),
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
@@ -498,7 +499,7 @@ export class ModuleRegistry {
                 for (const declaration of Object.values(declarations)) {
                     this.#validateDeclaration(declaration, type, id)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module, declarations})
+                moduleRegistry.set(id, {id, className, domain: domainId, type, access, discovery: metadata.discovery ? this.#snapshotDeclaration(metadata.discovery, id + '.discovery') : undefined, path: metadata.path, url: moduleUrl, module, declarations})
                 node.modules.set(className, moduleRegistry.get(id))
             }
         }
@@ -667,6 +668,37 @@ export class ModuleRegistry {
         }
         if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
         return matches[0]
+    }
+
+    // Only Kuinu's protected Gate may supply the actual requesting entity.
+    #authorizeSemanticRead({requester, semanticId}) {
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") return false
+        let parts
+        try { parts = JSON.parse(semanticId) } catch { return false }
+        if (!Array.isArray(parts)) return false
+        const [kind, qualifiedId, name, capabilityName] = parts
+        let targetDomain, policy
+        if (["domain", "concept", "domainCapability"].includes(kind)) {
+            const node = this.#domainsById.get(qualifiedId)
+            if (!node) return false
+            targetDomain = node.id
+            policy = node.semanticMetadata?.discovery?.read
+            if (kind === "domainCapability") {
+                const capability = node.semanticMetadata?.semantics?.capabilities?.[name]
+                if (!capability) return false
+                policy = capability.discovery?.read
+            }
+        } else if (["class", "layer", "layerCapability"].includes(kind)) {
+            const metadata = this.#moduleRegistry.get(qualifiedId)
+            if (!metadata) return false
+            targetDomain = metadata.domain
+            policy = metadata.discovery?.read
+            if (kind === "layerCapability") {
+                policy = metadata.declarations[name]?.semantics?.capabilities?.[capabilityName]?.discovery?.read
+            }
+        } else return false
+        return this.#allowsDomainAccess({sourceDomain: caller.domain, targetDomain, policy})
     }
 
     #sourceDomain(entity) {
