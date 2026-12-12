@@ -95,12 +95,16 @@ export class ExplorerOrchestrator extends Orchestrator {
             revision: structuralResult?.revision ?? semanticResult?.revision ?? null,
             nodes: [...nodes.values()], edges: [...edges.values()],
             truncated: Boolean(semanticResult?.truncated || structuralResult?.truncated),
+            semanticTruncated: Boolean(semanticResult?.truncated),
+            structuralTruncated: Boolean(structuralResult?.truncated),
             limitations: [
                 ...(semanticResult?.limitations ?? ["Semantic discovery unavailable."]),
                 ...(structuralResult?.limitations ?? ["Structural discovery unavailable."])
             ],
             structuralNodeIds: structuralResult?.nodes.map(node => node.id) ?? [],
-            semanticNodeIds: semanticResult?.nodes.map(node => node.id) ?? []
+            semanticNodeIds: semanticResult?.nodes.map(node => node.id) ?? [],
+            structuralEdgeIds: structuralResult?.edges.map(edge => edge.id) ?? [],
+            semanticEdgeIds: semanticResult?.edges.map(edge => edge.id) ?? []
         }
         this.#snapshot = snapshot
         await this.#deliver("applyView", {snapshot,
