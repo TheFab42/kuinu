@@ -111,8 +111,9 @@ export function buildStructuralProjection(response) {
     })
     const edges = response.edges.map(edge => {
         if (!edge || !ids.has(edge.from) || !ids.has(edge.to) ||
-            !["owns", "instanceOf"].includes(edge.kind) ||
-            (edge.kind === "instanceOf" && !classes.has(edge.to))) {
+            !["owns", "instanceOf", "declaredOwns"].includes(edge.kind) ||
+            (edge.kind === "instanceOf" && !classes.has(edge.to)) ||
+            (edge.kind === "declaredOwns" && (!classes.has(edge.from) || !classes.has(edge.to)))) {
             throw new Error("Invalid structural relationship")
         }
         return Object.freeze({
@@ -128,7 +129,7 @@ export function buildStructuralProjection(response) {
         limitations: Object.freeze([
             ...(response.truncated ? ["Structural discovery incomplete: " + nodes.length +
                 " of " + response.total + " component records returned."] : []),
-            "Only explicit registered ownership is shown; parent nodes denied by policy are not inferred.",
+            "Only explicit registered runtime and declared ownership is shown; endpoints denied by policy are not inferred.",
             "Structural identity does not authorize semantic inspection or execution."
         ])
     })
