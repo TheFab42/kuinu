@@ -9,6 +9,7 @@ export class NodeInspectorIC extends InteractionComponent {
     }
     #details = {status: "Select an authorized node"}
     #limitations = []
+    #aiFormat = false
     #interactionComponent = this.defineInteractionComponent({
         layer: NodeInspectorIC.declaration.layer,
         dataModel: () => ({}),
@@ -24,7 +25,16 @@ export class NodeInspectorIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             panel: {parent: this, className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
-                style: [{when: {}, style: {display: "block", padding: "15px", backgroundColor: "#F4EFE4",
+                events: [{event:"click",function:async event=>{
+                    if(event.target.closest("[data-semantic-format]")) {
+                        this.#aiFormat=!this.#aiFormat
+                        await this.#interactionComponent.refreshInteractionComponent("panel")
+                    } else if(event.target.closest("[data-semantic-copy]") && this.#details.semanticPayload) {
+                        try {await navigator.clipboard.writeText(JSON.stringify(this.#details.semanticPayload,null,2))}
+                        catch {event.target.textContent="Copy unavailable"}
+                    }
+                }}],
+                style: [{when: {}, style: {display: "block", padding: "15px", backgroundColor: "#FFFFFF", color: "#172020",
                     borderRadius: "12px", minWidth: "0", overflowWrap: "anywhere", fontSize: "13px"}}]}
         }})
     })
@@ -32,18 +42,15 @@ export class NodeInspectorIC extends InteractionComponent {
         return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
     #markup() {
-        const details = this.#details
-        const lines = details.status ? [details.status] :
-            ["ID: " + details.id, "Kind: " + details.kind,
-                ...(typeof details.name === "string" ? ["Name: " + details.name] : []),
-                ...(typeof details.classId === "string" ? ["Class: " + details.classId] : []),
-                ...(typeof details.componentType === "string" ? ["Type: " + details.componentType] : []),
-                ...(typeof details.domain === "string" ? ["Domain: " + details.domain] : []),
-                "Source: " + details.provenance,
-                "Authorized relationships: " + (details.edges?.length ?? 0)]
-        return '<strong>Node Inspector</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
-            this.#escape(lines.join("\n")) + '</pre><strong>Known limitations</strong><ul>' +
-            this.#limitations.map(note => '<li>' + this.#escape(note) + '</li>').join("") +
-            '</ul><small>No raw instance state, secrets, or inferred protocol events.</small>'
+        const d=this.#details, payload=d.semanticPayload
+        const esc=v=>this.#escape(v)
+        const name=d.name??d.classId?.split(".").at(-1)??(()=>{try{return JSON.parse(d.id).at(-1)}catch{return d.kind??"Select a node"}})()
+        const header='<strong>Semantic Inspector</strong>'
+        if(d.status)return header+'<p>'+esc(d.status)+'</p>'
+        const controls=payload?'<p><button data-semantic-format>'+ (this.#aiFormat?"Human readable":"{ } AI Format")+'</button> '+(this.#aiFormat?'<button data-semantic-copy>Copy JSON</button>':"")+'</p>':""
+        if(this.#aiFormat&&payload)return header+controls+'<pre style="background:#151719;color:#C7F000;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(payload,null,2))+'</pre>'
+        const fields=["purpose","description","userGoal","guidance"].filter(k=>typeof d[k]==="string").map(k=>'<p><strong>'+esc(k)+'</strong><br>'+esc(d[k])+'</p>').join("")
+        const relationships=(d.edges??[]).map(e=>'<li>'+esc(e.type)+' · '+esc(e.from===d.id?e.to:e.from)+'</li>').join("")
+        return header+controls+'<h2 style="margin-bottom:4px">'+esc(name)+'</h2><small>'+esc(d.kind)+' · '+esc(d.provenance)+'</small>'+ (fields||'<p>No descriptive fields exposed for this node.</p>')+'<h4>Relationships</h4><ul>'+relationships+'</ul><details><summary>Technical identity</summary>'+esc(d.id)+'</details><details><summary>Known limitations</summary><ul>'+this.#limitations.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>'
     }
 }
