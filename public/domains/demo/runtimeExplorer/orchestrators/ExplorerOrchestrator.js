@@ -69,10 +69,15 @@ export class ExplorerOrchestrator extends Orchestrator {
         // structurally authorized Ownership Tree.
         const [semantic, structural, domainModel] = await Promise.allSettled([
             (async () => {
-                const nodes = await this.discoverSemantics({limit: 100})
-                const descriptions = await Promise.all(nodes.map(node =>
-                    this.describeSemantics({semanticId: node.id})))
-                return buildAuthorizedProjection(nodes, descriptions)
+                const kinds = ["domain","concept","domainCapability","class","layer","layerCapability","instance"]
+                const batches = await Promise.all(kinds.map(kind => this.discoverSemantics({kind,limit:100})))
+                const nodes = batches.flat()
+                const descriptions = []
+                // Bound concurrent resolver work while retaining all discovered kinds.
+                for (let i=0;i<nodes.length;i+=20) descriptions.push(...await Promise.all(nodes.slice(i,i+20).map(node =>
+                    this.describeSemantics({semanticId:node.id}))))
+                const result = buildAuthorizedProjection(nodes, descriptions, {limit:700})
+                return {...result,truncated:result.truncated || batches.some(batch=>batch.length===100)}
             })(),
             this.discoverStructure({limit: 2000}).then(buildStructuralProjection),
             this.discoverDomainModel({limit: 2000}).then(buildDomainModelProjection)
