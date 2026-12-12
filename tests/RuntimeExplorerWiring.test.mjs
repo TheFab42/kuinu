@@ -92,7 +92,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const hiddenId = "class:hidden"
     const snapshot = {
         revision: null,
-        nodes: [{id:authorizedId, kind:"class", provenance:"authorized resolver"}],
+        nodes: [{id:authorizedId, kind:"class", classId:"kuinu.demo.Visible", componentType:"interactionComponent", provenance:"authorized resolver"}],
         edges: [{id:"hidden-link", from:authorizedId, to:hiddenId, kind:"contains"}],
         limitations: ["instance evidence unavailable"]
     }
