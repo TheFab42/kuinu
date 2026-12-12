@@ -22,8 +22,8 @@ test("Runtime Explorer keeps non-structural relationships out of the hierarchy",
 test("Runtime Explorer assigns separate grid positions deterministically", () => {
     assert.match(source, /\.sort\(\(a, b\) => a\.id\.localeCompare\(b\.id\)\)/)
     assert.match(source, /for \(let depth = 0; depth < columns\.length; depth\+\+\)/)
-    assert.match(source, /index \* \(height \+ gapY\)/)
-    assert.match(source, /depth \* \(width \+ gapX\)/)
+    assert.match(source, /index \* \(width \+ gapX\)/)
+    assert.match(source, /depth \* \(height \+ gapY\)/)
 })
 
 test("Runtime Explorer preserves authorized-data-only read-only boundary", () => {
