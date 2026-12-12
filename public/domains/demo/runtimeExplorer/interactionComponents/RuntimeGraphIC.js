@@ -475,9 +475,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         const squares = colors.map(([label,color]) => entry(
             '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;background:'+color+';border:1px solid #72828A"></span>',label))
         const lines = relationships.map(([label,color,arrow]) => entry(
-            '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" fill="none"/>'+
+            '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" '+(label.startsWith("Dashed:")?'stroke-dasharray="4 3" ':'')+'fill="none"/>'+
             (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
-        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:11px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
+        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:12px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
             '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+squares.join("")+
             '</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+lines.join("")+'</div></aside>'
     }
@@ -820,6 +820,42 @@ export class RuntimeGraphIC extends InteractionComponent {
                     " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
             }).join("")
         }).join("")
+        // Project only recorded subscription edges onto visible ownership occurrences.
+        // A hidden endpoint resolves to its nearest visible presentation ancestor.
+        const occurrences = new Map()
+        for (const [id,item] of components) {
+            if (groups.has(id)) continue
+            if (!occurrences.has(item.id)) occurrences.set(item.id,[])
+            occurrences.get(item.id).push(id)
+        }
+        const visibleEndpoint = id => {
+            while (id && !coordinates.has(id)) id = parent.get(id)
+            return id
+        }
+        const subscriptions = new Map()
+        const subscriptionKind = this.#mode === "Declared" ? "declaredSubscribes" : "subscribes"
+        for (const edge of sourceEdges) {
+            if (edge.kind !== subscriptionKind || !this.#selected ||
+                (edge.from !== this.#selected && edge.to !== this.#selected)) continue
+            const outgoing = edge.from === this.#selected
+            for (const from of occurrences.get(edge.from) ?? []) for (const to of occurrences.get(edge.to) ?? []) {
+                const a = visibleEndpoint(from), b = visibleEndpoint(to)
+                if (!a || !b || a === b) continue
+                const key = JSON.stringify([a,b,outgoing])
+                subscriptions.set(key,{a,b,outgoing,aggregated:a!==from || b!==to})
+            }
+        }
+        const subscriptionLines = [...subscriptions.values()].map(({a,b,outgoing,aggregated}) => {
+            const source = coordinates.get(a), target = coordinates.get(b)
+            const color = outgoing ? "#31C979" : "#67B6FF"
+            const ax = source.x + width, ay = source.y + source.height/2
+            const bx = target.x + width, by = target.y + target.height/2
+            const bend = Math.max(ax,bx)+32
+            return '<path d="M'+ax+' '+ay+' C'+bend+' '+ay+' '+bend+' '+by+' '+bx+' '+by+
+                '" fill="none" stroke="'+color+'" stroke-width="2" '+(aggregated?'stroke-dasharray="5 4" ':'')+
+                'marker-end="url(#ownership-'+(outgoing?'outgoing':'incoming')+')"><title>'+
+                (outgoing?'Outgoing':'Incoming')+' subscription'+(aggregated?' (collapsed endpoint)':'')+'</title></path>'
+        }).join("")
         const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
         const cards = [...included].map(id => {
             const item = components.get(id), point = coordinates.get(id), selected = item.id === this.#selected
@@ -859,12 +895,12 @@ export class RuntimeGraphIC extends InteractionComponent {
             'width="' + Math.round(canvasWidth * this.#zoom) + '" height="' + Math.round(canvasHeight * this.#zoom) + '"'
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">' +
             this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
-                relationshipCount + " ownership relationships") +
+                relationshipCount + " ownership relationships · " + subscriptions.size + " subscription links") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
-            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace]],[["Ownership relationship","#81949D",false]]) +
+            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace]],[["Ownership relationship","#81949D",false],["Outgoing subscription","#31C979",true],["Incoming subscription","#67B6FF",true],["Dashed: collapsed endpoint","#81949D",true]]) +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
-                '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
-                this.#offsetX + "," + this.#offsetY + ')">' + lines + cards + '</g></svg>' : empty)
+                '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><defs><marker id="ownership-outgoing" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#31C979"/></marker><marker id="ownership-incoming" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#67B6FF"/></marker></defs><g transform="translate(' +
+                this.#offsetX + "," + this.#offsetY + ')">' + lines + subscriptionLines + cards + '</g></svg>' : empty)
     }
 
 }
