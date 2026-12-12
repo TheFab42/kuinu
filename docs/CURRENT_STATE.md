@@ -234,4 +234,4 @@ The shared educational demo shell renders current states as dark grey, bold whit
 
 Educational orchestrator demo: consumer GIFs use module-relative URLs (matching HungryKuinu); shared action buttons distinguish enabled medium green (#718900), bold white text from disabled light grey, regular dark grey text. Browser verification pending.
 
-Production demo refinement: Create, Bake and QA check each run for two seconds; pizzaProduced is emitted only after QA completes. API JSON uses 12px text. Existing contracts unchanged; browser verification pending.
+Production demo refinement: Create and QA check each run for two seconds; Bake runs for 1333ms; pizzaProduced is emitted only after QA completes. API JSON uses 12px text. Existing contracts unchanged; browser verification pending.

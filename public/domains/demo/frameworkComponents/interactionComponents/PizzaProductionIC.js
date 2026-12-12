@@ -35,7 +35,7 @@ export class PizzaProductionIC extends InteractionComponent {
                 creationFinished: {target: "Baking", action: async () => {
                     this.#phase = "Baking"
                     await this.#redraw()
-                    this.#schedule("bakingFinished", 2000)
+                    this.#schedule("bakingFinished", 1333)
                 }},
                 resetProduction: {target: "Idle", action: async () => await this.#reset()}
             }},
