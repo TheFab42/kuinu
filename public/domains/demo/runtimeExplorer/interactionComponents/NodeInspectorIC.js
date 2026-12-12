@@ -34,7 +34,12 @@ export class NodeInspectorIC extends InteractionComponent {
     #markup() {
         const details = this.#details
         const lines = details.status ? [details.status] :
-            ["ID: " + details.id, "Kind: " + details.kind, "Source: " + details.provenance,
+            ["ID: " + details.id, "Kind: " + details.kind,
+                ...(typeof details.name === "string" ? ["Name: " + details.name] : []),
+                ...(typeof details.classId === "string" ? ["Class: " + details.classId] : []),
+                ...(typeof details.componentType === "string" ? ["Type: " + details.componentType] : []),
+                ...(typeof details.domain === "string" ? ["Domain: " + details.domain] : []),
+                "Source: " + details.provenance,
                 "Authorized relationships: " + (details.edges?.length ?? 0)]
         return '<strong>Node Inspector</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
             this.#escape(lines.join("\n")) + '</pre><strong>Known limitations</strong><ul>' +
