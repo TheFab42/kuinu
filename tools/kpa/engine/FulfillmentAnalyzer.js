@@ -1,3 +1,4 @@
+import { StructuredValueValidator } from "./StructuredValueValidator.js"
 import { DataModelTypeResolver } from "./DataModelTypeResolver.js"
 
 // Static counterpart of ContractHandler registration checks; no application execution.
@@ -25,6 +26,7 @@ export class FulfillmentAnalyzer {
             return null
         }
         const typeResolver = new DataModelTypeResolver()
+        const structuredValidator = new StructuredValueValidator()
         let checks = 0
         for (const edge of snapshot.relationships.filter(edge => edge.type === "fulfillment")) {
             const site = nodes.get(edge.target)
@@ -78,7 +80,7 @@ export class FulfillmentAnalyzer {
                             else if (rule.enum !== undefined && !rule.enum.includes(expression.value)) status = "incompatible"
                             else if (actual === "null" && rule.defaultValue === null) status = "compatible"
                             else if (actual !== rule.dataType) status = "incompatible"
-                            else if (rule.format) status = "indeterminate"
+                            else if (rule.format && ["array", "object"].includes(rule.dataType)) status = structuredValidator.validate({expression, format: rule.format})
                             else status = "compatible"
                         }
                         report(status, "KPA-FULFILLMENT-TYPE", "Registration type check: " + mode + "." + attribute, {...details, actual, evidence, ...(inference?.status === "inferred" ? {inference} : {})})
