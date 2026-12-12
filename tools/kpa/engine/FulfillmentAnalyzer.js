@@ -1,3 +1,5 @@
+import { DataModelTypeResolver } from "./DataModelTypeResolver.js"
+
 // Static counterpart of ContractHandler registration checks; no application execution.
 export class FulfillmentAnalyzer {
     analyze({graph, contracts, diagnostics}) {
@@ -22,6 +24,7 @@ export class FulfillmentAnalyzer {
             if (expression?.kind === "object") return "object"
             return null
         }
+        const typeResolver = new DataModelTypeResolver()
         let checks = 0
         for (const edge of snapshot.relationships.filter(edge => edge.type === "fulfillment")) {
             const site = nodes.get(edge.target)
@@ -62,10 +65,14 @@ export class FulfillmentAnalyzer {
                             continue
                         }
                         const expression = provided.get(attribute)
-                        const actual = type(expression)
+                        const inference = mode === "value" && type(expression) === null ? typeResolver.resolve({expression, sourceClass: nodes.get(nodes.get(edge.source)?.classId)}) : null
+                        const actual = type(expression) ?? (inference?.status === "inferred" ? inference.dataType : null)
                         const evidence = expression.location ?? edge.location
                         let status = "indeterminate"
-                        if (actual !== null) {
+                        if (inference?.status === "inferred") {
+                            // A declared type match is conditional on runtime data validation.
+                            if (actual === rule.dataType && (!inference.nullable || rule.defaultValue === null) && rule.enum === undefined && !rule.format) status = "compatible"
+                        } else if (actual !== null) {
                             if (mode !== "value") status = actual === "function" ? "compatible" : "incompatible"
                             else if (rule.enum !== undefined && (expression.kind !== "literal" || !Array.isArray(rule.enum))) status = "indeterminate"
                             else if (rule.enum !== undefined && !rule.enum.includes(expression.value)) status = "incompatible"
@@ -74,7 +81,7 @@ export class FulfillmentAnalyzer {
                             else if (rule.format) status = "indeterminate"
                             else status = "compatible"
                         }
-                        report(status, "KPA-FULFILLMENT-TYPE", "Registration type check: " + mode + "." + attribute, {...details, actual, evidence})
+                        report(status, "KPA-FULFILLMENT-TYPE", "Registration type check: " + mode + "." + attribute, {...details, actual, evidence, ...(inference?.status === "inferred" ? {inference} : {})})
                     }
                     for (const attribute of provided.keys()) {
                         if (!Object.hasOwn(expected, attribute)) report("incompatible", "KPA-FULFILLMENT-UNKNOWN", "Unknown " + mode + " fulfillment: " + attribute, {layer: layer.name, mode, attribute})
