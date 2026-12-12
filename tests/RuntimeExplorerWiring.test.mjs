@@ -104,6 +104,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         limitations: ["instance evidence unavailable"]
     }
     await page.execute("applyView", {snapshot, status:"ready"})
+    await page.execute("changeView", {perspective:"Domain Model", mode:"Declared"})
     const markup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(markup, /class:visible/)
     assert.match(markup, /&lt;script&gt;/)
