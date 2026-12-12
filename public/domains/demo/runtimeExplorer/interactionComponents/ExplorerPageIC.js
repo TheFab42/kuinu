@@ -13,7 +13,8 @@ export class ExplorerPageIC extends InteractionComponent {
                 applyView: {}, applyDetails: {}, applyAgentResult: {},
                 changeView: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
             },
-            outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}}
+            outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
+                applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}}
         }
     }
 
