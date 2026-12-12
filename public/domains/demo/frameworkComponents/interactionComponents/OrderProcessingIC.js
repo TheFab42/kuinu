@@ -10,16 +10,16 @@ export class OrderProcessingIC extends InteractionComponent {
         intentContract: {
             inbound: {
                 openWorkflow: {}, closeWorkflow: {}, resetWorkflow: {},
-                orderSelected: {id: {dataType: "number"}},
-                pizzaProduced: {id: {dataType: "number"}, pizza: {dataType: "string"}},
-                pizzaEaten: {id: {dataType: "number"}, pizza: {dataType: "string"}}
+                orderSelected: {parameters: {id: {dataType: "number"}}},
+                pizzaProduced: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}},
+                pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
             },
             outbound: {
                 getOrders: {result: {dataType: "array"}}, resetOrdersAPI: {},
                 displayOrders: {}, enableSelection: {}, disableSelection: {},
-                markOrderCompleted: {id: {dataType: "number"}}, resetOrders: {},
-                startProduction: {id: {dataType: "number"}, pizza: {dataType: "string"}}, resetProduction: {},
-                receivePizza: {id: {dataType: "number"}, pizza: {dataType: "string"}}, resetConsumer: {},
+                markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {},
+                startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {},
+                receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {},
                 exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}
             }
         }
@@ -105,7 +105,7 @@ export class OrderProcessingIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () => demoShell(
+            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
                 "orchestrator", "Order Processing · simulated orchestrator", "",
                 demoButton("checkOrders", "Check orders", this.#open && !this.#loaded) +
                 demoButton("displayOrders", "Display orders", this.#open && this.#loaded && !this.#displayed) +
@@ -138,7 +138,7 @@ export class OrderProcessingIC extends InteractionComponent {
             consumer: {parent: "stages", className: "PizzaConsumerIC",
                 subscriptions: {outbound: ["receivePizza", "resetConsumer"].map(intentType => ({intentType, sourceLayer: "OrderProcessingIC", targetLayer: "PizzaConsumerIC"}))},
                 style: [{when: {}, style: {display: () => this.#consumerVisible ? "grid" : "none", minWidth: "0"}}]},
-            activity: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
+            activity: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
         }})
     })
     async #send(id, targetLayer, intentType, intent = {}) {

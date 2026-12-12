@@ -1,0 +1,65 @@
+import {test} from "node:test"
+import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
+import {fileURLToPath} from "node:url"
+import {dirname, join, resolve} from "node:path"
+import {escapeDemo, demoButton, demoShell, requireExecuted} from "../public/domains/demo/frameworkComponents/interactionComponents/OrchestratorDemoUI.js"
+import {orchestratorDemoSources} from "../public/domains/demo/frameworkComponents/interactionComponents/exampleSources.js"
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const folder = join(repositoryRoot, "public/domains/demo/frameworkComponents/interactionComponents")
+const classes = ["OrchestratorExampleIC", "BakeryWorkflowIC", "OrderProcessingIC", "OrdersAPIIC", "OrdersIC", "PizzaProductionIC", "PizzaConsumerIC"]
+
+test("escape and disable educational UI controls without injecting markup", () => {
+    assert.equal(escapeDemo('<img src="x">&'), '&lt;img src=&quot;x&quot;&gt;&amp;')
+    const disabled = demoButton("selectOrder", '<script>alert(1)</script>', false, 'data-order="1"')
+    assert.match(disabled, / disabled/)
+    assert.match(disabled, /&lt;script&gt;/)
+    assert.doesNotMatch(disabled, /<script>/)
+    assert.match(demoButton("open", "Open"), /data-demo-action="open"/)
+    assert.match(demoShell("api", "Mock API", "content"), /Mock API/)
+})
+
+test("check full protocol execution outcomes, including nested business rejections", () => {
+    assert.deepEqual(requireExecuted({outcome: "executed", result: [1, 2]}, "getOrders"), [1, 2])
+    assert.throws(() => requireExecuted({outcome: "ignored", context: {reason: "guardRejected"}}, "Bake"), /guardRejected/)
+    assert.throws(() => requireExecuted({outcome: "executed", result: {outcome: "ignored", context: {reason: "invalidOrder"}}}, "Order"), /invalidOrder/)
+    assert.throws(() => requireExecuted({outcome: "failed"}, "Reset"), /failed/)
+})
+
+test("all seven actual IC source examples match committed runtime files exactly", () => {
+    for (const name of classes) {
+        const actualSource = readFileSync(join(folder, name + ".js"), "utf8")
+        assert.equal(orchestratorDemoSources[name], actualSource, "Stale example source: " + name)
+        assert.match(actualSource, new RegExp("export class " + name + " extends InteractionComponent"))
+        assert.match(actualSource, /static declaration\s*=/)
+        assert.match(actualSource, /defineInteractionComponent/)
+    }
+})
+
+test("all six new ICs are registered for real instantiation without broadening domain access", () => {
+    const registry = JSON.parse(readFileSync(join(repositoryRoot, "public/config/domainModel.json"), "utf8"))
+    for (const name of classes.slice(1)) {
+        const entry = registry.demo.interactionComponents[name]
+        assert.ok(entry, "Unregistered component: " + name)
+        assert.equal(entry.path, "../domains/demo/frameworkComponents/interactionComponents/" + name + ".js")
+        assert.equal(entry.access, undefined)
+    }
+})
+
+test("timer owners cancel timers and reject callbacks from previous reset epochs", () => {
+    for (const name of ["PizzaProductionIC", "PizzaConsumerIC"]) {
+        const source = orchestratorDemoSources[name]
+        assert.match(source, /clearTimeout\(this\.#timer\)/)
+        assert.match(source, /this\.#generation\+\+/)
+        assert.match(source, /generation !== this\.#generation/)
+        assert.match(source, /stateChange\(\{action, response: true\}\)/)
+    }
+})
+
+test("orders are fulfilled through an input contract and resolved internal model", () => {
+    assert.match(orchestratorDemoSources.OrdersIC, /orders: \{dataType: "array"\}/)
+    assert.match(orchestratorDemoSources.OrdersIC, /method: "value", source: "orders"/)
+    assert.match(orchestratorDemoSources.OrderProcessingIC, /contractFulfillment: \{value: \{orders: this\.#orders\}/)
+    assert.match(orchestratorDemoSources.OrderProcessingIC, /this\.#orders\.splice\(/)
+})

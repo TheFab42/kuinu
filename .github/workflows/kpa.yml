@@ -45,6 +45,13 @@ jobs:
           else console.error(read('kpa-results/analysis.stderr'))
           if (!analysis || evidence.tests.exitCode !== 0 || evidence.analysis.exitCode !== 0) process.exitCode = 1
           JS
+      - name: Verify orchestrator demo syntax and source invariants
+        if: always()
+        run: |
+          for source in public/domains/demo/frameworkComponents/interactionComponents/{OrchestratorDemoUI,OrchestratorExampleIC,BakeryWorkflowIC,OrderProcessingIC,OrdersAPIIC,OrdersIC,PizzaProductionIC,PizzaConsumerIC,DocumentationPageIC,exampleSources}.js; do
+            node --check "$source"
+          done
+          node --test tests/OrchestratorDemo.test.mjs
       - name: Check generated component documentation
         if: always()
         run: node scripts/generate-component-details.mjs --check

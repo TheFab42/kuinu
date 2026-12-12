@@ -10,8 +10,8 @@ export class OrdersIC extends InteractionComponent {
             output: {value: {}, binding: {}, callback: {}}
         },
         intentContract: {
-            inbound: {displayOrders: {}, enableSelection: {}, disableSelection: {}, markOrderCompleted: {id: {dataType: "number"}}, resetOrders: {}},
-            outbound: {orderSelected: {id: {dataType: "number"}}}
+            inbound: {displayOrders: {}, enableSelection: {}, disableSelection: {}, markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {}},
+            outbound: {orderSelected: {parameters: {id: {dataType: "number"}}}}
         }
     }
     #orders = []
@@ -54,7 +54,7 @@ export class OrdersIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            orders: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () => {
+            orders: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const controls = this.#displayed ? this.#orders.map(order =>
                     demoButton("selectOrder", (order.done ? "✓ " : this.#selected === order.id ? "◉ " : "○ ") + order.pizza,
                         this.#enabled && !order.done, 'data-order="' + order.id + '"')

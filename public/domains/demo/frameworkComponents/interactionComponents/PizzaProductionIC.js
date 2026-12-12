@@ -8,8 +8,8 @@ export class PizzaProductionIC extends InteractionComponent {
         semantics: {purpose: "Run the autonomous Create → Bake → Report simulation and emit pizzaProduced"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
-            inbound: {startProduction: {id: {dataType: "number"}, pizza: {dataType: "string"}}, resetProduction: {}},
-            outbound: {pizzaProduced: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
+            inbound: {startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {}},
+            outbound: {pizzaProduced: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}}
         }
     }
     #phase = "Idle"
@@ -64,7 +64,7 @@ export class PizzaProductionIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            status: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () =>
+            status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("orchestrator", "Pizza Production · simulated orchestrator",
                     "<div style='font-size:12px'>" + (this.#order ? escapeDemo(this.#order.pizza) : "Ready for next pizza") +
                     "<div>" + (this.#phase === "Creating" ? "→" : "○") + " Create · " +

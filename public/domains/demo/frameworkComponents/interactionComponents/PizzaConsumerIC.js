@@ -8,8 +8,8 @@ export class PizzaConsumerIC extends InteractionComponent {
         semantics: {purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
-            inbound: {receivePizza: {id: {dataType: "number"}, pizza: {dataType: "string"}}, resetConsumer: {}},
-            outbound: {pizzaEaten: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
+            inbound: {receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {}},
+            outbound: {pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}}
         }
     }
     #queue = []
@@ -60,7 +60,7 @@ export class PizzaConsumerIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            status: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () =>
+            status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("interactionComponent", "Kuinu · autonomous consumer",
                     '<img alt="' + (this.#queue.length ? "Eating" : "Hungry") + ' Kuinu" src="/kuinuCore/resources/' +
                     (this.#queue.length ? "kuinuBlackMunching.gif" : "kuinuBlack.gif") +

@@ -42,7 +42,7 @@ export class BakeryWorkflowIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () => demoShell(
+            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
                 "orchestrator", "Pizza Bakery · simulated orchestrator", "",
                 demoButton("openBakery", "Open", !this.#open) + demoButton("closeBakery", "Close", this.#open) + demoButton("resetBakery", "Reset"),
                 this.#open ? "Open" : "Closed"

@@ -28,7 +28,7 @@ export class OrdersAPIIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            status: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () =>
+            status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("api", "Orders API · simulated service", "<div style='font-size:12px'>getOrders(): " + this.#count + " orders returned. No external service.</div>", "", "Ready")
             }, style: demoPanelStyle}
         }})
