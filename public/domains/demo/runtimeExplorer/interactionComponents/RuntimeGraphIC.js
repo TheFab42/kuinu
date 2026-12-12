@@ -139,27 +139,23 @@ export class RuntimeGraphIC extends InteractionComponent {
         for (const root of roots) visit(root, 0)
         for (const node of visible) visit(node.id, 0)
 
-        // Center children below parents with a deterministic tidy-tree style x coordinate.
-        const width = 178, height = 58, gapX = 32, gapY = 74, padding = 30
+        // Stable, collision-free column layout. Group by structural depth, then
+        // deterministic identity order. Every card occupies an independent slot.
+        const width = 178, height = 58, gapX = 34, gapY = 45, padding = 30
+        const rowCount = Math.max(1, ...columns.map(column => column.length))
+        const canvasWidth = Math.max(760, columns.length * (width + gapX) + padding * 2)
+        const canvasHeight = Math.max(420, rowCount * (height + gapY) + padding * 2)
         const coordinates = new Map()
-        let cursor = 0
-        const assignX = id => {
-            const descendants = (children.get(id) ?? []).filter(child => visited.has(child))
-            const childXs = descendants.map(assignX)
-            const x = childXs.length ? (childXs[0] + childXs.at(-1)) / 2 : cursor++ * (width + gapX)
-            coordinates.set(id, {x, y: padding + rank.get(id) * (height + gapY)})
-            return x
+        for (let depth = 0; depth < columns.length; depth++) {
+            const column = columns[depth]
+            for (let index = 0; index < column.length; index++) {
+                coordinates.set(column[index], {
+                    x: padding + depth * (width + gapX),
+                    y: padding + index * (height + gapY)
+                })
+            }
         }
-        for (const root of roots) assignX(root)
-        for (const node of visible) if (!coordinates.has(node.id)) assignX(node.id)
-        const count = Math.max(cursor, 1)
-        const canvasWidth = Math.max(760, count * (width + gapX) + padding * 2)
-        const canvasHeight = Math.max(420, (columns.length * (height + gapY)) + padding * 2)
-        const shift = canvasWidth > 760 ? padding : (canvasWidth - count * (width + gapX)) / 2
-        const pos = id => {
-            const item = coordinates.get(id)
-            return item && {x: item.x + shift, y: item.y}
-        }
+        const pos = id => coordinates.get(id)
         // Avoid visual edge spaghetti: Structure displays its layout edges; all
         // other perspectives show only relations touching the selected node.
         const illustrated = selectedEdges.filter(edge =>
@@ -168,12 +164,12 @@ export class RuntimeGraphIC extends InteractionComponent {
         const lines = illustrated.map(edge => {
             const a = pos(edge.from), b = pos(edge.to)
             if (!a || !b) return ""
-            const startX = a.x + width / 2, startY = a.y + height
-            const endX = b.x + width / 2, endY = b.y
+            const startX = a.x + width, startY = a.y + height / 2
+            const endX = b.x, endY = b.y + height / 2
             const structuralEdge = structural.has(edge.kind)
             const d = structuralEdge ?
-                "M" + startX + " " + startY + " V" + ((startY + endY) / 2) +
-                " H" + endX + " V" + endY :
+                "M" + startX + " " + startY + " H" + ((startX + endX) / 2) +
+                " V" + endY + " H" + endX :
                 "M" + (a.x + width) + " " + (a.y + height / 2) +
                 " C" + (a.x + width + 35) + " " + (a.y + height / 2) +
                 " " + (b.x - 35) + " " + (b.y + height / 2) +
