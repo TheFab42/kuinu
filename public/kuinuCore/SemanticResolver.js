@@ -11,10 +11,11 @@ export class SemanticResolver {
         this.#canRead = canRead
     }
     async #visible(context) {
-        const graph = new SemanticGraph(await this.#readSnapshot()).snapshot()
+        const snapshot = await this.#readSnapshot()
+        const graph = new SemanticGraph(snapshot).snapshot()
         const nodes = graph.nodes.filter(node => this.#canRead(context, node) === true)
         const ids = new Set(nodes.map(node => node.id))
-        return {nodes, edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))}
+        return {revision: snapshot.revision ?? null, nodes, edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))}
     }
     async discover(context, {kind, limit = 50} = {}) {
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid discovery limit")
@@ -26,7 +27,7 @@ export class SemanticResolver {
         const graph = await this.#visible(context)
         const node = graph.nodes.find(node => node.id === semanticId)
         if (!node) return Object.freeze({status:"unavailable"})
-        return Object.freeze({status:"resolved", node:Object.freeze({id:node.id,kind:node.kind}),
+        return Object.freeze({status:"resolved", revision:graph.revision, node:Object.freeze({id:node.id,kind:node.kind}),
             edges:Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))})
     }
     async resolve(context, {capabilityId} = {}) {
