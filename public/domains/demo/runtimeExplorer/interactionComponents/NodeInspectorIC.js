@@ -4,7 +4,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class NodeInspectorIC extends InteractionComponent {
     static declaration = {
         layer: "NodeInspectorIC",
-        semantics: {purpose: "Show authorized selected-node metadata with evidence provenance"},
+        semantics: {purpose: "Show authorized selected-node metadata with evidence provenance", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {inbound: {showDetails: {}}, outbound: {}}
     }
     #details = {status: "Select an authorized node"}
@@ -23,7 +23,7 @@ export class NodeInspectorIC extends InteractionComponent {
         }}}),
         UIdefinition: () => ({default: {
             panel: {parent: this, className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => this.#markup()},
+                parameters: {tag: "span", innerHTML: () => this.#markup()},
                 style: [{when: {}, style: {display: "block", padding: "15px", backgroundColor: "#F4EFE4",
                     borderRadius: "12px", minWidth: "0", overflowWrap: "anywhere", fontSize: "13px"}}]}
         }})
