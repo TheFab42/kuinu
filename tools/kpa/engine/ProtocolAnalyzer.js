@@ -4,12 +4,14 @@ import { DeclarationExtractor } from "./DeclarationExtractor.js"
 import { DomainModelResolver } from "./DomainModelResolver.js"
 import { ProtocolGraph } from "./ProtocolGraph.js"
 import { DiagnosticReport } from "./DiagnosticReport.js"
+import { StaticReferenceResolver } from "./StaticReferenceResolver.js"
 
 export class ProtocolAnalyzer {
     async analyze({root, frameworkFile, applicationFile}) {
         const loader = new SourceLoader({root})
         const parser = new SourceParser()
         const extractor = new DeclarationExtractor()
+        const referenceResolver = new StaticReferenceResolver()
         const graph = new ProtocolGraph()
         const diagnostics = new DiagnosticReport()
         const catalog = await new DomainModelResolver({loader}).resolve({frameworkFile, applicationFile})
@@ -40,7 +42,7 @@ export class ProtocolAnalyzer {
                     const id = "class:" + result.file + "#" + declaration.name
                     if (classes.has(id)) continue
                     classes.set(id, {id, declaration, source: result})
-                    graph.addNode({id, type: "javascriptClass", file: result.file, declaration, componentDocumentation: result.componentDocumentation.filter(document => document.sections.some(section => section.tag === "name" && section.lines[0] === declaration.name))})
+                    graph.addNode({id, type: "javascriptClass", file: result.file, declaration, resolvedLayerDefinitions: referenceResolver.resolveLayerDefinitions({declaration, classes: result.classes}), componentDocumentation: result.componentDocumentation.filter(document => document.sections.some(section => section.tag === "name" && section.lines[0] === declaration.name))})
                 }
                 return result
             } catch (error) {
