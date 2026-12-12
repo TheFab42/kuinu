@@ -56,6 +56,13 @@ jobs:
       - name: Verify runtime semantic settings
         if: always()
         run: node --experimental-default-type=module --test tests/RuntimeSemanticSettings.test.mjs tests/SemanticIdentity.test.mjs tests/SemanticGraph.test.mjs tests/SemanticResolver.test.mjs
+      - name: Verify runtime explorer source and authorized projection
+        if: always()
+        run: |
+          for source in public/domains/demo/runtimeExplorer/{orchestrators,interactionComponents}/*.js public/domains/demo/runtimeExplorer/authorizedProjection.js; do
+            node --check "$source"
+          done
+          node --experimental-default-type=module --test tests/RuntimeExplorerProjection.test.mjs
       - name: Check generated component documentation
         if: always()
         run: node scripts/generate-component-details.mjs --check
