@@ -27,7 +27,7 @@ export class SemanticResolver {
         return Object.freeze({id:node.id,kind:node.kind,
             ...(node.kind === "class" && typeof node.qualifiedId === "string" ? {classId: node.qualifiedId} : {}),
             ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),
-            ...(node.kind === "instance" && typeof node.runtimeId === "string" ? {name: node.runtimeId} : {}),
+            ...(node.kind === "instance" && typeof node.name === "string" ? {name: node.name} : {}),
             ...(typeof purpose === "string" ? {purpose} : {}),
             ...(typeof description === "string" ? {description} : {})})
     }
