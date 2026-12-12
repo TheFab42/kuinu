@@ -2,6 +2,28 @@
 
 Living component-level implementation review. Baseline: feature/protocol-response, Nadira 5.0.0-rc.1 source version marker. This is not release certification. Architecture and protocol documents define intended guarantees; this document records inspected implementation, deviations and verification limits.
 
+## REQ-001 Ownership Tree implementation checkpoint — 2026-12-12
+
+On `integration/nadira`, Runtime Explorer's Structure perspective was replaced
+with **Ownership Tree**. The current implementation draws authorized ownership
+forests left-to-right, renders separate root trees with shared orthogonal branch
+segments, and reuses the Components page icons and colors. The same rendering
+path serves Declared Architecture and Live Runtime; selection/inspector, zoom,
+scroll and explicit Fit remain available. Source and runtime-style mock tests
+exercise class/instance role metadata, multi-root forests, breadth/depth and
+authorization endpoint filtering. Other perspectives retain their existing
+code paths. See RUNTIME.md for the data contract.
+
+**Not yet complete REQ-001 acceptance:** the authoritative declarative resolver
+does not expose class-to-class ownership, so Declared Architecture presents
+independent authorized classes rather than inventing a hierarchy. Live mode
+requires both authorized instance and class records. Real browser interaction,
+visual contrast/layout inspection and end-to-end registry/navigation acceptance
+remain unverified in this execution environment. Remote KPA/tests provide
+source and harness evidence, not browser proof. The remaining REQ-001 V2–V7
+capability gaps tracked in issue #2 are separate and have not been silently
+declared delivered.
+
 ## Current release checkpoint — 2026-12-11
 
 Nadira, branch `feature/protocol-response`: reviews 01–09 completed at their source and applicable isolated automated checkpoints. Review 10 is in progress; release readiness is not established.
