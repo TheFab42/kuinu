@@ -6,7 +6,7 @@ Status: initial operational baseline for Nadira. Applies to AI-assisted design, 
 
 1. Establish repository, branch, revision and task scope. Inspect the current working tree; preserve unrelated changes.
 2. Read ARCHITECTURE.md, PROTOCOL.md, CODING_GUIDELINES.md and CURRENT_STATE.md before designing or changing Kuinu code.
-3. Resolve these documents in docs/ first; during the documentation relocation only, fall back to repository-root copies. If both exist and disagree, report the discrepancy. Do not silently select conflicting content.
+3. Resolve these documents in docs/. Report missing or conflicting sources; do not silently select historical alternatives.
 4. Inspect RUNTIME.md and IMPLEMENTATION_PATTERNS.md for the relevant mechanisms; consult REQUIREMENTS.md to distinguish planned capabilities from implemented ones.
 5. Use the checked-out revision, not prior conversations or assumptions about other frameworks. If required sources cannot be accessed, disclose the limitation before making unsupported architectural decisions.
 

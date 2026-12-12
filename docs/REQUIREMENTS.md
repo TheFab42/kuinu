@@ -259,3 +259,14 @@ A component can be materialized without becoming visible and subsequently shown 
 ### Open design questions
 
 Define interaction with Replace/Coexist, slot capacity, show/hide, state priority and responsive resolution. Assess existing visibility mechanisms before implementation.
+
+## REQ-009 — Historical roadmap follow-up reconciliation
+
+Status: carried forward from the 8 December roadmap; verify against current source before implementation. These are investigation items, not claims of missing functionality or new normative decisions.
+
+- Verify subscription establishment before lifecycle hooks that emit intents, including failed instantiation cleanup.
+- Review intent mapping selector validation, ambiguity and duplicate rules; recursion detection and global action target resolution.
+- Review remaining payload, inherited-layer, output and dynamic constraint validation gaps.
+- Preserve Kindergruppe authentication/session expiry, retry and cancellation follow-up; keep credentials outside ICs.
+- Explore authorized agent discovery/interaction and headless modalities under REQ-001 and REQ-003; separately investigate business state persistence, restoration, identity and security.
+- Use CURRENT_STATE.md for release verification and avoid duplicating completed work.

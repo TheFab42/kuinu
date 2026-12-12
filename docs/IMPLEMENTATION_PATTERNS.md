@@ -16,7 +16,7 @@ Companion to ARCHITECTURE.md, PROTOCOL.md, RUNTIME.md and CODING_GUIDELINES.md. 
 
 **Protocol and implementation:** Declare children in UIdefinition, fulfill their input contracts, subscribe to their intents, map incoming behavior to state-machine actions, and keep selection authoritative in the parent. Supply read-only selection bindings to consumers. Refresh affected sections and use conditional visibility instead of dynamically presenting new components for each static selection.
 
-**Reference:** [ComponentsPageIC.js](public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js). Its innerShell uses responsive grid styles; sidebar receives headers/items as values and selectedItemId as a binding, with an explicit refreshSelection subscription including source and target layers.
+**Reference:** [ComponentsPageIC.js](../public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js). Its innerShell uses responsive grid styles; sidebar receives headers/items as values and selectedItemId as a binding, with an explicit refreshSelection subscription including source and target layers.
 
 **Avoid:** Dedicated Orchestrators for trivial local interaction; direct DOM manipulation of children; duplicate authoritative selection; using Workspace presentation for every static tab switch.
 
@@ -36,7 +36,7 @@ Companion to ARCHITECTURE.md, PROTOCOL.md, RUNTIME.md and CODING_GUIDELINES.md. 
 
 **Protocol and implementation:** Register classes in the Domain Model. Declare inbound/outbound intents and map incoming intents to state-machine actions. Instantiate owned components with their required fulfillment and subscriptions. Create the Workspace with named slots. Request presentation of owned components into appropriate slots. Use supported Replace/Coexist policies; state priority is separate. Invisible is a future capability (REQ-008), not currently accepted by the request handler.
 
-**Reference:** [EntryOrchestrator.js](public/domains/demo/orchestrators/EntryOrchestrator.js), especially activate/start/navigate. For business coordination and independent IC behavior see [SupplierOrchestrator.js](public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js) and [Bakery.js](public/domains/demo/pizzaFactory/interactionComponents/Bakery.js).
+**Reference:** [EntryOrchestrator.js](../public/domains/demo/orchestrators/EntryOrchestrator.js), especially activate/start/navigate. For business coordination and independent IC behavior see [SupplierOrchestrator.js](../public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js) and [Bakery.js](../public/domains/demo/pizzaFactory/interactionComponents/Bakery.js).
 
 **Avoid:** Orchestrator micromanaging child UI; IC selecting business workflows or directly accessing external APIs; confusing presentation with ownership.
 
@@ -55,7 +55,7 @@ Ownership follows the tree. Communication does not need to follow each intermedi
 
 **Protocol and implementation:** Navigation declares direct class subscriptions to NavItem for activate/inactivate, and NavItem to Navigation for itemClick. Collection receives className and idField and creates items. NavItem addresses the Navigation ancestor. Navigation handles itemClick, coordinates selection and emits a new event to EntryOrchestrator. Collection has empty intent contracts; it does not forward these messages. Repeated render reconciles IDs using ordinary IC child registration, removal and ordering helpers. Retained instances preserve identity; removed IDs cannot be reused until destruction completes. Runtime integration remains to be verified. Authorization and contract compatibility still apply.
 
-**Reference:** [NavigationInteractionComponent.js](public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js), [Collection.js](public/kuinuCore/Collection.js), [EntryOrchestrator.js](public/domains/demo/orchestrators/EntryOrchestrator.js). PROTOCOL.md contains the detailed source-derived communication example.
+**Reference:** [NavigationInteractionComponent.js](../public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js), [Collection.js](../public/kuinuCore/Collection.js), [EntryOrchestrator.js](../public/domains/demo/orchestrators/EntryOrchestrator.js). PROTOCOL.md contains the detailed source-derived communication example.
 
 **Avoid:** Introducing a separate proxy abstraction, transferring ownership for communication, or assuming a structural intermediary grants authority.
 
@@ -131,7 +131,7 @@ innerShell: {
 
 Use parent: "innerShell" for elements in that declared container. Explicit parentLayer may select a parent in another layer. Use collections for repeated data-driven elements; refresh affected existing elements instead of unnecessarily recreating them. Dynamic element creation is legitimate when explicitly necessary, not the default. Small widgets may use simpler structures and flexbox.
 
-**Reference:** [ComponentsPageIC.js](public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js), [Bakery.js](public/domains/demo/pizzaFactory/interactionComponents/Bakery.js). See CG-06/07/09/15.
+**Reference:** [ComponentsPageIC.js](../public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js), [Bakery.js](../public/domains/demo/pizzaFactory/interactionComponents/Bakery.js). See CG-06/07/09/15.
 
 **Avoid:** Global document queries for layout, cross-component DOM mutation, scattering one element's style across unrelated helpers, arbitrary on-the-fly construction.
 
@@ -175,7 +175,7 @@ The skeleton is the application architecture, not disposable scaffolding. Avoid 
 
 Use destruction when an owned instance must permanently cease to exist, not to switch visibility or temporarily withdraw a presentation. Retain its reference, request destruction through the Orchestrator layer helper destroyOwnedInstance(entity), and inspect destructionStatus(entity) separately. Acceptance is not completion. Do not block an admitted action waiting for its own dependent cleanup. Application state machines do not declare destruction states. Do not manually unregister or remove another component's shell.
 
-**Reference:** [InstanceLifecycle.js](public/kuinuCore/InstanceLifecycle.js), [Kuinu.js](public/kuinuCore/Kuinu.js), [Orchestrator.js](public/kuinuCore/Orchestrator.js). See RUNTIME.md section 9 and CURRENT_STATE.md Review 07 for limitations.
+**Reference:** [InstanceLifecycle.js](../public/kuinuCore/InstanceLifecycle.js), [Kuinu.js](../public/kuinuCore/Kuinu.js), [Orchestrator.js](../public/kuinuCore/Orchestrator.js). See RUNTIME.md section 9 and CURRENT_STATE.md Review 07 for limitations.
 
 ## Maintenance
 

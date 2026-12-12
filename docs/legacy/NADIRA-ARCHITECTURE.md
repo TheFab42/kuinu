@@ -1,3 +1,5 @@
+> Historical baseline (8 December 2026). Superseded by [Architecture](../ARCHITECTURE.md), [Protocol](../PROTOCOL.md), [Runtime](../RUNTIME.md), [Current State](../CURRENT_STATE.md) and [Requirements](../REQUIREMENTS.md). Not authoritative for current development.
+
 # Kuinu Nadira — architectural baseline
 
 Consolidated 8 December 2026, feature/api-intent-contract. This is the agreed architectural direction and current implementation baseline, not a claim that every invariant has been exhaustively tested. See [roadmap](NADIRA-ROADMAP.md) for open work.

@@ -1,3 +1,5 @@
+> Historical baseline (8 December 2026). Superseded by [Architecture](../ARCHITECTURE.md), [Protocol](../PROTOCOL.md), [Runtime](../RUNTIME.md), [Current State](../CURRENT_STATE.md) and [Requirements](../REQUIREMENTS.md). Not authoritative for current development.
+
 # Kuinu Nadira — architecture roadmap
 
 8 December 2026. Companion to [architectural baseline](NADIRA-ARCHITECTURE.md). Items below are agreed directions or outstanding investigations, not implemented guarantees. Ordering is a proposed dependency-based sequence, not a release commitment.
