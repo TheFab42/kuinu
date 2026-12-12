@@ -1,5 +1,6 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { componentAppearance } from "../../frameworkComponents/interactionComponents/componentAppearance.js"
+import { expandDeclaredOwnership } from "../declaredOwnershipLayout.js"
 
 /** Deterministic, read-only SVG projection of an already authorized graph DTO. */
 export class RuntimeGraphIC extends InteractionComponent {
@@ -346,10 +347,19 @@ export class RuntimeGraphIC extends InteractionComponent {
                 type: component.componentType
             }))
         }
-        // In either mode, only explicit ownership is eligible. Class-to-class
-        // ownership is currently not published; if authorized declarations are
-        // added later, the same renderer will honor them without mode-specific layout.
-        const ownershipEdges = sourceEdges.filter(edge => edge.kind === "owns")
+        // Both modes share one compact-card renderer, but retain independent
+        // ownership kinds: class declarations versus actual live instances.
+        let ownershipEdges = sourceEdges.filter(edge =>
+            edge.kind === (this.#mode === "Declared" ? "declaredOwns" : "owns"))
+        let declaredLimited = false, recursivePaths = 0
+        if (this.#mode === "Declared") {
+            const expanded = expandDeclaredOwnership(components, ownershipEdges)
+            components.clear()
+            for (const [key, item] of expanded.components) components.set(key, item)
+            ownershipEdges = expanded.edges
+            declaredLimited = expanded.truncated
+            recursivePaths = expanded.recursivePaths
+        }
         const search = this.#filter.trim().toLocaleLowerCase()
         // Search preserves authorized ancestors, so matching descendants are not shown as fabricated roots.
         const parent = new Map()
@@ -421,12 +431,12 @@ export class RuntimeGraphIC extends InteractionComponent {
         }).join("")
         const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
         const cards = [...included].map(id => {
-            const item = components.get(id), point = coordinates.get(id), selected = id === this.#selected
-            const title = clip(item.name, 19), klass = clip(item.className || "Class unavailable")
+            const item = components.get(id), point = coordinates.get(id), selected = item.id === this.#selected
+            const title = clip(item.name + (item.recursive ? " ↺" : ""), 19), klass = clip(item.className || "Class unavailable")
             const domain = clip(item.domain || "Domain unavailable")
             const appearance = componentAppearance[item.type]
             const fill = selected ? "#C7F000" : (ownershipColors[item.type] ?? appearance.color)
-            return '<g data-explorer-node="' + this.#escape(id) + '" role="button" tabindex="0" aria-label="' +
+            return '<g data-explorer-node="' + this.#escape(item.id) + '" role="button" tabindex="0" aria-label="' +
                 this.#escape(item.name + ", " + item.type) + '" style="cursor:pointer" transform="translate(' +
                 point.x + "," + point.y + ')"><rect width="' + width + '" height="' + height +
                 '" rx="7" fill="' + fill + '" stroke="' + (selected ? "#C7F000" : "#72828A") +
@@ -439,8 +449,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                 '<text x="9" y="41" font-size="9" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
         }).join("")
         const info = (this.#snapshot.structuralTruncated ?? this.#snapshot.truncated) && this.#snapshot.structuralNodeIds ?
-            "Structural discovery limit reached: the ownership tree is incomplete. Refresh or raise the explicit limit." : this.#mode === "Declared" ?
-            "Declared class definitions have no authorized class ownership relationships in the current resolver." :
+            "Structural discovery limit reached: the ownership tree is incomplete. Refresh or raise the explicit limit." : declaredLimited ?
+            "Declared ownership path expansion reached the 1000-occurrence limit; some paths are not displayed." : this.#mode === "Declared" ?
+            "Only authorized declared class ownership is shown; repeated ancestors terminate recursion" +
+                (recursivePaths ? " (" + recursivePaths + " recursive endings)." : ".") :
             "Only caller-authorized live ownership is shown; unobserved owners remain separate roots."
         const empty = included.size ? "" : '<p>No authorized component ownership records match this view.</p>'
         const svgSize = this.#ownershipFit ? 'width="100%" style="height:auto;max-width:100%"' :
