@@ -1,4 +1,15 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { OrchestratorExampleIC } from "./OrchestratorExampleIC.js"
+import { InteractionComponentExampleIC } from "./InteractionComponentExampleIC.js"
+import { WorkspaceExampleIC } from "./WorkspaceExampleIC.js"
+import { APIExampleIC } from "./APIExampleIC.js"
+import { AIAgentExampleIC } from "./AIAgentExampleIC.js"
+import { CollectionExampleIC } from "./CollectionExampleIC.js"
+import { FabElementExampleIC } from "./FabElementExampleIC.js"
+import { WidgetsExampleIC } from "./WidgetsExampleIC.js"
+import { DomainModelExampleIC } from "./DomainModelExampleIC.js"
+import { KuinuProtocolExampleIC } from "./KuinuProtocolExampleIC.js"
+import { exampleSources } from './exampleSources.js'
 
 export class DocumentationPageIC extends InteractionComponent {
     static declaration = {
@@ -11,6 +22,8 @@ export class DocumentationPageIC extends InteractionComponent {
         intentContract: {inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}, outbound: {}}
     }
 
+    #sourceOpen = false
+    #protocolOpen = false
     #observation = "No intent observed yet"
     #interactionComponent = this.defineInteractionComponent({
         layer: DocumentationPageIC.declaration.layer,
@@ -41,9 +54,21 @@ export class DocumentationPageIC extends InteractionComponent {
             observation: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#F3F4EF", borderRadius: "8px"}}]},
             observationTitle: {parent: "observation", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#escape(this.#observation)}},
             source: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0"}}]},
-            sourceTitle: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: "Runtime source — pending implementation"}}
+            sourceTitle: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#sourceOpen ? "Hide runtime source" : "Show runtime source"}, events: [{event: "click", function: async () => {this.#sourceOpen = !this.#sourceOpen; await this.#interactionComponent.refreshInteractionComponent("sourceTitle"); await this.#interactionComponent.refreshInteractionComponent("sourceBody")}}], style: [{when: {}, style: {cursor: "pointer", fontWeight: "bold"}}]},
+            sourceBody: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(exampleSources[await this.#exampleKey()])}, style: [{when: {}, style: {display: () => this.#sourceOpen ? "block" : "none", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace", backgroundColor: "#111111", color: "#C7F000", padding: "12px"}}]},
+            protocolButton: {parent: "example", className: "FabElement", parameters: {tag: "span", innerHTML: "&lt;/&gt; Protocol"}, events: [{event: "click", function: async () => {this.#protocolOpen = true; await this.#interactionComponent.refreshInteractionComponent("protocolOverlay")}}], style: [{when: {}, style: {cursor: "pointer", fontWeight: "bold"}}]},
+            protocolOverlay: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: () => this.#protocolOpen ? "grid" : "none", position: "fixed", inset: "0", zIndex: "10000", backgroundColor: "#0009", placeItems: "center"}}]},
+            protocolPanel: {parent: "protocolOverlay", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", width: "min(720px, 90vw)", maxHeight: "85vh", overflow: "auto", backgroundColor: "#111111", color: "#C7F000", padding: "16px", borderRadius: "8px"}}]},
+            protocolClose: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: "Close ×"}, events: [{event: "click", function: async () => {this.#protocolOpen = false; await this.#interactionComponent.refreshInteractionComponent("protocolOverlay")}}], style: [{when: {}, style: {cursor: "pointer", textAlign: "right"}}]},
+            protocolBody: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(JSON.stringify(this.#exampleDeclarations[await this.#exampleKey()], null, 2))}, style: [{when: {}, style: {whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace"}}]}
         }})
     })
+
+    #exampleDeclarations = {Orchestrator: OrchestratorExampleIC.declaration, InteractionComponent: InteractionComponentExampleIC.declaration, Workspace: WorkspaceExampleIC.declaration, API: APIExampleIC.declaration, AIAgent: AIAgentExampleIC.declaration, Collection: CollectionExampleIC.declaration, FabElement: FabElementExampleIC.declaration, Widgets: WidgetsExampleIC.declaration, DomainModel: DomainModelExampleIC.declaration, KuinuProtocol: KuinuProtocolExampleIC.declaration}
+
+    async #exampleKey() {
+        return (await this.#interactionComponent.data("topic")).replaceAll(" ", "")
+    }
 
     #escape(value) {
         return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
