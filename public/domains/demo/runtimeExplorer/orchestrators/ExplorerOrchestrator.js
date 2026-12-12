@@ -81,9 +81,15 @@ export class ExplorerOrchestrator extends Orchestrator {
         this.#structuralSnapshot = structuralResult
         const nodes = new Map()
         const edges = new Map()
-        for (const projection of [semanticResult, structuralResult]) {
-            for (const node of projection?.nodes ?? []) nodes.set(node.id, node)
-            for (const edge of projection?.edges ?? []) edges.set(edge.id, edge)
+        for (const projection of [structuralResult, semanticResult]) {
+            for (const node of projection?.nodes ?? []) {
+                // Semantic summaries retain provenance and authorization for other views;
+                // structural metadata augments, never replaces, the semantic boundary.
+                if (!nodes.has(node.id)) nodes.set(node.id, node)
+            }
+            for (const edge of projection?.edges ?? []) {
+                if (!edges.has(edge.id)) edges.set(edge.id, edge)
+            }
         }
         const snapshot = {
             revision: structuralResult?.revision ?? semanticResult?.revision ?? null,
