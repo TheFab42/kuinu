@@ -37,3 +37,14 @@ test("query matches authorized identifiers only and never executes an action", (
         ["domain:visible", "class:visible"])
     assert.deepEqual(findAuthorizedSemanticMatches("private password", declared), [])
 })
+
+test("authorized live incarnation labels do not imply presentation or state evidence", () => {
+    const live = [{id:'["instance","runtime:42"]',kind:"instance"}]
+    const descriptions = [{status:"resolved",node:{...live[0],label:"Pizza Bakery"},
+        edges:[]}]
+    const projection = buildAuthorizedProjection(live, descriptions)
+    assert.equal(projection.nodes[0].label, "Pizza Bakery")
+    assert.equal(Object.hasOwn(projection.nodes[0], "lifecycle"), false)
+    assert.equal(Object.hasOwn(projection.nodes[0], "presented"), false)
+    assert.match(projection.limitations.join(" "), /presentation status/)
+})
