@@ -48,3 +48,22 @@ test("authorized live incarnation labels do not imply presentation or state evid
     assert.equal(Object.hasOwn(projection.nodes[0], "presented"), false)
     assert.match(projection.limitations.join(" "), /presentation status/)
 })
+
+test("authorized class roles, qualified identities and instance names are bounded without leaking raw metadata", () => {
+    const classNode = {id:'["class","kuinu.demo.Bakery"]',kind:"class"}
+    const instanceNode = {id:'["instance","visible"]',kind:"instance"}
+    const projection = buildAuthorizedProjection([classNode,instanceNode],[
+        {status:"resolved",node:{...classNode,componentType:"interactionComponent",
+            classId:"kuinu.demo.Bakery",metadata:{secret:"never exposed"}},edges:[]},
+        {status:"resolved",node:{...instanceNode,name:"Bakery instance",lifecycle:"Alive"},edges:[
+            {type:"instanceOf",from:instanceNode.id,to:classNode.id},
+            {type:"owns",from:'["instance","hidden"]',to:instanceNode.id}
+        ]}
+    ])
+    assert.equal(projection.nodes[0].componentType, "interactionComponent")
+    assert.equal(projection.nodes[0].classId, "kuinu.demo.Bakery")
+    assert.equal(projection.nodes[1].name, "Bakery instance")
+    assert.deepEqual(projection.edges.map(edge => edge.kind), ["instanceOf"])
+    assert.ok(projection.nodes.every(node => !Object.hasOwn(node,"metadata") &&
+        !Object.hasOwn(node,"lifecycle")))
+})
