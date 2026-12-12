@@ -1,0 +1,81 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+/** Local perspective and search controls. Owner decides how to apply the view. */
+export class GraphControlsIC extends InteractionComponent {
+    static declaration = {
+        layer: "GraphControlsIC",
+        semantics: {purpose: "Choose a runtime-graph perspective, filter, zoom, and request refresh", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        intentContract: {
+            inbound: {},
+            outbound: {changeView: {}, refreshRequested: {}}
+        }
+    }
+    #perspective = "Structure"
+    #filter = ""
+    #zoom = 1
+    #interactionComponent = this.defineInteractionComponent({
+        layer: GraphControlsIC.declaration.layer,
+        dataModel: () => ({}),
+        intentMapping: () => ({inbound: {}}),
+        stateMachine: () => ({defaultState: "Available", rules: {Available: {
+            definition: {id: 0, priority: -1},
+            actions: {
+                changeView: {action: async args => {
+                    const allowed = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+                    if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
+                    if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
+                    if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
+                        this.#zoom = Math.min(2, Math.max(.5, this.#zoom + args.zoom))
+                    }
+                    await this.#interactionComponent.refreshInteractionComponent("controls")
+                    return this.#interactionComponent.intent2Owner({type: "changeView",
+                        intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom}})
+                }},
+                refreshRequested: {action: async () =>
+                    this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}})}
+            }
+        }}}),
+        UIdefinition: () => ({default: {
+            controls: {parent: this, className: "FabElement",
+                parameters: {tag: "span", innerHTML: () => this.#markup()},
+                events: [
+                    {event: "click", function: async event => {
+                        const button = event.target.closest("[data-explorer-perspective]")
+                        if (button) await this.#interactionComponent.stateChange({action: "changeView",
+                            args: {perspective: button.dataset.explorerPerspective}})
+                        if (event.target.closest("[data-explorer-refresh]")) {
+                            await this.#interactionComponent.stateChange({action: "refreshRequested", args: {}})
+                        }
+                        const zoom = event.target.closest("[data-explorer-zoom]")
+                        if (zoom) await this.#interactionComponent.stateChange({action: "changeView",
+                            args: {zoom: Number(zoom.dataset.explorerZoom)}})
+                    }},
+                    {event: "input", function: async event => {
+                        if (event.target.matches("[data-explorer-filter]")) {
+                            await this.#interactionComponent.stateChange({action: "changeView",
+                                args: {filter: event.target.value}})
+                        }
+                    }}
+                ],
+                style: [{when: {}, style: {display: "block", padding: "8px", backgroundColor: "#F4EFE4", borderRadius: "10px"}}]}
+        }})
+    })
+    #escape(value) {
+        return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    }
+    #markup() {
+        const names = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+        return '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
+            names.map(name => '<button type="button" data-explorer-perspective="' + this.#escape(name) +
+                '" aria-pressed="' + (name === this.#perspective) +
+                '" style="border:0;border-radius:6px;padding:8px;cursor:pointer;background:' +
+                (name === this.#perspective ? "#C7F000" : "#e3e3df") + '">' + this.#escape(name) +
+                '</button>').join("") +
+            '<input aria-label="Filter authorized semantic nodes" data-explorer-filter placeholder="Filter IDs" value="' +
+            this.#escape(this.#filter) +
+            '" style="padding:7px;max-width:175px;border:1px solid #aaa;border-radius:6px">' +
+            '<button type="button" data-explorer-zoom="-0.25" aria-label="Zoom out">−</button>' +
+            '<button type="button" data-explorer-zoom="0.25" aria-label="Zoom in">+</button>' +
+            '<button type="button" data-explorer-refresh>Refresh</button></div>'
+    }
+}

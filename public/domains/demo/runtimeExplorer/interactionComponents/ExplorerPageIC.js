@@ -1,0 +1,138 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+/**
+ * Read-only Runtime Explorer composition.
+ * The page owns its ICs; the orchestrator alone obtains authorized semantic data.
+ */
+export class ExplorerPageIC extends InteractionComponent {
+    static declaration = {
+        layer: "ExplorerPageIC",
+        semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        intentContract: {
+            inbound: {
+                applyView: {}, applyDetails: {}, applyAgentResult: {},
+                changeView: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
+            },
+            outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
+                applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}}
+        }
+    }
+
+    #snapshot = {nodes: [], edges: [], limitations: []}
+    #status = "loading"
+    #selected = null
+    #message = "Read-only semantic query. External AI tools are not enabled."
+    #trace = []
+    #interactionComponent = this.defineInteractionComponent({
+        layer: ExplorerPageIC.declaration.layer,
+        dataModel: () => ({}),
+        intentMapping: () => ({inbound: {
+            applyView: [{action: "applyView"}],
+            applyDetails: [{action: "applyDetails"}],
+            applyAgentResult: [{action: "applyAgentResult"}],
+            changeView: [{action: "changeView"}],
+            selectionChanged: [{action: "selectionChanged"}],
+            refreshRequested: [{action: "refreshRequested"}],
+            promptSubmitted: [{action: "promptSubmitted"}]
+        }}),
+        stateMachine: () => ({defaultState: "Available", rules: {Available: {
+            definition: {id: 0, priority: -1},
+            actions: {
+                applyView: {action: async ({snapshot, status}) => {
+                    if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
+                    this.#snapshot = snapshot
+                    this.#status = status
+                    if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) {
+                        this.#selected = null
+                        await this.#send("NodeInspectorIC", "showDetails", {
+                            details: {status: "Selected node is no longer authorized or available"},
+                            limitations: snapshot.limitations
+                        })
+                    } else {
+                        await this.#send("NodeInspectorIC", "showDetails", {
+                            details: {status: "Select a node for authorized details"},
+                            limitations: snapshot.limitations
+                        })
+                    }
+                    await this.#send("RuntimeGraphIC", "applyProjection", {snapshot})
+                    await this.#interactionComponent.refreshInteractionComponent("status")
+                }},
+                applyDetails: {action: async ({details}) =>
+                    this.#send("NodeInspectorIC", "showDetails", {
+                        details: details ?? {status: "unavailable"}, limitations: this.#snapshot.limitations
+                    })},
+                applyAgentResult: {action: async ({message, trace, references}) => {
+                    this.#message = String(message ?? "")
+                    this.#trace = Array.isArray(trace) ? trace : []
+                    await this.#send("RuntimeGraphIC", "highlightReferences", {references})
+                    await this.#interactionComponent.refreshInteractionComponent("response")
+                }},
+                changeView: {action: async ({perspective, filter, zoom}) =>
+                    this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom})},
+                selectionChanged: {action: async ({nodeId, revision}) => {
+                    if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                    this.#selected = nodeId
+                    return this.#interactionComponent.intent2Owner({
+                        type: "inspectRequested", intent: {nodeId, revision}
+                    })
+                }},
+                refreshRequested: {action: async () =>
+                    this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}, async: true})},
+                promptSubmitted: {action: async ({prompt}) =>
+                    this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt}, async: true})}
+            }
+        }}}),
+        UIdefinition: () => ({default: {
+            shell: {parent: this, className: "BasicInteractionComponent",
+                style: [{when: {}, style: {display: "grid", gap: "14px", boxSizing: "border-box",
+                    padding: "20px", width: "100%", minWidth: "0"}}]},
+            title: {parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
+                style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
+            description: {parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML:
+                    "A read-only, authorization-filtered view. Not all runtime evidence is available."},
+                style: [{when: {}, style: {fontSize: "14px", color: "#485046"}}]},
+            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.demo"},
+            status: {parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML: () => this.#escape(
+                    this.#status + " · " + this.#snapshot.nodes.length +
+                    " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
+                style: [{when: {}, style: {fontSize: "12px", color: "#596158"}}]},
+            content: {parent: "shell", className: "BasicInteractionComponent",
+                style: [
+                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(260px, 1fr)", gap: "12px"}},
+                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(240px, 1fr)", gap: "12px"}},
+                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px"}}
+                ]},
+            RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.demo",
+                subscriptions: {outbound: ["applyProjection", "setView", "highlightReferences"]}},
+            NodeInspectorIC: {parent: "content", className: "NodeInspectorIC", domain: "kuinu.demo",
+                subscriptions: {outbound: ["showDetails"]}},
+            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo",
+                contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}},
+            response: {parent: "shell", className: "FabElement",
+                parameters: {tag: "span", innerHTML: () => this.#resultMarkup()},
+                style: [{when: {}, style: {backgroundColor: "#F4EFE4", borderRadius: "10px",
+                    padding: "12px", fontSize: "13px", overflowWrap: "anywhere"}}]}
+        }})
+    })
+
+    async #send(id, intentType, intent) {
+        return this.#interactionComponent.sendIntent({
+            recipient: this.#interactionComponent.getInteractionComponent(id), intentType, intent
+        })
+    }
+
+    #escape(value) {
+        return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    }
+
+    #resultMarkup() {
+        return '<strong>Semantic lookup (not an AI answer)</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+            this.#escape(this.#message) + '</pre><small>Observed queries: ' +
+            this.#escape(this.#trace.map(step => step.operation + ": " + step.outcome).join(", ") || "none") +
+            '</small>'
+    }
+}

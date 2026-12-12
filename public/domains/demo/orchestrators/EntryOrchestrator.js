@@ -156,7 +156,8 @@ export class EntryOrchestrator extends Orchestrator {
                                     {id: 'components', type: "item", label: "Components"},
                                     {id: 'agent', type: "item", label: "Agent/Component PoC"},
                                     {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
-                                    {id: 'classic', type: "item", label: "Derived Components PoC"}
+                                    {id: 'classic', type: "item", label: "Derived Components PoC"},
+                                    {id: 'runtimeExplorer', type: "item", label: "Runtime Explorer"}
                                 ]},
                                 active: ()=>{return "#C7F000"},
                                 inactive: ()=>{return "transparent"},
@@ -210,6 +211,7 @@ export class EntryOrchestrator extends Orchestrator {
     #agentDemoOrchestrator
     #pizzaFactoryOrchestrator
     #landingPageOrchestrator
+    #explorerOrchestrator
 
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
@@ -251,6 +253,15 @@ export class EntryOrchestrator extends Orchestrator {
                 })
             }
             return await this.#orchestrator.sendIntent({recipient: this.#pizzaFactoryOrchestrator, intentType: "activate", intent: {}})
+        }
+        if (id === "runtimeExplorer") {
+            if (!this.#explorerOrchestrator) {
+                this.#explorerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                    id: "ExplorerOrchestrator", className: "ExplorerOrchestrator", domain: "kuinu.demo",
+                    targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}
+                })
+            }
+            return await this.#orchestrator.sendIntent({recipient: this.#explorerOrchestrator, intentType: "activate", intent: {}})
         }
         if (id === "agent") {
             if (!this.#agentDemoOrchestrator) {

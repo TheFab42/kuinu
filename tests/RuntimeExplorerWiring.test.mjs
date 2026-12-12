@@ -1,0 +1,130 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
+import {dirname, resolve} from "node:path"
+import {fileURLToPath} from "node:url"
+import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
+
+// Exercises the real layer definitions with a deliberately small transport mock.
+// This is NOT an end-to-end browser or Kuinu Gate integration test.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/demo/runtimeExplorer/interactionComponents")
+
+test("composed explorer ICs exchange only declared intents and render sanitized authorized data", async () => {
+    const traffic = []
+    class MockInteractionComponent {
+        children = new Map()
+        refreshes = []
+        outbound = []
+        defineInteractionComponent(definition) {
+            this.definition = definition
+            return {
+                refreshInteractionComponent: async id => {this.refreshes.push(id)},
+                getInteractionComponent: id => {
+                    const child = this.children.get(id)
+                    assert.ok(child, "Missing explorer child: " + id)
+                    return child
+                },
+                sendIntent: async ({recipient, intentType, intent}) => {
+                    assert.ok(this.constructor.declaration.intentContract.outbound[intentType],
+                        "Undeclared outgoing intent " + intentType)
+                    assert.ok(recipient.constructor.declaration.intentContract.inbound[intentType],
+                        "Undeclared incoming intent " + intentType)
+                    const mapping = recipient.definition.intentMapping().inbound[intentType]?.[0]?.action
+                    assert.ok(mapping, "Missing mapping for " + intentType)
+                    traffic.push({from: this.constructor.name, to: recipient.constructor.name, intentType})
+                    return await recipient.execute(mapping, intent)
+                },
+                intent2Owner: async args => {
+                    assert.ok(this.constructor.declaration.intentContract.outbound[args.type])
+                    this.outbound.push(args)
+                    return {outcome: "executed"}
+                },
+                stateChange: async ({action, args}) => this.execute(action, args)
+            }
+        }
+        async execute(action, args = {}) {
+            const state = this.definition.stateMachine()
+            const handler = state.rules[state.defaultState]?.actions?.[action]
+            assert.ok(handler, this.constructor.name + " missing action " + action)
+            return await handler.action(args)
+        }
+    }
+
+    const context = createContext({console})
+    const base = new SyntheticModule(["InteractionComponent"], function () {
+        this.setExport("InteractionComponent", MockInteractionComponent)
+    }, {context, identifier:"mock:kuinu/InteractionComponent"})
+    const constructors = {}
+    for (const name of ["GraphControlsIC", "RuntimeGraphIC", "NodeInspectorIC", "ExplorerPageIC"]) {
+        const path = resolve(root, name + ".js")
+        const module = new SourceTextModule(readFileSync(path, "utf8"), {context, identifier:path})
+        await module.link(async specifier => {
+            assert.equal(specifier, "kuinu/InteractionComponent.js")
+            return base
+        })
+        await module.evaluate()
+        constructors[name] = module.namespace[name]
+    }
+
+    const page = new constructors.ExplorerPageIC()
+    const graph = new constructors.RuntimeGraphIC()
+    const inspector = new constructors.NodeInspectorIC()
+    const controls = new constructors.GraphControlsIC()
+    page.children.set("RuntimeGraphIC", graph)
+    page.children.set("NodeInspectorIC", inspector)
+
+    // FabElement currently assigns innerHTML only for span tags.
+    for (const component of [page, graph, inspector, controls]) {
+        for (const [id, element] of Object.entries(component.definition.UIdefinition().default)) {
+            if (element.className === "FabElement" && element.parameters?.innerHTML !== undefined) {
+                assert.equal(element.parameters.tag, "span", component.constructor.name + "." + id + " must render innerHTML")
+            }
+        }
+    }
+    const composition = page.definition.UIdefinition().default
+    assert.equal(composition.controls.className, "GraphControlsIC")
+    assert.equal(composition.prompt.className, "PromptComponent")
+    assert.deepEqual([...composition.RuntimeGraphIC.subscriptions.outbound],
+        ["applyProjection", "setView", "highlightReferences"])
+    assert.deepEqual([...composition.NodeInspectorIC.subscriptions.outbound], ["showDetails"])
+
+    const authorizedId = 'class:visible"><script>alert(1)</script>'
+    const hiddenId = "class:hidden"
+    const snapshot = {
+        revision: null,
+        nodes: [{id:authorizedId, kind:"class", provenance:"authorized resolver"}],
+        edges: [{id:"hidden-link", from:authorizedId, to:hiddenId, kind:"contains"}],
+        limitations: ["instance evidence unavailable"]
+    }
+    await page.execute("applyView", {snapshot, status:"ready"})
+    const markup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(markup, /class:visible/)
+    assert.match(markup, /&lt;script&gt;/)
+    assert.doesNotMatch(markup, /<script>/)
+    assert.doesNotMatch(markup, /class:hidden/)
+
+    await page.execute("changeView", {perspective:"Domain Model", filter:"visible", zoom:1.5})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Domain Model/)
+    await page.execute("applyDetails", {details: {id:authorizedId, kind:"class", edges:[], provenance:"authorized resolver"}})
+    assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /Node Inspector/)
+    assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /instance evidence unavailable/)
+
+    await graph.execute("selectNode", {nodeId:authorizedId})
+    assert.equal(graph.outbound.at(-1).intent.nodeId, authorizedId)
+    assert.equal(graph.outbound.at(-1).intent.revision, null)
+    await page.execute("selectionChanged", {nodeId:authorizedId, revision:null})
+    assert.equal(page.outbound.at(-1).type, "inspectRequested")
+    await page.execute("applyAgentResult", {
+        message: "Read-only match", references: [{nodeId:authorizedId}],
+        trace: [{operation:"discoverSemantics", outcome:"resolved"}]
+    })
+    assert.match(page.definition.UIdefinition().default.response.parameters.innerHTML(), /Read-only match/)
+    assert.ok(traffic.some(item => item.intentType === "applyProjection"))
+    assert.ok(traffic.some(item => item.intentType === "showDetails"))
+    assert.ok(traffic.some(item => item.intentType === "setView"))
+
+    await controls.execute("changeView", {perspective:"Communication", filter:"visible"})
+    assert.equal(controls.outbound.at(-1).type, "changeView")
+    await controls.execute("refreshRequested")
+    assert.equal(controls.outbound.at(-1).type, "refreshRequested")
+})
