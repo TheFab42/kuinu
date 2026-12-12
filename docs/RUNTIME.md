@@ -83,3 +83,49 @@ Collection remains an ordinary IC. Its repeated render action reconciles normali
 
 ## Backend consolidation
 Runtime and migrations share logical database declarations and environment connection settings, using separate accounts. The example TCP connection is 127.0.0.1; migration requires explicit local development enablement or a supported Unix socket connection. Journal names and utf8mb4 are currently fixed supported values. Authentication/session architecture is unchanged. All seven isolated backend dispatch checks and 49 JavaScript tests passed in the user-confirmed Review 09 checkpoint. Backend checks do not execute database procedures; end-to-end verification remains required.
+
+## Runtime Explorer — issue #13 Phase 3 executable architecture (2026-12-12)
+
+The opted-in public demo registers `kuinu.demo.ExplorerOrchestrator`,
+`ExplorerPageIC`, `RuntimeGraphIC`, `GraphControlsIC` and `NodeInspectorIC`.
+`EntryOrchestrator` owns the explorer orchestrator and activates it through
+the existing navigation and `EntryWorkspace` presentation flow. The
+explorer orchestrator creates the page lazily and retrieves only caller-bound
+`discoverSemantics` and `describeSemantics` results from REQ-001.
+It does not read `ModuleRegistry`, `SemanticGraph` or raw instances directly.
+
+The page composes graph, controls, inspector and the existing `PromptComponent`.
+Explicit instantiation subscriptions connect orchestrator-to-page and
+page-to-graph/inspector; ordinary child-to-owner subscriptions carry selections,
+perspective/filter changes, refresh and prompts. UI data is a bounded,
+normalized, authorization-filtered projection with a maximum of 100 discovered
+nodes and 500 relationship edges. The graph renders only explicitly known
+relationship types, escapes labels/attributes, and distinguishes supported
+perspectives from missing evidence. Queries are deterministic local read-only
+semantic-ID matching, **not an AI agent response**. Observed query calls are
+identified as such; no protocol activity is invented.
+
+**Current REQ-001 consumer boundary limitations:** no authorized live-instance
+projection, no presentation/hidden status, no consumer-visible revision or
+notification stream, no authorization/subscription metadata projection, and
+no observed protocol event stream. Consequently the explorer cannot yet satisfy
+the complete full-root runtime graph, instance inspector, domain overlays,
+real agent queries, or execution/activity perspectives. These must be supplied
+through the existing trusted REQ-001 projection/consumer interface and
+separately authorized agent/tool endpoint, not by disclosing private registry
+snapshots or bypassing Gate. Manual refresh and refresh upon activation are
+currently supported; ongoing polling is intentionally absent.
+
+Verification of this executable skeleton is GitHub Actions push run
+[49010766717](https://github.com/TheFab42/kuinu/actions/runs/49010766717)
+at commit `0d700422c6fee7660e4e63b03e575cc4478305b5`:
+KPA 425 compatible / 0 incompatible / 14 indeterminate, 31 KPA tests passed;
+4 pure authorized-projection checks and 1 interaction-component transport
+harness check passed. Existing demo and semantic focused suites passed.
+The runtime IC harness uses a mocked messenger, not a full Kuinu/browser
+integration. Actual browser rendering, module-registry discovery opt-in
+authorization, same-class live instances, lifecycle updates and AI backend
+integration have not been independently validated.
+
+This section records the Phase 3 skeleton, not Phase 4/5 completion or
+acceptance of the full issue.
