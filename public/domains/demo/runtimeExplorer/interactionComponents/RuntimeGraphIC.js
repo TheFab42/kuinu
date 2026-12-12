@@ -136,7 +136,8 @@ export class RuntimeGraphIC extends InteractionComponent {
             edge.kind === "contains" || edge.kind === "owns")
         const descendants = new Map(this.#snapshot.nodes.map(node => [node.id, []]))
         for (const edge of fullStructure) descendants.get(edge.from)?.push(edge.to)
-        const hidden = new Set(), traverse = (id, visited = new Set()) => {
+        const hidden = new Set()
+        const traverse = (id, visited = new Set()) => {
             if (visited.has(id)) return
             visited.add(id)
             for (const child of descendants.get(id) ?? []) {
