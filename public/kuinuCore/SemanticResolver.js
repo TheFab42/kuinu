@@ -27,7 +27,7 @@ export class SemanticResolver {
         const graph = await this.#visible(context)
         const node = graph.nodes.find(node => node.id === semanticId)
         if (!node) return Object.freeze({status:"unavailable"})
-        return Object.freeze({status:"resolved", revision:graph.revision, node:Object.freeze({id:node.id,kind:node.kind}),
+        return Object.freeze({status:"resolved", node:Object.freeze({id:node.id,kind:node.kind}),
             edges:Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))})
     }
     async resolve(context, {capabilityId} = {}) {
