@@ -92,9 +92,9 @@ export class OrderProcessingIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
+            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, gap: "40px", background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
             heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
-                "orchestrator", "Order Processing · simulated orchestrator", "",
+                "orchestrator", "Order Processing workflow", "",
                 demoButton("checkOrders", "Check orders") +
                 demoButton("displayOrders", "Display orders", this.#pendingDisplay) +
                 demoButton("bakePizza", "Bake pizza", this.#open && this.#displayed && !this.#producing && this.#selected !== null),
@@ -109,9 +109,9 @@ export class OrderProcessingIC extends InteractionComponent {
                 }
             }}], style: demoPanelStyle},
             stages: {parent: "panel", className: "BasicInteractionComponent", style: [
-                {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)", alignItems: "start", gap: "7px", width: "100%", minWidth: "0"}},
-                {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "7px", width: "100%", minWidth: "0"}},
-                {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "7px", width: "100%", minWidth: "0"}}
+                {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)", alignItems: "start", gap: "40px", width: "100%", minWidth: "0"}},
+                {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "40px", width: "100%", minWidth: "0"}},
+                {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "40px", width: "100%", minWidth: "0"}}
             ]},
             api: {parent: "stages", className: "OrdersAPIIC",
                 subscriptions: {outbound: [{intentType: "getOrders", sourceLayer: "OrderProcessingIC", targetLayer: "OrdersAPIIC"}, {intentType: "resetOrdersAPI", sourceLayer: "OrderProcessingIC", targetLayer: "OrdersAPIIC"}]},
