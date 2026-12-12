@@ -628,6 +628,8 @@ export class Kuinu {
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                 },
                 'connectKuinu2Orchestrator': {
+                    discoverSemantics: (args, caller) => this.#semanticResolver.discover({requester: caller}, {kind: args?.kind, limit: args?.limit}),
+                    describeSemantics: (args, caller) => this.#semanticResolver.describe({requester: caller}, {semanticId: args?.semanticId}),
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
