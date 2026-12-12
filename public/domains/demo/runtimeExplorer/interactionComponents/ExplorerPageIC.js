@@ -7,7 +7,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
         layer: "ExplorerPageIC",
-        semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface"},
+        semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
             inbound: {
                 applyView: {}, applyDetails: {}, applyAgentResult: {},
@@ -87,15 +87,15 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "grid", gap: "14px", boxSizing: "border-box",
                     padding: "20px", width: "100%", minWidth: "0"}}]},
             title: {parent: "shell", className: "FabElement",
-                parameters: {tag: "h1", innerHTML: "Kuinu Runtime Explorer"},
-                style: [{when: {}, style: {fontSize: "32px", margin: "0", color: "#242424"}}]},
+                parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
+                style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
             description: {parent: "shell", className: "FabElement",
-                parameters: {tag: "div", innerHTML:
+                parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
                 style: [{when: {}, style: {fontSize: "14px", color: "#485046"}}]},
             controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.demo"},
             status: {parent: "shell", className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => this.#escape(
+                parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
                     " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
                 style: [{when: {}, style: {fontSize: "12px", color: "#596158"}}]},
@@ -112,7 +112,7 @@ export class ExplorerPageIC extends InteractionComponent {
             prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo",
                 contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}},
             response: {parent: "shell", className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => this.#resultMarkup()},
+                parameters: {tag: "span", innerHTML: () => this.#resultMarkup()},
                 style: [{when: {}, style: {backgroundColor: "#F4EFE4", borderRadius: "10px",
                     padding: "12px", fontSize: "13px", overflowWrap: "anywhere"}}]}
         }})
