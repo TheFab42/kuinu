@@ -25,6 +25,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #selected = null
     #collapsed = new Set()
     #expandedDomainGroups = new Set()
+    #expandedOwnershipGroups = new Set()
+    #ownershipGroupIds = new Set()
     #camera = {x: 0, y: 0, scale: 1}
     #drag = null
     #offsetX = 0
@@ -75,7 +77,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                         mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed,
                         expandedGroups: this.#expandedDomainGroups
                     }).byId.get(nodeId) : null
-                    if (domainNode?.kind === "group") {
+                    if (this.#perspective === "Ownership Tree" && this.#ownershipGroupIds.has(nodeId)) {
+                        if (this.#expandedOwnershipGroups.has(nodeId)) this.#expandedOwnershipGroups.delete(nodeId)
+                        else this.#expandedOwnershipGroups.add(nodeId)
+                    } else if (domainNode?.kind === "group") {
                         if (this.#expandedDomainGroups.has(nodeId)) this.#expandedDomainGroups.delete(nodeId)
                         else this.#expandedDomainGroups.add(nodeId)
                     } else {
@@ -707,6 +712,38 @@ export class RuntimeGraphIC extends InteractionComponent {
                 id = parent.get(id)
             }
         }
+        const componentCount = included.size
+        const relationshipCount = [...included].filter(id => included.has(parent.get(id))).length
+        const groups = new Map()
+        const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces"}
+        for (const id of [...included]) {
+            const owner = parent.get(id)
+            if (!included.has(owner)) continue
+            const type = components.get(id).type
+            const groupId = JSON.stringify(["ownershipGroup",owner,type])
+            if (!groups.has(groupId)) {
+                const group = {id:groupId,type,name:labels[type] ?? type,count:0}
+                groups.set(groupId,group)
+                components.set(groupId,group)
+                parent.set(groupId,owner)
+                included.add(groupId)
+            }
+            groups.get(groupId).count++
+            parent.set(id,groupId)
+        }
+        this.#ownershipGroupIds = new Set(groups.keys())
+        if (!search) {
+            for (const id of [...included]) {
+                let ancestor = parent.get(id)
+                while (ancestor) {
+                    if (groups.has(ancestor) && !this.#expandedOwnershipGroups.has(ancestor)) {
+                        included.delete(id)
+                        break
+                    }
+                    ancestor = parent.get(ancestor)
+                }
+            }
+        }
         const children = new Map([...included].map(id => [id, []]))
         const roots = []
         for (const id of [...included].sort((a, b) => a.localeCompare(b))) {
@@ -720,15 +757,16 @@ export class RuntimeGraphIC extends InteractionComponent {
         const place = (id, depth) => {
             maxDepth = Math.max(maxDepth, depth)
             const descendants = children.get(id)
+            const nodeHeight = groups.has(id) ? height/2 : height
             let centerY
             if (!descendants.length) {
-                centerY = cursorY + height / 2
-                cursorY += height + gapY
+                centerY = cursorY + nodeHeight / 2
+                cursorY += nodeHeight + gapY
             } else {
                 const centers = descendants.map(child => place(child, depth + 1))
                 centerY = (centers[0] + centers.at(-1)) / 2
             }
-            coordinates.set(id, {x: padding + depth * (width + gapX), y: centerY - height / 2})
+            coordinates.set(id, {x: padding + depth * (width + gapX), y: centerY - nodeHeight / 2, height: nodeHeight})
             return centerY
         }
         for (const root of roots) {
@@ -741,21 +779,30 @@ export class RuntimeGraphIC extends InteractionComponent {
         // One vertical branching segment per parent, with orthogonal horizontal child stubs.
         const lines = [...children].map(([id, descendants]) => {
             if (!descendants.length) return ""
-            const p = coordinates.get(id), center = p.y + height / 2
+            const p = coordinates.get(id), center = p.y + p.height / 2
             const branchX = p.x + width + gapX / 2
-            const childYs = descendants.map(child => coordinates.get(child).y + height / 2)
+            const childYs = descendants.map(child => coordinates.get(child).y + coordinates.get(child).height / 2)
             const trunk = '<path d="M' + (p.x + width) + " " + center + " H" + branchX +
                 " M" + branchX + " " + Math.min(center, ...childYs) + " V" + Math.max(center, ...childYs) +
                 '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
             return trunk + descendants.map(child => {
                 const destination = coordinates.get(child)
-                return '<path d="M' + branchX + " " + (destination.y + height / 2) +
+                return '<path d="M' + branchX + " " + (destination.y + destination.height / 2) +
                     " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
             }).join("")
         }).join("")
         const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
         const cards = [...included].map(id => {
             const item = components.get(id), point = coordinates.get(id), selected = item.id === this.#selected
+            if (groups.has(id)) {
+                const expanded = Boolean(children.get(id)?.length)
+                return '<g data-explorer-expand="' + this.#escape(id) + '" role="button" tabindex="0" aria-expanded="' + expanded +
+                    '" aria-label="' + this.#escape(item.name) + '" style="cursor:pointer" transform="translate(' + point.x + ',' + point.y +
+                    ')"><rect width="' + width + '" height="24" rx="5" fill="' + (ownershipColors[item.type] ?? "#E7F0F8") +
+                    '"/><text x="9" y="16" font-size="12" fill="#172020">' + this.#escape(item.name + " (" + item.count + ")") +
+                    '</text><circle cx="179" cy="12" r="9" fill="#454545"/><text x="179" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">' +
+                    (expanded ? "−" : "+") + '</text></g>'
+            }
             const title = clip(item.name + (item.recursive ? " ↺" : ""), 19), klass = clip(item.className || "Class unavailable")
             const domain = clip(item.domain || "Domain unavailable")
             const appearance = componentAppearance[item.type]
@@ -782,8 +829,8 @@ export class RuntimeGraphIC extends InteractionComponent {
         const svgSize = this.#ownershipFit ? 'width="100%" style="height:auto;max-width:100%"' :
             'width="' + Math.round(canvasWidth * this.#zoom) + '" height="' + Math.round(canvasHeight * this.#zoom) + '"'
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">' +
-            this.#escape(this.#mode + " · Ownership Tree · " + included.size + " components · " +
-                [...children.values()].reduce((sum, group) => sum + group.length, 0) + " ownership relationships") +
+            this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
+                relationshipCount + " ownership relationships") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
                 '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
