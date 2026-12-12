@@ -168,7 +168,7 @@ export class ExplorerOrchestrator extends Orchestrator {
                 {id: nodeId, kind: result.node.kind, edges: (result.edges ?? [])
                     .filter(edge => allowedEdges.has(JSON.stringify([edge.from, edge.type, edge.to])))
                     .map(edge => ({from: edge.from, to: edge.to, type: edge.type})),
-                provenance: "authorized resolver"} : {status: "unavailable"}
+                semanticPayload: result, ...result.node, provenance: "authorized resolver"} : {status: "unavailable"}
             await this.#deliver("applyDetails", {details, revision: null})
         } catch {
             await this.#deliver("applyDetails", {details: {status: "unavailable"}, revision: null})
