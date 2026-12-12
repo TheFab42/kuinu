@@ -53,3 +53,20 @@ Exit: agreed UX and functional acceptance criteria met, verification evidence an
 - Scale to scope: small fixes need not produce five separate artifacts or approval rounds. Existing agreed requirements and architecture remain valid unless affected.
 
 A future Kuinu-based requirements/architecture design tool could represent intended requirements and architecture and compare them with KPA's extracted graph. This is a concept, not an implemented capability or new runtime requirement.
+
+## Persistent issue-based development lifecycle
+
+For substantial initiatives, maintain one GitHub issue as the living specification and execution ledger. Search before creating; reuse an existing matching issue. Small fixes may use a proportionate issue or existing parent issue. The issue body contains current scope, requirements, architecture, protocol design, decisions, acceptance criteria, target branch, authorization and checklist. Comments record chronological decisions, commits, test evidence and blockers. Commits reference the issue without automatically closing it.
+
+| Phase/status | Transition criterion |
+| --- | --- |
+| Requirements Engineering | Agreed functional scope and acceptance criteria |
+| Architectural Design | Maintainer approves architecture and material decisions |
+| Ready for Execution | Approved specification, actionable checklist and explicit execution authorization |
+| Executable Architecture | Coherent registered skeleton and recorded KPA/smoke evidence |
+| Functional Completion | Agreed behavior and failure paths implemented; verification recorded |
+| Visual Refinement | Agreed UX, documentation and final verification recorded |
+| Ready for Acceptance | Committed delivery, acceptance checklist and explicit verification limitations |
+| Completed | Maintainer accepts delivery; close issue |
+
+Blocked is an orthogonal status, not a maturity phase: record the impediment, last completed phase, and required resolution. A paused conversation is not automatically a blocker. Do not advance a phase by merely announcing readiness. Record unverified exit criteria explicitly rather than treating them as passed. Maintainer authorization may cover phases 3–5 as one execution package; phase checkpoints remain mandatory but are not additional approval gates. Material scope or architecture changes require renewed agreement. Resume by reconciling issue tasks with actual branch history and evidence. See AI_DEVELOPMENT.md for operational rules.
