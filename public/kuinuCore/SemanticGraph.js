@@ -26,7 +26,7 @@ export class SemanticGraph {
             }
         }
         for (const component of snapshot.classes) {
-            add(identity.class(component.id), "class", {qualifiedId: component.id, componentType: component.type})
+            add(identity.class(component.id), "class", {qualifiedId: component.id, componentType: component.componentType ?? component.type})
             for (const [layer, declaration] of Object.entries(component.declarations)) {
                 add(identity.layer(component.id, layer), "layer", {name: layer, declaration})
                 for (const [name, capability] of Object.entries(declaration.semantics?.capabilities ?? {})) {
