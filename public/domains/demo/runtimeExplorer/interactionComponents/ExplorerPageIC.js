@@ -85,7 +85,7 @@ export class ExplorerPageIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "14px", boxSizing: "border-box",
-                    padding: "12px", width: "100%", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto auto auto auto minmax(0, 1fr)"}}]},
+                    padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto auto auto auto minmax(0, 1fr)"}}]},
             title: {parent: "shell", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
                 style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
