@@ -67,9 +67,12 @@ export class PizzaProductionIC extends InteractionComponent {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("orchestrator", "Pizza Production · simulated orchestrator",
                     "<div style='font-size:12px'>" + (this.#order ? escapeDemo(this.#order.pizza) : "Ready for next pizza") +
-                    "<div>" + (this.#phase === "Creating" ? "→" : "○") + " Create · " +
-                    (this.#phase === "Baking" ? "→" : "○") + " Bake · " +
-                    (this.#phase === "Reporting" ? "→" : "○") + " Report</div></div>", "", this.#phase)
+                    "<div style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:8px'>" +
+                    ["Create", "Bake", "Report"].map((stage, index) => {
+                        const active = this.#phase === ["Creating", "Baking", "Reporting"][index]
+                        return "<span style='text-align:center;padding:6px 3px;font-size:11px;border-radius:3px;background:" +
+                            (active ? "#444;color:#fff;font-weight:700" : "#e3e3e3;color:#111;font-weight:400") + "'>" + stage + "</span>"
+                    }).join("") + "</div></div>", "", this.#phase)
             }, style: demoPanelStyle}
         }})
     })

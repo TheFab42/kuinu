@@ -27,6 +27,7 @@ export class OrderProcessingIC extends InteractionComponent {
     #open = false
     #loaded = false
     #displayed = false
+    #pendingDisplay = false
     #producing = false
     #selected = null
     #activeOrder = null
@@ -46,6 +47,8 @@ export class OrderProcessingIC extends InteractionComponent {
                     if (this.#displayed && !this.#producing) await this.#send("orders", "OrdersIC", "enableSelection")
                     await this.#redraw()
                 }},
+                checkOrders: {action: async () => await this.#checkOrders()},
+                displayOrders: {guard: () => this.#pendingDisplay, action: async () => await this.#displayOrders()},
                 resetWorkflow: {action: async () => await this.#reset()},
                 productionCompleted: {action: async order => await this.#complete(order)},
                 consumptionObserved: {action: async order => await this.#consumed(order)}
@@ -56,21 +59,8 @@ export class OrderProcessingIC extends InteractionComponent {
                     if (this.#displayed) await this.#send("orders", "OrdersIC", "disableSelection")
                     await this.#redraw()
                 }},
-                checkOrders: {guard: () => !this.#loaded && !this.#producing, action: async () => {
-                    const orders = requireExecuted(await this.#send("api", "OrdersAPIIC", "getOrders"), "getOrders")
-                    if (!Array.isArray(orders)) throw new Error("OrderProcessingIC | API did not return orders")
-                    this.#orders.splice(0, this.#orders.length, ...orders.map(order => ({...order})))
-                    this.#loaded = true
-                    await this.#redraw()
-                    await this.#observe("getOrders request → executed", "Idle", "Orders loaded")
-                }},
-                displayOrders: {guard: () => this.#loaded && !this.#displayed, action: async () => {
-                    requireExecuted(await this.#send("orders", "OrdersIC", "displayOrders"), "Display orders")
-                    requireExecuted(await this.#send("orders", "OrdersIC", "enableSelection"), "Enable selection")
-                    this.#displayed = true
-                    await this.#redraw()
-                    await this.#observe("displayOrders request → executed", "Orders loaded", "Orders displayed")
-                }},
+                checkOrders: {action: async () => await this.#checkOrders()},
+                displayOrders: {guard: () => this.#pendingDisplay, action: async () => await this.#displayOrders()},
                 selectOrder: {guard: ({id}) => this.#displayed && !this.#producing && this.#orders.some(order => order.id === id && !order.done),
                     action: async ({id}) => {
                         this.#selected = id
@@ -105,8 +95,8 @@ export class OrderProcessingIC extends InteractionComponent {
             panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
             heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
                 "orchestrator", "Order Processing · simulated orchestrator", "",
-                demoButton("checkOrders", "Check orders", this.#open && !this.#loaded) +
-                demoButton("displayOrders", "Display orders", this.#open && this.#loaded && !this.#displayed) +
+                demoButton("checkOrders", "Check orders") +
+                demoButton("displayOrders", "Display orders", this.#pendingDisplay) +
                 demoButton("bakePizza", "Bake pizza", this.#open && this.#displayed && !this.#producing && this.#selected !== null),
                 this.#producing ? "Producing" : this.#displayed ? "Orders displayed" : this.#loaded ? "Orders loaded" : this.#open ? "Open" : "Closed"
             )}, events: [{event: "click", function: async event => {
@@ -119,7 +109,7 @@ export class OrderProcessingIC extends InteractionComponent {
                 }
             }}], style: demoPanelStyle},
             stages: {parent: "panel", className: "BasicInteractionComponent", style: [
-                {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", alignItems: "start", gap: "7px", width: "100%", minWidth: "0"}},
+                {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)", alignItems: "start", gap: "7px", width: "100%", minWidth: "0"}},
                 {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "7px", width: "100%", minWidth: "0"}},
                 {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "7px", width: "100%", minWidth: "0"}}
             ]},
@@ -139,6 +129,33 @@ export class OrderProcessingIC extends InteractionComponent {
             activity: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
         }})
     })
+    async #checkOrders() {
+        const fetched = requireExecuted(await this.#send("api", "OrdersAPIIC", "getOrders"), "getOrders")
+        if (!Array.isArray(fetched) || fetched.length < 1 || fetched.length > 4) {
+            throw new Error("OrderProcessingIC | API returned invalid batch size")
+        }
+        const existingIds = new Set(this.#orders.map(order => order.id))
+        for (const order of fetched) {
+            if (!Number.isInteger(order.id) || existingIds.has(order.id) ||
+                !["Margherita", "Diavola", "Hawaii", "Prosciutto"].includes(order.pizza)) {
+                throw new Error("OrderProcessingIC | API returned invalid or repeated order")
+            }
+            existingIds.add(order.id)
+        }
+        this.#orders.push(...fetched.map(order => ({...order})))
+        this.#loaded = true
+        this.#pendingDisplay = true
+        await this.#redraw()
+        await this.#observe("getOrders request → executed", "Orders: " + (this.#orders.length - fetched.length), "Orders: " + this.#orders.length)
+    }
+    async #displayOrders() {
+        requireExecuted(await this.#send("orders", "OrdersIC", "displayOrders"), "Display orders")
+        this.#displayed = true
+        this.#pendingDisplay = false
+        if (!this.#producing && this.#open) requireExecuted(await this.#send("orders", "OrdersIC", "enableSelection"), "Enable selection")
+        await this.#redraw()
+        await this.#observe("displayOrders request → executed", "Orders loaded", "Orders displayed")
+    }
     async #send(id, targetLayer, intentType, intent = {}) {
         return await this.#interactionComponent.sendIntent({
             recipient: this.#interactionComponent.getInteractionComponent(id), targetLayer, intentType, intent
@@ -179,7 +196,7 @@ export class OrderProcessingIC extends InteractionComponent {
             ["orders", "OrdersIC", "resetOrders"],
             ["api", "OrdersAPIIC", "resetOrdersAPI"]
         ]) requireExecuted(await this.#send(id, layer, intent), "Reset " + id)
-        this.#open = this.#loaded = this.#displayed = this.#producing = false
+        this.#open = this.#loaded = this.#displayed = this.#pendingDisplay = this.#producing = false
         this.#orders.splice(0)
         this.#selected = null
         this.#activeOrder = null

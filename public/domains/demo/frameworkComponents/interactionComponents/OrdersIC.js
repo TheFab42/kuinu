@@ -29,10 +29,7 @@ export class OrdersIC extends InteractionComponent {
         stateMachine: () => ({defaultState: "Disabled", rules: {
             Disabled: {definition: {id: 0, priority: 0}, actions: {
                 displayOrders: {action: async () => {
-                    this.#orders = (await this.#interactionComponent.data("orders")).map(order => ({...order}))
-                    this.#selected = null
-                    this.#displayed = true
-                    await this.#redraw()
+                    await this.#syncOrders()
                 }},
                 enableSelection: {target: "Enabled", action: async () => {this.#enabled = true; await this.#redraw()}},
                 disableSelection: {action: async () => {}},
@@ -49,6 +46,7 @@ export class OrdersIC extends InteractionComponent {
                 },
                 disableSelection: {target: "Disabled", action: async () => {this.#enabled = false; await this.#redraw()}},
                 enableSelection: {action: async () => {}},
+                displayOrders: {action: async () => await this.#syncOrders()},
                 markOrderCompleted: {action: async ({id}) => await this.#mark(id)},
                 resetOrders: {target: "Disabled", action: async () => await this.#reset()}
             }}
@@ -56,8 +54,10 @@ export class OrdersIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             orders: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const controls = this.#displayed ? this.#orders.map(order =>
-                    demoButton("selectOrder", (order.done ? "✓ " : this.#selected === order.id ? "◉ " : "○ ") + order.pizza,
-                        this.#enabled && !order.done, 'data-order="' + order.id + '"')
+                    demoButton("selectOrder", (order.done ? "✓ " : this.#selected === order.id ? "▸ " : "") + order.pizza,
+                        this.#enabled && !order.done, 'data-order="' + order.id + '" data-status="' +
+                        (order.done ? "completed" : this.#selected === order.id ? "selected" : "available") + '" aria-pressed="' +
+                        (this.#selected === order.id) + '"', true)
                 ).join(" ") : "<span style='font-size:12px'>Waiting for contract fulfillment</span>"
                 return demoShell("interactionComponent", "Orders IC", controls, "",
                     this.#displayed ? this.#orders.filter(order => order.done).length + "/" + this.#orders.length + " completed" : "Idle")
@@ -71,6 +71,19 @@ export class OrdersIC extends InteractionComponent {
             }}], style: demoPanelStyle}
         }})
     })
+    async #syncOrders() {
+        const incoming = await this.#interactionComponent.data("orders")
+        if (!Array.isArray(incoming)) throw new Error("OrdersIC | expected order array")
+        const existingIds = new Set(this.#orders.map(order => order.id))
+        for (const order of incoming) {
+            if (!existingIds.has(order.id)) {
+                this.#orders.push({...order})
+                existingIds.add(order.id)
+            }
+        }
+        this.#displayed = true
+        await this.#redraw()
+    }
     async #mark(id) {
         const order = this.#orders.find(item => item.id === id)
         if (!order || order.done) throw new Error("OrdersIC | cannot complete unknown or already completed order " + id)

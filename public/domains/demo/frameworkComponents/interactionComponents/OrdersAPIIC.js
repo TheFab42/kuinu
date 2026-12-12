@@ -1,35 +1,49 @@
 import {InteractionComponent} from "kuinu/InteractionComponent.js"
-import {demoShell, demoPanelStyle} from "./OrchestratorDemoUI.js"
+import {demoShell, demoPanelStyle, escapeDemo} from "./OrchestratorDemoUI.js"
 
 // Actual IC instance that simulates the API boundary. No HTTP calls.
 export class OrdersAPIIC extends InteractionComponent {
     static declaration = {
         layer: "OrdersAPIIC",
-        semantics: {purpose: "Provide deterministic mock getOrders request and response through protocol intents"},
+        semantics: {purpose: "Generate random pizza order batches with unique IDs through simulated protocol responses"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {getOrders: {result: {dataType: "array"}}, resetOrdersAPI: {}}, outbound: {}}
     }
     #count = 0
+    #nextOrderId = 0
+    #latestOrders = []
     #interactionComponent = this.defineInteractionComponent({
         layer: OrdersAPIIC.declaration.layer,
         intentMapping: () => ({inbound: {getOrders: [{action: "getOrders"}], resetOrdersAPI: [{action: "resetOrdersAPI"}]}}),
         stateMachine: () => ({defaultState: "Ready", rules: {
             Ready: {definition: {id: 0, priority: 0}, actions: {
                 getOrders: {action: async () => {
-                    const orders = ["Margherita", "Diavola", "Hawaii", "Prosciutto"].map((pizza, id) => ({id, pizza, done: false}))
+                    const pizzaTypes = ["Margherita", "Diavola", "Hawaii", "Prosciutto"]
+                    const numberOfOrders = 1 + Math.floor(Math.random() * 4)
+                    const orders = Array.from({length: numberOfOrders}, () => ({
+                        id: this.#nextOrderId++,
+                        pizza: pizzaTypes[Math.floor(Math.random() * pizzaTypes.length)],
+                        done: false
+                    }))
+                    this.#latestOrders = orders.map(order => ({...order}))
                     this.#count = orders.length
                     await this.#interactionComponent.refreshInteractionComponent("status")
                     return orders
                 }},
                 resetOrdersAPI: {action: async () => {
                     this.#count = 0
+                    this.#nextOrderId = 0
+                    this.#latestOrders = []
                     await this.#interactionComponent.refreshInteractionComponent("status")
                 }}
             }}
         }}),
         UIdefinition: () => ({default: {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
-                demoShell("api", "Orders API · simulated service", "<div style='font-size:12px'>getOrders(): " + this.#count + " orders returned. No external service.</div>", "", "Ready")
+                demoShell("api", "Orders API · simulated service",
+                    "<div style='font-size:11px'>Latest getOrders() response (" + this.#count + " orders; no external service):</div>" +
+                    "<pre style='white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;max-height:260px;overflow:auto;margin:0'>" +
+                    escapeDemo(this.#latestOrders.length ? JSON.stringify(this.#latestOrders, null, 2) : "No response yet") + "</pre>", "", "Ready")
             }, style: demoPanelStyle}
         }})
     })
