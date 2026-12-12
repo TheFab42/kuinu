@@ -37,7 +37,7 @@ test("left-to-right forest layout preserves centered parents and shared branch c
 
 test("read-only UI never queries private runtime authority and preserves selection, search and fit", () => {
     assert.doesNotMatch(source, /new SemanticGraph|\.semanticSnapshot\(\)/)
-    assert.match(source, /this\.#selected = nodeId/)
+    assert.match(source, /this\.#selected = this\.#perspective === "Semantics" && this\.#selected === nodeId \? null : nodeId/)
     assert.match(source, /this\.#filter\.trim\(\)\.toLocaleLowerCase\(\)/)
     assert.match(source, /this\.#ownershipFit = this\.#perspective === "Ownership Tree"/)
     assert.match(source, /this\.#offsetX = this\.#offsetY = 0/)
