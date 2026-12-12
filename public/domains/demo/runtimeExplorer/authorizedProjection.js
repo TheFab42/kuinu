@@ -27,6 +27,8 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
             description.node.componentType : null
         nodes.push(Object.freeze({id: node.id, kind: node.kind, label: label.slice(0, 120),
             ...(componentType ? {componentType} : {}),
+            ...(node.kind === "instance" && typeof description.node.name === "string" ?
+                {name: description.node.name.slice(0, 120)} : {}),
             provenance: "authorized resolver"}))
     }
     const edgesById = new Map()
