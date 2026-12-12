@@ -90,8 +90,8 @@ export class ExplorerOrchestrator extends Orchestrator {
             nodes: [...nodes.values()], edges: [...edges.values()],
             truncated: Boolean(semanticResult?.truncated || structuralResult?.truncated),
             limitations: [
-                ...semanticResult?.limitations ?? ["Semantic discovery unavailable."],
-                ...structuralResult?.limitations ?? ["Structural discovery unavailable."]
+                ...(semanticResult?.limitations ?? ["Semantic discovery unavailable."]),
+                ...(structuralResult?.limitations ?? ["Structural discovery unavailable."])
             ],
             structuralNodeIds: structuralResult?.nodes.map(node => node.id) ?? [],
             semanticNodeIds: semanticResult?.nodes.map(node => node.id) ?? []
