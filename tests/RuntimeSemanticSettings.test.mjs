@@ -30,5 +30,5 @@ test("non-serializable values and cyclic records are rejected", () => {
     assert.throws(() => mergeSettings({}, {callback: () => true}), /serializable/)
     const cyclic = {}
     cyclic.self = cyclic
-    assert.throws(() => mergeSettings({}, cyclic), RangeError)
+    assert.throws(() => mergeSettings({}, cyclic), /cyclic value/)
 })
