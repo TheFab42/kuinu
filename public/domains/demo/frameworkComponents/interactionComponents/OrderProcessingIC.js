@@ -28,8 +28,6 @@ export class OrderProcessingIC extends InteractionComponent {
     #loaded = false
     #displayed = false
     #producing = false
-    #consumerVisible = false
-    #productionVisible = false
     #selected = null
     #activeOrder = null
     #orders = []
@@ -85,7 +83,6 @@ export class OrderProcessingIC extends InteractionComponent {
                         const order = this.#orders.find(item => item.id === this.#selected)
                         this.#activeOrder = {id: order.id, pizza: order.pizza}
                         this.#producing = true
-                        this.#productionVisible = true
                         try {
                             requireExecuted(await this.#send("orders", "OrdersIC", "disableSelection"), "Disable selection")
                             requireExecuted(await this.#send("production", "PizzaProductionIC", "startProduction", this.#activeOrder), "Start production")
@@ -105,7 +102,8 @@ export class OrderProcessingIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
+            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
+            heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
                 "orchestrator", "Order Processing · simulated orchestrator", "",
                 demoButton("checkOrders", "Check orders", this.#open && !this.#loaded) +
                 demoButton("displayOrders", "Display orders", this.#open && this.#loaded && !this.#displayed) +
@@ -120,25 +118,25 @@ export class OrderProcessingIC extends InteractionComponent {
                     await this.#interactionComponent.refreshInteractionComponent("activity")
                 }
             }}], style: demoPanelStyle},
-            stages: {parent: this, className: "BasicInteractionComponent", style: [
+            stages: {parent: "panel", className: "BasicInteractionComponent", style: [
                 {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "repeat(4,minmax(0,1fr))", alignItems: "start", gap: "7px", width: "100%", minWidth: "0"}},
                 {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: "7px", width: "100%", minWidth: "0"}},
                 {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "7px", width: "100%", minWidth: "0"}}
             ]},
             api: {parent: "stages", className: "OrdersAPIIC",
                 subscriptions: {outbound: [{intentType: "getOrders", sourceLayer: "OrderProcessingIC", targetLayer: "OrdersAPIIC"}, {intentType: "resetOrdersAPI", sourceLayer: "OrderProcessingIC", targetLayer: "OrdersAPIIC"}]},
-                style: [{when: {}, style: {display: () => this.#loaded ? "grid" : "none", minWidth: "0"}}]},
+                style: [{when: {}, style: {display: "grid", minWidth: "0"}}]},
             orders: {parent: "stages", className: "OrdersIC",
                 subscriptions: {outbound: ["displayOrders", "enableSelection", "disableSelection", "markOrderCompleted", "resetOrders"].map(intentType => ({intentType, sourceLayer: "OrderProcessingIC", targetLayer: "OrdersIC"}))},
                 contractFulfillment: {value: {orders: this.#orders}, binding: {}, callback: {}},
-                style: [{when: {}, style: {display: () => this.#displayed ? "grid" : "none", minWidth: "0"}}]},
+                style: [{when: {}, style: {display: "grid", minWidth: "0"}}]},
             production: {parent: "stages", className: "PizzaProductionIC",
                 subscriptions: {outbound: ["startProduction", "resetProduction"].map(intentType => ({intentType, sourceLayer: "OrderProcessingIC", targetLayer: "PizzaProductionIC"}))},
-                style: [{when: {}, style: {display: () => this.#productionVisible ? "grid" : "none", minWidth: "0"}}]},
+                style: [{when: {}, style: {display: "grid", minWidth: "0"}}]},
             consumer: {parent: "stages", className: "PizzaConsumerIC",
                 subscriptions: {outbound: ["receivePizza", "resetConsumer"].map(intentType => ({intentType, sourceLayer: "OrderProcessingIC", targetLayer: "PizzaConsumerIC"}))},
-                style: [{when: {}, style: {display: () => this.#consumerVisible ? "grid" : "none", minWidth: "0"}}]},
-            activity: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
+                style: [{when: {}, style: {display: "grid", minWidth: "0"}}]},
+            activity: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
         }})
     })
     async #send(id, targetLayer, intentType, intent = {}) {
@@ -163,7 +161,6 @@ export class OrderProcessingIC extends InteractionComponent {
         requireExecuted(await this.#send("orders", "OrdersIC", "markOrderCompleted", {id}), "Complete order")
         const order = this.#orders.find(item => item.id === id)
         order.done = true
-        this.#consumerVisible = true
         this.#selected = null
         this.#activeOrder = null
         this.#producing = false
@@ -182,7 +179,7 @@ export class OrderProcessingIC extends InteractionComponent {
             ["orders", "OrdersIC", "resetOrders"],
             ["api", "OrdersAPIIC", "resetOrdersAPI"]
         ]) requireExecuted(await this.#send(id, layer, intent), "Reset " + id)
-        this.#open = this.#loaded = this.#displayed = this.#producing = this.#consumerVisible = this.#productionVisible = false
+        this.#open = this.#loaded = this.#displayed = this.#producing = false
         this.#orders.splice(0)
         this.#selected = null
         this.#activeOrder = null

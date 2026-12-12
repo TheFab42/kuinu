@@ -42,7 +42,8 @@ export class BakeryWorkflowIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
+            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
+            heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
                 "orchestrator", "Pizza Bakery · simulated orchestrator", "",
                 demoButton("openBakery", "Open", !this.#open) + demoButton("closeBakery", "Close", this.#open) + demoButton("resetBakery", "Reset"),
                 this.#open ? "Open" : "Closed"
@@ -53,8 +54,8 @@ export class BakeryWorkflowIC extends InteractionComponent {
                 this.#lastResponse = response.outcome + (response.context?.reason ? ": " + response.context.reason : "")
                 await this.#interactionComponent.refreshInteractionComponent("feedback")
             }}], style: demoPanelStyle},
-            workflow: {parent: this, className: "OrderProcessingIC", subscriptions: {outbound: ["openWorkflow", "closeWorkflow", "resetWorkflow"].map(intentType => ({intentType, sourceLayer: "BakeryWorkflowIC", targetLayer: "OrderProcessingIC"}))}, style: [{when: {}, style: {width: "100%", minWidth: "0"}}]},
-            feedback: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => "Bakery protocol response: " + this.#lastResponse}, style: [{when: {}, style: {fontSize: "11px", color: "#666"}}]}
+            workflow: {parent: "panel", className: "OrderProcessingIC", subscriptions: {outbound: ["openWorkflow", "closeWorkflow", "resetWorkflow"].map(intentType => ({intentType, sourceLayer: "BakeryWorkflowIC", targetLayer: "OrderProcessingIC"}))}, style: [{when: {}, style: {width: "100%", minWidth: "0"}}]},
+            feedback: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => "Bakery protocol response: " + this.#lastResponse}, style: [{when: {}, style: {fontSize: "11px", color: "#666"}}]}
         }})
     })
     async #toWorkflow(intentType) {

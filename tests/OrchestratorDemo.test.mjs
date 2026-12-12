@@ -63,3 +63,35 @@ test("orders are fulfilled through an input contract and resolved internal model
     assert.match(orchestratorDemoSources.OrderProcessingIC, /contractFulfillment: \{value: \{orders: this\.#orders\}/)
     assert.match(orchestratorDemoSources.OrderProcessingIC, /this\.#orders\.splice\(/)
 })
+
+
+test("bakery and order processing retain structural enclosing panels", () => {
+    const bakery = orchestratorDemoSources.BakeryWorkflowIC
+    const processing = orchestratorDemoSources.OrderProcessingIC
+    assert.match(bakery, /panel: \\{parent: this, className: "BasicInteractionComponent"/)
+    assert.match(bakery, /heading: \\{parent: "panel"/)
+    assert.match(bakery, /workflow: \\{parent: "panel", className: "OrderProcessingIC"/)
+    assert.match(bakery, /feedback: \\{parent: "panel"/)
+    assert.match(processing, /panel: \\{parent: this, className: "BasicInteractionComponent"/)
+    assert.match(processing, /heading: \\{parent: "panel"/)
+    assert.match(processing, /stages: \\{parent: "panel"/)
+    assert.match(processing, /activity: \\{parent: "panel"/)
+    for (const source of [bakery, processing]) {
+        assert.match(source, /background: "#F4EFE4"/)
+        assert.match(source, /border: "1px solid #b7b7b7"/)
+    }
+})
+
+test("all four workflow components remain mounted, visible, and in responsive reading order", () => {
+    const source = orchestratorDemoSources.OrderProcessingIC
+    const childDefinitions = [...source.matchAll(/(?:api|orders|production|consumer): \\{parent: "stages", className: "([^"]+)"/g)]
+    assert.deepEqual(childDefinitions.map(match => match[1]), [
+        "OrdersAPIIC", "OrdersIC", "PizzaProductionIC", "PizzaConsumerIC"
+    ])
+    assert.equal((source.match(/style: \\[\\{when: \\{\\}, style: \\{display: "grid", minWidth: "0"\\}\\}\\]/g) ?? []).length, 4)
+    assert.doesNotMatch(source, /#consumerVisible|#productionVisible/)
+    assert.doesNotMatch(source, /display: \\(\\) =>|display: "none"/)
+    assert.match(source, /gridTemplateColumns: "repeat\\(4,minmax\\(0,1fr\\)\\)"/)
+    assert.match(source, /gridTemplateColumns: "repeat\\(2,minmax\\(0,1fr\\)\\)"/)
+    assert.match(source, /gridTemplateColumns: "minmax\\(0,1fr\\)"/)
+})
