@@ -3,7 +3,7 @@
  * Parent links must already be validated by the caller-bound DTO adapter.
  * The layout is a tree: authorization relationships never imply hierarchy.
  */
-export function buildDomainTreeLayout(projection, {mode = "Declared", filter = "", collapsed = new Set()} = {}) {
+export function buildDomainTreeLayout(projection, {mode = "Declared", filter = "", collapsed = new Set(), expandedGroups = new Set()} = {}) {
     if (!projection || !Array.isArray(projection.nodes) || !Array.isArray(projection.edges)) {
         throw new Error("Domain tree requires a normalized projection")
     }
@@ -17,10 +17,28 @@ export function buildDomainTreeLayout(projection, {mode = "Declared", filter = "
             parent.has(edge.to)) continue
         parent.set(edge.to, edge.from)
     }
+    const labels = {orchestrator:"Orchestrators",interactionComponent:"ICs",api:"APIs",workspace:"Workspaces"}
+    const groups = new Map()
+    for (const node of [...nodes]) {
+        if (node.kind === "domain") continue
+        const domainId = parent.get(node.id)
+        if (!domainId) continue
+        const id = JSON.stringify(["componentGroup",node.domain,node.componentType])
+        if (!groups.has(id)) {
+            const group = {id,kind:"group",domain:node.domain,componentType:node.componentType,
+                name:labels[node.componentType],count:0}
+            groups.set(id,group)
+            nodes.push(group)
+            byId.set(id,group)
+            parent.set(id,domainId)
+        }
+        groups.get(id).count++
+        parent.set(node.id,id)
+    }
     const matching = new Set()
     const query = String(filter).trim().toLocaleLowerCase()
     const display = node => node.kind === "domain" ? node.domain :
-        node.kind === "class" ? node.classId : node.name + " " + node.classId
+        node.kind === "group" ? node.name : node.kind === "class" ? node.classId : node.name + " " + node.classId
     for (const node of nodes) {
         if (!query || display(node).toLocaleLowerCase().includes(query)) {
             let current = node.id, seen = new Set()
@@ -37,7 +55,7 @@ export function buildDomainTreeLayout(projection, {mode = "Declared", filter = "
         while (parent.has(current) && !seen.has(current)) {
             seen.add(current)
             current = parent.get(current)
-            if (collapsed.has(current)) {hidden = true; break}
+            if (!query && (collapsed.has(current) || (groups.has(current) && !expandedGroups.has(current)))) {hidden = true; break}
         }
         if (!hidden) included.add(id)
     }
@@ -64,15 +82,16 @@ export function buildDomainTreeLayout(projection, {mode = "Declared", filter = "
         placed.add(id)
         maxDepth=Math.max(maxDepth,depth)
         const descendants=children.get(id) ?? []
+        const nodeHeight = groups.has(id) ? height/2 : height
         let centerY
         if (!descendants.length) {
-            centerY=cursorY+height/2
-            cursorY+=height+gapY
+            centerY=cursorY+nodeHeight/2
+            cursorY+=nodeHeight+gapY
         } else {
             const centers=descendants.map(child=>visit(child,depth+1))
             centerY=(centers[0]+centers.at(-1))/2
         }
-        positions.set(id,{x:padding+depth*(width+gapX),y:centerY-height/2})
+        positions.set(id,{x:padding+depth*(width+gapX),y:centerY-nodeHeight/2,height:nodeHeight})
         return centerY
     }
     for (const id of roots) {
