@@ -1,0 +1,11 @@
+{
+  "name": "kuinu-protocol-analyzer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ../../tests/kpa/*.test.mjs"
+  },
+  "dependencies": {
+    "acorn": "8.15.0"
+  }
+}
