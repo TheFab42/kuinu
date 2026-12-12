@@ -127,4 +127,55 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.equal(controls.outbound.at(-1).type, "changeView")
     await controls.execute("refreshRequested")
     assert.equal(controls.outbound.at(-1).type, "refreshRequested")
+
+    // Exercise actual shared Ownership Tree rendering with only caller-authorized DTO evidence.
+    const ownerClass = '["class","kuinu.demo.Factory"]'
+    const childClass = '["class","kuinu.demo.Bakery"]'
+    const workspaceClass = '["class","kuinu.Workspace"]'
+    const ownerId = '["instance","owner"]'
+    const bakeryId = '["instance","bakery"]'
+    const workspaceId = '["instance","workspace"]'
+    const secondRootId = '["instance","second"]'
+    const ownershipSnapshot = {
+        revision: null, limitations: [], nodes: [
+            {id:ownerClass,kind:"class",classId:"kuinu.demo.Factory",componentType:"orchestrator"},
+            {id:childClass,kind:"class",classId:"kuinu.demo.Bakery",componentType:"interactionComponent"},
+            {id:workspaceClass,kind:"class",classId:"kuinu.Workspace",componentType:"workspace"},
+            {id:ownerId,kind:"instance",name:"Factory one"},
+            {id:bakeryId,kind:"instance",name:"Bakery one"},
+            {id:workspaceId,kind:"instance",name:"Main workspace"},
+            {id:secondRootId,kind:"instance",name:"Factory two"}
+        ], edges: [
+            {kind:"instanceOf",from:ownerId,to:ownerClass},
+            {kind:"instanceOf",from:secondRootId,to:ownerClass},
+            {kind:"instanceOf",from:bakeryId,to:childClass},
+            {kind:"instanceOf",from:workspaceId,to:workspaceClass},
+            {kind:"owns",from:ownerId,to:bakeryId},
+            {kind:"owns",from:ownerId,to:workspaceId},
+            {kind:"contains",from:ownerClass,to:childClass},
+            {kind:"owns",from:ownerId,to:'["instance","not-authorized"]'}
+        ]
+    }
+    await page.execute("applyView", {snapshot:ownershipSnapshot, status:"ready"})
+    await page.execute("changeView", {perspective:"Ownership Tree",mode:"Live",filter:""})
+    const treeMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(treeMarkup, /Live · Ownership Tree · 4 components · 2 ownership relationships/)
+    assert.match(treeMarkup, /Factory one/)
+    assert.match(treeMarkup, /Bakery one/)
+    assert.match(treeMarkup, /Main workspace/)
+    assert.match(treeMarkup, /Factory two/)
+    assert.match(treeMarkup, /kuinu.demo/)
+    assert.doesNotMatch(treeMarkup, /not-authorized/)
+    assert.doesNotMatch(treeMarkup, /data-explorer-expand=/)
+    const positions = [...treeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\\((\\d+),(\\d+(?:\\.\\d+)?)\\)"/g)]
+    assert.equal(positions.length, 4, "all authorized live component cards must have positions")
+    const coordinates = new Map(positions.map(match => [match[0].match(/data-explorer-node="([^"]+)"/)[1], {x:Number(match[1]),y:Number(match[2])}]))
+    assert.ok(coordinates.get(ownerId.replaceAll('"', "&quot;")).x < coordinates.get(bakeryId.replaceAll('"', "&quot;")).x)
+    assert.ok(coordinates.get(secondRootId.replaceAll('"', "&quot;")).y > coordinates.get(ownerId.replaceAll('"', "&quot;")).y)
+    await graph.execute("selectNode", {nodeId:bakeryId})
+    assert.equal(graph.outbound.at(-1).intent.nodeId, bakeryId)
+    await page.execute("changeView", {mode:"Declared"})
+    const declaredMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(declaredMarkup, /Declared · Ownership Tree · 3 components · 0 ownership relationships/)
+    assert.doesNotMatch(declaredMarkup, /Factory one/)
 })
