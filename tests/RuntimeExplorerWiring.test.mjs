@@ -73,6 +73,14 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     page.children.set("RuntimeGraphIC", graph)
     page.children.set("NodeInspectorIC", inspector)
 
+    // FabElement currently assigns innerHTML only for span tags.
+    for (const component of [page, graph, inspector, controls]) {
+        for (const [id, element] of Object.entries(component.definition.UIdefinition().default)) {
+            if (element.className === "FabElement" && element.parameters?.innerHTML !== undefined) {
+                assert.equal(element.parameters.tag, "span", component.constructor.name + "." + id + " must render innerHTML")
+            }
+        }
+    }
     const composition = page.definition.UIdefinition().default
     assert.equal(composition.controls.className, "GraphControlsIC")
     assert.equal(composition.prompt.className, "PromptComponent")
