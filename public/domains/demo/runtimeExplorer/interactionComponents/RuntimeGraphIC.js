@@ -366,7 +366,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     node.kind === "class" ? "Declared class" : node.kind) + '</text>' +
                 ((children.get(node.id)?.length || this.#collapsed.has(node.id)) ?
                     '<g data-explorer-expand="' + this.#escape(node.id) + '" role="button" tabindex="0" aria-label="Toggle descendants">' +
-                    '<circle cx="164" cy="44" r="9" fill="#C7F000"/><text x="160" y="48" fill="#172020" font-size="12">' +
+                    '<circle cx="164" cy="44" r="9" fill="#454545"/><text x="164" y="48" text-anchor="middle" fill="#FFFFFF" font-weight="700" font-size="12">' +
                     (this.#collapsed.has(node.id) ? "+" : "−") + '</text></g>' : "") + '</g>'
         }).join("")
         const limited = matching.length > 100 || (this.#snapshot.semanticTruncated ?? this.#snapshot.truncated)
@@ -573,7 +573,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             if (node.kind === "group") {
                 const appearance=componentAppearance[node.componentType]
                 const expanded=Boolean(children.get(node.id)?.length)
-                return '<g data-explorer-expand="'+this.#escape(node.id)+'" role="button" tabindex="0" aria-label="'+this.#escape(node.name)+'" aria-expanded="'+expanded+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="24" rx="5" fill="'+appearance.color+'"/><text x="9" y="16" font-size="12" fill="#172020">'+this.#escape(node.name+" ("+node.count+")")+'</text><text x="174" y="16" font-size="14" fill="#172020">'+(expanded?"−":"+")+'</text></g>'
+                return '<g data-explorer-expand="'+this.#escape(node.id)+'" role="button" tabindex="0" aria-label="'+this.#escape(node.name)+'" aria-expanded="'+expanded+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="24" rx="5" fill="'+appearance.color+'"/><text x="9" y="16" font-size="12" fill="#172020">'+this.#escape(node.name+" ("+node.count+")")+'</text><circle cx="179" cy="12" r="9" fill="#454545"/><text x="179" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">'+(expanded?"−":"+")+'</text></g>'
             }
             const active=selected?.id===node.id
             const isDomain=node.kind==="domain"
@@ -604,8 +604,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                 '<text x="9" y="41" font-size="9" fill="#5A666B">'+this.#escape(subtitle)+'</text>'+
                 (expandable?'<g data-explorer-expand="'+this.#escape(node.id)+
                     '" role="button" tabindex="0" aria-label="Toggle subdomains and members">'+
-                    '<circle cx="179" cy="36" r="9" fill="#C7F000"/>'+
-                    '<text x="175" y="40" font-size="13" fill="#172020">'+
+                    '<circle cx="179" cy="36" r="9" fill="#454545"/>'+
+                    '<text x="179" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">'+
                     (this.#collapsed.has(node.id)?"+":"−")+'</text></g>':"")+
                 '<title>'+this.#escape(label+" — "+detail+" — "+node.domain)+'</title></g>'
         }).join("")
