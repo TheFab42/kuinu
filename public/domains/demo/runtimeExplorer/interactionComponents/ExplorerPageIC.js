@@ -1,5 +1,4 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
-import { componentAppearance } from "../../frameworkComponents/interactionComponents/componentAppearance.js"
 
 /**
  * Read-only Runtime Explorer composition.
@@ -22,7 +21,6 @@ export class ExplorerPageIC extends InteractionComponent {
 
     #snapshot = {nodes: [], edges: [], limitations: []}
     #status = "loading"
-    #perspective = "Semantics"
     #selected = null
     #message = "Read-only semantic query. External AI tools are not enabled."
     #trace = []
@@ -72,7 +70,6 @@ export class ExplorerPageIC extends InteractionComponent {
                     await this.#interactionComponent.refreshInteractionComponent("response")
                 }},
                 changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
-                    if(perspective && perspective!==this.#perspective){this.#perspective=perspective;await this.#interactionComponent.refreshInteractionComponent("legend")}
                     return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay})
                 }},
                 inspectNeighbor: {action: async ({nodeId}) => {
@@ -116,7 +113,6 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "flex", flexDirection: "column", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.demo",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
-            legend: {parent: "sidePanel", className: "FabElement", parameters: {tag:"div",innerHTML:()=>this.#legendMarkup()}, style:[{when:{},style:{flexShrink:"0",maxHeight:"40%",overflowY:"auto",minHeight:"40px",width:"100%"}}]},
             prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo",
                 contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}, style: [{when: {}, style: {display: "none"}}]},
             response: {parent: "sidePanel", className: "FabElement",
@@ -135,14 +131,6 @@ export class ExplorerPageIC extends InteractionComponent {
     #escape(value) {
         return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
             .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
-    }
-
-    #legendMarkup() {
-        const types=[["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type]?.color??"#BBDDF5"])
-        const colors=this.#perspective==="Ownership Tree"?[["Orchestrator","#F2D5A0"],["IC","#BBDDF5"],["Workspace","#B9DDBB"]]:this.#perspective==="Domain Model"?[["Domain","#D6C9EC"],...types]:[["Domain","#B9DDBB"],["Concept","#D9C9ED"],["Capability","#F2D5A0"],["Component / layer","#BBDDF5"],...types]
-        const lines=this.#perspective==="Ownership Tree"?[["Ownership relationship","#81949D"],["Outgoing subscription","#31C979"],["Incoming subscription","#67B6FF"],["Dashed: collapsed endpoint","#81949D"]]:this.#perspective==="Domain Model"?[["Domain hierarchy","#81949D"],["Outgoing permission","#31C979"],["Incoming permission","#67B6FF"],["All permission pairs","#9AAAB3"]]:[["Semantic relationship (source → target)","#81949D"],["Reachable relationship (fades with distance)","#C7F000"]]
-        const row=([label,color],line)=>'<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span style="flex-shrink:0;background:'+color+';width:'+(line?20:10)+'px;height:'+(line?2:10)+'px;border-radius:2px"></span><span style="color:#D6DFE1!important;font-size:13px!important">'+this.#escape(label)+'</span></div>'
-        return '<details open style="box-sizing:border-box;width:100%;background:#242A2C;border:1px solid #394245;border-radius:8px;padding:12px"><summary style="cursor:pointer;color:#A9B6BA!important;font-size:11px;font-weight:700;letter-spacing:1px">GRAPH LEGEND</summary><div style="padding-top:8px">'+colors.map(x=>row(x,false)).join("")+lines.map(x=>row(x,true)).join("")+'</div></details>'
     }
 
     #resultMarkup() {
