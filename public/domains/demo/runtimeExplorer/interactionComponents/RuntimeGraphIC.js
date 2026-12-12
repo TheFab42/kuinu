@@ -56,13 +56,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
                     if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
                         this.#selected=focusNodeId
-                        this.#filter=""
                         await this.#interactionComponent.refreshInteractionComponent("graph")
-                        requestAnimationFrame(()=>{
-                            const surface=document.querySelector("[data-explorer-viewport]")
-                            const node=[...(surface?.querySelectorAll("[data-explorer-node]")??[])].find(n=>n.dataset.explorerNode===focusNodeId)
-                            if(node)this.#centerSemanticNode(surface,node)
-                        })
                         return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
                     }
                     if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
@@ -169,12 +163,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                         }
                         const node = event.target.closest("[data-explorer-node]")
                         if (node) {
-                            const surface=event.currentTarget, nodeId=node.dataset.explorerNode
+                            const nodeId=node.dataset.explorerNode
                             await this.#interactionComponent.stateChange({action: "selectNode", args: {nodeId}})
-                            requestAnimationFrame(()=>{
-                                const current=[...surface.querySelectorAll("[data-explorer-node]")].find(n=>n.dataset.explorerNode===nodeId)
-                                if(current) this.#centerSemanticNode(surface,current)
-                            })
                         }
                     }},
                     {event: "keydown", function: async event => {
