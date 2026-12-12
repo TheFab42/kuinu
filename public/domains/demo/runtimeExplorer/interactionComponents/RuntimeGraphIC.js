@@ -53,7 +53,18 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
-                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
+                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
+                    if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
+                        this.#selected=focusNodeId
+                        this.#filter=""
+                        await this.#interactionComponent.refreshInteractionComponent("graph")
+                        requestAnimationFrame(()=>{
+                            const surface=document.querySelector("[data-explorer-viewport]")
+                            const node=[...(surface?.querySelectorAll("[data-explorer-node]")??[])].find(n=>n.dataset.explorerNode===focusNodeId)
+                            if(node)this.#centerSemanticNode(surface,node)
+                        })
+                        return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
+                    }
                     if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
                     if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
                     if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
