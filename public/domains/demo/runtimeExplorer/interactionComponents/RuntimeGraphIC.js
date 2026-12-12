@@ -380,7 +380,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             if (owner && included.has(owner)) children.get(owner).push(id)
             else roots.push(id)
         }
-        const width = 192, height = 80, gapX = 80, gapY = 20, rootGap = 45, padding = 30
+        const width = 192, height = 48, gapX = 80, gapY = 12, rootGap = 27, padding = 30
         const coordinates = new Map()
         let cursorY = padding, maxDepth = 0
         const place = (id, depth) => {
@@ -428,14 +428,14 @@ export class RuntimeGraphIC extends InteractionComponent {
             return '<g data-explorer-node="' + this.#escape(id) + '" role="button" tabindex="0" aria-label="' +
                 this.#escape(item.name + ", " + item.type) + '" style="cursor:pointer" transform="translate(' +
                 point.x + "," + point.y + ')"><rect width="' + width + '" height="' + height +
-                '" rx="10" fill="' + fill + '" stroke="' + (selected ? "#C7F000" : "#72828A") +
+                '" rx="7" fill="' + fill + '" stroke="' + (selected ? "#C7F000" : "#72828A") +
                 '" stroke-width="' + (selected ? "2.5" : ".8") + '"/>' +
-                '<g transform="translate(7,5) scale(.82)" fill="none" stroke="#172020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                '<g transform="translate(7,3) scale(.62)" fill="none" stroke="#172020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
                 appearance.icon + '</g>' +
-                '<text x="35" y="23" font-size="14" font-weight="700" fill="#172020">' +
+                '<text x="28" y="15" font-size="12" font-weight="700" fill="#172020">' +
                 this.#escape(title) + '</text>' +
-                '<text x="12" y="43" font-size="12" fill="#27343B">' + this.#escape(klass) + '</text>' +
-                '<text x="12" y="63" font-size="10" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
+                '<text x="9" y="29" font-size="10" fill="#27343B">' + this.#escape(klass) + '</text>' +
+                '<text x="9" y="41" font-size="9" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
         }).join("")
         const info = (this.#snapshot.structuralTruncated ?? this.#snapshot.truncated) && this.#snapshot.structuralNodeIds ?
             "Structural discovery limit reached: the ownership tree is incomplete. Refresh or raise the explicit limit." : this.#mode === "Declared" ?
