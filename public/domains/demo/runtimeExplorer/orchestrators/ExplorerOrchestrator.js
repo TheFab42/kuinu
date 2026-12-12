@@ -72,6 +72,8 @@ export class ExplorerOrchestrator extends Orchestrator {
             await this.#deliver("applyView", {snapshot, status: "ready"})
         } catch (error) {
             if (generation !== this.#generation) return
+            // Invalidate the previous authorization-filtered view on failure.
+            this.#snapshot = null
             await this.#deliver("applyView", {snapshot: {revision: null, nodes: [], edges: [],
                 limitations: ["Authorization or discovery unavailable. No private fallback."]}, status: "error"})
             console.warn("[Runtime Explorer] authorized discovery failed", error)
@@ -79,11 +81,26 @@ export class ExplorerOrchestrator extends Orchestrator {
     }
 
     async #inspect({nodeId} = {}) {
-        if (typeof nodeId !== "string") return
-        const result = await this.describeSemantics({semanticId: nodeId})
-        await this.#deliver("applyDetails", {details: result.status === "resolved" ?
-            {id: result.node.id, kind: result.node.kind, edges: result.edges, provenance: "authorized resolver"} :
-            {status: "unavailable"}, revision: null})
+        // The selected ID must belong to the current caller-filtered projection.
+        // Revalidation through the caller-bound Gate alone is not enough when
+        // previous views have become stale or the current projection is bounded.
+        if (typeof nodeId !== "string" ||
+            !this.#snapshot?.nodes.some(node => node.id === nodeId)) {
+            await this.#deliver("applyDetails", {details: {status: "unavailable"}, revision: null})
+            return
+        }
+        try {
+            const result = await this.describeSemantics({semanticId: nodeId})
+            const allowedEdges = new Set(this.#snapshot.edges.map(edge => edge.id))
+            const details = result?.status === "resolved" && result.node?.id === nodeId ?
+                {id: nodeId, kind: result.node.kind, edges: (result.edges ?? [])
+                    .filter(edge => allowedEdges.has(JSON.stringify([edge.from, edge.type, edge.to])))
+                    .map(edge => ({from: edge.from, to: edge.to, type: edge.type})),
+                provenance: "authorized resolver"} : {status: "unavailable"}
+            await this.#deliver("applyDetails", {details, revision: null})
+        } catch {
+            await this.#deliver("applyDetails", {details: {status: "unavailable"}, revision: null})
+        }
     }
 
     async #prompt({prompt} = {}) {
