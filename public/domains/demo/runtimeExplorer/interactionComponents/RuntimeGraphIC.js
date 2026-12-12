@@ -145,7 +145,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                 traverse(child, visited)
             }
         }
-        for (const id of this.#collapsed) traverse(id)
+        for (const id of [...this.#collapsed]) {
+            if (descendants.has(id)) traverse(id)
+            else this.#collapsed.delete(id)
+        }
         // When searching, show matches regardless of collapsed ancestry.
         const visible = matching.filter(node => search || !hidden.has(node.id)).slice(0, 100)
         const visibleIds = new Set(visible.map(node => node.id))
