@@ -406,7 +406,7 @@ export class ModuleRegistry {
             const children = declaration.ownership.children
             if (!Array.isArray(children) || children.length > 250 ||
                 children.some(id => typeof id !== "string" ||
-                    !/^kuinu(?:\\.[A-Za-z_$][\\w$]*)+$/.test(id)) ||
+                    !/^kuinu(?:[.][A-Za-z_$][A-Za-z0-9_$]*)+$/.test(id)) ||
                 new Set(children).size !== children.length) fail("invalid ownership children")
         }
         if (declaration.semantics) {
