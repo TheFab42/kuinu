@@ -569,14 +569,14 @@ export class RuntimeGraphIC extends InteractionComponent {
     // Shared presentation-only key: square swatches identify node types; lines encode actual edge styles.
     // Relationship labels describe evidence, never imply additional authorization or communication.
     #treeLegend(colors, relationships) {
-        const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:5px;white-space:normal;line-height:1.25">' +
-            symbol + this.#escape(label) + '</span>'
+        const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:6px;white-space:normal;line-height:1.35;color:#D6DFE1!important;font-size:13px!important">' +
+            symbol + '<span style="color:#D6DFE1!important;font-size:13px!important;line-height:1.35">'+this.#escape(label)+'</span>' + '</span>'
         const squares = colors.map(([label,color]) => entry(
             '<span aria-hidden="true" style="display:inline-block;flex-shrink:0;width:10px;height:10px;background:'+color+';border:1px solid #72828A;border-radius:2px"></span>',label))
         const lines = relationships.map(([label,color,arrow]) => entry(
             '<svg aria-hidden="true" style="flex-shrink:0" width="22" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" '+(label.startsWith("Dashed:")?'stroke-dasharray="4 3" ':'')+'fill="none"/>'+
             (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
-        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:160px;max-width:100%;box-sizing:border-box;padding:8px 9px;border-radius:6px;background:#242A2C;border:1px solid #394245;font-size:11px;color:#D6DFE1;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
+        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:190px;max-width:100%;box-sizing:border-box;padding:8px 9px;border-radius:6px;background:#242A2C;border:1px solid #394245;font-size:13px;color:#D6DFE1;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
             '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">'+squares.join("")+
             '</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">'+lines.join("")+'</div></aside>'
     }
