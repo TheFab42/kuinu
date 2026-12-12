@@ -9,7 +9,7 @@ export class NodeInspectorIC extends InteractionComponent {
     }
     #details = {status: "Select an authorized node"}
     #limitations = []
-    #aiFormat = false
+    #tab = "knowledge"
     #interactionComponent = this.defineInteractionComponent({
         layer: NodeInspectorIC.declaration.layer,
         dataModel: () => ({}),
@@ -26,8 +26,8 @@ export class NodeInspectorIC extends InteractionComponent {
             panel: {parent: this, className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
                 events: [{event:"click",function:async event=>{
-                    if(event.target.closest("[data-semantic-format]")) {
-                        this.#aiFormat=!this.#aiFormat
+                    if(event.target.closest("[data-semantic-tab]")) {
+                        this.#tab=event.target.closest("[data-semantic-tab]").dataset.semanticTab
                         await this.#interactionComponent.refreshInteractionComponent("panel")
                     } else if(event.target.closest("[data-semantic-copy]") && this.#details.semanticPayload) {
                         try {await navigator.clipboard.writeText(JSON.stringify(this.#details.semanticPayload,null,2))}
@@ -42,15 +42,16 @@ export class NodeInspectorIC extends InteractionComponent {
         return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
     #markup() {
-        const d=this.#details, payload=d.semanticPayload
-        const esc=v=>this.#escape(v)
-        const name=d.name??d.classId?.split(".").at(-1)??(()=>{try{return JSON.parse(d.id).at(-1)}catch{return d.kind??"Select a node"}})()
-        const header='<strong>Semantic Inspector</strong>'
-        if(d.status)return header+'<p>'+esc(d.status)+'</p>'
-        const controls=payload?'<p><button data-semantic-format>'+ (this.#aiFormat?"Human readable":"{ } AI Format")+'</button> '+(this.#aiFormat?'<button data-semantic-copy>Copy JSON</button>':"")+'</p>':""
-        if(this.#aiFormat&&payload)return header+controls+'<pre style="background:#151719;color:#C7F000;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(payload,null,2))+'</pre>'
-        const fields=["purpose","description","userGoal","guidance"].filter(k=>typeof d[k]==="string").map(k=>'<p><strong>'+esc(k)+'</strong><br>'+esc(d[k])+'</p>').join("")
-        const relationships=(d.edges??[]).map(e=>'<li>'+esc(e.type)+' · '+esc(e.from===d.id?e.to:e.from)+'</li>').join("")
-        return header+controls+'<h2 style="margin-bottom:4px">'+esc(name)+'</h2><small>'+esc(d.kind)+' · '+esc(d.provenance)+'</small>'+ (fields||'<p>No descriptive fields exposed for this node.</p>')+'<h4>Relationships</h4><ul>'+relationships+'</ul><details><summary>Technical identity</summary>'+esc(d.id)+'</details><details><summary>Known limitations</summary><ul>'+this.#limitations.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details>'
+        const d=this.#details,payload=d.semanticPayload,esc=v=>this.#escape(v)
+        const label=id=>{try{return JSON.parse(id).at(-1).split(".").at(-1)}catch{return String(id??"Unknown")}}
+        const name=d.name??d.classId?.split(".").at(-1)??label(d.id)
+        const header='<div style="font-size:10px;letter-spacing:1.5px;color:#657175;font-weight:700;margin-bottom:16px">KNOWLEDGE INSPECTOR</div>'
+        if(d.status)return header+'<div style="padding:24px 12px;background:#F2F5F6;border-radius:8px;text-align:center;color:#536C79">◎<p>'+esc(d.status)+'</p></div>'
+        const tabs=[["knowledge","Knowledge"],["relations","Relations"],...(payload?[["ai","{ } AI"]]:[])].map(([id,title])=>'<button data-semantic-tab="'+id+'" style="flex:1;border:0;border-radius:5px;padding:8px 4px;font-size:11px;font-weight:600;cursor:pointer;background:'+(this.#tab===id?"#C7F000":"#E8ECEC")+';color:#172020">'+title+'</button>').join("")
+        const fields=[["purpose","Purpose"],["description","Description"],["userGoal","User goal"],["guidance","Guidance"]].filter(([k])=>typeof d[k]==="string"&&d[k].trim()).map(([k,title])=>'<section style="background:#F2F5F6;padding:12px;border-radius:8px;margin:10px 0"><div style="font-size:11px;font-weight:700;color:#536C79;margin-bottom:6px">'+title+'</div><div style="line-height:1.55">'+esc(d[k])+'</div></section>').join("")
+        const edges=d.edges??payload?.edges??[]
+        const relations=edges.map(e=>'<div style="padding:10px 0;border-bottom:1px solid #E3E8E8"><div style="font-size:13px;font-weight:600;color:#172020">'+esc(label(e.from===d.id?e.to:e.from))+'</div><small style="color:#657175">'+esc(e.kind??e.type)+' · '+(e.from===d.id?"Outgoing":"Incoming")+'</small></div>').join("")
+        const body=this.#tab==="ai"&&payload?'<button data-semantic-copy style="border:0;background:#C7F000;border-radius:5px;padding:7px;margin-top:10px">Copy JSON</button><pre style="background:#151719;color:#C7F000;padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">'+esc(JSON.stringify(payload,null,2))+'</pre>':this.#tab==="relations"?'<p style="font-weight:600">Direct relationships · '+edges.length+'</p>'+(relations||'<p>No authorized relationships exposed.</p>'):fields||'<p style="color:#657175;line-height:1.5">No descriptive knowledge declared or exposed for this entity. Explore its relationships.</p>'
+        return header+'<div style="display:flex;gap:10px;align-items:center;margin-bottom:16px"><div style="background:#E7F0F8;border-radius:9px;padding:12px;font-size:22px">◎</div><div style="min-width:0"><div style="font-size:20px;font-weight:700;color:#172020;overflow-wrap:anywhere">'+esc(name)+'</div><small style="color:#657175">'+esc(d.kind)+'</small></div></div><div style="display:flex;gap:3px">'+tabs+'</div>'+body+'<details style="margin-top:14px;color:#657175;font-size:11px"><summary>Technical identity</summary>'+esc(d.id)+'</details><details style="margin-top:8px;color:#657175;font-size:11px"><summary>Known limitations</summary><ul>'+this.#limitations.map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></details><div style="border-top:1px solid #E3E8E8;margin-top:16px;padding-top:10px;font-size:10px;color:#657175">✓ Authorized semantic knowledge</div>'
     }
 }
