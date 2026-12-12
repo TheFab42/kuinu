@@ -23,7 +23,10 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         const label = typeof description.node.label === "string" ?
             description.node.label : typeof description.node.purpose === "string" ?
             description.node.purpose : node.id
+        const componentType = ["orchestrator", "interactionComponent", "workspace"].includes(description.node.componentType) ?
+            description.node.componentType : null
         nodes.push(Object.freeze({id: node.id, kind: node.kind, label: label.slice(0, 120),
+            ...(componentType ? {componentType} : {}),
             provenance: "authorized resolver"}))
     }
     const edgesById = new Map()
