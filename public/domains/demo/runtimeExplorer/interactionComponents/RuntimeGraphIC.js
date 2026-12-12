@@ -475,7 +475,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const lines = relationships.map(([label,color,arrow]) => entry(
             '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" fill="none"/>'+
             (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
-        return '<aside aria-label="Graph legend" style="margin-left:auto;max-width:100%;font-size:11px;color:#E7F0F8;display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+
+        return '<aside aria-label="Graph legend" style="margin-left:auto;margin-bottom:10px;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:11px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+
             '<strong>Legend</strong><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+squares.join("")+
             '</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+lines.join("")+'</div></aside>'
     }
