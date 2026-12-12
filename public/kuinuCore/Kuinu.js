@@ -37,6 +37,7 @@
 
 import { Gate } from "./Gate.js"
 import { ModuleRegistry } from "./ModuleRegistry.js";
+import { SemanticResolver } from "./SemanticResolver.js"
 import { Messenger } from "./Messenger.js";
 import { Workspace } from "./Workspace.js";
 import { FabElement } from "./FabElement.js";
@@ -467,6 +468,7 @@ export class Kuinu {
 
     #breakpointManager
     #registry
+    #semanticResolver
     #responsiveLayoutRegister
 
     #breakpointDefinition = {}
@@ -677,6 +679,9 @@ export class Kuinu {
         })
         
         this.#registry = new ModuleRegistry({kuinu: this, instanceLifecycle: this.#instanceLifecycle})
+        this.#semanticResolver = new SemanticResolver({
+            readSnapshot: () => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "semanticSnapshot", args: {}})
+        })
         this.#contractHandler = new ContractHandler({
             parent: this
         })
