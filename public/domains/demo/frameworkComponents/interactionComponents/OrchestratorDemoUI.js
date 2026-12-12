@@ -1,0 +1,19 @@
+import {componentAppearance, componentIcon} from "./componentAppearance.js"
+
+// Shared presentation only. No communication, state ownership, or business decisions.
+export function escapeDemo(value) {
+    return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+}
+export function demoButton(action, label, enabled = true, attributes = "") {
+    return '<button type="button" data-demo-action="' + action + '" ' + attributes + (enabled ? "" : " disabled") + ' style="font:inherit;font-size:12px;background:#fff;color:' + (enabled ? "#252923" : "#999") + ';border:1px solid #aaa;border-radius:4px;padding:5px 8px;cursor:' + (enabled ? "pointer" : "default") + '">' + escapeDemo(label) + '</button>'
+}
+export function demoShell(role, title, content, controls = "", state = "") {
+    return '<section style="background:' + componentAppearance[role].color + ';border:1px solid #b7b7b7;border-radius:6px;padding:9px;min-width:0;display:grid;gap:8px;box-sizing:border-box"><div style="display:flex;align-items:center;gap:6px;font-weight:bold;font-size:13px">' + componentIcon(role) + '<span>' + escapeDemo(title) + '</span></div><div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px">' + controls + '<span style="margin-left:auto;font-size:11px;color:#555">' + escapeDemo(state) + '</span></div>' + content + '</section>'
+}
+export const demoPanelStyle = [{when: {}, style: {display: "grid", gap: "8px", width: "100%", minWidth: "0", alignContent: "start", boxSizing: "border-box"}}]
+export function requireExecuted(response, action) {
+    if (response?.outcome !== "executed" || response?.result?.outcome === "ignored" || response?.result?.outcome === "failed") {
+        throw new Error(action + " rejected: " + (response?.context?.reason ?? response?.result?.context?.reason ?? response?.outcome ?? "missing response"))
+    }
+    return response.result
+}

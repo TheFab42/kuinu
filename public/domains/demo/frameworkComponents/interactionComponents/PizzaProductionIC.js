@@ -1,0 +1,96 @@
+import {InteractionComponent} from "kuinu/InteractionComponent.js"
+import {demoPanelStyle, demoShell, escapeDemo, requireExecuted} from "./OrchestratorDemoUI.js"
+
+// A real IC implementing the simulated production orchestrator, not an actual Orchestrator.
+export class PizzaProductionIC extends InteractionComponent {
+    static declaration = {
+        layer: "PizzaProductionIC",
+        semantics: {purpose: "Run the autonomous Create → Bake → Report simulation and emit pizzaProduced"},
+        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
+        intentContract: {
+            inbound: {startProduction: {id: {dataType: "number"}, pizza: {dataType: "string"}}, resetProduction: {}},
+            outbound: {pizzaProduced: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
+        }
+    }
+    #phase = "Idle"
+    #order = null
+    #timer = null
+    #generation = 0
+    #interactionComponent = this.defineInteractionComponent({
+        layer: PizzaProductionIC.declaration.layer,
+        intentMapping: () => ({inbound: {startProduction: [{action: "startProduction"}], resetProduction: [{action: "resetProduction"}]}}),
+        stateMachine: () => ({defaultState: "Idle", rules: {
+            Idle: {definition: {id: 0, priority: 0}, actions: {
+                startProduction: {guard: ({id, pizza}) => Number.isInteger(id) && typeof pizza === "string" && pizza.length > 0,
+                    target: "Creating", action: async ({id, pizza}) => {
+                        this.#order = {id, pizza}
+                        this.#phase = "Creating"
+                        await this.#redraw()
+                        this.#schedule("creationFinished", 1000)
+                    }
+                },
+                resetProduction: {action: async () => await this.#reset()}
+            }},
+            Creating: {definition: {id: 1, priority: 0}, actions: {
+                creationFinished: {target: "Baking", action: async () => {
+                    this.#phase = "Baking"
+                    await this.#redraw()
+                    this.#schedule("bakingFinished", 2000)
+                }},
+                resetProduction: {target: "Idle", action: async () => await this.#reset()}
+            }},
+            Baking: {definition: {id: 2, priority: 0}, actions: {
+                bakingFinished: {target: "Reporting", action: async () => {
+                    const generation = this.#generation
+                    this.#phase = "Reporting"
+                    await this.#redraw()
+                    if (generation !== this.#generation) return
+                    const {id, pizza} = this.#order
+                    requireExecuted(await this.#interactionComponent.intent2Owner({
+                        type: "pizzaProduced", intent: {id, pizza}
+                    }), "Report pizzaProduced")
+                    if (generation !== this.#generation) return
+                    this.#schedule("reportFinished", 0)
+                }},
+                resetProduction: {target: "Idle", action: async () => await this.#reset()}
+            }},
+            Reporting: {definition: {id: 3, priority: 0}, actions: {
+                reportFinished: {target: "Idle", action: async () => {
+                    this.#phase = "Idle"
+                    this.#order = null
+                    await this.#redraw()
+                }},
+                resetProduction: {target: "Idle", action: async () => await this.#reset()}
+            }}
+        }}),
+        UIdefinition: () => ({default: {
+            status: {parent: this, className: "FabElement", parameters: {tag: "div", innerHTML: () =>
+                demoShell("orchestrator", "Pizza Production · simulated orchestrator",
+                    "<div style='font-size:12px'>" + (this.#order ? escapeDemo(this.#order.pizza) : "Ready for next pizza") +
+                    "<div>" + (this.#phase === "Creating" ? "→" : "○") + " Create · " +
+                    (this.#phase === "Baking" ? "→" : "○") + " Bake · " +
+                    (this.#phase === "Reporting" ? "→" : "○") + " Report</div></div>", "", this.#phase)
+            }, style: demoPanelStyle}
+        }})
+    })
+    #schedule(action, delay) {
+        const generation = this.#generation
+        clearTimeout(this.#timer)
+        this.#timer = setTimeout(() => {
+            if (generation !== this.#generation) return
+            this.#timer = null
+            this.#interactionComponent.stateChange({action, response: true}).then(response => {
+                if (response.outcome !== "executed") console.error("PizzaProductionIC | timer rejected", response)
+            }).catch(error => console.error("PizzaProductionIC | timer failure", error))
+        }, delay)
+    }
+    async #reset() {
+        this.#generation++
+        clearTimeout(this.#timer)
+        this.#timer = null
+        this.#order = null
+        this.#phase = "Idle"
+        await this.#redraw()
+    }
+    async #redraw() {await this.#interactionComponent.refreshInteractionComponent("status")}
+}

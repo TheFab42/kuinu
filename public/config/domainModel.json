@@ -133,6 +133,12 @@
                 "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js"
             },
             "OrchestratorExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrchestratorExampleIC.js"},
+            "BakeryWorkflowIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/BakeryWorkflowIC.js", "access": {"receiveIntents": "ancestors"}},
+            "OrderProcessingIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrderProcessingIC.js", "access": {"receiveIntents": "ancestors"}},
+            "OrdersAPIIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrdersAPIIC.js", "access": {"receiveIntents": "ancestors"}},
+            "OrdersIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrdersIC.js", "access": {"receiveIntents": "ancestors"}},
+            "PizzaProductionIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/PizzaProductionIC.js", "access": {"receiveIntents": "ancestors"}},
+            "PizzaConsumerIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/PizzaConsumerIC.js", "access": {"receiveIntents": "ancestors"}},
             "InteractionComponentExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/InteractionComponentExampleIC.js"},
             "WorkspaceExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/WorkspaceExampleIC.js"},
             "APIExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/APIExampleIC.js"},
