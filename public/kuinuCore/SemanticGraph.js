@@ -36,7 +36,7 @@ export class SemanticGraph {
             }
         }
         for (const instance of snapshot.instances) {
-            add(identity.instance(instance.id), "instance", {runtimeId: instance.id, lifecycle: instance.lifecycle})
+            add(identity.instance(instance.id), "instance", {runtimeId: instance.id, name: instance.name, lifecycle: instance.lifecycle})
         }
         for (const domain of snapshot.domains) {
             const id = identity.domain(domain.id)
