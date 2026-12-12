@@ -14,6 +14,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #perspective = "Structure"
     #filter = ""
     #zoom = 1
+    #mode = "Declared"
+    #fit = true
     #selected = null
     #collapsed = new Set()
     #offsetX = 0
@@ -35,12 +37,15 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
-                setView: {action: async ({perspective, filter, zoom, fit}) => {
+                setView: {action: async ({perspective, filter, zoom, fit, mode}) => {
                     const perspectives = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+                    if (["Declared", "Live"].includes(mode)) this.#mode = mode
+                    if (typeof zoom === "number" && zoom !== this.#zoom) this.#fit = false
                     if (perspectives.includes(perspective)) this.#perspective = perspective
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
                     if (fit === true) {
+                        this.#fit = true
                         this.#zoom = 1
                         this.#offsetX = this.#offsetY = 0
                     }
@@ -99,6 +104,12 @@ export class RuntimeGraphIC extends InteractionComponent {
                     }},
                     {event: "keydown", function: async event => {
                         if (!["Enter", " "].includes(event.key)) return
+                        const branch = event.target.closest("[data-explorer-expand]")
+                        if (branch) {
+                            event.preventDefault()
+                            await this.#interactionComponent.stateChange({action: "toggleBranch", args: {nodeId: branch.dataset.explorerExpand}})
+                            return
+                        }
                         const node = event.target.closest("[data-explorer-node]")
                         if (!node) return
                         event.preventDefault()
@@ -130,8 +141,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #markup() {
         const search = this.#filter.trim().toLocaleLowerCase()
         const allNodes = [...this.#snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id))
-        const matching = allNodes.filter(node => !search ||
-            (node.id + " " + this.#nodeLabel(node)).toLocaleLowerCase().includes(search))
+        const matching = allNodes.filter(node => (this.#mode === "Declared" ? node.kind !== "instance" : ["domain", "instance"].includes(node.kind)) && (!search ||
+            (node.id + " " + this.#nodeLabel(node)).toLocaleLowerCase().includes(search)))
         const fullStructure = this.#snapshot.edges.filter(edge =>
             edge.kind === "contains" || edge.kind === "owns")
         const descendants = new Map(this.#snapshot.nodes.map(node => [node.id, []]))
@@ -254,7 +265,11 @@ export class RuntimeGraphIC extends InteractionComponent {
                 " " + shortLabel) + '</text>' +
                 '<text x="14" y="43" font-size="10" fill="' + ink +
                 '" opacity=".72">' + this.#escape(node.kind === "instance" ? "Live instance" :
-                    node.kind === "class" ? "Declared class" : node.kind) + '</text></g>'
+                    node.kind === "class" ? "Declared class" : node.kind) + '</text>' +
+                ((children.get(node.id)?.length || this.#collapsed.has(node.id)) ?
+                    '<g data-explorer-expand="' + this.#escape(node.id) + '" role="button" tabindex="0" aria-label="Toggle descendants">' +
+                    '<circle cx="164" cy="44" r="9" fill="#C7F000"/><text x="160" y="48" fill="#172020" font-size="12">' +
+                    (this.#collapsed.has(node.id) ? "+" : "−") + '</text></g>' : "") + '</g>'
         }).join("")
         const limited = matching.length > 100 || this.#snapshot.truncated
         const note = limited ? " · bounded discovery" : ""
@@ -267,12 +282,12 @@ export class RuntimeGraphIC extends InteractionComponent {
                 direction + '" style="padding:3px 8px;border:1px solid #546166;background:#263036;color:#fff;border-radius:5px">' +
                 ({left:"←",right:"→",up:"↑",down:"↓"}[direction]) + '</button>').join("") + '</div>' +
             '<div role="status" style="font-size:12px;margin-bottom:7px;color:#E7F0F8">' +
-            this.#escape(this.#perspective) + ' · ' + visible.length + ' authorized nodes · ' +
+            this.#escape(this.#mode + " · " + this.#perspective) + ' · ' + visible.length + ' authorized nodes · ' +
             illustrated.length + ' visible relationships' + note + '</div>' +
             '<div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(help) + '</div>' +
             (visible.length ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
-            '" width="' + Math.round(canvasWidth * this.#zoom) +
-            '" height="' + Math.round(canvasHeight * this.#zoom) +
+            '" width="' + (this.#fit ? "100%" : Math.round(canvasWidth * this.#zoom)) +
+            '" height="' + (this.#fit ? "420" : Math.round(canvasHeight * this.#zoom)) +
             '" role="group" aria-label="Authorized semantic architecture">' +
             '<g transform="translate(' + this.#offsetX + ',' + this.#offsetY + ')">' +
             lines + cards + '</g></svg>' :
