@@ -14,7 +14,7 @@ export class GraphControlsIC extends InteractionComponent {
     #filter = ""
     #mode = "Live"
     #zoom = 1
-    #semanticDecay = .55
+    #semanticDecay = 2.4
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
     #interactionComponent = this.defineInteractionComponent({
@@ -33,7 +33,7 @@ export class GraphControlsIC extends InteractionComponent {
                     if (["receiveIntents", "instantiate"].includes(args.authorizationOperation)) {
                         this.#authorizationOperation = args.authorizationOperation
                     }
-                    if (Number.isFinite(args.semanticDecay)) this.#semanticDecay = Math.max(.15,Math.min(1.2,args.semanticDecay))
+                    if (Number.isFinite(args.semanticDecay)) this.#semanticDecay = Math.max(.15,Math.min(3.5,args.semanticDecay))
                     if (args.fit === true) this.#zoom = 1
                     if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
                         this.#zoom = Math.min(2, Math.max(.5, this.#zoom + args.zoom))
@@ -76,7 +76,7 @@ export class GraphControlsIC extends InteractionComponent {
                     }},
                     {event: "input", function: async event => {
                         if (event.target.matches("[data-semantic-reach]")) {
-                            await this.#interactionComponent.stateChange({action: "changeView", args: {semanticDecay: Number(event.target.value)}})
+                            await this.#interactionComponent.stateChange({action: "changeView", args: {semanticDecay: 0.15 + 3.35 * Math.pow(1-Number(event.target.value)/100, 0.45)}})
                         }
                         if (event.target.matches("[data-explorer-filter]")) {
                             await this.#interactionComponent.stateChange({action: "changeView",
@@ -108,7 +108,7 @@ export class GraphControlsIC extends InteractionComponent {
                     (operation === this.#authorizationOperation) + '" style="border:0;border-radius:6px;padding:7px;background:' +
                     (operation === this.#authorizationOperation ? '#C7F000' : '#e3e3df') + '">' +
                     (operation === 'receiveIntents' ? 'Intent access' : 'Instantiation access') + '</button>').join('') : '') +
-            (this.#perspective === "Semantics" ? '<label style="display:flex;align-items:center;gap:6px">Semantic Reach <input data-semantic-reach type="range" min="0.15" max="1.2" step="0.05" dir="rtl" value="' + this.#semanticDecay + '" aria-label="Semantic reach (right extends reach)"></label>' : "") +
+            (this.#perspective === "Semantics" ? '<label style="display:flex;align-items:center;gap:6px">Semantic Reach <input data-semantic-reach type="range" min="0" max="100" step="1" value="' + Math.round(100*(1-Math.pow((this.#semanticDecay-.15)/3.35,1/.45))) + '" aria-label="Semantic reach (right extends reach)"></label>' : "") +
             '<input aria-label="Filter authorized semantic nodes" data-explorer-filter placeholder="Search components" value="' +
             this.#escape(this.#filter) +
             '" style="padding:7px;max-width:175px;border:1px solid #aaa;border-radius:6px">' +
