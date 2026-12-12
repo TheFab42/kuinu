@@ -167,7 +167,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.match(treeMarkup, /kuinu.demo/)
     assert.doesNotMatch(treeMarkup, /not-authorized/)
     assert.doesNotMatch(treeMarkup, /data-explorer-expand=/)
-    const positions = [...treeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\\((\\d+),(\\d+(?:\\.\\d+)?)\\)"/g)]
+    const positions = [...treeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\((\d+),(\d+(?:\.\d+)?)\)"/g)]
     assert.equal(positions.length, 4, "all authorized live component cards must have positions")
     const coordinates = new Map(positions.map(match => [match[0].match(/data-explorer-node="([^"]+)"/)[1], {x:Number(match[1]),y:Number(match[2])}]))
     assert.ok(coordinates.get(ownerId.replaceAll('"', "&quot;")).x < coordinates.get(bakeryId.replaceAll('"', "&quot;")).x)
