@@ -59,7 +59,17 @@ export class SemanticResolver {
         const graph = await this.#visible(context)
         const capability = graph.nodes.find(node => node.id === capabilityId &&
             ["domainCapability","layerCapability"].includes(node.kind))
-        // Routing, lifecycle and protocol validation are not yet wired.
-        return Object.freeze({status:capability ? "incomplete" : "unavailable"})
+        if (!capability) return Object.freeze({status:"unavailable"})
+        const provider = capability.kind === "domainCapability" ? graph.edges.find(edge =>
+            edge.from === capability.id && edge.type === "delegatesCapability")?.to : capability.id
+        const layer = graph.edges.find(edge => edge.to === provider && edge.type === "providesCapability")?.from
+        const classId = graph.edges.find(edge => edge.to === layer && edge.type === "contains")?.from
+        if (!classId) return Object.freeze({status:"unavailable"})
+        const candidates = graph.nodes.filter(node => node.kind === "instance" && node.lifecycle === "Alive" &&
+            graph.edges.some(edge => edge.from === node.id && edge.to === classId && edge.type === "instanceOf"))
+        // Candidate discovery is descriptive only; no dispatch authority or route handle.
+        if (!candidates.length) return Object.freeze({status:"unavailable"})
+        if (candidates.length > 1) return Object.freeze({status:"ambiguous"})
+        return Object.freeze({status:"incomplete", candidate:this.#summary(candidates[0])})
     }
 }
