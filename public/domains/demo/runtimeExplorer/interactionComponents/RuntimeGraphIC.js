@@ -83,7 +83,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 }},
                 selectNode: {action: async ({nodeId}) => {
                     if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                    this.#selected = nodeId
+                    this.#selected = this.#perspective === "Semantics" && this.#selected === nodeId ? null : nodeId
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                     return this.#interactionComponent.intent2Owner({type: "selectionChanged",
                         intent: {nodeId, revision: this.#snapshot.revision ?? null}})
@@ -210,6 +210,7 @@ export class RuntimeGraphIC extends InteractionComponent {
 
     #markup() {
         if (this.#perspective === "Ownership Tree") return this.#ownershipMarkup()
+        if (this.#perspective === "Semantics") return this.#semanticMarkup()
         const search = this.#filter.trim().toLocaleLowerCase()
         const sourceNodes = Array.isArray(this.#snapshot.semanticNodeIds) ?
             this.#snapshot.nodes.filter(node => this.#snapshot.semanticNodeIds.includes(node.id)) :
@@ -369,6 +370,76 @@ export class RuntimeGraphIC extends InteractionComponent {
             '<g transform="translate(' + this.#offsetX + ',' + this.#offsetY + ')">' +
             lines + cards + '</g></svg>' :
             '<p>No authorized nodes match. Unknown evidence is not rendered as a relationship.</p>')
+    }
+    #semanticMarkup() {
+        const source = this.#snapshot.nodes.filter(node => !this.#snapshot.semanticNodeIds || this.#snapshot.semanticNodeIds.includes(node.id))
+        const edges = this.#snapshot.edges.filter(edge => !this.#snapshot.semanticEdgeIds || this.#snapshot.semanticEdgeIds.includes(edge.id))
+        const byId = new Map(source.map(node => [node.id, node]))
+        const kinds = new Set(["represents", "importsKnowledge", "exposesCapability", "providesCapability", "delegatesCapability"])
+        const instanceClasses = new Map(edges.filter(edge => edge.kind === "instanceOf").map(edge => [edge.from, edge.to]))
+        const liveClasses = new Set(instanceClasses.values())
+        const identity = node => {try {return JSON.parse(node.id)} catch {return []}}
+        const classKey = node => JSON.stringify(["class", identity(node)[1]])
+        const domain = node => {
+            const parts = identity(node)
+            if (["domain", "concept", "domainCapability"].includes(node.kind)) return parts[1] || "Unresolved domain"
+            const qualified = node.kind === "instance" ? identity(byId.get(instanceClasses.get(node.id)) ?? {id:""})[1] : parts[1]
+            return typeof qualified === "string" && qualified.includes(".") ? qualified.slice(0, qualified.lastIndexOf(".")) : "Unresolved domain"
+        }
+        const eligible = source.filter(node => this.#mode === "Declared" ? node.kind !== "instance" :
+            !["class", "layer", "layerCapability"].includes(node.kind) || liveClasses.has(classKey(node)))
+        const search = this.#filter.trim().toLocaleLowerCase()
+        const matches = new Set(eligible.filter(node => !search || (node.id + " " + node.label).toLocaleLowerCase().includes(search)).map(node => node.id))
+        const relations = edges.filter(edge => kinds.has(edge.kind) || edge.kind === "instanceOf")
+        const eligibleIds = new Set(eligible.map(node => node.id))
+        if (search) for (const edge of relations) {
+            if (matches.has(edge.from) || matches.has(edge.to)) {
+                // Only direct neighbors of original search matches.
+                if (eligibleIds.has(edge.from) && eligibleIds.has(edge.to)) {
+                    const a = byId.get(edge.from), b = byId.get(edge.to)
+                    if ([a,b].some(node => (node.id + " " + node.label).toLocaleLowerCase().includes(search))) {
+                        matches.add(edge.from); matches.add(edge.to)
+                    }
+                }
+            }
+        }
+        const groups = new Map()
+        for (const node of eligible.filter(node => matches.has(node.id)).sort((a,b) => a.id.localeCompare(b.id))) {
+            const key = domain(node)
+            if (!groups.has(key)) groups.set(key, [])
+            groups.get(key).push(node)
+        }
+        const positions = new Map(), backgrounds = []
+        const width = 192, height = 48, gap = 16, clusterWidth = 660
+        let y = 20
+        const bands = [["domain","concept"], ["domainCapability","layerCapability"], ["class","layer","instance"]]
+        for (const [name, nodes] of [...groups].sort(([a],[b]) => a.localeCompare(b))) {
+            let rowY = y + 48
+            for (const band of bands) {
+                const members = nodes.filter(node => band.includes(node.kind))
+                members.forEach((node,i) => positions.set(node.id,{x:40+(i%3)*(width+gap),y:rowY+Math.floor(i/3)*(height+gap)}))
+                if (members.length) rowY += Math.ceil(members.length/3)*(height+gap)+12
+            }
+            backgrounds.push('<rect x="20" y="'+y+'" width="'+clusterWidth+'" height="'+(rowY-y)+'" rx="12" fill="#24292F" stroke="#52636B"/><text x="40" y="'+(y+28)+'" fill="#B9DDBB" font-size="15" font-weight="bold">'+this.#escape(name)+'</text>')
+            y = rowY + 24
+        }
+        const visibleEdges = relations.filter(edge => positions.has(edge.from) && positions.has(edge.to))
+        const focused = positions.has(this.#selected)
+        const neighbors = new Set([this.#selected])
+        for (const edge of visibleEdges) if (edge.from === this.#selected || edge.to === this.#selected) {neighbors.add(edge.from);neighbors.add(edge.to)}
+        const lines = visibleEdges.map(edge => {
+            const a=positions.get(edge.from), b=positions.get(edge.to)
+            const active=edge.from===this.#selected || edge.to===this.#selected
+            const ax=a.x+width/2, ay=a.y+height, bx=b.x+width/2, by=b.y
+            return '<g opacity="'+(focused?(active?1:.08):.35)+'"><path d="M'+ax+' '+ay+' C'+ax+' '+(ay+24)+' '+bx+' '+(by-24)+' '+bx+' '+by+'" fill="none" stroke="'+(active?"#C7F000":"#81949D")+'" stroke-width="1.5" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
+        }).join("")
+        const cards = [...positions].map(([id,p]) => {
+            const node=byId.get(id), selected=id===this.#selected
+            const color=selected?"#C7F000":node.kind==="domain"?"#B9DDBB":node.kind==="concept"?"#D9C9ED":node.kind.endsWith("Capability")?"#F2D5A0":componentAppearance[node.componentType]?.color??"#BBDDF5"
+            const label=this.#nodeLabel(node)
+            return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(focused&&!neighbors.has(id)?.18:1)+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="'+height+'" rx="7" fill="'+color+'"/><text x="10" y="19" font-size="12" font-weight="700" fill="#172020">'+this.#escape(label.length>26?label.slice(0,25)+"…":label)+'</text><text x="10" y="35" font-size="10" fill="#34424B">'+this.#escape(node.kind)+'</text><title>'+this.#escape(label)+'</title></g>'
+        }).join("")
+        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div><svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
     }
     #ownershipMarkup() {
         // Both observation modes share one authorized, normalized ownership projection.
