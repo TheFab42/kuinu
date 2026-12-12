@@ -78,6 +78,14 @@ export class Messenger {
 
     #access() {
         return {
+            // Private Kuinu discovery callback; never exposed in the component Messenger API.
+            inspectSubscription: ({sender, recipient, senderClass, recipientClass, masterToken}) => {
+                if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+                if (senderClass && recipientClass) return Boolean(this.#classSubscriptions.get(JSON.stringify([senderClass,recipientClass]))?.length)
+                const source = this.#registry.get(sender), target = this.#registry.get(recipient)
+                const record = source?.subscribers.get(recipient)
+                return Boolean(target && record?.recipientEntry === target && record.intents.length)
+            },
             register: args => this.#register(args),
             unregister: args => this.#unregister(args),
             subscribe: args => this.#subscribe(args),
