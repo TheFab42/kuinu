@@ -41,3 +41,22 @@ test("domain capability exposes only authorized provider contract fields", async
     assert.equal(restricted.contract,undefined)
     assert.deepEqual(restricted.edges,[])
 })
+
+test("candidate resolution never selects between equally visible live incarnations", async () => {
+    const classId = "kuinu.demo.Factory", layer = "Factory"
+    const capabilityId = id.layerCapability(classId,layer,"read")
+    const data = {domains:[{id:"kuinu.demo",metadata:{}}],
+        classes:[{id:classId,domain:"kuinu.demo",declarations:{Factory:{
+            semantics:{capabilities:{read:{intent:"read"}}},intentContract:{inbound:{read:{}}}
+        }}}],instances:[
+            {id:"first",classId,lifecycle:"Alive"},
+            {id:"second",classId,lifecycle:"Alive"},
+            {id:"destroyed",classId,lifecycle:"Destroyed"}
+        ]}
+    const resolver = new SemanticResolver({readSnapshot:()=>data,canRead:()=>true})
+    assert.deepEqual(await resolver.resolve({}, {capabilityId}),{status:"ambiguous"})
+    const scoped = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.id!==id.instance("second")})
+    assert.deepEqual(await scoped.resolve({}, {capabilityId}),{status:"incomplete",candidate:{id:id.instance("first"),kind:"instance"}})
+    const hidden = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.kind!=="instance"})
+    assert.deepEqual(await hidden.resolve({}, {capabilityId}),{status:"unavailable"})
+})
