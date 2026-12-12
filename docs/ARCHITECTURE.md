@@ -1,9 +1,5 @@
 # Kuinu Architecture
 
-## Structural versus semantic discovery (REQ-001)
-
-Structural discovery and semantic discovery are independent grants. Structural discovery MAY expose only a caller-authorized read-only representation of registered component existence, instance identity/name, class/type, domain and explicit ownership, with both endpoints authorized before publishing a relationship. It MUST NOT expose raw component instances, contracts, semantics, capabilities, state or execution handles; it MUST NOT authorize semantic inspection, subscription or action execution. Structural permission policy is resolved from an explicit component override first, then the nearest enclosing domain declaration, and denied when no applicable policy exists. Existing domain-scope authorization principles govern the effective policy. Semantic discovery remains independently authorized. Ownership MUST NOT be inferred from domain containment, structural presentation or communication relationships. Consumers MUST be informed of incomplete/bounded discovery rather than silently treating a limited projection as the entire tree.
-
 ## 1. Purpose and scope
 
 Kuinu is a technology-independent application architecture for explicit, declarative, deterministic and transparent application construction. It enables developers to accelerate development while retaining control of application semantics. Applications may adopt its capabilities selectively.
@@ -11,6 +7,11 @@ Kuinu is a technology-independent application architecture for explicit, declara
 This document defines architectural requirements, not a claim that every current implementation conforms. MUST denotes a mandatory architectural rule; SHOULD denotes a recommendation that may be departed from with documented rationale; MAY denotes a permitted choice. Future capabilities are tracked in REQUIREMENTS.md. Protocol syntax and runtime mechanics belong in PROTOCOL.md and RUNTIME.md.
 
 ## 2. Fundamental principles
+
+## Structural versus semantic discovery (REQ-001)
+
+Structural discovery and semantic discovery are independent grants. Structural discovery MAY expose only a caller-authorized read-only representation of registered component existence, instance identity/name, class/type, domain and explicit ownership, with both endpoints authorized before publishing a relationship. It MUST NOT expose raw component instances, contracts, semantics, capabilities, state or execution handles; it MUST NOT authorize semantic inspection, subscription or action execution. Structural permission policy is resolved from an explicit component override first, then the nearest enclosing domain declaration, and denied when no applicable policy exists. Existing domain-scope authorization principles govern the effective policy. Semantic discovery remains independently authorized. Ownership MUST NOT be inferred from domain containment, structural presentation or communication relationships. Consumers MUST be informed of incomplete/bounded discovery rather than silently treating a limited projection as the entire tree.
+
 
 - ARCH-001 — Explicitness: responsibilities, dependencies, contracts and communication MUST be declared. The framework MUST NOT introduce hidden behavior or authority.
 - ARCH-002 — Determinism: given identical relevant state, inputs, configuration and event ordering, framework execution MUST behave consistently. External systems, people and probabilistic intelligence may produce unpredictable inputs. Developers MAY deliberately introduce non-deterministic application behavior; the framework MUST process it through declared mechanisms.
