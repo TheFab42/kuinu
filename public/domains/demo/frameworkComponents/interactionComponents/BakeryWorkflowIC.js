@@ -14,12 +14,12 @@ export class BakeryWorkflowIC extends InteractionComponent {
             }
         }
     }
-    #open = false
+    #open = true
     #lastResponse = "No requests yet"
     #interactionComponent = this.defineInteractionComponent({
         layer: BakeryWorkflowIC.declaration.layer,
         intentMapping: () => ({inbound: {exampleObserved: [{action: "relayObservation"}]}}),
-        stateMachine: () => ({defaultState: "Closed", rules: {
+        stateMachine: () => ({defaultState: "Open", rules: {
             Closed: {definition: {id: 0, priority: 0}, actions: {
                 openBakery: {target: "Open", action: async () => {
                     requireExecuted(await this.#toWorkflow("openWorkflow"), "Open workflow")
