@@ -62,7 +62,7 @@ jobs:
           for source in public/domains/demo/runtimeExplorer/{orchestrators,interactionComponents}/*.js public/domains/demo/runtimeExplorer/authorizedProjection.js; do
             node --check "$source"
           done
-          node --experimental-default-type=module --test tests/RuntimeExplorerProjection.test.mjs
+          node --experimental-default-type=module --test tests/RuntimeExplorerProjection.test.mjs tests/RuntimeExplorerLayout.test.mjs
           node --experimental-vm-modules --test tests/RuntimeExplorerWiring.test.mjs
       - name: Check generated component documentation
         if: always()
