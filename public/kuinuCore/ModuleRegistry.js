@@ -281,6 +281,23 @@ export class ModuleRegistry {
                         if (!domainsById.has(imported)) throw new Error("Registry | unknown knowledge import: " + imported)
                     }
                 }
+                if (semantics && Object.hasOwn(semantics, "capabilities")) {
+                    this.#assertObject(semantics.capabilities, "domain capabilities")
+                    for (const [name, capability] of Object.entries(semantics.capabilities)) {
+                        SemanticIdentity.domainCapability(node.id, name)
+                        this.#assertObject(capability, "domain capability")
+                        if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
+                        const provider = capability.provider
+                        this.#assertObject(provider, "capability provider")
+                        const metadata = moduleRegistry.get(provider.class)
+                        const declaration = metadata?.declarations[provider.layer]
+                        const target = declaration?.semantics?.capabilities
+                        if (!target || typeof provider.capability !== "string" ||
+                            !Object.hasOwn(target, provider.capability)) {
+                            throw new Error("Registry | unknown capability provider: " + node.id + ":" + name)
+                        }
+                    }
+                }
                 for (const metadata of node.modules.values()) {
                     for (const declaration of Object.values(metadata.declarations)) {
                         for (const reference of declaration.semantics?.concepts ?? []) validateConcept(reference)
