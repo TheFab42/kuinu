@@ -19,7 +19,7 @@ test("builds real catalog with distinct registered and source identities", async
     const collection = nodes.get("kuinu.Collection")
     assert.ok(result.graph.relationships.some(edge => edge.type === "inheritance" && edge.source === collection.classId && edge.target.endsWith("#InteractionComponent")))
     assert.ok(nodes.get(collection.classId).componentDocumentation.length)
-    assert.equal(result.coverage.compatibilityChecks, 0)
+    assert.ok(result.coverage.compatibilityChecks > 0)
     assert.doesNotThrow(() => JSON.stringify(result))
 })
 test("analysis is deterministic and isolated across runs", async () => {

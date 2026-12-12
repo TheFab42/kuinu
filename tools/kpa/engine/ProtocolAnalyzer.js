@@ -8,6 +8,7 @@ import { StaticReferenceResolver } from "./StaticReferenceResolver.js"
 import { ArchitecturalRelationshipExtractor } from "./ArchitecturalRelationshipExtractor.js"
 import { CollectionMemberResolver } from "./CollectionMemberResolver.js"
 import { InheritedContractResolver } from "./InheritedContractResolver.js"
+import { FulfillmentAnalyzer } from "./FulfillmentAnalyzer.js"
 
 export class ProtocolAnalyzer {
     async analyze({root, frameworkFile, applicationFile}) {
@@ -92,6 +93,7 @@ export class ProtocolAnalyzer {
         const relationshipCoverage = new ArchitecturalRelationshipExtractor().extract({graph, diagnostics, catalog})
         const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
         const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
-        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "uiComposition", ...relationshipCoverage, ...collectionCoverage, compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        const fulfillmentCoverage = new FulfillmentAnalyzer().analyze({graph, contracts, diagnostics})
+        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
     }
 }
