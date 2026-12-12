@@ -24,7 +24,7 @@ export class OrderProcessingIC extends InteractionComponent {
             }
         }
     }
-    #open = false
+    #open = true
     #loaded = false
     #displayed = false
     #pendingDisplay = false
@@ -40,7 +40,7 @@ export class OrderProcessingIC extends InteractionComponent {
             resetWorkflow: [{action: "resetWorkflow"}], orderSelected: [{action: "selectOrder"}],
             pizzaProduced: [{action: "productionCompleted"}], pizzaEaten: [{action: "consumptionObserved"}]
         }}),
-        stateMachine: () => ({defaultState: "Closed", rules: {
+        stateMachine: () => ({defaultState: "Open", rules: {
             Closed: {definition: {id: 0, priority: 0}, actions: {
                 openWorkflow: {target: "Open", action: async () => {
                     this.#open = true
