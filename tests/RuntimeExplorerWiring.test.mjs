@@ -60,6 +60,12 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     })
     await appearanceModule.link(() => {throw new Error("Unexpected Components appearance import")})
     await appearanceModule.evaluate()
+    const layoutPath = resolve(root, "../declaredOwnershipLayout.js")
+    const layoutModule = new SourceTextModule(readFileSync(layoutPath, "utf8"), {
+        context, identifier:layoutPath
+    })
+    await layoutModule.link(() => {throw new Error("Unexpected declared ownership import")})
+    await layoutModule.evaluate()
     const constructors = {}
     for (const name of ["GraphControlsIC", "RuntimeGraphIC", "NodeInspectorIC", "ExplorerPageIC"]) {
         const path = resolve(root, name + ".js")
@@ -67,6 +73,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         await module.link(async specifier => {
             if (specifier === "kuinu/InteractionComponent.js") return base
             if (specifier === "../../frameworkComponents/interactionComponents/componentAppearance.js") return appearanceModule
+            if (specifier === "../declaredOwnershipLayout.js") return layoutModule
             throw new Error("Unexpected Explorer import: " + specifier)
         })
         await module.evaluate()
