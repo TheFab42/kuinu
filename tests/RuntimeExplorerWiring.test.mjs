@@ -168,6 +168,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
             {kind:"owns",from:ownerId,to:bakeryId},
             {kind:"owns",from:ownerId,to:workspaceId},
             {kind:"contains",from:ownerClass,to:childClass},
+            {kind:"declaredOwns",from:ownerClass,to:childClass},
             {kind:"owns",from:ownerId,to:'["instance","not-authorized"]'}
         ]
     }
@@ -191,7 +192,9 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.equal(graph.outbound.at(-1).intent.nodeId, bakeryId)
     await page.execute("changeView", {mode:"Declared"})
     const declaredMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
-    assert.match(declaredMarkup, /Declared · Ownership Tree · 3 components · 0 ownership relationships/)
+    assert.match(declaredMarkup, /Declared · Ownership Tree · 3 components · 1 ownership relationships/)
+    assert.match(declaredMarkup, /Factory/)
+    assert.match(declaredMarkup, /Bakery/)
     assert.doesNotMatch(declaredMarkup, /Factory one/)
 
     // Broad and deep authorized ownership is a true forest: deterministic,
