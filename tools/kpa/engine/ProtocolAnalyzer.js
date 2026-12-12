@@ -6,6 +6,7 @@ import { ProtocolGraph } from "./ProtocolGraph.js"
 import { DiagnosticReport } from "./DiagnosticReport.js"
 import { StaticReferenceResolver } from "./StaticReferenceResolver.js"
 import { ArchitecturalRelationshipExtractor } from "./ArchitecturalRelationshipExtractor.js"
+import { CollectionMemberResolver } from "./CollectionMemberResolver.js"
 
 export class ProtocolAnalyzer {
     async analyze({root, frameworkFile, applicationFile}) {
@@ -83,6 +84,7 @@ export class ProtocolAnalyzer {
             else unknown("KPA-INHERITANCE", "Superclass not resolved: " + declaration.superclass, declaration.location)
         }
         const relationshipCoverage = new ArchitecturalRelationshipExtractor().extract({graph, diagnostics, catalog})
-        return {schemaVersion: 1, catalog, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "uiComposition", ...relationshipCoverage, compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
+        return {schemaVersion: 1, catalog, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "uiComposition", ...relationshipCoverage, ...collectionCoverage, compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
     }
 }
