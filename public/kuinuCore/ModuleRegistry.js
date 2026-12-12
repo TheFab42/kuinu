@@ -329,6 +329,30 @@ export class ModuleRegistry {
             if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
             assertRecord(value, key)
         }
+        if (declaration.semantics) {
+            const semantics = declaration.semantics
+            if (Object.hasOwn(semantics, "concepts") &&
+                (!Array.isArray(semantics.concepts) || semantics.concepts.some(id =>
+                    typeof id !== "string" || !/^kuinu(?:\.[^.:\s]+)*:[^.:\s]+$/.test(id)))) fail("invalid semantic concept reference")
+            if (Object.hasOwn(semantics, "capabilities")) {
+                assertEntries(semantics.capabilities, "semantics.capabilities")
+                for (const capability of Object.values(semantics.capabilities)) {
+                    if (typeof capability.intent !== "string" ||
+                        !Object.hasOwn(declaration.intentContract?.inbound ?? {}, capability.intent)) fail("semantic capability requires an existing inbound intent")
+                }
+            }
+            if (Object.hasOwn(semantics, "contextual")) {
+                assertEntries(semantics.contextual, "semantics.contextual")
+                for (const field of Object.values(semantics.contextual)) {
+                    if (field.source === "input") {
+                        if (typeof field.name !== "string" ||
+                            !["value", "binding"].some(mode => Object.hasOwn(declaration.dataContract?.input?.[mode] ?? {}, field.name))) fail("unknown contextual input")
+                    } else if (field.source === "setting") {
+                        if (typeof field.name !== "string" || !Object.hasOwn(declaration.settingsContract ?? {}, field.name)) fail("unknown contextual setting")
+                    } else fail("unsupported contextual semantic source")
+                }
+            }
+        }
         if (declaration.dataContract) {
             assertKeys(declaration.dataContract, ["input", "output"], "dataContract")
             for (const [direction, contract] of Object.entries(declaration.dataContract)) {
@@ -381,11 +405,18 @@ export class ModuleRegistry {
 
     async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
         this.#assertObject(domain, `domain [${domainId}]`)
-        const node = {id: domainId, parent, domains: new Map(), modules: new Map()}
+        const semanticMetadata = {}
+        for (const section of ["semantics", "knowledge", "discovery"]) {
+            if (!Object.hasOwn(domain, section)) continue
+            this.#assertObject(domain[section], domainId + "." + section)
+            semanticMetadata[section] = this.#snapshotDeclaration(domain[section], domainId + "." + section)
+        }
+        const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
+            semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl}
         domainsById.set(domainId, node)
         if (parent) parent.domains.set(domainId, node)
         for (const category of Object.keys(domain)) {
-            if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
+            if (!["domains", "semantics", "knowledge", "discovery"].includes(category) && !Object.hasOwn(this.#categoryTypes, category)) {
                 throw new Error(`Registry | unknown category [${domainId}.${category}]`)
             }
         }
