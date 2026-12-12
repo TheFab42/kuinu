@@ -131,6 +131,7 @@ export class ModuleRegistry {
                     domainTree: ()=>{return this.#buildDomainTree()},
                     semanticSnapshot: ()=>this.#semanticSnapshot(),
                     authorizeSemanticRead: args => this.#authorizeSemanticRead(args),
+                    discoverStructure: args => this.#discoverStructure(args),
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
@@ -184,8 +185,8 @@ export class ModuleRegistry {
 
     #validateDiscovery(discovery) {
         this.#assertObject(discovery, "semantic discovery policy")
-        if (Object.keys(discovery).some(key => key !== "read")) throw new Error("Registry | unknown discovery operation")
-        if (Object.hasOwn(discovery, "read")) this.#normalizeAccess({instantiate: discovery.read})
+        if (Object.keys(discovery).some(key => !["read", "structure"].includes(key))) throw new Error("Registry | unknown discovery operation")
+        for (const policy of Object.values(discovery)) this.#normalizeAccess({instantiate: policy})
     }
 
     #normalizeAccess(access = {}) {
@@ -687,6 +688,87 @@ export class ModuleRegistry {
         }
         if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
         return matches[0]
+    }
+
+    // Structural authorization inherits from the nearest enclosing domain,
+    // unless the registered component explicitly overrides that policy.
+    #structuralPolicy(metadata) {
+        if (Object.hasOwn(metadata.discovery ?? {}, "structure")) return metadata.discovery.structure
+        for (let domain = this.#domainsById.get(metadata.domain); domain; domain = domain.parent) {
+            if (Object.hasOwn(domain.semanticMetadata?.discovery ?? {}, "structure")) {
+                return domain.semanticMetadata.discovery.structure
+            }
+        }
+        return undefined
+    }
+
+    // Read-only, caller-scoped structural projection. No raw registry record,
+    // instance reference, semantic contract or capability crosses this boundary.
+    #discoverStructure({requester, limit = 500} = {}) {
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) {
+            throw new Error("Registry | invalid structural discovery limit")
+        }
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") {
+            throw new Error("Registry | structural discovery denied")
+        }
+        const role = metadata => {
+            const type = metadata.module[metadata.className]?.type
+            return type === "Workspace" ? "workspace" :
+                type === "Orchestrator" ? "orchestrator" :
+                type === "interactionComponent" ? "interactionComponent" : null
+        }
+        const registered = [...this.#moduleRegistry.values()]
+            .filter(metadata => role(metadata) && this.#allowsDomainAccess({
+                sourceDomain: caller.domain, targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            }))
+        const allowed = new Map(registered.map(metadata => [metadata.id, role(metadata)]))
+        const classes = registered.map(metadata => Object.freeze({
+            id: SemanticIdentity.class(metadata.id), kind: "class",
+            classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
+        })).sort((a, b) => a.id.localeCompare(b.id))
+        const instances = [...this.#live].flatMap(entry => {
+            const componentType = allowed.get(entry.id)
+            if (!componentType) return []
+            const entity = entry.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
+            const owner = entry.owner.deref()
+            return [Object.freeze({
+                id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
+                name: entry.instanceId, classId: entry.id, domain: entry.domain, componentType,
+                ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null
+            })]
+        }).sort((a, b) => a.id.localeCompare(b.id))
+        const all = [...classes, ...instances]
+        const selected = all.slice(0, limit)
+        const selectedIds = new Set(selected.map(node => node.id))
+        const edges = []
+        for (const node of selected) {
+            if (node.kind !== "instance") continue
+            const classId = SemanticIdentity.class(node.classId)
+            if (selectedIds.has(classId)) edges.push(Object.freeze({
+                id: JSON.stringify([node.id, "instanceOf", classId]),
+                from: node.id, to: classId, kind: "instanceOf"
+            }))
+            if (node.ownerId) {
+                const ownerId = SemanticIdentity.instance(node.ownerId)
+                if (selectedIds.has(ownerId)) edges.push(Object.freeze({
+                    id: JSON.stringify([ownerId, "owns", node.id]),
+                    from: ownerId, to: node.id, kind: "owns"
+                }))
+            }
+        }
+        edges.sort((a, b) => a.id.localeCompare(b.id))
+        const nodes = selected.map(node => {
+            const {ownerId, ...publicNode} = node
+            return Object.freeze(publicNode)
+        })
+        return Object.freeze({
+            revision: this.#semanticRevision, nodes: Object.freeze(nodes),
+            edges: Object.freeze(edges), limit, total: all.length,
+            truncated: all.length > limit, complete: all.length <= limit
+        })
     }
 
     // Only Kuinu's protected Gate may supply the actual requesting entity.
