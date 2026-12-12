@@ -214,15 +214,16 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const placed = [...largeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\((\d+),(\d+(?:\.\d+)?)\)"/g)]
         .map(match => ({x:Number(match[1]),y:Number(match[2])}))
     assert.equal(placed.length,47)
+    assert.match(largeMarkup, /<rect width="192" height="48"/)
     for (let left=0;left<placed.length;left++) {
         for (let right=left+1;right<placed.length;right++) {
             assert.ok(Math.abs(placed[left].x-placed[right].x)>=192 ||
-                Math.abs(placed[left].y-placed[right].y)>=80,
+                Math.abs(placed[left].y-placed[right].y)>=48,
             "Ownership cards must not overlap")
         }
     }
     assert.ok(Math.max(...placed.map(item=>item.x))>1500, "deep ownership grows rightward")
-    assert.ok(Math.max(...placed.map(item=>item.y))>3000, "broad ownership grows downward")
+    assert.ok(Math.max(...placed.map(item=>item.y))>1800, "broad ownership grows downward")
 
     // A caller may have structural discovery but no semantic discovery.
     // Only Ownership Tree is allowed to visualize those additional identities.
