@@ -20,7 +20,10 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
             description.node?.id !== node.id || description.node?.kind !== node.kind ||
             ids.has(node.id)) continue
         ids.add(node.id)
-        nodes.push(Object.freeze({id: node.id, kind: node.kind, label: node.id,
+        const label = typeof description.node.label === "string" ?
+            description.node.label : typeof description.node.purpose === "string" ?
+            description.node.purpose : node.id
+        nodes.push(Object.freeze({id: node.id, kind: node.kind, label: label.slice(0, 120),
             provenance: "authorized resolver"}))
     }
     const edgesById = new Map()
@@ -40,7 +43,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         revision: null, nodes: Object.freeze(nodes), edges: Object.freeze([...edgesById.values()]),
         truncated: discovered.length === limit || edgesById.size === 500,
         limitations: Object.freeze([
-            "Live instances and presentation are not currently exposed by the authorized adapter.",
+            "Live instance identities may be visible; presentation status and current behavioral state are not exposed by this adapter.",
             "Consumer-visible revision, subscription and protocol-activity feeds are unavailable.",
             "This view is bounded to 100 discovered nodes and 500 typed relationships."
         ])
