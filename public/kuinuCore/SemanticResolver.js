@@ -26,6 +26,7 @@ export class SemanticResolver {
         const description = node.kind === "concept" ? node.declaration?.description : undefined
         return Object.freeze({id:node.id,kind:node.kind,
             ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),
+            ...(node.kind === "instance" && typeof node.runtimeId === "string" ? {name: node.runtimeId} : {}),
             ...(typeof purpose === "string" ? {purpose} : {}),
             ...(typeof description === "string" ? {description} : {})})
     }
