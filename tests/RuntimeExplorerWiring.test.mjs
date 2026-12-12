@@ -242,6 +242,69 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.ok(Math.max(...placed.map(item=>item.x))>1500, "deep ownership grows rightward")
     assert.ok(Math.max(...placed.map(item=>item.y))>1800, "broad ownership grows downward")
 
+    // Domain Model uses the same graph IC, but only caller-authorized domain
+    // membership and directional permission metadata, never ownership as authority.
+    const domainId = domain => JSON.stringify(["domain",domain])
+    const domainRoot = domainId("kuinu")
+    const domainDemo = domainId("kuinu.demo")
+    const domainNested = domainId("kuinu.demo.nested")
+    const declaredA = ownerClass, declaredB = childClass
+    const domainNodes = [
+        {id:domainRoot,kind:"domain",domain:"kuinu",parentId:null,counts:{classes:0,instances:0}},
+        {id:domainDemo,kind:"domain",domain:"kuinu.demo",parentId:domainRoot,counts:{classes:2,instances:2}},
+        {id:domainNested,kind:"domain",domain:"kuinu.demo.nested",parentId:domainDemo,counts:{classes:0,instances:0}},
+        {id:declaredA,kind:"class",domain:"kuinu.demo",classId:"kuinu.demo.Factory",componentType:"orchestrator"},
+        {id:declaredB,kind:"class",domain:"kuinu.demo",classId:"kuinu.demo.Bakery",componentType:"interactionComponent"},
+        {id:ownerId,kind:"instance",name:"Factory one",domain:"kuinu.demo",classId:"kuinu.demo.Factory",componentType:"orchestrator"},
+        {id:bakeryId,kind:"instance",name:"Bakery one",domain:"kuinu.demo",classId:"kuinu.demo.Bakery",componentType:"interactionComponent"}
+    ]
+    const domainEdges = [
+        {from:domainRoot,to:domainDemo,kind:"domainContains"},
+        {from:domainDemo,to:domainNested,kind:"domainContains"},
+        ...[declaredA,declaredB,ownerId,bakeryId].map(to=>({from:domainDemo,to,kind:"domainMember"}))
+    ]
+    const permission = (from,to,operation="receiveIntents")=>({from,to,operation})
+    const domainSnapshot = {
+        nodes:domainNodes,edges:domainEdges,authorization:[
+            permission(declaredA,declaredB),permission(declaredB,declaredA),
+            permission(ownerId,bakeryId),permission(bakeryId,ownerId),
+            permission(declaredA,declaredB,"instantiate")
+        ],truncated:false,authorizationTruncated:false
+    }
+    await page.execute("applyView",{snapshot:{
+        revision:null,nodes:domainNodes,edges:[],domainModel:domainSnapshot,limitations:[]
+    },status:"ready"})
+    await page.execute("changeView",{perspective:"Domain Model",mode:"Declared",
+        filter:"",fit:true,allAuthorization:false,authorizationOperation:"receiveIntents"})
+    const domainDeclared=graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(domainDeclared,/Declared · Domain Model · 3 domains · 2 classes/)
+    assert.match(domainDeclared,/nested/)
+    assert.match(domainDeclared,/0 classes/)
+    assert.match(domainDeclared,/Factory/)
+    assert.doesNotMatch(domainDeclared,/#31C979/)
+    await graph.execute("selectNode",{nodeId:declaredA})
+    const domainFocused=graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(domainFocused,/#31C979/)
+    assert.match(domainFocused,/#67B6FF/)
+    assert.match(domainFocused,/Outgoing receiveIntents permission/)
+    assert.match(domainFocused,/Incoming receiveIntents permission/)
+    await page.execute("changeView",{mode:"Live"})
+    const domainLive=graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(domainLive,/Live · Domain Model · 3 domains · 2 live instances/)
+    assert.match(domainLive,/Factory one/)
+    assert.doesNotMatch(domainLive,/Declared class/)
+    await page.execute("changeView",{mode:"Declared",allAuthorization:true})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),
+        /All permission pairs grouped by domains/)
+    await page.execute("changeView",{allAuthorization:false,authorizationOperation:"instantiate"})
+    await graph.execute("selectNode",{nodeId:declaredA})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),
+        /Outgoing instantiate permission/)
+    await graph.execute("toggleBranch",{nodeId:domainDemo})
+    assert.doesNotMatch(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/nested/)
+    await graph.execute("toggleBranch",{nodeId:domainDemo})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/nested/)
+
     // A caller may have structural discovery but no semantic discovery.
     // Only Ownership Tree is allowed to visualize those additional identities.
     const structuralIds = new Set([ownerClass, childClass, ownerId, bakeryId])
