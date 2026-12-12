@@ -102,18 +102,18 @@ export class ExplorerPageIC extends InteractionComponent {
                     " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
                 style: [{when: {}, style: {fontSize: "12px", color: "#596158"}}]},
             content: {parent: "shell", className: "BasicInteractionComponent",
-                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "0"}}]},
+                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 300px)", gap: "10px", minWidth: "0", minHeight: "0"}}]},
             RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.demo",
                 subscriptions: {outbound: ["applyProjection", "setView", "highlightReferences"]}},
             sidePanel: {parent: "content", className: "BasicInteractionComponent",
-                style: [{when: {}, style: {display: "none", gap: "10px", minWidth: "0"}}]},
+                style: [{when: {}, style: {display: "block", gap: "10px", minWidth: "0", overflowY: "auto"}}]},
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.demo",
                 subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo",
-                contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}},
+                contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}, style: [{when: {}, style: {display: "none"}}]},
             response: {parent: "sidePanel", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#resultMarkup()},
-                style: [{when: {}, style: {backgroundColor: "#F4EFE4", borderRadius: "10px",
+                style: [{when: {}, style: {display: "none", backgroundColor: "#F4EFE4", borderRadius: "10px",
                     padding: "12px", fontSize: "13px", overflowWrap: "anywhere"}}]}
         }})
     })
