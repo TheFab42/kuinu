@@ -56,6 +56,7 @@ test("structural discovery is caller-bound, domain inheritance is validated and 
     const response = await invoke("discoverStructure",{requester:viewer,limit:500})
     assert.equal(response.complete,true)
     assert.equal(response.truncated,false)
+    assert.equal(response.revision,null, "unauthorized global mutations must not leak through revision")
     assert.ok(response.nodes.some(node => node.kind === "instance" && node.name === "viewer"))
     assert.ok(response.nodes.some(node => node.kind === "instance" && node.name === "demo-child"))
     assert.ok(response.nodes.some(node => node.kind === "instance" && node.name === "nested-child"),
