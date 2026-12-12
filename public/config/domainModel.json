@@ -261,6 +261,24 @@
                 "discovery": {
                     "read": "self"
                 }
+            },
+            "RuntimeGraphIC": {
+                "path": "../domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js",
+                "discovery": {
+                    "read": "self"
+                }
+            },
+            "GraphControlsIC": {
+                "path": "../domains/demo/runtimeExplorer/interactionComponents/GraphControlsIC.js",
+                "discovery": {
+                    "read": "self"
+                }
+            },
+            "NodeInspectorIC": {
+                "path": "../domains/demo/runtimeExplorer/interactionComponents/NodeInspectorIC.js",
+                "discovery": {
+                    "read": "self"
+                }
             }
         },
         "apis": {
