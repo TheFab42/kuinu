@@ -464,9 +464,11 @@ export class RuntimeGraphIC extends InteractionComponent {
             const label=this.#nodeLabel(node)
             return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(focused&&!neighbors.has(id)?.18:1)+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="'+height+'" rx="7" fill="'+color+'"/><text x="10" y="19" font-size="12" font-weight="700" fill="#172020">'+this.#escape(label.length>26?label.slice(0,25)+"…":label)+'</text><text x="10" y="35" font-size="10" fill="#34424B">'+this.#escape(node.kind)+'</text><title>'+this.#escape(label)+'</title></g>'
         }).join("")
-        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div><svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
+        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div>'+this.#treeLegend([["Domain","#B9DDBB"],["Concept","#D9C9ED"],["Capability","#F2D5A0"],["Component / layer","#BBDDF5"],... [["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type].color])],[["Semantic relationship (source → target)","#81949D",true],["Focused relationship (type shown on line)","#C7F000",true]])+'<svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
     }
 
+    // Shared presentation-only key: square swatches identify node types; lines encode actual edge styles.
+    // Relationship labels describe evidence, never imply additional authorization or communication.
     #treeLegend(colors, relationships) {
         const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">' +
             symbol + this.#escape(label) + '</span>'
@@ -475,9 +477,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         const lines = relationships.map(([label,color,arrow]) => entry(
             '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" fill="none"/>'+
             (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
-        return '<aside aria-label="Graph legend" style="margin-left:auto;margin-bottom:10px;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:11px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+
-            '<strong>Legend</strong><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+squares.join("")+
-            '</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+lines.join("")+'</div></aside>'
+        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:11px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
+            '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+squares.join("")+
+            '</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+lines.join("")+'</div></aside>'
     }
 
     #domainModelMarkup() {
@@ -634,7 +636,6 @@ export class RuntimeGraphIC extends InteractionComponent {
             'width="'+Math.round(canvasWidth*this.#zoom)+'" height="'+Math.round(canvasHeight*this.#zoom)+'"'
         const legend=this.#treeLegend([
             ["Domain","#D6C9EC"], ...[["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type].color]),
-            ["Selected","#C7F000"]
         ], [["Domain hierarchy","#81949D",false],["Outgoing permission","#31C979",true],["Incoming permission","#67B6FF",true],["All permission pairs","#9AAAB3",true]])
         const note=this.#allAuthorization?"All permission pairs grouped by domains.":
             selected?"Selected authorization only.":"Hierarchy only; select a domain or component to inspect authorization."
@@ -860,7 +861,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
                 relationshipCount + " ownership relationships") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
-            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace],["Selected","#C7F000"]],[["Ownership relationship","#81949D",false]]) +
+            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace]],[["Ownership relationship","#81949D",false]]) +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
                 '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
                 this.#offsetX + "," + this.#offsetY + ')">' + lines + cards + '</g></svg>' : empty)
