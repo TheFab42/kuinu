@@ -8,7 +8,7 @@ import {buildAuthorizedProjection, findAuthorizedSemanticMatches} from "../autho
 export class ExplorerOrchestrator extends Orchestrator {
     static declaration = {
         layer: "ExplorerOrchestrator",
-        semantics: {purpose: "Coordinate authorized, read-only runtime semantic exploration"},
+        semantics: {purpose: "Coordinate authorized, read-only runtime semantic exploration", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
             inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
             outbound: {applyView: {}, applyDetails: {}, applyAgentResult: {}}
