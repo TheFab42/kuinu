@@ -31,3 +31,11 @@ test("rejects duplicate domains and unknown explicit domains", async () => {
     await assert.rejects(resolve({domains: {demo: {}}}, {demo: {}}), /duplicate domain/)
     await assert.rejects(resolve({interactionComponents: {Example: {path: "Example.js", access: {instantiate: {scope: "explicit", domains: ["kuinu.missing"]}}}}}, {}), /unknown explicit domain/)
 })
+
+test("recognizes the runtime registry's domain semantics, knowledge and discovery metadata", async () => {
+    const loader = new SourceLoader({root})
+    const resolved = await new DomainModelResolver({loader}).resolve()
+    assert.ok(resolved.domains.some(domain => domain.id === "kuinu.demo"))
+    assert.ok(resolved.modules.some(module => module.id === "kuinu.demo.ExplorerOrchestrator"))
+    assert.ok(resolved.modules.some(module => module.id === "kuinu.demo.RuntimeGraphIC"))
+})
