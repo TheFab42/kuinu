@@ -71,7 +71,7 @@ export function findAuthorizedSemanticMatches(prompt, discovered, limit = 12) {
  * adapter validates the DTO boundary and cannot manufacture missing endpoints.
  */
 export function buildStructuralProjection(response) {
-    if (!response || !Number.isSafeInteger(response.revision) ||
+    if (!response || (response.revision !== null && !Number.isSafeInteger(response.revision)) ||
         !Number.isSafeInteger(response.limit) || response.limit < 1 ||
         !Number.isSafeInteger(response.total) || response.total < 0 ||
         typeof response.truncated !== "boolean" || typeof response.complete !== "boolean" ||
