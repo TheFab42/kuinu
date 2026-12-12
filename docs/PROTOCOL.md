@@ -1,5 +1,11 @@
 # Kuinu Protocol — Nadira
 
+### Independent structural discovery
+
+`discovery.structure` is an authorization policy distinct from `discovery.read`, accepted on registered components and domains. Its value has the existing domain-access shape: `"self"`, `"descendants"`, `"ancestors"`, `"branch"`, `"global"`, or `{"scope":"explicit","domains":["kuinu.demo"]}`. An explicit component structural policy supersedes inherited domain policy. Otherwise the nearest enclosing domain structural policy takes precedence, then deny by default. The scope is evaluated with the authenticated caller's domain and the target component's registered domain. Existing semantic read policies, capabilities, and execution authority are unchanged.
+
+Current native JavaScript implementation exposes `Orchestrator.discoverStructure({limit})` through Kuinu's caller-bound Gate to the trusted Module Registry. The returned read-only structural DTO has `revision`, `nodes`, `edges`, `total`, `limit`, `truncated`, `complete`. Nodes are registered component classes and currently Alive instances; relationships are explicit `instanceOf` and `owns` with both endpoints authorized. Defaults: 500 records; maximum 2000 records; excess is explicitly incomplete. No raw registry records, contract payloads, semantic descriptions, instance references or execution capabilities are returned. This is observation, not behavioral intent or semantic discovery.
+
 Status: agreed normative specification, with current JavaScript implementation notes. This document is not a completed runtime conformance audit. ARCHITECTURE.md defines the architectural foundations; REQUIREMENTS.md tracks extensions; RUNTIME.md will describe implementation mechanics.
 
 MUST and MUST NOT express normative rules; SHOULD expresses recommended practice. JavaScript examples illustrate the current implementation, not a restriction on future implementations.
