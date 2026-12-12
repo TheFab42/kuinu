@@ -55,7 +55,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                     hasHomeButton: {dataType: 'boolean', defaultValue: true},      
                 },
                 binding: {
-                    homePicURL: {dataType: 'function', dataType: 'string', defaultValue: null},
+                    homePicURL: {dataType: 'string', defaultValue: null},
                     items: {dataType: 'array', format: 'object', defaultValue: []},
                     active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
                     inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},

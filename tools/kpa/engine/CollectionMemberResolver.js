@@ -4,7 +4,7 @@ export class CollectionMemberResolver {
         const entries = value => value?.kind === "object" && value.entries.every(entry => entry.kind === "property") && new Set(value.entries.map(entry => entry.name)).size === value.entries.length ? value.entries : null
         const property = (value, name) => entries(value)?.find(entry => entry.name === name)?.value
         const string = value => value?.kind === "literal" && typeof value.value === "string" ? value.value : null
-        const unknown = (message, site) => diagnostics.add({code: "KPA-COLLECTION", status: "indeterminate", message, evidence: site.location})
+        const unknown = (message, site) => diagnostics.add({code: "KPA-COLLECTION", status: "indeterminate", message, evidence: {...site.location, moduleId: site.owner}})
         const modules = catalog.modules
         const collection = modules.find(module => module.id === "kuinu.Collection")
         if (!collection) return {collectionMemberSites: 0}

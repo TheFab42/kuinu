@@ -18,14 +18,15 @@ try {
                 while (changed) {
                     const before = selected.size
                     for (const node of report.graph.nodes) {
-                        if (selected.has(node.owner) && node.targetClassId) selected.add(node.targetClassId)
-                        if (selected.has(node.fulfillmentProvider) && node.targetClassId) selected.add(node.targetClassId)
+                        // Collection member sites belong to the declaring provider for dependency traversal.
+                        const declaringClass = node.type === "symbolicCollectionMember" ? node.fulfillmentProvider : node.owner
+                        if (selected.has(declaringClass) && node.targetClassId) selected.add(node.targetClassId)
                     }
                     changed = selected.size !== before
                 }
             }
         }
-        const findings = report.diagnostics.findings.filter(finding => !values.class || selected.has(finding.consumer) || selected.has(finding.provider) || selected.has(finding.evidence?.moduleId))
+        const findings = report.diagnostics.findings.filter(finding => !values.class || selected.has(finding.provider ?? finding.evidence?.moduleId ?? finding.consumer) || finding.consumer === values.class)
         const summary = {compatible:0,incompatible:0,indeterminate:0}
         for (const finding of findings) summary[finding.status]++
         const output = {schemaVersion:report.schemaVersion,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId))}

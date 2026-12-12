@@ -3,7 +3,7 @@ export class ArchitecturalRelationshipExtractor {
     extract({graph, diagnostics, catalog}) {
         const snapshot = graph.toJSON()
         const nodes = new Map(snapshot.nodes.map(node => [node.id, node]))
-        const unknown = (message, evidence) => diagnostics.add({code: "KPA-UI", status: "indeterminate", message, evidence})
+        const unknown = (message, evidence, moduleId) => diagnostics.add({code: "KPA-UI", status: "indeterminate", message, evidence: {...evidence, moduleId}})
         const entries = value => value?.kind === "object" && value.entries.every(entry => entry.kind === "property") && new Set(value.entries.map(entry => entry.name)).size === value.entries.length ? value.entries : null
         const property = (value, name) => entries(value)?.find(entry => entry.name === name)?.value
         const literal = value => value?.kind === "literal" && typeof value.value === "string" ? value.value : null
@@ -23,13 +23,13 @@ export class ArchitecturalRelationshipExtractor {
                 if (!ui.length) continue
                 const groups = ui.length === 1 && layer.status === "extracted" && ui[0].status === "resolved" ? entries(ui[0].value) : null
                 if (!groups) {
-                    unknown("UI definition structure unresolved", layer.location)
+                    unknown("UI definition structure unresolved", layer.location, owner.id)
                     continue
                 }
                 for (const group of groups) {
                     const children = entries(group.value)
                     if (!children) {
-                        unknown("UI group structure unresolved: " + group.name, group.location)
+                        unknown("UI group structure unresolved: " + group.name, group.location, owner.id)
                         continue
                     }
                     for (const child of children) {
@@ -43,7 +43,7 @@ export class ArchitecturalRelationshipExtractor {
                         graph.addNode({id, type: "symbolicUISite", owner: owner.id, group: group.name, name: child.name, targetClassId: target?.id ?? null, definition: child.value, location: child.location})
                         graph.addRelationship({id: id + ":composition", type: "composition", source: owner.id, target: id, location: child.location})
                         if (fulfillment) graph.addRelationship({id: id + ":fulfillment", type: "fulfillment", source: owner.id, target: id, definition: fulfillment, location: fulfillment.location})
-                        if (!target) unknown("UI site target unresolved: " + child.name, child.location)
+                        if (!target) unknown("UI site target unresolved: " + child.name, child.location, owner.id)
                         sites++
                     }
                 }

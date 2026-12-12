@@ -8,6 +8,8 @@ test("CLI emits scoped JSON and rejects unknown classes",()=>{
     assert.ok([0,1].includes(result.status),result.stderr)
     const report=JSON.parse(result.stdout)
     assert.ok(report.scope.selectedClasses.includes("kuinu.demo.ActiveInactiveItem"))
+    assert.ok(!report.scope.selectedClasses.includes("kuinu.widgets.navigation.NavItem"))
+    assert.ok(!report.diagnostics.findings.some(finding => finding.consumer === "kuinu.widgets.navigation.NavItem"))
     assert.ok(report.coverage.compatibilityChecks>0)
     const invalid=spawnSync(process.execPath,[cli,"--class","unknown"],{encoding:"utf8"})
     assert.equal(invalid.status,2)
