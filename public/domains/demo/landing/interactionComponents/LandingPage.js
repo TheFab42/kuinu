@@ -56,7 +56,7 @@ export class LandingPage extends InteractionComponent {
             logo: {
                 parent: "header", className: "FabElement",
                 parameters: {tag: "span", innerHTML: picture(
-                    new URL("kuinuFullDark.png", coreResources), "kuinu."
+                    new URL("kuinuFullLight.png", coreResources), "kuinu."
                 )},
                 style: this.#styles(breakpoint => ({
                     display: "block",
@@ -93,7 +93,7 @@ export class LandingPage extends InteractionComponent {
                     new URL("kuinuLandingpageBox.png", landingResources),
                     "What is Kuinu? A concise introduction"
                 )},
-                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+                style: this.#styles(() => ({display: "block", width: "93%", minWidth: "0", justifySelf: "center"}))
             },
             pentagon: {
                 parent: "introduction", className: "FabElement",
@@ -117,7 +117,7 @@ export class LandingPage extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: picture(
                     new URL("kuinuLandingpageKuinu1.png", landingResources), "Kuinu looking toward the pizza"
                 )},
-                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+                style: this.#styles(() => ({display: "block", width: "25%", minWidth: "0", justifySelf: "center"}))
             },
             pizza: {
                 parent: "pizzaScene", className: "FabElement",
@@ -131,7 +131,7 @@ export class LandingPage extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: picture(
                     new URL("kuinuLandingpageKuinu2.png", landingResources), "Kuinu looking toward the pizza"
                 )},
-                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+                style: this.#styles(() => ({display: "block", width: "25%", minWidth: "0", justifySelf: "center"}))
             }
         }})
     })
