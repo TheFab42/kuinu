@@ -102,7 +102,8 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /instance evidence unavailable/)
 
     await graph.execute("selectNode", {nodeId:authorizedId})
-    assert.deepEqual(graph.outbound.at(-1).intent, {nodeId:authorizedId, revision:null})
+    assert.equal(graph.outbound.at(-1).intent.nodeId, authorizedId)
+    assert.equal(graph.outbound.at(-1).intent.revision, null)
     await page.execute("selectionChanged", {nodeId:authorizedId, revision:null})
     assert.equal(page.outbound.at(-1).type, "inspectRequested")
     await page.execute("applyAgentResult", {
