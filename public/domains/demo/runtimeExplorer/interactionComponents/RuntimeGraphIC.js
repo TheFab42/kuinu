@@ -218,7 +218,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             '<div data-explorer-viewport style="position:absolute;inset:0;overflow:hidden"><div data-explorer-camera style="position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;transform:' +
             this.#cameraTransform() + '">' + svg + '</div></div>')
         if(this.#pendingFit) requestAnimationFrame(()=>this.#fitVisibleGraph())
-        return '<div style="position:relative;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>'
+        return '<style>[data-explorer-overlay]>[role=status]{position:absolute;bottom:8px;right:10px;margin:0!important;color:#A9B6BA!important;font-size:11px!important;max-width:95%;text-align:right}</style><div data-explorer-overlay style="position:absolute;inset:0;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>'
     }
     #fitVisibleGraph() {
         if(!this.#pendingFit)return
@@ -558,16 +558,16 @@ export class RuntimeGraphIC extends InteractionComponent {
     // Shared presentation-only key: square swatches identify node types; lines encode actual edge styles.
     // Relationship labels describe evidence, never imply additional authorization or communication.
     #treeLegend(colors, relationships) {
-        const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">' +
+        const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:5px;white-space:normal;line-height:1.25">' +
             symbol + this.#escape(label) + '</span>'
         const squares = colors.map(([label,color]) => entry(
-            '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;background:'+color+';border:1px solid #72828A"></span>',label))
+            '<span aria-hidden="true" style="display:inline-block;flex-shrink:0;width:10px;height:10px;background:'+color+';border:1px solid #72828A"></span>',label))
         const lines = relationships.map(([label,color,arrow]) => entry(
-            '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" '+(label.startsWith("Dashed:")?'stroke-dasharray="4 3" ':'')+'fill="none"/>'+
+            '<svg aria-hidden="true" style="flex-shrink:0" width="22" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" '+(label.startsWith("Dashed:")?'stroke-dasharray="4 3" ':'')+'fill="none"/>'+
             (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
-        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:fit-content;max-width:100%;box-sizing:border-box;padding:10px 14px;border-radius:6px;background:#FFFFFF;font-size:12px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
-            '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+squares.join("")+
-            '</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px">'+lines.join("")+'</div></aside>'
+        return '<aside aria-label="Graph legend" style="margin:8px 8px 10px auto;width:160px;max-width:100%;box-sizing:border-box;padding:8px 9px;border-radius:6px;background:#FFFFFF;font-size:12px;color:#172020;display:flex;flex-direction:column;gap:5px;align-items:flex-start">'+
+            '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">'+squares.join("")+
+            '</div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:3px">'+lines.join("")+'</div></aside>'
     }
 
     #domainModelMarkup() {
