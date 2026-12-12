@@ -16,6 +16,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #zoom = 1
     #mode = "Declared"
     #fit = true
+    #ownershipFit = false
     #selected = null
     #collapsed = new Set()
     #offsetX = 0
@@ -40,11 +41,15 @@ export class RuntimeGraphIC extends InteractionComponent {
                 setView: {action: async ({perspective, filter, zoom, fit, mode}) => {
                     const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (["Declared", "Live"].includes(mode)) this.#mode = mode
-                    if (typeof zoom === "number" && zoom !== this.#zoom) this.#fit = false
+                    if (typeof zoom === "number" && zoom !== this.#zoom) {
+                        this.#fit = false
+                        this.#ownershipFit = false
+                    }
                     if (perspectives.includes(perspective)) this.#perspective = perspective
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
                     if (fit === true) {
+                        this.#ownershipFit = this.#perspective === "Ownership Tree"
                         this.#fit = true
                         this.#zoom = 1
                         this.#offsetX = this.#offsetY = 0
@@ -60,6 +65,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 moveCanvas: {action: async ({dx, dy}) => {
                     if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
                     this.#fit = false
+                    this.#ownershipFit = false
                     this.#offsetX = Math.max(-2000, Math.min(2000, this.#offsetX + dx))
                     this.#offsetY = Math.max(-2000, Math.min(2000, this.#offsetY + dy))
                     await this.#interactionComponent.refreshInteractionComponent("graph")
@@ -418,14 +424,14 @@ export class RuntimeGraphIC extends InteractionComponent {
             "Declared class definitions have no authorized class ownership relationships in the current resolver." :
             "Only caller-authorized live ownership is shown; unobserved owners remain separate roots."
         const empty = included.size ? "" : '<p>No authorized component ownership records match this view.</p>'
+        const svgSize = this.#ownershipFit ? 'width="100%" style="height:auto;max-width:100%"' :
+            'width="' + Math.round(canvasWidth * this.#zoom) + '" height="' + Math.round(canvasHeight * this.#zoom) + '"'
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">' +
             this.#escape(this.#mode + " · Ownership Tree · " + included.size + " components · " +
                 [...children.values()].reduce((sum, group) => sum + group.length, 0) + " ownership relationships") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
-                '" width="' + Math.round(canvasWidth * (this.#fit ? 1 : this.#zoom)) +
-                '" height="' + Math.round(canvasHeight * (this.#fit ? 1 : this.#zoom)) +
-                '" role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
+                '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
                 this.#offsetX + "," + this.#offsetY + ')">' + lines + cards + '</g></svg>' : empty)
     }
 
