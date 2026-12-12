@@ -15,7 +15,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
     }
     #snapshot = {nodes: [], edges: []}
-    #perspective = "Ownership Tree"
+    #perspective = "Semantics"
     #filter = ""
     #zoom = 1
     #mode = "Live"
