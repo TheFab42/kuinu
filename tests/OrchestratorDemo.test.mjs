@@ -129,3 +129,9 @@ test("action availability is visually distinct and consumer assets are module re
         assert.ok(readFileSync(join(folder, "../../../../kuinuCore/resources", filename)).length > 0)
     }
 })
+
+
+test("QA is a timed production stage and API JSON uses 12px text", () => {
+    assert.ok(orchestratorDemoSources.PizzaProductionIC.includes('["Create", "Bake", "QA check"]'))
+    assert.ok(orchestratorDemoSources.OrdersAPIIC.includes("font-size:12px;max-height"))
+})

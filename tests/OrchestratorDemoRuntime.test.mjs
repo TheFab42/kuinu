@@ -2,7 +2,7 @@ import {test} from "node:test"
 import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {resolve, dirname} from "node:path"
-import {fileURLToPath} from "node:url"
+import {fileURLToPath, pathToFileURL} from "node:url"
 import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
 
 // This harness executes the real IC action definitions with mocked Kuinu transport
@@ -104,6 +104,7 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     }
     const context = createContext({
         console,
+        URL,
         setTimeout: clock.setTimeout,
         clearTimeout: clock.clearTimeout,
         Math: Object.assign(Object.create(Math), {random: () => randomValues[randomIndex++ % randomValues.length]})
@@ -114,7 +115,7 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     }, {context, identifier: "fake:InteractionComponent"})
     function resolveModule(path) {
         if (!cache.has(path)) {
-            cache.set(path, new SourceTextModule(readFileSync(path, "utf8"), {context, identifier: path}))
+            cache.set(path, new SourceTextModule(readFileSync(path, "utf8"), {context, identifier: path, initializeImportMeta: meta => {meta.url = pathToFileURL(path).href}}))
         }
         return cache.get(path)
     }
@@ -180,9 +181,15 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     await succeeds(processing, "checkOrders") // repeated fetch during production
     await succeeds(processing, "displayOrders") // do not enable selection mid-production
     assert.equal((await orders.execute("selectOrder", {id: 8})).outcome, "ignored")
-    await clock.tick(1000)
+    await clock.tick(2000)
     assert.equal(production.currentState, "Baking")
     await clock.tick(2000)
+    assert.equal(production.currentState, "CheckingQA")
+    assert.match(html(production, "status"), /QA check/)
+    assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 0/)
+    await clock.tick(1999)
+    assert.equal(production.currentState, "CheckingQA")
+    await clock.tick(1)
     assert.equal(production.currentState, "Idle")
     assert.match(html(orders, "orders"), /✓ Margherita/)
     assert.match(html(orders, "orders"), /data-order="8"/)
@@ -190,7 +197,7 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 0/)
     await succeeds(orders, "selectOrder", {id: 1})
     await succeeds(processing, "bakePizza")
-    await clock.tick(3000)
+    await clock.tick(6000)
     assert.match(html(consumer, "status"), /Queued: 2 · Eaten: 0/)
     await succeeds(bakery, "closeBakery")
     assert.equal(processing.currentState, "Closed")
@@ -199,7 +206,7 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.match(html(orders, "orders"), /✓ Margherita/)
     assert.equal((await orders.execute("selectOrder", {id: 12})).outcome, "ignored")
     assert.equal((await processing.execute("bakePizza")).outcome, "ignored")
-    await clock.tick(7000)
+    await clock.tick(4000)
     assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 1/)
     await clock.tick(10000)
     assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 2/)
@@ -221,6 +228,8 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     await succeeds(processing, "displayOrders")
     await succeeds(orders, "selectOrder", {id: 2})
     await succeeds(processing, "bakePizza")
+    await clock.tick(4000)
+    assert.equal(production.currentState, "CheckingQA")
     await succeeds(bakery, "resetBakery")
     await clock.tick(30000)
     assert.equal(production.currentState, "Idle")

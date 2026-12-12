@@ -42,7 +42,7 @@ export class OrdersAPIIC extends InteractionComponent {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("api", "Orders API · simulated service",
                     "<div style='font-size:11px'>Latest getOrders() response (" + this.#count + " orders; no external service):</div>" +
-                    "<pre style='white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;max-height:260px;overflow:auto;margin:0'>" +
+                    "<pre style='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;overflow:auto;margin:0'>" +
                     escapeDemo(this.#latestOrders.length ? JSON.stringify(this.#latestOrders, null, 2) : "No response yet") + "</pre>", "", "Ready")
             }, style: demoPanelStyle}
         }})

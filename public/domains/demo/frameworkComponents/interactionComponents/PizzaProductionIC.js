@@ -5,7 +5,7 @@ import {demoPanelStyle, demoShell, escapeDemo, requireExecuted} from "./Orchestr
 export class PizzaProductionIC extends InteractionComponent {
     static declaration = {
         layer: "PizzaProductionIC",
-        semantics: {purpose: "Run the autonomous Create → Bake → Report simulation and emit pizzaProduced"},
+        semantics: {purpose: "Run the autonomous Create → Bake → QA check simulation and emit pizzaProduced"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {}},
@@ -26,7 +26,7 @@ export class PizzaProductionIC extends InteractionComponent {
                         this.#order = {id, pizza}
                         this.#phase = "Creating"
                         await this.#redraw()
-                        this.#schedule("creationFinished", 1000)
+                        this.#schedule("creationFinished", 2000)
                     }
                 },
                 resetProduction: {action: async () => await this.#reset()}
@@ -40,22 +40,21 @@ export class PizzaProductionIC extends InteractionComponent {
                 resetProduction: {target: "Idle", action: async () => await this.#reset()}
             }},
             Baking: {definition: {id: 2, priority: 0}, actions: {
-                bakingFinished: {target: "Reporting", action: async () => {
-                    const generation = this.#generation
-                    this.#phase = "Reporting"
+                bakingFinished: {target: "CheckingQA", action: async () => {
+                    this.#phase = "CheckingQA"
                     await this.#redraw()
-                    if (generation !== this.#generation) return
+                    this.#schedule("qaFinished", 2000)
+                }},
+                resetProduction: {target: "Idle", action: async () => await this.#reset()}
+            }},
+            CheckingQA: {definition: {id: 3, priority: 0}, actions: {
+                qaFinished: {target: "Idle", action: async () => {
+                    const generation = this.#generation
                     const {id, pizza} = this.#order
                     requireExecuted(await this.#interactionComponent.intent2Owner({
                         type: "pizzaProduced", intent: {id, pizza}
                     }), "Report pizzaProduced")
                     if (generation !== this.#generation) return
-                    this.#schedule("reportFinished", 0)
-                }},
-                resetProduction: {target: "Idle", action: async () => await this.#reset()}
-            }},
-            Reporting: {definition: {id: 3, priority: 0}, actions: {
-                reportFinished: {target: "Idle", action: async () => {
                     this.#phase = "Idle"
                     this.#order = null
                     await this.#redraw()
@@ -68,8 +67,8 @@ export class PizzaProductionIC extends InteractionComponent {
                 demoShell("orchestrator", "Pizza Production · simulated orchestrator",
                     "<div style='font-size:12px'>" + (this.#order ? escapeDemo(this.#order.pizza) : "Ready for next pizza") +
                     "<div style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:8px'>" +
-                    ["Create", "Bake", "Report"].map((stage, index) => {
-                        const active = this.#phase === ["Creating", "Baking", "Reporting"][index]
+                    ["Create", "Bake", "QA check"].map((stage, index) => {
+                        const active = this.#phase === ["Creating", "Baking", "CheckingQA"][index]
                         return "<span style='text-align:center;padding:6px 3px;font-size:11px;border-radius:3px;background:" +
                             (active ? "#444;color:#fff;font-weight:700" : "#e3e3e3;color:#111;font-weight:400") + "'>" + stage + "</span>"
                     }).join("") + "</div></div>", "", this.#phase)
