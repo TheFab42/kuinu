@@ -538,6 +538,11 @@ export class ModuleRegistry {
             }))),
             classes: Object.freeze([...this.#moduleRegistry.values()].map(metadata => Object.freeze({
                 id: metadata.id, domain: metadata.domain, type: metadata.type,
+                componentType: ({
+                    Orchestrator: "orchestrator",
+                    interactionComponent: "interactionComponent",
+                    Workspace: "workspace"
+                })[metadata.module[metadata.className]?.type] ?? null,
                 declarations: metadata.declarations
             }))),
             instances: Object.freeze([...this.#live].flatMap(entry => {
