@@ -45,7 +45,7 @@ export class DeclarationExtractor {
                     layerDefinitions.push({method: call.callee.property.name, field: name, location: evidence(call), arguments: call.arguments.map(describe)})
                 }
             }
-            classes.push({name: node.id?.name ?? null, exported: statement !== node, superclass: node.superClass ? raw(node.superClass) : null, location: evidence(node), declarations: fields.filter(field => field.static && field.name === "declaration"), fields, layerDefinitions})
+            classes.push({name: node.id?.name ?? null, exported: statement !== node, exportKind: statement.type === "ExportNamedDeclaration" ? "named" : statement.type === "ExportDefaultDeclaration" ? "default" : null, superclass: node.superClass ? raw(node.superClass) : null, location: evidence(node), declarations: fields.filter(field => field.static && field.name === "declaration"), fields, layerDefinitions})
         }
         return {file, imports, classes, componentDocumentation: this.#documentation(ast.comments ?? [])}
     }

@@ -1,0 +1,84 @@
+import { SourceLoader } from "./SourceLoader.js"
+import { SourceParser } from "./SourceParser.js"
+import { DeclarationExtractor } from "./DeclarationExtractor.js"
+import { DomainModelResolver } from "./DomainModelResolver.js"
+import { ProtocolGraph } from "./ProtocolGraph.js"
+import { DiagnosticReport } from "./DiagnosticReport.js"
+
+export class ProtocolAnalyzer {
+    async analyze({root, frameworkFile, applicationFile}) {
+        const loader = new SourceLoader({root})
+        const parser = new SourceParser()
+        const extractor = new DeclarationExtractor()
+        const graph = new ProtocolGraph()
+        const diagnostics = new DiagnosticReport()
+        const catalog = await new DomainModelResolver({loader}).resolve({frameworkFile, applicationFile})
+        const sources = new Map()
+        const classes = new Map()
+        const relationships = new Set()
+        const addInheritance = (source, target) => {
+            const id = JSON.stringify(["inheritance", source, target])
+            if (relationships.has(id)) return
+            graph.addRelationship({id, type: "inheritance", source, target})
+            relationships.add(id)
+        }
+        const unknown = (code, message, evidence) => diagnostics.add({code, message, status: "indeterminate", evidence})
+        const load = async file => {
+            if (sources.has(file)) return sources.get(file)
+            try {
+                const loaded = await loader.load(file)
+                if (sources.has(loaded.file)) {
+                    const result = sources.get(loaded.file)
+                    sources.set(file, result)
+                    return result
+                }
+                const result = extractor.extract(parser.parse(loaded))
+                sources.set(file, result)
+                sources.set(loaded.file, result)
+                for (const declaration of result.classes) {
+                    if (!declaration.name) continue
+                    const id = "class:" + result.file + "#" + declaration.name
+                    if (classes.has(id)) continue
+                    classes.set(id, {id, declaration, source: result})
+                    graph.addNode({id, type: "javascriptClass", file: result.file, declaration, componentDocumentation: result.componentDocumentation.filter(document => document.sections.some(section => section.tag === "name" && section.lines[0] === declaration.name))})
+                }
+                return result
+            } catch (error) {
+                sources.set(file, null)
+                unknown("KPA-SOURCE", error.message, {file})
+                return null
+            }
+        }
+        for (const domain of catalog.domains) graph.addNode({...domain, type: "domain"})
+        for (const module of catalog.modules) {
+            const source = await load(module.file)
+            const declaration = source?.classes.find(item => item.name === module.className && item.exported && item.exportKind === "named")
+            const classId = declaration ? "class:" + source.file + "#" + declaration.name : null
+            graph.addNode({...module, moduleType: module.type, type: "registeredClass", classId})
+            if (!classId) unknown("KPA-EXPORT", "Named class export not resolved: " + module.id, {file: module.file, moduleId: module.id})
+        }
+        // Map iteration includes newly discovered base classes. Each file is parsed once.
+        for (const entry of classes.values()) {
+            const {id, declaration, source} = entry
+            if (!declaration.superclass) continue
+            let targetSource = source
+            let targetName = declaration.superclass
+            let exportKind = null
+            const binding = source.imports.flatMap(item => item.bindings.map(binding => ({...binding, reference: item.source}))).find(item => item.local === targetName)
+            if (binding) {
+                try {
+                    if (!binding.reference.startsWith(".") || binding.imported === "*") throw new Error("Unsupported import reference")
+                    targetSource = await load(loader.resolveReference({file: source.file, reference: binding.reference}))
+                    exportKind = binding.imported === "default" ? "default" : "named"
+                    targetName = binding.imported
+                } catch (error) {
+                    targetSource = null
+                }
+            }
+            const target = targetSource?.classes.find(item => exportKind === "default" ? item.exportKind === "default" && item.name : item.name === targetName && (!exportKind || item.exportKind === exportKind))
+            if (target) addInheritance(id, "class:" + targetSource.file + "#" + target.name)
+            else unknown("KPA-INHERITANCE", "Superclass not resolved: " + declaration.superclass, declaration.location)
+        }
+        return {schemaVersion: 1, catalog, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "catalog", compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+    }
+}
