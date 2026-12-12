@@ -20,14 +20,20 @@ export class SemanticResolver {
         const ids = new Set(nodes.map(node => node.id))
         return {revision: snapshot.revision ?? null, nodes, edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))}
     }
-    #summary(node) {
+    #summary(node, graph) {
         const purpose = node.kind === "domain" ? node.metadata?.semantics?.purpose :
             node.kind === "layer" ? node.declaration?.semantics?.purpose : node.declaration?.purpose
         const semantics = node.kind === "domain" ? node.metadata?.semantics : node.kind === "layer" ? node.declaration?.semantics : node.declaration
         const description = semantics?.description
         const userGoal = semantics?.userGoal
         const guidance = semantics?.guidance
+        const classNode = node.kind === "class" ? node : node.kind === "instance" ? graph.nodes.find(candidate => candidate.kind === "class" && graph.edges.some(edge => edge.from === node.id && edge.type === "instanceOf" && edge.to === candidate.id)) : undefined
+        const knowledgeLayers = classNode ? graph.nodes.filter(candidate => candidate.kind === "layer" && graph.edges.some(edge => edge.from === classNode.id && edge.type === "contains" && edge.to === candidate.id)).map(candidate => ({id:candidate.id, name:candidate.name, ...Object.fromEntries(["purpose","description","userGoal","guidance"].filter(key => typeof candidate.declaration?.semantics?.[key] === "string").map(key => [key,candidate.declaration.semantics[key]]))})).filter(candidate => Object.keys(candidate).length > 2) : []
+        const primary = knowledgeLayers.find(candidate => candidate.name === classNode?.qualifiedId?.split(".").at(-1)) ?? (knowledgeLayers.length === 1 ? knowledgeLayers[0] : undefined)
         return Object.freeze({id:node.id,kind:node.kind,
+            ...(primary ? Object.fromEntries(["purpose","description","userGoal","guidance"].filter(key => typeof primary[key] === "string").map(key => [key,primary[key]])) : {}),
+            ...(knowledgeLayers.length ? {knowledgeLayers} : {}),
+            ...(node.kind === "instance" && classNode ? {classId:classNode.qualifiedId,componentType:classNode.componentType} : {}),
             ...(node.kind === "class" && typeof node.qualifiedId === "string" ? {classId: node.qualifiedId} : {}),
             ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),
             ...(node.kind === "instance" && typeof node.name === "string" ? {name: node.name} : {}),
@@ -51,7 +57,7 @@ export class SemanticResolver {
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid discovery limit")
         const graph = await this.#visible(context)
         const nodes = graph.nodes.filter(node => kind === undefined || node.kind === kind).slice(0, limit)
-        return Object.freeze(nodes.map(node => this.#summary(node)))
+        return Object.freeze(nodes.map(node => this.#summary(node, graph)))
     }
     async describe(context, {semanticId} = {}) {
         const graph = await this.#visible(context)
@@ -60,7 +66,7 @@ export class SemanticResolver {
         const provider = node.kind === "domainCapability" ? graph.nodes.find(candidate =>
             graph.edges.some(edge => edge.from === node.id && edge.type === "delegatesCapability" && edge.to === candidate.id)) : node
         const contract = provider ? this.#contract(provider) : undefined
-        return Object.freeze({status:"resolved", node:this.#summary(node), ...(contract ? {contract} : {}),
+        return Object.freeze({status:"resolved", node:this.#summary(node, graph), ...(contract ? {contract} : {}),
             edges:Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))})
     }
     async resolve(context, {capabilityId} = {}) {
@@ -78,6 +84,6 @@ export class SemanticResolver {
         // Candidate discovery is descriptive only; no dispatch authority or route handle.
         if (!candidates.length) return Object.freeze({status:"unavailable"})
         if (candidates.length > 1) return Object.freeze({status:"ambiguous"})
-        return Object.freeze({status:"incomplete", candidate:this.#summary(candidates[0])})
+        return Object.freeze({status:"incomplete", candidate:this.#summary(candidates[0], graph)})
     }
 }
