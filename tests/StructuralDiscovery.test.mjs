@@ -18,6 +18,7 @@ const setup = async () => {
     const originalFetch = globalThis.fetch
     const model = {
         discovery:{structure:{scope:"explicit",domains:["kuinu.viewer"]}},
+        infrastructure:{Workspace:{path:new URL("../public/kuinuCore/Workspace.js",import.meta.url).href}},
         domains:{viewer:{discovery:{structure:"self"}}}
     }
     globalThis.fetch = async () => ({ok:true,url:"https://fixture.invalid/domain.json",
