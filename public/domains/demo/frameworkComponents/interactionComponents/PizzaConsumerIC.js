@@ -73,7 +73,7 @@ export class PizzaConsumerIC extends InteractionComponent {
                         (this.#queue.length ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"), import.meta.url).href) +
                     '" style="width:100%;max-width:110px;display:block;margin:auto">' +
                     '<div style="font-size:12px;overflow-wrap:anywhere">' +
-                    this.#queue.map(order => "🍕 " + escapeDemo(order.pizza)).join("<br>") +
+                    this.#queue.map(order => '<span style="font-size:24px;vertical-align:middle">🍕</span> ' + escapeDemo(order.pizza)).join("<br>") +
                     '</div><div style="font-size:11px">Queued: ' + this.#queue.length + " · Eaten: " + this.#eaten + "</div>",
                     "", this.#queue.length ? "Eating" : "Idle")
             }, style: demoPanelStyle}
