@@ -12,7 +12,7 @@ export class ExplorerPageIC extends InteractionComponent {
         intentContract: {
             inbound: {
                 applyView: {}, applyDetails: {}, applyAgentResult: {},
-                changeView: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
+                changeView: {}, inspectNeighbor: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
             },
             outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
                 applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}}
@@ -32,6 +32,7 @@ export class ExplorerPageIC extends InteractionComponent {
             applyDetails: [{action: "applyDetails"}],
             applyAgentResult: [{action: "applyAgentResult"}],
             changeView: [{action: "changeView"}],
+            inspectNeighbor: [{action:"inspectNeighbor"}],
             selectionChanged: [{action: "selectionChanged"}],
             refreshRequested: [{action: "refreshRequested"}],
             promptSubmitted: [{action: "promptSubmitted"}]
@@ -71,6 +72,9 @@ export class ExplorerPageIC extends InteractionComponent {
                 changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) =>
                     this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode,
                         allAuthorization, authorizationOperation, semanticDecay})},
+                inspectNeighbor: {action: async ({nodeId}) => {
+                    if(this.#snapshot.nodes.some(n=>n.id===nodeId)) await this.#send("RuntimeGraphIC","setView",{focusNodeId:nodeId})
+                }},
                 selectionChanged: {action: async ({nodeId, revision}) => {
                     if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
                     this.#selected = nodeId
