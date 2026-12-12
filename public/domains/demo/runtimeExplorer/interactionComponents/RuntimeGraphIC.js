@@ -419,12 +419,13 @@ export class RuntimeGraphIC extends InteractionComponent {
                     " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
             }).join("")
         }).join("")
+        const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
         const cards = [...included].map(id => {
             const item = components.get(id), point = coordinates.get(id), selected = id === this.#selected
             const title = clip(item.name, 19), klass = clip(item.className || "Class unavailable")
             const domain = clip(item.domain || "Domain unavailable")
             const appearance = componentAppearance[item.type]
-            const fill = selected ? "#C7F000" : appearance.color
+            const fill = selected ? "#C7F000" : (ownershipColors[item.type] ?? appearance.color)
             return '<g data-explorer-node="' + this.#escape(id) + '" role="button" tabindex="0" aria-label="' +
                 this.#escape(item.name + ", " + item.type) + '" style="cursor:pointer" transform="translate(' +
                 point.x + "," + point.y + ')"><rect width="' + width + '" height="' + height +
