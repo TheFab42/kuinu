@@ -70,12 +70,20 @@ export class RuntimeGraphIC extends InteractionComponent {
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
                 toggleBranch: {action: async ({nodeId}) => {
-                    if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                    if (this.#perspective === "Domain Model" && nodeId.startsWith('["componentGroup",')) {
+                    const domainModel = this.#perspective === "Domain Model" ? this.#snapshot.domainModel : null
+                    const domainNode = domainModel ? buildDomainTreeLayout(domainModel, {
+                        mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed,
+                        expandedGroups: this.#expandedDomainGroups
+                    }).byId.get(nodeId) : null
+                    if (domainNode?.kind === "group") {
                         if (this.#expandedDomainGroups.has(nodeId)) this.#expandedDomainGroups.delete(nodeId)
                         else this.#expandedDomainGroups.add(nodeId)
-                    } else if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
-                    else this.#collapsed.add(nodeId)
+                    } else {
+                        if (domainModel ? domainNode?.kind !== "domain" :
+                            !this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                        if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
+                        else this.#collapsed.add(nodeId)
+                    }
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
                 moveCanvas: {action: async ({dx, dy}) => {
