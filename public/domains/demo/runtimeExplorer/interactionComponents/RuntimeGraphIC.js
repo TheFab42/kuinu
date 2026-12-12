@@ -22,6 +22,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipFit = false
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
+    #semanticDecay = .55
     #selected = null
     #collapsed = new Set()
     #expandedDomainGroups = new Set()
@@ -48,7 +49,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
-                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation}) => {
+                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
+                    if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(1.2, semanticDecay))
                     if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
                     if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
                         this.#authorizationOperation = authorizationOperation
@@ -450,21 +452,42 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const visibleEdges = relations.filter(edge => positions.has(edge.from) && positions.has(edge.to))
         const focused = positions.has(this.#selected)
-        const neighbors = new Set([this.#selected])
-        for (const edge of visibleEdges) if (edge.from === this.#selected || edge.to === this.#selected) {neighbors.add(edge.from);neighbors.add(edge.to)}
+        // Traverse only the authorized, mode-eligible graph; direction is retained in rendering.
+        const adjacency = new Map(eligible.map(node => [node.id, new Set()]))
+        for (const edge of relations) {
+            if (!adjacency.has(edge.from) || !adjacency.has(edge.to)) continue
+            adjacency.get(edge.from).add(edge.to)
+            adjacency.get(edge.to).add(edge.from)
+        }
+        const distances = new Map()
+        if (focused) {
+            const queue = [this.#selected]
+            distances.set(this.#selected, 0)
+            for (let i = 0; i < queue.length; i++) {
+                for (const neighbor of adjacency.get(queue[i]) ?? []) {
+                    if (distances.has(neighbor)) continue
+                    distances.set(neighbor, distances.get(queue[i]) + 1)
+                    queue.push(neighbor)
+                }
+            }
+        }
+        const opacity = (distance, baseline) => baseline + (1-baseline)*Math.exp(-this.#semanticDecay*Math.max(0,distance-1))
+        const distance = id => distances.get(id) ?? Infinity
         const lines = visibleEdges.map(edge => {
             const a=positions.get(edge.from), b=positions.get(edge.to)
             const active=edge.from===this.#selected || edge.to===this.#selected
+            const hops = Math.min(distance(edge.from),distance(edge.to))+1
+            const reachable = Number.isFinite(hops)
             const ax=a.x+width/2, ay=a.y+height, bx=b.x+width/2, by=b.y
-            return '<g opacity="'+(focused?(active?1:.08):.35)+'"><path d="M'+ax+' '+ay+' C'+ax+' '+(ay+24)+' '+bx+' '+(by-24)+' '+bx+' '+by+'" fill="none" stroke="'+(active?"#C7F000":"#81949D")+'" stroke-width="1.5" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
+            return '<g opacity="'+(focused?opacity(hops,.08):.35)+'"><path d="M'+ax+' '+ay+' C'+ax+' '+(ay+24)+' '+bx+' '+(by-24)+' '+bx+' '+by+'" fill="none" stroke="'+(focused&&reachable?"#C7F000":"#81949D")+'" stroke-width="1.5" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
         }).join("")
         const cards = [...positions].map(([id,p]) => {
             const node=byId.get(id), selected=id===this.#selected
             const color=selected?"#C7F000":node.kind==="domain"?"#B9DDBB":node.kind==="concept"?"#D9C9ED":node.kind.endsWith("Capability")?"#F2D5A0":componentAppearance[node.componentType]?.color??"#BBDDF5"
             const label=this.#nodeLabel(node)
-            return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(focused&&!neighbors.has(id)?.18:1)+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="'+height+'" rx="7" fill="'+color+'"/><text x="10" y="19" font-size="12" font-weight="700" fill="#172020">'+this.#escape(label.length>26?label.slice(0,25)+"…":label)+'</text><text x="10" y="35" font-size="10" fill="#34424B">'+this.#escape(node.kind)+'</text><title>'+this.#escape(label)+'</title></g>'
+            return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(focused?opacity(distance(id),.18):1)+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><rect width="'+width+'" height="'+height+'" rx="7" fill="'+color+'"/><text x="10" y="19" font-size="12" font-weight="700" fill="#172020">'+this.#escape(label.length>26?label.slice(0,25)+"…":label)+'</text><text x="10" y="35" font-size="10" fill="#34424B">'+this.#escape(node.kind)+'</text><title>'+this.#escape(label)+'</title></g>'
         }).join("")
-        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div>'+this.#treeLegend([["Domain","#B9DDBB"],["Concept","#D9C9ED"],["Capability","#F2D5A0"],["Component / layer","#BBDDF5"],... [["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type].color])],[["Semantic relationship (source → target)","#81949D",true],["Focused relationship (type shown on line)","#C7F000",true]])+'<svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
+        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to explore semantic reach</div>'+this.#treeLegend([["Domain","#B9DDBB"],["Concept","#D9C9ED"],["Capability","#F2D5A0"],["Component / layer","#BBDDF5"],... [["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type]?.color ?? "#BBDDF5"])],[["Semantic relationship (source → target)","#81949D",true],["Reachable relationship (fades with distance)","#C7F000",true]])+'<svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
     }
 
     // Shared presentation-only key: square swatches identify node types; lines encode actual edge styles.
