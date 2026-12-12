@@ -12,7 +12,7 @@ export class GraphControlsIC extends InteractionComponent {
     }
     #perspective = "Ownership Tree"
     #filter = ""
-    #mode = "Declared"
+    #mode = "Live"
     #zoom = 1
     #interactionComponent = this.defineInteractionComponent({
         layer: GraphControlsIC.declaration.layer,
