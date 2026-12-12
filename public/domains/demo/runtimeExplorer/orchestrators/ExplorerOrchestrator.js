@@ -1,5 +1,5 @@
 import { Orchestrator } from "kuinu/Orchestrator.js"
-import {buildAuthorizedProjection, buildStructuralProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
+import {buildAuthorizedProjection, buildStructuralProjection, buildDomainModelProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
 
 /**
  * Runtime Explorer controller. Only the existing caller-bound semantic adapter is used;
@@ -20,6 +20,7 @@ export class ExplorerOrchestrator extends Orchestrator {
     #snapshot = null
     #semanticSnapshot = null
     #structuralSnapshot = null
+    #domainModelSnapshot = null
     #generation = 0
     #orchestrator = this.defineOrchestrator({
         layer: ExplorerOrchestrator.declaration.layer,
@@ -66,23 +67,26 @@ export class ExplorerOrchestrator extends Orchestrator {
         const generation = ++this.#generation
         // Independent Gate-authorized views. Semantic failure must not erase the
         // structurally authorized Ownership Tree.
-        const [semantic, structural] = await Promise.allSettled([
+        const [semantic, structural, domainModel] = await Promise.allSettled([
             (async () => {
                 const nodes = await this.discoverSemantics({limit: 100})
                 const descriptions = await Promise.all(nodes.map(node =>
                     this.describeSemantics({semanticId: node.id})))
                 return buildAuthorizedProjection(nodes, descriptions)
             })(),
-            this.discoverStructure({limit: 2000}).then(buildStructuralProjection)
+            this.discoverStructure({limit: 2000}).then(buildStructuralProjection),
+            this.discoverDomainModel({limit: 2000}).then(buildDomainModelProjection)
         ])
         if (generation !== this.#generation) return
         const semanticResult = semantic.status === "fulfilled" ? semantic.value : null
         const structuralResult = structural.status === "fulfilled" ? structural.value : null
         this.#semanticSnapshot = semanticResult
         this.#structuralSnapshot = structuralResult
+        const domainResult = domainModel.status === "fulfilled" ? domainModel.value : null
+        this.#domainModelSnapshot = domainResult
         const nodes = new Map()
         const edges = new Map()
-        for (const projection of [structuralResult, semanticResult]) {
+        for (const projection of [structuralResult, semanticResult, domainResult]) {
             for (const node of projection?.nodes ?? []) {
                 // Semantic summaries retain provenance and authorization for other views;
                 // structural metadata augments, never replaces, the semantic boundary.
@@ -95,12 +99,14 @@ export class ExplorerOrchestrator extends Orchestrator {
         const snapshot = {
             revision: structuralResult?.revision ?? semanticResult?.revision ?? null,
             nodes: [...nodes.values()], edges: [...edges.values()],
-            truncated: Boolean(semanticResult?.truncated || structuralResult?.truncated),
+            truncated: Boolean(semanticResult?.truncated || structuralResult?.truncated || domainResult?.truncated),
+            domainModel: domainResult,
             semanticTruncated: Boolean(semanticResult?.truncated),
             structuralTruncated: Boolean(structuralResult?.truncated),
             limitations: [
                 ...(semanticResult?.limitations ?? ["Semantic discovery unavailable."]),
-                ...(structuralResult?.limitations ?? ["Structural discovery unavailable."])
+                ...(structuralResult?.limitations ?? ["Structural discovery unavailable."]),
+                ...(domainResult?.limitations ?? ["Domain Model discovery unavailable."])
             ],
             structuralNodeIds: structuralResult?.nodes.map(node => node.id) ?? [],
             semanticNodeIds: semanticResult?.nodes.map(node => node.id) ?? [],
@@ -109,12 +115,28 @@ export class ExplorerOrchestrator extends Orchestrator {
         }
         this.#snapshot = snapshot
         await this.#deliver("applyView", {snapshot,
-            status: structuralResult || semanticResult ? "ready" : "error"})
+            status: structuralResult || semanticResult || domainResult ? "ready" : "error"})
     }
 
     async #inspect({nodeId} = {}) {
         if (typeof nodeId !== "string" || !this.#snapshot?.nodes.some(node => node.id === nodeId)) {
             await this.#deliver("applyDetails", {details: {status: "unavailable"}, revision: null})
+            return
+        }
+        // Domain projection has its own caller-bound authorization, independent
+        // from permission to inspect the semantic description.
+        if (this.#domainModelSnapshot?.nodes.some(node => node.id === nodeId) &&
+            !this.#semanticSnapshot?.nodes.some(node => node.id === nodeId) &&
+            !this.#structuralSnapshot?.nodes.some(node => node.id === nodeId)) {
+            const node = this.#domainModelSnapshot.nodes.find(item => item.id === nodeId)
+            const outgoing = this.#domainModelSnapshot.authorization.filter(edge => edge.from === nodeId)
+            const incoming = this.#domainModelSnapshot.authorization.filter(edge => edge.to === nodeId)
+            await this.#deliver("applyDetails", {details: {
+                id: node.id, kind: node.kind, domain: node.domain, name: node.name,
+                classId: node.classId, counts: node.counts,
+                authorization: {outgoing: outgoing.length, incoming: incoming.length},
+                provenance: "authorized Domain Model projection"
+            }, revision: null})
             return
         }
         // Structural identity is not a semantic read grant. Show structural
