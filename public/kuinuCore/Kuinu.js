@@ -37,6 +37,7 @@
 
 import { Gate } from "./Gate.js"
 import { ModuleRegistry } from "./ModuleRegistry.js";
+import { SemanticResolver } from "./SemanticResolver.js"
 import { Messenger } from "./Messenger.js";
 import { Workspace } from "./Workspace.js";
 import { FabElement } from "./FabElement.js";
@@ -467,6 +468,7 @@ export class Kuinu {
 
     #breakpointManager
     #registry
+    #semanticResolver
     #responsiveLayoutRegister
 
     #breakpointDefinition = {}
@@ -626,6 +628,9 @@ export class Kuinu {
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                 },
                 'connectKuinu2Orchestrator': {
+                    discoverSemantics: (args, caller) => this.#semanticResolver.discover({requester: caller}, {kind: args?.kind, limit: args?.limit}),
+                    describeSemantics: (args, caller) => this.#semanticResolver.describe({requester: caller}, {semanticId: args?.semanticId}),
+                resolveSemantics: (args, caller) => this.#semanticResolver.resolve({requester: caller}, {capabilityId: args?.capabilityId}),
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
@@ -677,6 +682,10 @@ export class Kuinu {
         })
         
         this.#registry = new ModuleRegistry({kuinu: this, instanceLifecycle: this.#instanceLifecycle})
+        this.#semanticResolver = new SemanticResolver({
+            readSnapshot: () => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "semanticSnapshot", args: {}}),
+            canRead: (context, node) => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "authorizeSemanticRead", args: {requester: context?.requester, semanticId: node.id}})
+        })
         this.#contractHandler = new ContractHandler({
             parent: this
         })

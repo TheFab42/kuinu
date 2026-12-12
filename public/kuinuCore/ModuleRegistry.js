@@ -58,6 +58,7 @@ explicit	    Specifically declared domains
 
 
 import { Gate } from "./Gate.js"
+import { SemanticIdentity } from "./SemanticIdentity.js"
 
 export class ModuleRegistry {
 
@@ -95,6 +96,7 @@ export class ModuleRegistry {
     #moduleIdsByClass = new WeakMap()
     #declarationsByClass = new WeakMap()
     #live = new Set()
+    #semanticRevision = 0
     #identities = new WeakMap()
     #ownedInstances = new WeakMap()
     #instanceLifecycle
@@ -127,6 +129,8 @@ export class ModuleRegistry {
                     loadDomainModel: async (args)=>{await this.#loadDomainModel(args)},
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
+                    semanticSnapshot: ()=>this.#semanticSnapshot(),
+                    authorizeSemanticRead: args => this.#authorizeSemanticRead(args),
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
@@ -176,6 +180,12 @@ export class ModuleRegistry {
         const {model, url} = await this.#fetchDomainModel(path)
         await this.#registerDomainModel(this.#kuinuDomainModel, model, this.#kuinuDomainModelUrl, url)
         this.#userDomainModel = model
+    }
+
+    #validateDiscovery(discovery) {
+        this.#assertObject(discovery, "semantic discovery policy")
+        if (Object.keys(discovery).some(key => key !== "read")) throw new Error("Registry | unknown discovery operation")
+        if (Object.hasOwn(discovery, "read")) this.#normalizeAccess({instantiate: discovery.read})
     }
 
     #normalizeAccess(access = {}) {
@@ -258,9 +268,56 @@ export class ModuleRegistry {
             }
         }
         
+        if (userUrl) {
+            const validateConcept = reference => {
+                const {domain, name} = SemanticIdentity.conceptReference(reference)
+                const concepts = domainsById.get(domain)?.semanticMetadata.knowledge?.concepts ?? {}
+                if (!Object.hasOwn(concepts, name)) throw new Error("Registry | unknown semantic concept: " + reference)
+            }
+            for (const node of domainsById.values()) {
+                const {semantics, knowledge} = node.semanticMetadata
+                if (knowledge && Object.hasOwn(knowledge, "concepts")) {
+                    this.#assertObject(knowledge.concepts, "knowledge concepts")
+                    for (const [name, concept] of Object.entries(knowledge.concepts)) {
+                        SemanticIdentity.concept(node.id, name)
+                        this.#assertObject(concept, "knowledge concept")
+                    }
+                }
+                if (semantics && Object.hasOwn(semantics, "knowledgeImports")) {
+                    if (!Array.isArray(semantics.knowledgeImports)) throw new Error("Registry | invalid knowledge imports")
+                    for (const imported of semantics.knowledgeImports) {
+                        SemanticIdentity.domain(imported)
+                        if (!domainsById.has(imported)) throw new Error("Registry | unknown knowledge import: " + imported)
+                    }
+                }
+                if (semantics && Object.hasOwn(semantics, "capabilities")) {
+                    this.#assertObject(semantics.capabilities, "domain capabilities")
+                    for (const [name, capability] of Object.entries(semantics.capabilities)) {
+                        SemanticIdentity.domainCapability(node.id, name)
+                        this.#assertObject(capability, "domain capability")
+                        if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
+                        const provider = capability.provider
+                        this.#assertObject(provider, "capability provider")
+                        const metadata = moduleRegistry.get(provider.class)
+                        const declaration = metadata?.declarations[provider.layer]
+                        const target = declaration?.semantics?.capabilities
+                        if (!target || typeof provider.capability !== "string" ||
+                            !Object.hasOwn(target, provider.capability)) {
+                            throw new Error("Registry | unknown capability provider: " + node.id + ":" + name)
+                        }
+                    }
+                }
+                for (const metadata of node.modules.values()) {
+                    for (const declaration of Object.values(metadata.declarations)) {
+                        for (const reference of declaration.semantics?.concepts ?? []) validateConcept(reference)
+                    }
+                }
+            }
+        }
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
+        this.#semanticRevision++
     }
 
     // Class declarations are plain, serializable metadata, never instance code.
@@ -329,6 +386,31 @@ export class ModuleRegistry {
             if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
             assertRecord(value, key)
         }
+        if (declaration.semantics) {
+            const semantics = declaration.semantics
+            if (Object.hasOwn(semantics, "concepts") &&
+                (!Array.isArray(semantics.concepts) || semantics.concepts.some(id =>
+                    typeof id !== "string" || !/^kuinu(?:\.[^.:\s]+)*:[^.:\s]+$/.test(id)))) fail("invalid semantic concept reference")
+            if (Object.hasOwn(semantics, "capabilities")) {
+                assertEntries(semantics.capabilities, "semantics.capabilities")
+                for (const capability of Object.values(semantics.capabilities)) {
+                    if (Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
+                    if (typeof capability.intent !== "string" ||
+                        !Object.hasOwn(declaration.intentContract?.inbound ?? {}, capability.intent)) fail("semantic capability requires an existing inbound intent")
+                }
+            }
+            if (Object.hasOwn(semantics, "contextual")) {
+                assertEntries(semantics.contextual, "semantics.contextual")
+                for (const field of Object.values(semantics.contextual)) {
+                    if (field.source === "input") {
+                        if (typeof field.name !== "string" ||
+                            !["value", "binding"].some(mode => Object.hasOwn(declaration.dataContract?.input?.[mode] ?? {}, field.name))) fail("unknown contextual input")
+                    } else if (field.source === "setting") {
+                        if (typeof field.name !== "string" || !Object.hasOwn(declaration.settingsContract ?? {}, field.name)) fail("unknown contextual setting")
+                    } else fail("unsupported contextual semantic source")
+                }
+            }
+        }
         if (declaration.dataContract) {
             assertKeys(declaration.dataContract, ["input", "output"], "dataContract")
             for (const [direction, contract] of Object.entries(declaration.dataContract)) {
@@ -381,11 +463,24 @@ export class ModuleRegistry {
 
     async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
         this.#assertObject(domain, `domain [${domainId}]`)
-        const node = {id: domainId, parent, domains: new Map(), modules: new Map()}
+        const semanticMetadata = {}
+        for (const section of ["semantics", "knowledge", "discovery"]) {
+            if (!Object.hasOwn(domain, section)) continue
+            this.#assertObject(domain[section], domainId + "." + section)
+            if (section === "discovery") this.#validateDiscovery(domain[section])
+            if (section === "semantics") {
+                for (const capability of Object.values(domain[section].capabilities ?? {})) {
+                    if (capability && Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
+                }
+            }
+            semanticMetadata[section] = this.#snapshotDeclaration(domain[section], domainId + "." + section)
+        }
+        const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
+            semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl}
         domainsById.set(domainId, node)
         if (parent) parent.domains.set(domainId, node)
         for (const category of Object.keys(domain)) {
-            if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
+            if (!["domains", "semantics", "knowledge", "discovery"].includes(category) && !Object.hasOwn(this.#categoryTypes, category)) {
                 throw new Error(`Registry | unknown category [${domainId}.${category}]`)
             }
         }
@@ -401,6 +496,7 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
+                if (Object.hasOwn(metadata, "discovery")) this.#validateDiscovery(metadata.discovery)
                 const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
                 const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
@@ -417,7 +513,7 @@ export class ModuleRegistry {
                 for (const declaration of Object.values(declarations)) {
                     this.#validateDeclaration(declaration, type, id)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module, declarations})
+                moduleRegistry.set(id, {id, className, domain: domainId, type, access, discovery: metadata.discovery ? this.#snapshotDeclaration(metadata.discovery, id + '.discovery') : undefined, path: metadata.path, url: moduleUrl, module, declarations})
                 node.modules.set(className, moduleRegistry.get(id))
             }
         }
@@ -429,6 +525,32 @@ export class ModuleRegistry {
             }
             await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, domainsById, domainModelUrl, node)
         }
+    }
+
+    // Trusted infrastructure snapshot only; never expose directly to discovery consumers.
+    #semanticSnapshot() {
+        return Object.freeze({
+            revision: this.#semanticRevision,
+            domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
+                id: node.id, parent: node.parent?.id ?? null,
+                metadata: node.semanticMetadata ?? Object.freeze({}),
+                source: node.domainModelUrl ?? null
+            }))),
+            classes: Object.freeze([...this.#moduleRegistry.values()].map(metadata => Object.freeze({
+                id: metadata.id, domain: metadata.domain, type: metadata.type,
+                declarations: metadata.declarations
+            }))),
+            instances: Object.freeze([...this.#live].flatMap(entry => {
+                const entity = entry.entity.deref()
+                const owner = entry.owner.deref()
+                if (!entity || !owner) return []
+                return [Object.freeze({
+                    id: entry.runtimeId, classId: entry.id, layer: entry.layer ?? null,
+                    domain: entry.domain, ownerId: this.#identities.get(owner)?.runtimeId ?? null,
+                    lifecycle: this.#instanceLifecycle?.state(entity) ?? null
+                })]
+            }))
+        })
     }
 
     #buildDomainTree() {
@@ -492,7 +614,7 @@ export class ModuleRegistry {
         if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
         for (const existing of this.#live) {
             if (!existing.entity.deref()) {
-                this.#live.delete(existing)
+                if (this.#live.delete(existing)) this.#semanticRevision++
                 continue
             }
             if (existing.owner.deref() === owner && existing.domain === domain && existing.layer === layer && existing.instanceId === instanceId) {
@@ -510,6 +632,7 @@ export class ModuleRegistry {
         }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
+        this.#semanticRevision++
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
         this.#ownedInstances.get(owner).add(entity)
     }
@@ -524,7 +647,7 @@ export class ModuleRegistry {
         }
         const owner = identity.owner.deref()
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
-        this.#live.delete(identity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
         this.#ownedInstances.delete(entity)
     }
@@ -535,12 +658,12 @@ export class ModuleRegistry {
         this.#instanceLifecycle?.failRegistration(entity)
         const owner = identity?.owner.deref()
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
-        this.#live.delete(identity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
         this.#ownedInstances.delete(entity)
         for (const entry of [...this.#live]) {
             const child = entry.entity.deref()
-            if (!child) this.#live.delete(entry)
+            if (!child) (this.#live.delete(entry) && this.#semanticRevision++)
             else if (entry.owner.deref() === entity) this.#unregisterLive(child)
         }
     }
@@ -559,6 +682,45 @@ export class ModuleRegistry {
         }
         if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
         return matches[0]
+    }
+
+    // Only Kuinu's protected Gate may supply the actual requesting entity.
+    #authorizeSemanticRead({requester, semanticId}) {
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") return false
+        let parts
+        try { parts = JSON.parse(semanticId) } catch { return false }
+        if (!Array.isArray(parts)) return false
+        const [kind, qualifiedId, name, capabilityName] = parts
+        let targetDomain, policy
+        if (["domain", "concept", "domainCapability"].includes(kind)) {
+            const node = this.#domainsById.get(qualifiedId)
+            if (!node) return false
+            targetDomain = node.id
+            policy = node.semanticMetadata?.discovery?.read
+            if (kind === "domainCapability") {
+                const capability = node.semanticMetadata?.semantics?.capabilities?.[name]
+                if (!capability) return false
+                policy = capability.discovery?.read
+            }
+        } else if (kind === "instance") {
+            const entry = [...this.#live].find(item => item.runtimeId === qualifiedId)
+            const entity = entry?.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return false
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata) return false
+            targetDomain = entry.domain
+            policy = metadata.discovery?.read
+        } else if (["class", "layer", "layerCapability"].includes(kind)) {
+            const metadata = this.#moduleRegistry.get(qualifiedId)
+            if (!metadata) return false
+            targetDomain = metadata.domain
+            policy = metadata.discovery?.read
+            if (kind === "layerCapability") {
+                policy = metadata.declarations[name]?.semantics?.capabilities?.[capabilityName]?.discovery?.read
+            }
+        } else return false
+        return this.#allowsDomainAccess({sourceDomain: caller.domain, targetDomain, policy})
     }
 
     #sourceDomain(entity) {
@@ -606,7 +768,7 @@ export class ModuleRegistry {
         const matches = []
         for (const entry of this.#live) {
             const entity = entry.entity.deref()
-            if (!entity) { this.#live.delete(entry); continue }
+            if (!entity) { (this.#live.delete(entry) && this.#semanticRevision++); continue }
             if (entry.id === target && (instance === "unique" || instance === "all" || entity.id === instance?.id)) matches.push(entity)
         }
         if (!matches.length || (instance !== "all" && matches.length !== 1)) throw new Error("Registry | missing or ambiguous target: " + target)
