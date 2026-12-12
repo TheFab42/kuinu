@@ -109,6 +109,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 parameters: {tag: "div", innerHTML: () => '<strong>Query result (not an AI response)</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' + this.#escape(this.#message) + '</pre><small>Observed query calls: ' + this.#escape(this.#trace.map(step => step.operation + ": " + step.outcome).join(", ") || "none") + '</small>'},
                 style: [{when: {}, style: {padding: "12px", backgroundColor: "#F4EFE4", borderRadius: "10px", fontSize: "13px"}}]}
         }})
+    })
 
     async #refresh() {
         for (const id of ["toolbar", "graph", "inspector", "response"]) await this.#interactionComponent.refreshInteractionComponent(id)
