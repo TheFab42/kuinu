@@ -56,7 +56,7 @@ test("candidate resolution never selects between equally visible live incarnatio
     const resolver = new SemanticResolver({readSnapshot:()=>data,canRead:()=>true})
     assert.deepEqual(await resolver.resolve({}, {capabilityId}),{status:"ambiguous"})
     const scoped = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.id!==id.instance("second")})
-    assert.deepEqual(await scoped.resolve({}, {capabilityId}),{status:"incomplete",candidate:{id:id.instance("first"),kind:"instance",name:"first"}})
+    assert.deepEqual(await scoped.resolve({}, {capabilityId}),{status:"incomplete",candidate:{id:id.instance("first"),kind:"instance"}})
     const hidden = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.kind!=="instance"})
     assert.deepEqual(await hidden.resolve({}, {capabilityId}),{status:"unavailable"})
 })
