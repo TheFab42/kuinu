@@ -15,7 +15,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #perspective = "Ownership Tree"
     #filter = ""
     #zoom = 1
-    #mode = "Declared"
+    #mode = "Live"
     #fit = true
     #ownershipFit = false
     #selected = null
@@ -149,12 +149,18 @@ export class RuntimeGraphIC extends InteractionComponent {
     #markup() {
         if (this.#perspective === "Ownership Tree") return this.#ownershipMarkup()
         const search = this.#filter.trim().toLocaleLowerCase()
-        const allNodes = [...this.#snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id))
+        const sourceNodes = Array.isArray(this.#snapshot.semanticNodeIds) ?
+            this.#snapshot.nodes.filter(node => this.#snapshot.semanticNodeIds.includes(node.id)) :
+            this.#snapshot.nodes
+        const sourceEdges = Array.isArray(this.#snapshot.semanticEdgeIds) ?
+            this.#snapshot.edges.filter(edge => this.#snapshot.semanticEdgeIds.includes(edge.id)) :
+            this.#snapshot.edges
+        const allNodes = [...sourceNodes].sort((a, b) => a.id.localeCompare(b.id))
         const matching = allNodes.filter(node => (this.#mode === "Declared" ? node.kind !== "instance" : ["domain", "instance", "class"].includes(node.kind)) && (!search ||
             (node.id + " " + this.#nodeLabel(node)).toLocaleLowerCase().includes(search)))
-        const fullStructure = this.#snapshot.edges.filter(edge =>
+        const fullStructure = sourceEdges.filter(edge =>
             edge.kind === "contains" || edge.kind === "owns")
-        const descendants = new Map(this.#snapshot.nodes.map(node => [node.id, []]))
+        const descendants = new Map(sourceNodes.map(node => [node.id, []]))
         for (const edge of fullStructure) descendants.get(edge.from)?.push(edge.to)
         const hidden = new Set()
         const traverse = (id, visited = new Set()) => {
@@ -178,7 +184,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             this.#perspective === "Semantics" ? new Set(["represents", "importsKnowledge",
                 "exposesCapability", "providesCapability", "delegatesCapability"]) :
             new Set(["observed", "transition"])
-        const allEdges = this.#snapshot.edges.filter(edge => visibleIds.has(edge.from) &&
+        const allEdges = sourceEdges.filter(edge => visibleIds.has(edge.from) &&
             visibleIds.has(edge.to))
         const selectedEdges = allEdges.filter(edge => relationshipKinds.has(edge.kind))
         // Use only actual structural edges for the hierarchy. Non-structural relations
@@ -280,7 +286,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     '<circle cx="164" cy="44" r="9" fill="#C7F000"/><text x="160" y="48" fill="#172020" font-size="12">' +
                     (this.#collapsed.has(node.id) ? "+" : "−") + '</text></g>' : "") + '</g>'
         }).join("")
-        const limited = matching.length > 100 || this.#snapshot.truncated
+        const limited = matching.length > 100 || (this.#snapshot.semanticTruncated ?? this.#snapshot.truncated)
         const note = limited ? " · bounded discovery" : ""
         const help = this.#perspective === "Ownership Tree" || this.#perspective === "Domain Model" ?
             "Select a card to inspect its authorized relationships." :
@@ -308,7 +314,10 @@ export class RuntimeGraphIC extends InteractionComponent {
         const sourceNodes = Array.isArray(this.#snapshot.structuralNodeIds) ?
             this.#snapshot.nodes.filter(node => this.#snapshot.structuralNodeIds.includes(node.id)) : this.#snapshot.nodes
         const sourceIds = new Set(sourceNodes.map(node => node.id))
-        const sourceEdges = this.#snapshot.edges.filter(edge => sourceIds.has(edge.from) && sourceIds.has(edge.to))
+        const sourceEdges = this.#snapshot.edges.filter(edge =>
+            sourceIds.has(edge.from) && sourceIds.has(edge.to) &&
+            (!Array.isArray(this.#snapshot.structuralEdgeIds) ||
+                this.#snapshot.structuralEdgeIds.includes(edge.id)))
         const classById = new Map()
         for (const node of sourceNodes) {
             if (node.kind === "class" && node.classId) classById.set(node.id, node)
@@ -428,7 +437,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 '<text x="12" y="43" font-size="12" fill="#27343B">' + this.#escape(klass) + '</text>' +
                 '<text x="12" y="63" font-size="10" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
         }).join("")
-        const info = this.#snapshot.truncated && this.#snapshot.structuralNodeIds ?
+        const info = (this.#snapshot.structuralTruncated ?? this.#snapshot.truncated) && this.#snapshot.structuralNodeIds ?
             "Structural discovery limit reached: the ownership tree is incomplete. Refresh or raise the explicit limit." : this.#mode === "Declared" ?
             "Declared class definitions have no authorized class ownership relationships in the current resolver." :
             "Only caller-authorized live ownership is shown; unobserved owners remain separate roots."
