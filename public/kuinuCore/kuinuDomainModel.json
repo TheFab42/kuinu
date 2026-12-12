@@ -4,18 +4,42 @@
             "path": "../kuinuCore/FabElement.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                }
             }
         },
         "BasicInteractionComponent": {
             "path": "../kuinuCore/BasicInteractionComponent.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                }
             }
         },
         "Workspace": {
             "path": "../kuinuCore/Workspace.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                }
             }
         }
     },
@@ -26,6 +50,14 @@
             "access": {
                 "instantiate": "global",
                 "receiveIntents": "descendants"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                }
             }
         }
     },
@@ -39,12 +71,28 @@
                     "path": "./kuinuWidgets/BasicWidgets.js",
                     "access": {
                         "instantiate": "global"
+                    },
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo"
+                            ]
+                        }
                     }
                 },
                 "PicElement": {
                     "path": "./kuinuWidgets/BasicWidgets.js",
                     "access": {
                         "instantiate": "global"
+                    },
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo"
+                            ]
+                        }
                     }
                 }
             },
@@ -59,6 +107,14 @@
                             "access": {
                                 "instantiate": "global",
                                 "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo"
+                                    ]
+                                }
                             }
                         },
                         "NavItem": {
@@ -66,6 +122,14 @@
                             "access": {
                                 "instantiate": "global",
                                 "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo"
+                                    ]
+                                }
                             }
                         },
                         "NavFafa": {
@@ -73,15 +137,37 @@
                             "access": {
                                 "instantiate": "global",
                                 "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo"
+                                    ]
+                                }
                             }
                         }
                     },
                     "apis": {},
-                    "domains": {}
+                    "domains": {},
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo"
+                            ]
+                        }
+                    }
                 }
             },
             "discovery": {
                 "structure": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                },
+                "read": {
                     "scope": "explicit",
                     "domains": [
                         "kuinu.demo"
@@ -92,6 +178,12 @@
     },
     "discovery": {
         "structure": {
+            "scope": "explicit",
+            "domains": [
+                "kuinu.demo"
+            ]
+        },
+        "read": {
             "scope": "explicit",
             "domains": [
                 "kuinu.demo"
