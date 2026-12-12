@@ -6,7 +6,7 @@
  */
 export function buildAuthorizedProjection(discovered, descriptions, {limit = 100} = {}) {
     if (!Array.isArray(discovered) || !Array.isArray(descriptions) || discovered.length > limit ||
-        descriptions.length !== discovered.length || limit < 1 || limit > 100) {
+        descriptions.length !== discovered.length || limit < 1 || limit > 700) {
         throw new Error("Invalid authorized projection response")
     }
     const supported = new Set(["domain", "concept", "domainCapability", "class", "layer", "layerCapability", "instance"])
@@ -40,7 +40,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         for (const edge of description.edges) {
             if (!edge || !ids.has(edge.from) || !ids.has(edge.to) || !permittedEdges.has(edge.type)) continue
             const id = JSON.stringify([edge.from, edge.type, edge.to])
-            if (edgesById.size >= 500 && !edgesById.has(id)) break
+            if (edgesById.size >= 3500 && !edgesById.has(id)) break
             edgesById.set(id, Object.freeze({
                 id, from: edge.from, to: edge.to, kind: edge.type, provenance: "authorized resolver"
             }))
@@ -48,11 +48,11 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
     }
     return Object.freeze({
         revision: null, nodes: Object.freeze(nodes), edges: Object.freeze([...edgesById.values()]),
-        truncated: discovered.length === limit || edgesById.size === 500,
+        truncated: discovered.length === limit || edgesById.size === 3500,
         limitations: Object.freeze([
             "Live instance identities may be visible; presentation status and current behavioral state are not exposed by this adapter.",
             "Consumer-visible revision, subscription and protocol-activity feeds are unavailable.",
-            "This view is bounded to 100 discovered nodes and 500 typed relationships."
+            "This view is bounded to 100 discovered nodes per semantic kind and 3500 typed relationships."
         ])
     })
 }
