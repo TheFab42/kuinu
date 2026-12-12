@@ -46,7 +46,7 @@ export class DocumentationPageIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
             description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
-            responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul>" + (await this.#interactionComponent.data("responsibilities")).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
+            responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul>" + (await this.#documentedResponsibilities()).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
             details: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => await this.#detailsMarkup()}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", minWidth: "0"}}]},
             example: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#EEEEEE", borderRadius: "8px"}}]},
             exampleTitle: {parent: "example", className: "FabElement", parameters: {tag: "span", innerHTML: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator" ? "Open the bakery, retrieve orders and bake pizzas. Simulated business roles built from real interacting Kuinu IC instances (not actual Orchestrator or API instances)." : "Educational IC simulation — not the represented runtime role"}},
@@ -88,6 +88,15 @@ export class DocumentationPageIC extends InteractionComponent {
 
     async #exampleKey() {
         return (await this.#interactionComponent.data("topic")).replaceAll(" ", "")
+    }
+
+    async #documentedResponsibilities() {
+        const entry = componentDetails[await this.#exampleKey()]
+        const responsibilities = entry?.components.flatMap(component => component.responsibilities) ?? []
+        if (responsibilities.length) return responsibilities
+        const referenceBullets = entry?.reference?.split("\n").filter(line => line.startsWith("- ")).map(line => line.slice(2)) ?? []
+        if (referenceBullets.length) return referenceBullets
+        return await this.#interactionComponent.data("responsibilities")
     }
 
     async #detailsMarkup() {
