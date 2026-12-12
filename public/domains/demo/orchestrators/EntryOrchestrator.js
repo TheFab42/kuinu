@@ -24,7 +24,6 @@ export class EntryOrchestrator extends Orchestrator {
                 start: {},
                 activate: {},
                 event: {},
-                explore: {},
             },
             outbound: {
                 activate: {},
@@ -42,8 +41,7 @@ export class EntryOrchestrator extends Orchestrator {
         intentMapping: () => ({inbound: {
             start: [{action: "start"}],
             activate: [{action: "activate"}],
-            event: [{action: "navigate"}],
-            explore: [{action: "navigate"}]
+            event: [{action: "navigate"}]
         }}),
         stateMachine: () => {return this.#stateMachine},
         dataModel: () => {},

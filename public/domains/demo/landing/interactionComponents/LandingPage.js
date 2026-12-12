@@ -1,59 +1,138 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
+const landingResources = new URL("../resources/", import.meta.url)
+const coreResources = new URL("../../../../kuinuCore/resources/", import.meta.url)
+
+// Keep the image intrinsic proportions; each FabElement supplies its own image tag.
+function picture(source, description) {
+    return '<img src="' + source.href + '" alt="' + description + '" style="display:block;width:100%;height:auto;">'
+}
+
 export class LandingPage extends InteractionComponent {
     static declaration = {
         layer: "LandingPage",
-        semantics: {purpose: "Introduce Kuinu and its five architectural principles"},
-        intentContract: {inbound: {clicked: {}}, outbound: {explore: {}}}
+        semantics: {purpose: "Introduce Kuinu through its architecture and visual identity"},
+        intentContract: {inbound: {}, outbound: {}}
     }
 
-    #pillars = [
-        {id: "governance", title: "Architectural Governance", annotation: "Define architectural boundaries, contracts and dependencies that are enforced at runtime."},
-        {id: "protocol", title: "Universal Protocol", annotation: "A common language of contracts, intents and responses."},
-        {id: "composition", title: "Modular Composition", annotation: "Build complex applications from reusable, extensible entities."},
-        {id: "agent", title: "Agentic Interaction", annotation: "Combine deterministic execution with intelligent orchestration."},
-        {id: "developer", title: "Developer Empowerment", annotation: "Develop faster. Stay in charge."}
-    ]
-    
     #styles(style) {
-        return ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: style(breakpoint)}))
+        return ["screen", "laptop", "mobile"].map(breakpoint => ({
+            when: {breakpoint},
+            style: style(breakpoint)
+        }))
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: LandingPage.declaration.layer,
-        intentMapping: () => ({inbound: {clicked: [{action: "clicked"}]}}),
+        intentMapping: () => ({inbound: {}}),
         dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
-            clicked: {interState: "Default", target: "Default", action: async ({id}) => await this.#interactionComponent.intent2Owner({type: "explore", intent: {id}})}
-        }}}}),
+        stateMachine: () => ({
+            defaultState: "Default",
+            rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+        }),
         UIdefinition: () => ({default: {
-            shell: {parent: this, className: "BasicInteractionComponent", style: this.#styles(b => ({
-                display: "grid", gridTemplateColumns: b === "screen" ? "minmax(240px, 1fr) minmax(0, 2.5fr)" : "minmax(0, 1fr)",
-                gap: "24px", padding: b === "mobile" ? "16px" : "32px", maxWidth: "1500px", margin: "auto", backgroundColor: "#fafaf5", alignItems: "center"
-            }))},
-            introduction: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: '<strong style="font-size:32px;border-bottom:5px solid #C7F000">What is kuinu?</strong><p>Kuinu is an application framework built around a universal protocol for composition, behavior and communication.</p><p>Build deterministic, modular applications that humans, software and AI agents can interact with through the same architectural principles.</p><p style="font-size:14px">Its native JavaScript implementation requires no external runtime dependencies or build toolchain.</p>'}, style: this.#styles(b => ({
-                display: "block", padding: "24px", border: "2px solid #68724c", borderRadius: "18px 12px 24px 15px", color: "#252923", fontSize: "17px", lineHeight: "1.6"
-            }))},
-            pentagon: {parent: "shell", className: "BasicInteractionComponent", style: this.#styles(b => ({
-                display: "grid", gridTemplateColumns: b === "mobile" ? "minmax(0, 1fr)" : "repeat(4, minmax(0, 1fr))",
-                gridTemplateAreas: b === "mobile" ? '"logo" "governance" "protocol" "composition" "agent" "developer"' : '". governance governance ." "developer logo logo protocol" "agent agent composition composition"',
-                gap: "12px", alignItems: "center"
-            }))},
-            logo: {parent: "pentagon", className: "FabElement", parameters: {tag: "span"}, style: this.#styles(b => ({
-                display: "block", gridArea: "logo", justifySelf: "center", width: "110px", height: "110px", backgroundImage: 'url("' + new URL("../../../../kuinuCore/resources/kuinuCompactR32.png", import.meta.url).href + '")', backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center"
-            }))},
-            ...Object.fromEntries(this.#pillars.map(pillar => [pillar.id, {
-                parent: "pentagon", className: "ArchitecturePillar", domain: "kuinu.demo",
-                contractFulfillment: {binding: {
-                    title: () => pillar.title, annotation: () => pillar.annotation,
-                    illustration: () => new URL("../resources/" + pillar.id + ".svg", import.meta.url).href,
-                    clickRecipient: () => ({className: "LandingPage", domain: "kuinu.demo"})
-                }},
-                style: this.#styles(b => ({gridArea: pillar.id, minWidth: "0"}))
-            }])),
-            experience: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "Experience Kuinu →"}, events: [{event: "click", function: async () => await this.#interactionComponent.intent2Owner({type: "explore", intent: {id: "agent"}})}], style: this.#styles(b => ({
-                display: "block", gridColumn: "1 / -1", justifySelf: "center", backgroundColor: "#C7F000", color: "#252923", padding: "14px 28px", border: "2px solid #252923", borderRadius: "12px 18px 10px 15px", fontWeight: "bold", cursor: "pointer"
-            }))}
+            shell: {
+                parent: this, className: "BasicInteractionComponent",
+                style: this.#styles(breakpoint => ({
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0, 1fr)",
+                    gap: breakpoint === "mobile" ? "24px" : "40px",
+                    width: "100%", maxWidth: "1500px",
+                    margin: "0 auto",
+                    padding: breakpoint === "mobile" ? "16px" : "32px",
+                    boxSizing: "border-box",
+                    backgroundColor: "transparent",
+                    minWidth: "0"
+                }))
+            },
+            header: {
+                parent: "shell", className: "BasicInteractionComponent",
+                style: this.#styles(breakpoint => ({
+                    display: "grid", gridTemplateColumns: "minmax(0, 1fr)",
+                    gap: breakpoint === "mobile" ? "8px" : "14px",
+                    justifyItems: "center", textAlign: "center", minWidth: "0"
+                }))
+            },
+            logo: {
+                parent: "header", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuFullDark.png", coreResources), "kuinu."
+                )},
+                style: this.#styles(breakpoint => ({
+                    display: "block",
+                    width: breakpoint === "mobile" ? "min(65%, 260px)" : "min(52%, 430px)",
+                    maxWidth: "100%",
+                    minWidth: "0"
+                }))
+            },
+            subtitle: {
+                parent: "header", className: "FabElement",
+                parameters: {tag: "p", innerHTML: "A contract-driven, composable framework for deterministic, AI ready applications"},
+                style: this.#styles(breakpoint => ({
+                    display: "block", margin: "0",
+                    fontSize: breakpoint === "mobile" ? "16px" : "20px",
+                    lineHeight: "1.45", color: "#252923",
+                    maxWidth: "900px", minWidth: "0"
+                }))
+            },
+            introduction: {
+                parent: "shell", className: "BasicInteractionComponent",
+                style: this.#styles(breakpoint => ({
+                    display: "grid",
+                    gridTemplateColumns: breakpoint === "mobile"
+                        ? "minmax(0, 1fr)"
+                        : "minmax(0, 35fr) minmax(0, 65fr)",
+                    alignItems: "center",
+                    gap: breakpoint === "mobile" ? "20px" : "24px",
+                    width: "100%", minWidth: "0"
+                }))
+            },
+            introductionBox: {
+                parent: "introduction", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuLandingpageBox.png", landingResources),
+                    "What is Kuinu? A concise introduction"
+                )},
+                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+            },
+            pentagon: {
+                parent: "introduction", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuLandingpagePentagon.png", landingResources),
+                    "Five principles of the Kuinu framework"
+                )},
+                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+            },
+            pizzaScene: {
+                parent: "shell", className: "BasicInteractionComponent",
+                style: this.#styles(breakpoint => ({
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.2fr) minmax(0, 1fr)",
+                    gap: breakpoint === "mobile" ? "8px" : "24px",
+                    width: "100%", alignItems: "center", minWidth: "0"
+                }))
+            },
+            kuinuLeft: {
+                parent: "pizzaScene", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuLandingpageKuinu1.png", landingResources), "Kuinu looking toward the pizza"
+                )},
+                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+            },
+            pizza: {
+                parent: "pizzaScene", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuLandingpagePizza.png", landingResources), "A slice of pizza"
+                )},
+                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+            },
+            kuinuRight: {
+                parent: "pizzaScene", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture(
+                    new URL("kuinuLandingpageKuinu2.png", landingResources), "Kuinu looking toward the pizza"
+                )},
+                style: this.#styles(() => ({display: "block", width: "100%", minWidth: "0"}))
+            }
         }})
     })
 }
