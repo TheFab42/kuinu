@@ -42,9 +42,9 @@ export class BakeryWorkflowIC extends InteractionComponent {
             }}
         }}),
         UIdefinition: () => ({default: {
-            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
+            panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, gap: "40px", background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
             heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
-                "orchestrator", "Pizza Bakery · simulated orchestrator", "",
+                "orchestrator", "Pizza Bakery workflow", "",
                 demoButton("openBakery", "Open", !this.#open) + demoButton("closeBakery", "Close", this.#open) + demoButton("resetBakery", "Reset"),
                 this.#open ? "Open" : "Closed"
             )}, events: [{event: "click", function: async event => {
