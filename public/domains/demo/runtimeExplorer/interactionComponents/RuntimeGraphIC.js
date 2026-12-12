@@ -402,7 +402,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const source = this.#snapshot.nodes.filter(node => !this.#snapshot.semanticNodeIds || this.#snapshot.semanticNodeIds.includes(node.id))
         const edges = this.#snapshot.edges.filter(edge => !this.#snapshot.semanticEdgeIds || this.#snapshot.semanticEdgeIds.includes(edge.id))
         const byId = new Map(source.map(node => [node.id, node]))
-        const kinds = new Set(["represents", "importsKnowledge", "exposesCapability", "providesCapability", "delegatesCapability"])
+        const kinds = new Set(["contains", "owns", "represents", "importsKnowledge", "exposesCapability", "providesCapability", "delegatesCapability"])
         const instanceClasses = new Map(edges.filter(edge => edge.kind === "instanceOf").map(edge => [edge.from, edge.to]))
         const liveClasses = new Set(instanceClasses.values())
         const identity = node => {try {return JSON.parse(node.id)} catch {return []}}
