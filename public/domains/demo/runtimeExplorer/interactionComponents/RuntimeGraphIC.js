@@ -33,6 +33,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #camera = {x: 0, y: 0, scale: 1}
     #drag = null
     #pendingFit = true
+    #readableInitialZoom = true
     #offsetX = 0
     #offsetY = 0
     #interactionComponent = this.defineInteractionComponent({
@@ -67,6 +68,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (perspectives.includes(perspective)) {
                         if (this.#perspective !== perspective) {
                             this.#pendingFit = true
+                            this.#readableInitialZoom = true
                             this.#camera = {x:0,y:0,scale:1}
                             if (perspective === "Semantics") this.#selected = null
                         }
@@ -75,6 +77,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
                     if (fit === true) {
+                        this.#readableInitialZoom = false
                         this.#pendingFit = true
                         this.#ownershipFit = ["Ownership Tree", "Domain Model"].includes(this.#perspective)
                         this.#fit = true
@@ -225,7 +228,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         if(!svg||!surface.clientWidth||!surface.clientHeight)return
         const w=svg.width.baseVal.value,h=svg.height.baseVal.value
         if(!w||!h)return
-        const scale=Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
+        const scale=this.#perspective === "Semantics" && this.#readableInitialZoom ? 1.2*svg.viewBox.baseVal.width/w : Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
         this.#camera={scale,x:(surface.clientWidth-w*scale)/2,y:(surface.clientHeight-h*scale)/2}
         this.#pendingFit=false
         this.#updateCamera(surface)
