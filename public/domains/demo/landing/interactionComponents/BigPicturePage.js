@@ -22,18 +22,6 @@ export class BigPicturePage extends InteractionComponent {
         }))
     }
 
-    #image(parent, filename, description, overrides = {}) {
-        return {
-            parent,
-            className: "FabElement",
-            parameters: {tag: "span", innerHTML: picture(filename, description)},
-            style: this.#styles(() => ({
-                display: "block", width: "100%", minWidth: "0",
-                alignSelf: "center", ...overrides
-            }))
-        }
-    }
-
     #interactionComponent = this.defineInteractionComponent({
         layer: BigPicturePage.declaration.layer,
         intentMapping: () => ({inbound: {}}),
@@ -76,14 +64,32 @@ export class BigPicturePage extends InteractionComponent {
                     alignItems: "center", width: "100%", minWidth: "0"
                 }))
             },
-            layersHeading: this.#image("diagram", "SidebarLeftLayers.png", "Layers", {gridColumn: "1", gridRow: "1"}),
+            layersHeading: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLeftLayers.png", "Layers")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "1", gridRow: "1"}
+                }))
+            },
             architectureHeading: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: ""},
                 style: this.#styles(() => ({gridColumn: "2", gridRow: "1", minWidth: "0"}))
             },
-            governorsHeading: this.#image("diagram", "SidebarRightGovernors.png", "Governors", {gridColumn: "3", gridRow: "1"}),
-            layer1Description: this.#image("diagram", "SidebarLayer1.png", "Interaction modalities", {gridColumn: "1", gridRow: "2"}),
+            governorsHeading: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarRightGovernors.png", "Governors")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "3", gridRow: "1"}
+                }))
+            },
+            layer1Description: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLayer1.png", "Interaction modalities")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "1", gridRow: "2"}
+                }))
+            },
             layer1Content: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
@@ -92,8 +98,20 @@ export class BigPicturePage extends InteractionComponent {
                     gridColumn: "2", gridRow: "2", minWidth: "0", alignItems: "center"
                 }))
             },
-            workspace: this.#image("layer1Content", "Layer1_workspace.png", "Workspace interaction modality"),
-            agent: this.#image("layer1Content", "Layer1_agent.png", "Agent interaction modality"),
+            workspace: {
+                parent: "layer1Content", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer1_workspace.png", "Workspace interaction modality")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            agent: {
+                parent: "layer1Content", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer1_agent.png", "Agent interaction modality")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
             governors: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
@@ -103,9 +121,27 @@ export class BigPicturePage extends InteractionComponent {
                     alignContent: "start", alignSelf: "start"
                 }))
             },
-            governor1: this.#image("governors", "SidebarRight1.png", "Domain Model governor"),
-            governor2: this.#image("governors", "SidebarRight2.png", "Protocol governor"),
-            connector12: this.#image("diagram", "Layer1-2connect.png", "Connection between layers one and two", {gridColumn: "2", gridRow: "3"}),
+            governor1: {
+                parent: "governors", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarRight1.png", "Domain Model governor")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            governor2: {
+                parent: "governors", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarRight2.png", "Protocol governor")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            connector12: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer1-2connect.png", "Connection between layers one and two")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "3"}
+                }))
+            },
             layer2Description: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
@@ -114,10 +150,34 @@ export class BigPicturePage extends InteractionComponent {
                     gridColumn: "1", gridRow: "4", minWidth: "0"
                 }))
             },
-            layer2A: this.#image("layer2Description", "SidebarLayer2A.png", "Interaction Components"),
-            layer2B: this.#image("layer2Description", "SidebarLayer2B.png", "Orchestrators"),
-            layer2: this.#image("diagram", "Layer2.png", "Interaction Components and Orchestrators architecture", {gridColumn: "2", gridRow: "4"}),
-            connector23: this.#image("diagram", "Layer2-3connect.png", "Connection between layers two and three", {gridColumn: "2", gridRow: "5"}),
+            layer2A: {
+                parent: "layer2Description", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLayer2A.png", "Interaction Components")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            layer2B: {
+                parent: "layer2Description", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLayer2B.png", "Orchestrators")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            layer2: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer2.png", "Interaction Components and Orchestrators architecture")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "4"}
+                }))
+            },
+            connector23: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer2-3connect.png", "Connection between layers two and three")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "5"}
+                }))
+            },
             layer3Description: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
@@ -126,9 +186,27 @@ export class BigPicturePage extends InteractionComponent {
                     gridColumn: "1", gridRow: "6", minWidth: "0"
                 }))
             },
-            layer3A: this.#image("layer3Description", "SidebarLayer3A.png", "APIs"),
-            layer3B: this.#image("layer3Description", "SidebarLayer3B.png", "Backends"),
-            layer3: this.#image("diagram", "Layer3.png", "APIs and technology-agnostic backends", {gridColumn: "2", gridRow: "6"})
+            layer3A: {
+                parent: "layer3Description", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLayer3A.png", "APIs")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            layer3B: {
+                parent: "layer3Description", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("SidebarLayer3B.png", "Backends")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center"
+                }))
+            },
+            layer3: {
+                parent: "diagram", className: "FabElement",
+                parameters: {tag: "span", innerHTML: picture("Layer3.png", "APIs and technology-agnostic backends")},
+                style: this.#styles(() => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "6"}
+                }))
+            }
         }})
     })
 }
