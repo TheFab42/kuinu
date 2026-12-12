@@ -683,7 +683,7 @@ export class Kuinu {
             }, 
         })
         
-        this.#registry = new ModuleRegistry({kuinu: this, instanceLifecycle: this.#instanceLifecycle})
+        this.#registry = new ModuleRegistry({kuinu: this, instanceLifecycle: this.#instanceLifecycle, inspectSubscription: args => this.#messengerAPIprivate?.inspectSubscription({...args, masterToken: this.#messengerToken})})
         this.#semanticResolver = new SemanticResolver({
             readSnapshot: () => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "semanticSnapshot", args: {}}),
             canRead: (context, node) => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "authorizeSemanticRead", args: {requester: context?.requester, semanticId: node.id}})
