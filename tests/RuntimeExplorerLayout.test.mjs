@@ -39,7 +39,7 @@ test("read-only UI never queries private runtime authority and preserves selecti
     assert.doesNotMatch(source, /new SemanticGraph|\.semanticSnapshot\(\)/)
     assert.match(source, /this\.#selected = this\.#perspective === "Semantics" && this\.#selected === nodeId \? null : nodeId/)
     assert.match(source, /this\.#filter\.trim\(\)\.toLocaleLowerCase\(\)/)
-    assert.match(source, /this\.#ownershipFit = this\.#perspective === "Ownership Tree"/)
+    assert.match(source, /this\.#ownershipFit = \["Ownership Tree", "Domain Model"\]\.includes\(this\.#perspective\)/)
     assert.match(source, /this\.#offsetX = this\.#offsetY = 0/)
 })
 

@@ -66,6 +66,12 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     })
     await layoutModule.link(() => {throw new Error("Unexpected declared ownership import")})
     await layoutModule.evaluate()
+    const domainLayoutPath = resolve(root, "../domainModelLayout.js")
+    const domainLayoutModule = new SourceTextModule(readFileSync(domainLayoutPath, "utf8"), {
+        context, identifier:domainLayoutPath
+    })
+    await domainLayoutModule.link(() => {throw new Error("Unexpected domain layout import")})
+    await domainLayoutModule.evaluate()
     const constructors = {}
     for (const name of ["GraphControlsIC", "RuntimeGraphIC", "NodeInspectorIC", "ExplorerPageIC"]) {
         const path = resolve(root, name + ".js")
@@ -74,6 +80,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
             if (specifier === "kuinu/InteractionComponent.js") return base
             if (specifier === "../../frameworkComponents/interactionComponents/componentAppearance.js") return appearanceModule
             if (specifier === "../declaredOwnershipLayout.js") return layoutModule
+            if (specifier === "../domainModelLayout.js") return domainLayoutModule
             throw new Error("Unexpected Explorer import: " + specifier)
         })
         await module.evaluate()
@@ -111,15 +118,15 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         limitations: ["instance evidence unavailable"]
     }
     await page.execute("applyView", {snapshot, status:"ready"})
-    await page.execute("changeView", {perspective:"Domain Model", mode:"Declared"})
+    await page.execute("changeView", {perspective:"Communication", mode:"Declared"})
     const markup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(markup, /class:visible/)
     assert.match(markup, /&lt;script&gt;/)
     assert.doesNotMatch(markup, /<script>/)
     assert.doesNotMatch(markup, /class:hidden/)
 
-    await page.execute("changeView", {perspective:"Domain Model", filter:"visible", zoom:1.5})
-    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Domain Model/)
+    await page.execute("changeView", {perspective:"Communication", filter:"visible", zoom:1.5})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Communication/)
     await page.execute("applyDetails", {details: {id:authorizedId, kind:"class", edges:[], provenance:"authorized resolver"}})
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /Node Inspector/)
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /instance evidence unavailable/)
