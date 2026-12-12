@@ -40,8 +40,12 @@ export function mergeSettings(base = {}, local = {}) {
     }
     if (!isRecord(base) || !isRecord(local)) throw new Error("Settings | expected object")
     const result = Object.create(null)
-    for (const [key, value] of Object.entries(base)) result[key] = copy(value)
+    for (const [key, value] of Object.entries(base)) {
+        if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Settings | unsafe key: " + key)
+        result[key] = copy(value)
+    }
     for (const [key, value] of Object.entries(local)) {
+        if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Settings | unsafe key: " + key)
         result[key] = isRecord(value) && isRecord(result[key]) ? mergeSettings(result[key], value) : copy(value)
     }
     return Object.freeze(result)
