@@ -453,11 +453,11 @@ export class Kuinu {
     #shellStyle = [
         {
         when: {breakpoint: "screen"},  
-        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main"', backgroundColor: "transparent"}
+        style: {display: "grid", width: "100%", minWidth: "0", gridTemplateAreas: '"header" "main"', gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
         },       
         {
         when: {breakpoint: "laptop"},  
-        style: {display: "grid", gridTemplateAreas: '"header header header" "main main main"', backgroundColor: "transparent"}
+        style: {display: "grid", width: "100%", minWidth: "0", gridTemplateAreas: '"header" "main"', gridTemplateColumns: "minmax(0, 1fr)", backgroundColor: "transparent"}
         },      
         {
         when: {breakpoint: "mobile"},  
