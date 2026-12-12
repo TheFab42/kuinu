@@ -31,3 +31,9 @@ test("Runtime Explorer preserves authorized-data-only read-only boundary", () =>
     assert.match(source, /this\.#snapshot\.edges\.filter/)
     assert.match(source, /this\.#escape\(node\.id\)/)
 })
+
+test("Runtime Explorer discards stale collapsed identity and retains authoritative search", () => {
+    assert.match(source, /if \(descendants\.has\(id\)\) traverse\(id\)/)
+    assert.match(source, /else this\.#collapsed\.delete\(id\)/)
+    assert.match(source, /search \|\| !hidden\.has\(node\.id\)/)
+})
