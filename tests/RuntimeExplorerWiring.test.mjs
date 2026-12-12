@@ -281,7 +281,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.match(domainDeclared,/nested/)
     assert.match(domainDeclared,/0 classes/)
     assert.match(domainDeclared,/Factory/)
-    assert.doesNotMatch(domainDeclared,/#31C979/)
+    assert.match(domainDeclared,/0 permission links/)
     await graph.execute("selectNode",{nodeId:declaredA})
     const domainFocused=graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(domainFocused,/#31C979/)
