@@ -4,7 +4,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class RuntimeGraphIC extends InteractionComponent {
     static declaration = {
         layer: "RuntimeGraphIC",
-        semantics: {purpose: "Display authorized semantic nodes and typed relationships without runtime access"},
+        semantics: {purpose: "Display authorized semantic nodes and typed relationships without runtime access", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
             inbound: {applyProjection: {}, setView: {}, highlightReferences: {}},
             outbound: {selectionChanged: {}}
@@ -56,7 +56,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }}}),
         UIdefinition: () => ({default: {
             graph: {parent: this, className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => this.#markup()},
+                parameters: {tag: "span", innerHTML: () => this.#markup()},
                 events: [
                     {event: "click", function: async event => {
                         const node = event.target.closest("[data-explorer-node]")
