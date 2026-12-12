@@ -9,6 +9,7 @@ import { FabElementExampleIC } from "./FabElementExampleIC.js"
 import { WidgetsExampleIC } from "./WidgetsExampleIC.js"
 import { DomainModelExampleIC } from "./DomainModelExampleIC.js"
 import { KuinuProtocolExampleIC } from "./KuinuProtocolExampleIC.js"
+import { componentDetails } from './componentDetails.js'
 import { exampleSources } from './exampleSources.js'
 
 export class DocumentationPageIC extends InteractionComponent {
@@ -39,6 +40,7 @@ export class DocumentationPageIC extends InteractionComponent {
             heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
             description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
             responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul>" + (await this.#interactionComponent.data("responsibilities")).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
+            details: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => await this.#detailsMarkup()}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", minWidth: "0"}}]},
             example: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#E7F0F8", borderRadius: "8px"}}]},
             exampleTitle: {parent: "example", className: "FabElement", parameters: {tag: "span", innerHTML: "Educational IC simulation — not the represented runtime role"}},
             OrchestratorExample: {parent: "example", className: "OrchestratorExampleIC", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator"},
@@ -68,6 +70,33 @@ export class DocumentationPageIC extends InteractionComponent {
 
     async #exampleKey() {
         return (await this.#interactionComponent.data("topic")).replaceAll(" ", "")
+    }
+
+    async #detailsMarkup() {
+        const entry = componentDetails[await this.#exampleKey()]
+        if (!entry) return "<p>Component reference unavailable.</p>"
+        const heading = label => "<p style='font-weight:bold;margin:12px 0 4px'>" + this.#escape(label) + "</p>"
+        const paragraph = value => "<p style='margin:4px 0 8px'>" + this.#escape(value) + "</p>"
+        const list = values => "<ul>" + values.map(value => "<li>" + this.#escape(value) + "</li>").join("") + "</ul>"
+        let body = ""
+        if (entry.reference) {
+            body += heading("Reference: " + entry.file)
+            body += entry.reference.split("\n\n").map(block => {
+                if (block.startsWith("#")) return heading(block.replace(/^#+\s*/, ""))
+                if (block.startsWith("- ")) return list(block.split("\n").map(line => line.replace(/^- /, "")))
+                if (block.startsWith("\x60\x60\x60")) return "<pre style='white-space:pre-wrap;overflow-wrap:anywhere'>" + this.#escape(block.replace(/^\x60\x60\x60[^\n]*\n|\n\x60\x60\x60$/g, "")) + "</pre>"
+                return paragraph(block)
+            }).join("")
+        }
+        for (const component of entry.components) {
+            body += heading(component.name) + paragraph(component.file)
+            body += heading("Purpose") + paragraph(component.purpose)
+            body += heading("Responsibilities") + list(component.responsibilities)
+            body += heading("Interfaces and dependencies") + list(component.interfaces)
+            body += heading("Architectural context") + paragraph(component.architecturalContext)
+            body += heading("Internal structure") + list(component.internalStructure)
+        }
+        return "<details style='padding:8px 12px;border:1px solid #d9ddd4;border-radius:6px'><summary style='cursor:pointer;font-weight:bold;color:#252923'>Details</summary><div style='padding:4px 0;overflow-wrap:anywhere'>" + body + "</div></details>"
     }
 
     #escape(value) {

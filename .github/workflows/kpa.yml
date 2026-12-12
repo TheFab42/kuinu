@@ -45,6 +45,9 @@ jobs:
           else console.error(read('kpa-results/analysis.stderr'))
           if (!analysis || evidence.tests.exitCode !== 0 || evidence.analysis.exitCode !== 0) process.exitCode = 1
           JS
+      - name: Check generated component documentation
+        if: always()
+        run: node scripts/generate-component-details.mjs --check
       - name: Upload KPA evidence
         if: always()
         uses: actions/upload-artifact@v4
