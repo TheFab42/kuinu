@@ -59,6 +59,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 }},
                 moveCanvas: {action: async ({dx, dy}) => {
                     if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+                    this.#fit = false
                     this.#offsetX = Math.max(-2000, Math.min(2000, this.#offsetX + dx))
                     this.#offsetY = Math.max(-2000, Math.min(2000, this.#offsetY + dy))
                     await this.#interactionComponent.refreshInteractionComponent("graph")
