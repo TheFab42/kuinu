@@ -10,7 +10,7 @@ export class GraphControlsIC extends InteractionComponent {
             outbound: {changeView: {}, refreshRequested: {}}
         }
     }
-    #perspective = "Structure"
+    #perspective = "Ownership Tree"
     #filter = ""
     #mode = "Declared"
     #zoom = 1
@@ -22,7 +22,7 @@ export class GraphControlsIC extends InteractionComponent {
             definition: {id: 0, priority: -1},
             actions: {
                 changeView: {action: async args => {
-                    const allowed = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+                    const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
                     if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
                     if (["Declared", "Live"].includes(args.mode)) this.#mode = args.mode
@@ -73,7 +73,7 @@ export class GraphControlsIC extends InteractionComponent {
         return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
     #markup() {
-        const names = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+        const names = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
         return '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">' +
             ["Declared", "Live"].map(mode => '<button type="button" data-explorer-mode="' + mode + '" aria-pressed="' + (mode === this.#mode) + '">' + (mode === "Declared" ? "Declared Architecture" : "Live Runtime") + '</button>').join("") +
             names.map(name => '<button type="button" data-explorer-perspective="' + this.#escape(name) +
