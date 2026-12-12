@@ -765,7 +765,8 @@ export class ModuleRegistry {
             return Object.freeze(publicNode)
         })
         return Object.freeze({
-            revision: this.#semanticRevision, nodes: Object.freeze(nodes),
+            // Global revisions could disclose mutation of unauthorized components.
+            revision: null, nodes: Object.freeze(nodes),
             edges: Object.freeze(edges), limit, total: all.length,
             truncated: all.length > limit, complete: all.length <= limit
         })
