@@ -58,6 +58,7 @@ explicit	    Specifically declared domains
 
 
 import { Gate } from "./Gate.js"
+import { SemanticIdentity } from "./SemanticIdentity.js"
 
 export class ModuleRegistry {
 
@@ -258,6 +259,35 @@ export class ModuleRegistry {
             }
         }
         
+        if (userUrl) {
+            const validateConcept = reference => {
+                const {domain, name} = SemanticIdentity.conceptReference(reference)
+                const concepts = domainsById.get(domain)?.semanticMetadata.knowledge?.concepts ?? {}
+                if (!Object.hasOwn(concepts, name)) throw new Error("Registry | unknown semantic concept: " + reference)
+            }
+            for (const node of domainsById.values()) {
+                const {semantics, knowledge} = node.semanticMetadata
+                if (knowledge && Object.hasOwn(knowledge, "concepts")) {
+                    this.#assertObject(knowledge.concepts, "knowledge concepts")
+                    for (const [name, concept] of Object.entries(knowledge.concepts)) {
+                        SemanticIdentity.concept(node.id, name)
+                        this.#assertObject(concept, "knowledge concept")
+                    }
+                }
+                if (semantics && Object.hasOwn(semantics, "knowledgeImports")) {
+                    if (!Array.isArray(semantics.knowledgeImports)) throw new Error("Registry | invalid knowledge imports")
+                    for (const imported of semantics.knowledgeImports) {
+                        SemanticIdentity.domain(imported)
+                        if (!domainsById.has(imported)) throw new Error("Registry | unknown knowledge import: " + imported)
+                    }
+                }
+                for (const metadata of node.modules.values()) {
+                    for (const declaration of Object.values(metadata.declarations)) {
+                        for (const reference of declaration.semantics?.concepts ?? []) validateConcept(reference)
+                    }
+                }
+            }
+        }
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
