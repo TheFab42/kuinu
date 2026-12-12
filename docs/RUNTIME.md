@@ -1,5 +1,14 @@
 # Kuinu Nadira — Runtime
 
+## REQ-001 — Domain Model perspective (2026-12-12)
+
+The Runtime Explorer on `integration/nadira` now has an independently caller-authorized Domain Model projection. The ModuleRegistry derives domain nesting, class membership and currently Alive instance membership from the registered authoritative domain tree, reusing the existing `discovery.structure` inheritance and exact `instantiate`/`receiveIntents` authorization evaluation. No raw instances, hidden endpoints, registry records, policy objects, contracts or semantic data are sent to the Explorer. Domain counts cover directly visible class/instance records only. The bounded DTO has no global revision, including explicit records/authorization truncation indicators.
+
+The Domain Model perspective uses a 192×48 left-to-right hierarchical SVG tree; empty authorized domains stay present. Declared Architecture shows classes without instantiation, while Live Runtime shows actual registered Alive instances in the same stable domain hierarchy. Node selection presents green outgoing and blue incoming possible permissions; the all-toggle groups permissions by domain, and the operation control separates intent reception from instantiation. This does not prove subscriptions or executed communication. The Ownership Tree and other perspectives retain independent projections. Search, collapse, pan/zoom and Fit reuse Explorer infrastructure.
+
+New registry/DTO/layout tests: `tests/DomainModelProjection.test.mjs`, plus expanded `RuntimeExplorerWiring.test.mjs`/CI coverage. **Limitation:** Live Runtime changes are read at activation/explicit Refresh, not pushed automatically; browser/responsive/accessibility visual acceptance remains unverified by GitHub Actions. An authorization relation indicates possible domain access, not permitted intent type, contract compatibility, or actual subscription. The global repository issue #2 remains open; this increment does not imply full REQ-001 completion.
+
+
 ## REQ-001 — Declared Architecture Ownership Tree (2026-12-12)
 
 The `integration/nadira` framework now recognizes statically accessible `ownership.children` arrays in component declarations, validated at domain-model loading against registered, fully qualified component identities (Orchestrator, InteractionComponent or Workspace). This metadata is the authority for **declared ownership**, independent of class or child instantiation, and allows the same class under several owners and recursive composition. Dynamic or statically unresolved composition must be explicitly declared; no parentage is deduced from domain membership, subscriptions, presentation or live observations. Invalid or unresolved references fail registration rather than yielding fabricated edges.

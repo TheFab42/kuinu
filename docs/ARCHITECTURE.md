@@ -28,6 +28,10 @@ Declared ownership MUST be explicit at class-definition level and distinguishabl
 - ARCH-011 — Modality independence: application capabilities and authority MUST NOT depend on the interaction modality.
 - ARCH-012 — Evolution: new abstractions SHOULD emerge from demonstrated needs rather than speculative generalization.
 
+### Domain membership and authorized access projections (REQ-001)
+
+The registered Domain Model MUST be the sole authority for domain containment, component-to-domain membership, and permitted domain access. Ownership and domain membership are independent: neither domain containment nor ownership implies permission, subscription, or runtime communication. Read-only Domain Model discovery MUST use an authenticated caller context and the existing registry access evaluator, with independently authorized endpoints and no raw instances, privileged metadata or operational capabilities exposed. `instantiate` and `receiveIntents` are distinct directional access operations and MUST NOT be conflated; permission is not proof of a compatible subscription or observed execution. Incomplete/bounded discovery MUST be explicit; unauthorized endpoints MUST be removed before computing visible edges and counts.
+
 ## 3. Architectural taxonomy
 
 The four fundamental current application roles are Orchestrator, InteractionComponent (IC), Workspace and API. Kuinu provides runtime and application lifecycle infrastructure. Collection is a composition mechanism; Widget is a reusable IC specialization; FabElement is a rendering primitive of the current implementation. Gate, Messenger and ModuleRegistry are runtime infrastructure. The Kuinu Protocol and Domain Model are cross-cutting specifications, not application roles.

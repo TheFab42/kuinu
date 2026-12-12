@@ -195,3 +195,12 @@ When a pattern changes, verify its actual source and update status. Prefer links
 
 **Avoid:** Inferring ownership from runtime activation, passing raw registry declarations into the UI, interpreting a class declaration as a runtime instance or treating a cross-domain declaration as authorization.
 
+
+## IP — Caller-authorized domain visualization
+
+**Status:** Domain Model perspective implemented; browser acceptance pending.
+
+Use the existing registry-bound `Orchestrator.discoverDomainModel({limit})`, not a copied domain-model JSON tree, raw registry snapshot, or independent policy interpreter. Compose the returned authenticated data through `buildDomainModelProjection` and `buildDomainTreeLayout`; the Explorer controller routes projections to `RuntimeGraphIC`. `domainContains` and `domainMember` are structural domain relationships only. Render directional `receiveIntents` or `instantiate` permissions separately; do not imply that an allowed class pair is subscribed, compatible for any particular intent, or communicating. Preserve registered empty authorized domains across Declared and Live modes, while keeping the instance population mode-specific.
+
+**Reference:** `public/kuinuCore/ModuleRegistry.js`, `public/domains/demo/runtimeExplorer/authorizedProjection.js`, `public/domains/demo/runtimeExplorer/domainModelLayout.js`, `public/domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js`, and `tests/DomainModelProjection.test.mjs`.
+
