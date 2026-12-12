@@ -914,8 +914,8 @@ export class ModuleRegistry {
         }
         const domainCounts = new Map(visibleDomains.map(domain => [domain.id, {classes: 0, instances: 0}]))
         for (const node of nodes) {
-            if (node.kind === "class") domainCounts.get(node.domain)?.classes++
-            if (node.kind === "instance") domainCounts.get(node.domain)?.instances++
+            if (node.kind === "class" && domainCounts.has(node.domain)) domainCounts.get(node.domain).classes++
+            if (node.kind === "instance" && domainCounts.has(node.domain)) domainCounts.get(node.domain).instances++
         }
         const projectedNodes = nodes.map(node => Object.freeze(node.kind === "domain" ?
             {...node, counts: Object.freeze(domainCounts.get(node.domain) ?? {classes: 0, instances: 0})} : node))
