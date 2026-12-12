@@ -16,6 +16,7 @@ export class PizzaConsumerIC extends InteractionComponent {
     #eaten = 0
     #timer = null
     #generation = 0
+    #consumptionInProgress = false
     #interactionComponent = this.defineInteractionComponent({
         layer: PizzaConsumerIC.declaration.layer,
         intentMapping: () => ({inbound: {receivePizza: [{action: "receivePizza"}], resetConsumer: [{action: "resetConsumer"}]}}),
@@ -35,12 +36,15 @@ export class PizzaConsumerIC extends InteractionComponent {
                     action: async order => {
                         this.#queue.push({...order})
                         await this.#redraw()
-                        // No reschedule: the current pizza retains its original deadline.
+                        // Re-arm only if the previous pizza finished before this
+                        // delivery was processed; do not reset a live 10s clock.
+                        if (this.#timer === null && !this.#consumptionInProgress) this.#schedule()
                     }
                 },
                 finishEating: {guard: () => this.#queue.length > 0, action: async () => {
                     const generation = this.#generation
                     const order = this.#queue.shift()
+                    this.#consumptionInProgress = true
                     this.#eaten++
                     await this.#redraw()
                     if (generation !== this.#generation) return
@@ -51,11 +55,13 @@ export class PizzaConsumerIC extends InteractionComponent {
                     if (generation !== this.#generation) return
                     if (this.#queue.length) this.#schedule()
                     else {
-                        const idleResponse = await this.#interactionComponent.stateChange({action: "goIdle", response: true})
-                        if (idleResponse.outcome !== "executed") throw new Error("PizzaConsumerIC | cannot return to Idle")
+                        // The state machine owns the Eating → Idle transition. A nested
+                        // stateChange from this running action would race its parent.
+                        this.#consumptionInProgress = false
+                        this.#scheduleIdle()
                     }
                 }},
-                goIdle: {target: "Idle", action: async () => await this.#redraw()},
+                goIdle: {guard: () => this.#queue.length === 0 && !this.#consumptionInProgress, target: "Idle", action: async () => await this.#redraw()},
                 resetConsumer: {target: "Idle", action: async () => await this.#reset()}
             }}
         }}),
@@ -83,12 +89,28 @@ export class PizzaConsumerIC extends InteractionComponent {
             }).catch(error => console.error("PizzaConsumerIC | timer failure", error))
         }, 10000)
     }
+    #scheduleIdle() {
+        const generation = this.#generation
+        this.#timer = setTimeout(() => {
+            if (generation !== this.#generation) return
+            this.#timer = null
+            // A new pizza may arrive while the transition is pending.
+            if (this.#queue.length) {
+                this.#schedule()
+                return
+            }
+            this.#interactionComponent.stateChange({action: "goIdle", response: true}).then(response => {
+                if (response.outcome !== "executed") console.error("PizzaConsumerIC | idle transition rejected", response)
+            }).catch(error => console.error("PizzaConsumerIC | idle transition failure", error))
+        }, 0)
+    }
     async #reset() {
         this.#generation++
         clearTimeout(this.#timer)
         this.#timer = null
         this.#queue = []
         this.#eaten = 0
+        this.#consumptionInProgress = false
         await this.#redraw()
     }
     async #redraw() {await this.#interactionComponent.refreshInteractionComponent("status")}
