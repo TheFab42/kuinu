@@ -36,9 +36,9 @@ export class DocumentationPageIC extends InteractionComponent {
             responsibilities: {dataType: "array", resolve: [{method: "value", source: "responsibilities"}]}
         }),
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<h1>" + this.#escape(await this.#interactionComponent.data("title")) + "</h1>"}},
-            description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}},
-            responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<h3>Responsibilities</h3><ul>" + (await this.#interactionComponent.data("responsibilities")).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}},
+            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
+            description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
+            responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul>" + (await this.#interactionComponent.data("responsibilities")).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#666b62", fontWeight: "normal"}}]},
             example: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#E7F0F8", borderRadius: "8px"}}]},
             exampleTitle: {parent: "example", className: "FabElement", parameters: {tag: "span", innerHTML: "Educational IC simulation — not the represented runtime role"}},
             OrchestratorExample: {parent: "example", className: "OrchestratorExampleIC", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator"},
