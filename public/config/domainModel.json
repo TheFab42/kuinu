@@ -132,6 +132,9 @@
             "ComponentsPageIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js"
             },
+            "DocumentationPageIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/DocumentationPageIC.js"
+            },
             "SidebarIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/SidebarIC.js"
             },

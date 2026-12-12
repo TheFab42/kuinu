@@ -162,170 +162,65 @@ export class ComponentsPageIC extends InteractionComponent {
                     }]
                 },
 
-                // Architecture
-
                 orchestrator: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Orchestrator", description: "Coordinate application lifecycles, business workflows and the dynamic presentation of InteractionComponents.", responsibilities: ["Coordinate business workflows and application lifecycle","Own API access and dynamic presentation"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("orchestrator")
                 },
-                orchestratorTitle: {
-                    parent: "orchestrator",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Orchestrator"}
-                },
-                orchestratorDescription: {
-                    parent: "orchestrator",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Coordinate application lifecycles, business workflows and the dynamic presentation of InteractionComponents."}
-                },
-
                 interactionComponent: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "InteractionComponent", description: "Encapsulate user interaction, internal state and declarative UI composition within a defined responsibility boundary.", responsibilities: ["Encapsulate local interaction and state","Compose child components and declare contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("interactionComponent")
                 },
-                interactionComponentTitle: {
-                    parent: "interactionComponent",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "InteractionComponent"}
-                },
-                interactionComponentDescription: {
-                    parent: "interactionComponent",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Encapsulate user interaction, internal state and declarative UI composition within a defined responsibility boundary."}
-                },
-
                 workspace: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Workspace", description: "Provide the presentation environment in which InteractionComponents are arranged according to slots and presentation policies.", responsibilities: ["Arrange components in presentation slots","Apply presentation policies"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("workspace")
                 },
-                workspaceTitle: {
-                    parent: "workspace",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Workspace"}
-                },
-                workspaceDescription: {
-                    parent: "workspace",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Provide the presentation environment in which InteractionComponents are arranged according to slots and presentation policies."}
-                },
-
                 api: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "API", description: "Encapsulate access to external services and backend functionality through explicitly defined service contracts.", responsibilities: ["Encapsulate external service access","Expose explicit service contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("api")
                 },
-                apiTitle: {
-                    parent: "api",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "API"}
-                },
-                apiDescription: {
-                    parent: "api",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Encapsulate access to external services and backend functionality through explicitly defined service contracts."}
-                },
-
                 aiAgent: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "AI Agent", description: "Enable agentic interaction with application capabilities through explicit semantics, contracts and authorized intents.", responsibilities: ["Interpret user goals using declared semantics","Interact through authorized intents"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("aiAgent")
                 },
-                aiAgentTitle: {
-                    parent: "aiAgent",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "AI Agent"}
-                },
-                aiAgentDescription: {
-                    parent: "aiAgent",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Enable agentic interaction with application capabilities through explicit semantics, contracts and authorized intents."}
-                },
-
-                // Composition
-
                 collection: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Collection", description: "Represent data-driven sets of InteractionComponents through declarative item definitions and individual contract fulfillment.", responsibilities: ["Manage data-driven component instances","Fulfill item-specific contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("collection")
                 },
-                collectionTitle: {
-                    parent: "collection",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Collection"}
-                },
-                collectionDescription: {
-                    parent: "collection",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Represent data-driven sets of InteractionComponents through declarative item definitions and individual contract fulfillment."}
-                },
-
                 fabElement: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "FabElement", description: "Provide declarative access to native visual elements, including their properties, styles and events.", responsibilities: ["Render native visual elements","Apply declarative styles and events"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("fabElement")
                 },
-                fabElementTitle: {
-                    parent: "fabElement",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "FabElement"}
-                },
-                fabElementDescription: {
-                    parent: "fabElement",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Provide declarative access to native visual elements, including their properties, styles and events."}
-                },
-
                 widgets: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Widgets", description: "Provide reusable InteractionComponents that encapsulate common user interaction patterns.", responsibilities: ["Encapsulate reusable interaction patterns","Expose consistent contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("widgets")
                 },
-                widgetsTitle: {
-                    parent: "widgets",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Widgets"}
-                },
-                widgetsDescription: {
-                    parent: "widgets",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Provide reusable InteractionComponents that encapsulate common user interaction patterns."}
-                },
-
-                // Configuration
-
                 domainModel: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Domain Model", description: "Define the application structure, component availability and authorization boundaries between domains.", responsibilities: ["Register available components","Define authorization boundaries"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("domainModel")
                 },
-                domainModelTitle: {
-                    parent: "domainModel",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Domain Model"}
-                },
-                domainModelDescription: {
-                    parent: "domainModel",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Define the application structure, component availability and authorization boundaries between domains."}
-                },
-
                 kuinuProtocol: {
                     parent: "content",
-                    className: "BasicInteractionComponent",
+                    className: "DocumentationPageIC",
+                    contractFulfillment: {value: {title: "Kuinu Protocol", description: "Establish a common declarative language for component semantics, contracts, communication, state and behavior.", responsibilities: ["Declare semantics and contracts","Describe communication, state and behavior"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("kuinuProtocol")
-                },
-                kuinuProtocolTitle: {
-                    parent: "kuinuProtocol",
-                    className: "FabElement",
-                    parameters: {tag: "h1", innerHTML: "Kuinu Protocol"}
-                },
-                kuinuProtocolDescription: {
-                    parent: "kuinuProtocol",
-                    className: "FabElement",
-                    parameters: {tag: "p", innerHTML: "Establish a common declarative language for component semantics, contracts, communication, state and behavior."}
                 }
             }
         })
