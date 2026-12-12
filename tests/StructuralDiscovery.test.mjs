@@ -18,22 +18,8 @@ const setup = async () => {
     const originalFetch = globalThis.fetch
     const model = {
         discovery:{structure:{scope:"explicit",domains:["kuinu.viewer"]}},
-        infrastructure:{Workspace:{path:"./Workspace.js"}},
-        domains:{
-            viewer:{discovery:{structure:"self"}},
-            demo:{
-                discovery:{structure:{scope:"explicit",domains:["kuinu.viewer"]}},
-                domains:{
-                    nested:{},
-                    private:{discovery:{structure:"self"}},
-                    override:{discovery:{structure:"self"}}
-                }
-            }
-        }
+        domains:{viewer:{discovery:{structure:"self"}}}
     }
-    // This fixture supplies domain metadata but no external module loading:
-    // load first, then register Workspace instances using the built-in identity.
-    delete model.infrastructure.Workspace
     globalThis.fetch = async () => ({ok:true,url:"https://fixture.invalid/domain.json",
         json:async () => model})
     try { await invoke("loadKuinuDomainModel",{path:"https://fixture.invalid/domain.json"}) }
