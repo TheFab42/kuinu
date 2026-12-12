@@ -107,7 +107,7 @@ export class SidebarIC extends InteractionComponent {
 
                         refreshSelection: {
                             action: async () => {
-                                // Targeted UI refresh goes here.
+                                await this.#interactionComponent.refreshInteractionComponent("navigation")
                             }
                         }
                     }
@@ -128,8 +128,34 @@ export class SidebarIC extends InteractionComponent {
                         boxSizing: "border-box",
                         padding: "12px"
                     }}]
+                },
+                navigation: {
+                    parent: "sidebar",
+                    className: "FabElement",
+                    parameters: {tag: "span", innerHTML: async () => await this.#navigationMarkup()},
+                    events: [{event: "click", function: async (event) => {
+                        const item = event.target.closest("[data-sidebar-item]")
+                        if (item) await this.#interactionComponent.stateChange({action: "itemClick", args: {id: item.dataset.sidebarItem}})
+                    }}]
                 }
             }
         })
     })
+
+    async #navigationMarkup() {
+        const headers = await this.#interactionComponent.data("headers")
+        const items = await this.#interactionComponent.data("items")
+        const selected = await this.#interactionComponent.data("selectedItemId")
+        return headers.map(header => {
+            const buttons = items.filter(item => item.headerId === header.id).map(item => {
+                const active = item.id === selected
+                return '<button type="button" data-sidebar-item="' + this.#escape(item.id) + '" aria-pressed="' + active + '" style="display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:8px;margin:3px 0;cursor:pointer;color:#252923;background:' + (active ? "#C7F000" : "#F3F4EF") + '">' + this.#escape(item.label) + '</button>'
+            }).join("")
+            return '<div style="margin-bottom:14px"><strong>' + this.#escape(header.label) + '</strong>' + buttons + '</div>'
+        }).join("")
+    }
+
+    #escape(value) {
+        return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    }
 }
