@@ -128,6 +128,7 @@ export class ModuleRegistry {
                     loadDomainModel: async (args)=>{await this.#loadDomainModel(args)},
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
+                    semanticSnapshot: ()=>this.#semanticSnapshot(),
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
@@ -507,6 +508,31 @@ export class ModuleRegistry {
             }
             await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, domainsById, domainModelUrl, node)
         }
+    }
+
+    // Trusted infrastructure snapshot only; never expose directly to discovery consumers.
+    #semanticSnapshot() {
+        return Object.freeze({
+            domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
+                id: node.id, parent: node.parent?.id ?? null,
+                metadata: node.semanticMetadata ?? Object.freeze({}),
+                source: node.domainModelUrl ?? null
+            }))),
+            classes: Object.freeze([...this.#moduleRegistry.values()].map(metadata => Object.freeze({
+                id: metadata.id, domain: metadata.domain, type: metadata.type,
+                declarations: metadata.declarations
+            }))),
+            instances: Object.freeze([...this.#live].flatMap(entry => {
+                const entity = entry.entity.deref()
+                const owner = entry.owner.deref()
+                if (!entity || !owner) return []
+                return [Object.freeze({
+                    id: entry.runtimeId, classId: entry.id, layer: entry.layer ?? null,
+                    domain: entry.domain, ownerId: this.#identities.get(owner)?.runtimeId ?? null,
+                    lifecycle: this.#instanceLifecycle?.state(entity) ?? null
+                })]
+            }))
+        })
     }
 
     #buildDomainTree() {
