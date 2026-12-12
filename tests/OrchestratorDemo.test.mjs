@@ -113,3 +113,8 @@ test("all four workflow components remain mounted, visible, and in responsive re
     assert.match(source, /gridTemplateColumns: "repeat\(2,minmax\(0,1fr\)\)"/)
     assert.match(source, /gridTemplateColumns: "minmax\(0,1fr\)"/)
 })
+
+
+test("demo shell emphasizes current state at action font size", () => {
+    assert.ok(orchestratorDemoSources.OrchestratorDemoUI.includes("font-size:12px;background:#444;color:#fff;font-weight:700"))
+})
