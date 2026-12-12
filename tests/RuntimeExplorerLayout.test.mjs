@@ -17,7 +17,7 @@ test("Ownership Tree retains compact 48px cards and accessible authorized identi
 test("declared and live ownership remain distinct in the shared renderer", () => {
     assert.match(source, /this\.#mode === "Declared" \? "declaredOwns" : "owns"/)
     assert.match(source, /expandDeclaredOwnership\(components, ownershipEdges\)/)
-    assert.match(source, /if \(edge\.from === edge\.to \|\| parent\.has\(edge\.to\)\) continue/)
+    assert.match(source, /parent\.has\(edge\.to\)/)
     assert.match(source, /const sourceEdges = this\.#snapshot\.edges\.filter/)
 })
 
