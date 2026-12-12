@@ -31,24 +31,57 @@
 export function mergeSettings(base = {}, local = {}) {
     const isRecord = value => value !== null && typeof value === "object" &&
         [Object.prototype, null].includes(Object.getPrototypeOf(value))
+    const visited = new Set()
+    const assertKey = key => {
+        if (["__proto__", "prototype", "constructor"].includes(key))
+            throw new Error("Settings | unsafe key: " + key)
+    }
     const copy = value => {
-        if (Array.isArray(value)) return Object.freeze(value.map(copy))
-        if (isRecord(value)) return mergeSettings({}, value)
+        if (value !== null && typeof value === "object") {
+            if (visited.has(value)) throw new Error("Settings | cyclic value")
+            visited.add(value)
+            try {
+                if (Array.isArray(value)) return Object.freeze(value.map(copy))
+                if (isRecord(value)) {
+                    const record = Object.create(null)
+                    for (const [key, nested] of Object.entries(value)) {
+                        assertKey(key)
+                        record[key] = copy(nested)
+                    }
+                    return Object.freeze(record)
+                }
+            } finally {
+                visited.delete(value)
+            }
+        }
         if (value === null || ["string", "boolean"].includes(typeof value) ||
             (typeof value === "number" && Number.isFinite(value))) return value
         throw new Error("Settings | expected serializable value")
     }
-    if (!isRecord(base) || !isRecord(local)) throw new Error("Settings | expected object")
-    const result = Object.create(null)
-    for (const [key, value] of Object.entries(base)) {
-        if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Settings | unsafe key: " + key)
-        result[key] = copy(value)
+    const merge = (parent, child) => {
+        if (!isRecord(parent) || !isRecord(child)) throw new Error("Settings | expected object")
+        if (visited.has(parent) || visited.has(child)) throw new Error("Settings | cyclic value")
+        visited.add(parent)
+        visited.add(child)
+        try {
+            const result = Object.create(null)
+            for (const [key, value] of Object.entries(parent)) {
+                assertKey(key)
+                result[key] = copy(value)
+            }
+            for (const [key, value] of Object.entries(child)) {
+                assertKey(key)
+                result[key] = isRecord(value) && isRecord(result[key])
+                    ? merge(result[key], value)
+                    : copy(value)
+            }
+            return Object.freeze(result)
+        } finally {
+            visited.delete(parent)
+            visited.delete(child)
+        }
     }
-    for (const [key, value] of Object.entries(local)) {
-        if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Settings | unsafe key: " + key)
-        result[key] = isRecord(value) && isRecord(result[key]) ? mergeSettings(result[key], value) : copy(value)
-    }
-    return Object.freeze(result)
+    return merge(base, local)
 }
 
 export function readSetting(settings, contract, name) {
