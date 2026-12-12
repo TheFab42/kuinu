@@ -261,7 +261,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const semanticOnlyMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.doesNotMatch(semanticOnlyMarkup,/Bakery one/)
     assert.doesNotMatch(semanticOnlyMarkup,/Factory one/)
-    assert.match(semanticOnlyMarkup,/No authorized nodes match/)
+    assert.match(semanticOnlyMarkup,/Semantics · 0 nodes · 0 relationships/)
     await page.execute("changeView", {perspective:"Ownership Tree",mode:"Declared"})
     assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/2 components · 0 ownership relationships/)
     await page.execute("applyView", {snapshot:{...structuralSnapshot,
