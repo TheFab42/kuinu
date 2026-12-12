@@ -185,4 +185,41 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const declaredMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(declaredMarkup, /Declared · Ownership Tree · 3 components · 0 ownership relationships/)
     assert.doesNotMatch(declaredMarkup, /Factory one/)
+
+    // Broad and deep authorized ownership is a true forest: deterministic,
+    // no rectangle overlap, depth grows right, breadth grows down.
+    const children = Array.from({length:38}, (_,index) => "sibling-" + String(index).padStart(2,"0"))
+    const chain = Array.from({length:8}, (_,index) => "chain-" + index)
+    const instanceId = name => JSON.stringify(["instance",name])
+    const allNames = ["root",...children,...chain]
+    const largeSnapshot = {
+        revision:null, limitations:[],
+        nodes:ownershipSnapshot.nodes.filter(node => node.kind === "class").concat(
+            allNames.map(name => ({id:instanceId(name),kind:"instance",name}))),
+        edges:allNames.map(name => ({
+            kind:"instanceOf",from:instanceId(name),to: name === "root" ? ownerClass : childClass
+        })).concat(
+            [...children,chain[0]].map(name => ({kind:"owns",from:instanceId("root"),to:instanceId(name)})),
+            chain.slice(1).map((name,index) => ({
+                kind:"owns",from:instanceId(chain[index]),to:instanceId(name)
+            }))
+        )
+    }
+    await page.execute("applyView", {snapshot:largeSnapshot,status:"ready"})
+    await page.execute("changeView", {mode:"Live",filter:""})
+    const largeMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.equal(largeMarkup, graph.definition.UIdefinition().default.graph.parameters.innerHTML())
+    assert.match(largeMarkup, /47 components · 46 ownership relationships/)
+    const placed = [...largeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\((\d+),(\d+(?:\.\d+)?)\)"/g)]
+        .map(match => ({x:Number(match[1]),y:Number(match[2])}))
+    assert.equal(placed.length,47)
+    for (let left=0;left<placed.length;left++) {
+        for (let right=left+1;right<placed.length;right++) {
+            assert.ok(Math.abs(placed[left].x-placed[right].x)>=192 ||
+                Math.abs(placed[left].y-placed[right].y)>=80,
+            "Ownership cards must not overlap")
+        }
+    }
+    assert.ok(Math.max(...placed.map(item=>item.x))>1500, "deep ownership grows rightward")
+    assert.ok(Math.max(...placed.map(item=>item.y))>3000, "broad ownership grows downward")
 })
