@@ -14,7 +14,7 @@ export class DeclarationExtractor {
             if (node.type === "ObjectExpression") {
                 return {kind: "object", location, entries: node.properties.map(property => {
                     if (property.type !== "Property" || property.computed || property.kind !== "init" || key(property.key) === null) {
-                        return {kind: "unresolved", source: raw(property), location: evidence(property)}
+                        return {kind: "unresolved", source: raw(property), location: evidence(property), ...(property.type === "Property" && property.computed && property.kind === "init" ? {computedValue: describe(property.value)} : {})}
                     }
                     return {kind: "property", name: key(property.key), value: describe(property.value), location: evidence(property)}
                 })}

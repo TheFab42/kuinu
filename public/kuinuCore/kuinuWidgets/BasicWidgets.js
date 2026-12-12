@@ -55,8 +55,6 @@ export class PicElement extends InteractionComponent {
                 Activated: {definition: {id: 2, priority: -1}, actions: {}},   
             }     
         }},
-        dataModel: ()=>{return {}},
-        UIdefinition: ()=>{return {default: {}}},
         dataModel: ()=>{return {
             picturePath: {
                 dataType: 'string',

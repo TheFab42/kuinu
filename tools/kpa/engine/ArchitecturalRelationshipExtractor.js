@@ -1,3 +1,5 @@
+import { PartialObjectResolver } from "./PartialObjectResolver.js"
+
 // Extract declared UI sites, not live instances or implicit subscriptions.
 export class ArchitecturalRelationshipExtractor {
     extract({graph, diagnostics, catalog}) {
@@ -14,6 +16,7 @@ export class ArchitecturalRelationshipExtractor {
             const matches = catalog.modules.filter(module => module.className === name)
             return matches.length === 1 ? matches[0] : null
         }
+        const partial = new PartialObjectResolver()
         let sites = 0
         for (const owner of catalog.modules) {
             const source = nodes.get(nodes.get(owner.id)?.classId)
@@ -27,12 +30,9 @@ export class ArchitecturalRelationshipExtractor {
                     continue
                 }
                 for (const group of groups) {
-                    const children = entries(group.value)
-                    if (!children) {
-                        unknown("UI group structure unresolved: " + group.name, group.location, owner.id)
-                        continue
-                    }
-                    for (const child of children) {
+                    const children = partial.resolve(group.value)
+                    if (!children.complete) unknown("UI group partially or wholly unresolved: " + group.name, group.location, owner.id)
+                    for (const child of children.entries) {
                         const shape = entries(child.value)
                         const name = literal(property(child.value, "className"))
                         const domainExpression = property(child.value, "domain")
@@ -40,7 +40,7 @@ export class ArchitecturalRelationshipExtractor {
                         const target = shape && name && (!domainExpression || domain !== null) ? resolve(owner, name, domain ?? undefined) : null
                         const id = "site:" + JSON.stringify([owner.id, layer.location, group.name, child.name])
                         const fulfillment = property(child.value, "contractFulfillment")
-                        graph.addNode({id, type: "symbolicUISite", owner: owner.id, group: group.name, name: child.name, targetClassId: target?.id ?? null, definition: child.value, location: child.location})
+                        graph.addNode({id, type: "symbolicUISite", owner: owner.id, group: group.name, name: child.name, dynamicName: Boolean(child.dynamicName), targetClassId: target?.id ?? null, definition: child.value, location: child.location})
                         graph.addRelationship({id: id + ":composition", type: "composition", source: owner.id, target: id, location: child.location})
                         if (fulfillment) graph.addRelationship({id: id + ":fulfillment", type: "fulfillment", source: owner.id, target: id, definition: fulfillment, location: fulfillment.location})
                         if (!target) unknown("UI site target unresolved: " + child.name, child.location, owner.id)
