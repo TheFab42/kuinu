@@ -68,8 +68,9 @@ export class PizzaConsumerIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("interactionComponent", "Kuinu · autonomous consumer",
-                    '<img alt="' + (this.#queue.length ? "Eating" : "Hungry") + ' Kuinu" src="/kuinuCore/resources/' +
-                    (this.#queue.length ? "kuinuBlackMunching.gif" : "kuinuBlack.gif") +
+                    '<img alt="' + (this.#queue.length ? "Eating" : "Hungry") + ' Kuinu" src="' +
+                    escapeDemo(new URL("../../../../kuinuCore/resources/" +
+                        (this.#queue.length ? "kuinuBlackMunching.gif" : "kuinuBlack.gif"), import.meta.url).href) +
                     '" style="width:100%;max-width:110px;display:block;margin:auto">' +
                     '<div style="font-size:12px;overflow-wrap:anywhere">' +
                     this.#queue.map(order => "🍕 " + escapeDemo(order.pizza)).join("<br>") +

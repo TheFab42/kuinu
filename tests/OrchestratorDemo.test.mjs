@@ -118,3 +118,14 @@ test("all four workflow components remain mounted, visible, and in responsive re
 test("demo shell emphasizes current state at action font size", () => {
     assert.ok(orchestratorDemoSources.OrchestratorDemoUI.includes("font-size:12px;background:#444;color:#fff;font-weight:700"))
 })
+
+
+test("action availability is visually distinct and consumer assets are module relative", () => {
+    assert.match(demoButton("open", "Open"), /background:#718900;color:#fff;font-weight:700/)
+    assert.match(demoButton("close", "Close", false), /background:#e5e5e5;color:#555;font-weight:400/)
+    assert.match(demoButton("close", "Close", false), / disabled/)
+    assert.match(orchestratorDemoSources.PizzaConsumerIC, /import\.meta\.url/)
+    for (const filename of ["kuinuBlack.gif", "kuinuBlackMunching.gif"]) {
+        assert.ok(readFileSync(join(folder, "../../../../kuinuCore/resources", filename)).length > 0)
+    }
+})
