@@ -34,6 +34,18 @@ export class DeclarationExtractor {
             }
             const node = statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration" ? statement.declaration : statement
             if (!node || node.type !== "ClassDeclaration") continue
+            const subscriptions = []
+            const visit = current => {
+                if (!current || typeof current !== "object") return
+                if (current.type === "CallExpression" && current.callee.type === "MemberExpression" && !current.callee.computed && current.callee.property.name === "subscribe" && current.callee.object.type === "MemberExpression" && current.callee.object.object.type === "ThisExpression" && current.callee.object.property.type === "PrivateIdentifier") {
+                    subscriptions.push({field:current.callee.object.property.name,arguments:current.arguments.map(describe),location:evidence(current)})
+                }
+                for (const value of Object.values(current)) {
+                    if (Array.isArray(value)) value.forEach(visit)
+                    else if (value?.type) visit(value)
+                }
+            }
+            visit(node.body)
             const fields = []
             const layerDefinitions = []
             for (const member of node.body.body) {
@@ -45,7 +57,7 @@ export class DeclarationExtractor {
                     layerDefinitions.push({method: call.callee.property.name, field: name, location: evidence(call), arguments: call.arguments.map(describe)})
                 }
             }
-            classes.push({name: node.id?.name ?? null, exported: statement !== node, exportKind: statement.type === "ExportNamedDeclaration" ? "named" : statement.type === "ExportDefaultDeclaration" ? "default" : null, superclass: node.superClass ? raw(node.superClass) : null, location: evidence(node), declarations: fields.filter(field => field.static && field.name === "declaration"), fields, layerDefinitions})
+            classes.push({name: node.id?.name ?? null, exported: statement !== node, exportKind: statement.type === "ExportNamedDeclaration" ? "named" : statement.type === "ExportDefaultDeclaration" ? "default" : null, superclass: node.superClass ? raw(node.superClass) : null, location: evidence(node), declarations: fields.filter(field => field.static && field.name === "declaration"), fields, layerDefinitions, subscriptions})
         }
         return {file, imports, classes, componentDocumentation: this.#documentation(ast.comments ?? [])}
     }

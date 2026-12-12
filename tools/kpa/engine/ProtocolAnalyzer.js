@@ -1,3 +1,4 @@
+import { IntentAnalyzer } from "./IntentAnalyzer.js"
 import { SourceLoader } from "./SourceLoader.js"
 import { SourceParser } from "./SourceParser.js"
 import { DeclarationExtractor } from "./DeclarationExtractor.js"
@@ -94,6 +95,7 @@ export class ProtocolAnalyzer {
         const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
         const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
         const fulfillmentCoverage = new FulfillmentAnalyzer().analyze({graph, contracts, diagnostics})
-        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        const intentCoverage = new IntentAnalyzer().analyze({graph, contracts, diagnostics})
+        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
     }
 }
