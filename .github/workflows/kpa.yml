@@ -63,6 +63,7 @@ jobs:
             node --check "$source"
           done
           node --experimental-default-type=module --test tests/RuntimeExplorerProjection.test.mjs
+          node --experimental-vm-modules --test tests/RuntimeExplorerWiring.test.mjs
       - name: Check generated component documentation
         if: always()
         run: node scripts/generate-component-details.mjs --check
