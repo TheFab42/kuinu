@@ -275,6 +275,20 @@ export class ModuleRegistry {
                 const concepts = domainsById.get(domain)?.semanticMetadata.knowledge?.concepts ?? {}
                 if (!Object.hasOwn(concepts, name)) throw new Error("Registry | unknown semantic concept: " + reference)
             }
+            // Validate ownership against the complete registered class catalog.
+            // This is a declaration check, not runtime component instantiation.
+            for (const metadata of moduleRegistry.values()) {
+                for (const declaration of Object.values(metadata.declarations)) {
+                    for (const targetId of declaration.ownership?.children ?? []) {
+                        const target = moduleRegistry.get(targetId)
+                        const type = target?.module[target.className]?.type
+                        if (!["Workspace", "Orchestrator", "interactionComponent"].includes(type)) {
+                            throw new Error("Registry | invalid declared ownership target [" +
+                                metadata.id + " -> " + targetId + "]")
+                        }
+                    }
+                }
+            }
             for (const node of domainsById.values()) {
                 const {semantics, knowledge} = node.semanticMetadata
                 if (knowledge && Object.hasOwn(knowledge, "concepts")) {
@@ -356,7 +370,7 @@ export class ModuleRegistry {
     // Transitional schema: declarations are optional until all components migrate.
     // Future contract sections are reserved, not executable runtime capabilities.
     #validateDeclaration(declaration, type, moduleId) {
-        const common = ["layer", "semantics"]
+        const common = ["layer", "semantics", "ownership"]
         const sectionsByType = {
             interactionComponent: ["dataContract", "intentContract", "presentationContract", "settingsContract"],
             orchestrator: ["dataContract", "intentContract", "settingsContract"],
@@ -386,6 +400,14 @@ export class ModuleRegistry {
             if (sections && ![...common, ...sections].includes(key)) fail("unsupported section: " + key)
             if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
             assertRecord(value, key)
+        }
+        if (declaration.ownership) {
+            assertKeys(declaration.ownership, ["children"], "ownership")
+            const children = declaration.ownership.children
+            if (!Array.isArray(children) || children.length > 250 ||
+                children.some(id => typeof id !== "string" ||
+                    !/^kuinu(?:\\.[A-Za-z_$][\\w$]*)+$/.test(id)) ||
+                new Set(children).size !== children.length) fail("invalid ownership children")
         }
         if (declaration.semantics) {
             const semantics = declaration.semantics
@@ -744,6 +766,20 @@ export class ModuleRegistry {
         const selected = all.slice(0, limit)
         const selectedIds = new Set(selected.map(node => node.id))
         const edges = []
+        const declaredEdges = new Set()
+        for (const metadata of registered) {
+            const from = SemanticIdentity.class(metadata.id)
+            if (!selectedIds.has(from)) continue
+            for (const declaration of Object.values(metadata.declarations)) {
+                for (const targetId of declaration.ownership?.children ?? []) {
+                    const to = SemanticIdentity.class(targetId)
+                    const id = JSON.stringify([from, "declaredOwns", to])
+                    if (!selectedIds.has(to) || declaredEdges.has(id)) continue
+                    declaredEdges.add(id)
+                    edges.push(Object.freeze({id, from, to, kind: "declaredOwns"}))
+                }
+            }
+        }
         for (const node of selected) {
             if (node.kind !== "instance") continue
             const classId = SemanticIdentity.class(node.classId)
