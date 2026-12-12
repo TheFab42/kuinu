@@ -835,9 +835,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         const subscriptions = new Map()
         const subscriptionKind = this.#mode === "Declared" ? "declaredSubscribes" : "subscribes"
         for (const edge of sourceEdges) {
-            if (edge.kind !== subscriptionKind || !this.#selected ||
-                (edge.from !== this.#selected && edge.to !== this.#selected)) continue
-            const outgoing = edge.from === this.#selected
+            if (edge.kind !== subscriptionKind || (this.#selected &&
+                edge.from !== this.#selected && edge.to !== this.#selected)) continue
+            const outgoing = !this.#selected || edge.from === this.#selected
             for (const from of occurrences.get(edge.from) ?? []) for (const to of occurrences.get(edge.to) ?? []) {
                 const a = visibleEndpoint(from), b = visibleEndpoint(to)
                 if (!a || !b || a === b) continue
@@ -895,8 +895,8 @@ export class RuntimeGraphIC extends InteractionComponent {
             'width="' + Math.round(canvasWidth * this.#zoom) + '" height="' + Math.round(canvasHeight * this.#zoom) + '"'
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">' +
             this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
-                relationshipCount + " ownership relationships · " + subscriptions.size + " subscription links") +
-            '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
+                relationshipCount + " ownership relationships · " + subscriptions.size + " visible subscription links · " + sourceEdges.filter(edge => edge.kind === subscriptionKind).length + " discovered subscriptions") +
+            '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info + (this.#mode === "Declared" ? " Subscription evidence currently covers registered class subscriptions only." : " Select a component to focus subscriptions; expand groups to reveal hidden links.")) + '</div>' +
             this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace]],[["Ownership relationship","#81949D",false],["Outgoing subscription","#31C979",true],["Incoming subscription","#67B6FF",true],["Dashed: collapsed endpoint","#81949D",true]]) +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
                 '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><defs><marker id="ownership-outgoing" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#31C979"/></marker><marker id="ownership-incoming" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#67B6FF"/></marker></defs><g transform="translate(' +
