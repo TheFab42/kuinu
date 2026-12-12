@@ -21,6 +21,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipFit = false
     #selected = null
     #collapsed = new Set()
+    #camera = {x: 0, y: 0, scale: 1}
+    #drag = null
     #offsetX = 0
     #offsetY = 0
     #interactionComponent = this.defineInteractionComponent({
@@ -55,6 +57,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                         this.#fit = true
                         this.#zoom = 1
                         this.#offsetX = this.#offsetY = 0
+                        this.#camera = {x: 0, y: 0, scale: 1}
                     }
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
@@ -89,8 +92,14 @@ export class RuntimeGraphIC extends InteractionComponent {
         }}}),
         UIdefinition: () => ({default: {
             graph: {parent: this, className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#markup()},
+                parameters: {tag: "span", innerHTML: () => this.#cameraMarkup()},
                 events: [
+                    {event: "wheel", function: event => this.#wheel(event)},
+                    {event: "pointerdown", function: event => this.#startPan(event)},
+                    {event: "pointermove", function: event => this.#pan(event)},
+                    {event: "pointerup", function: event => this.#endPan(event)},
+                    {event: "pointercancel", function: event => this.#endPan(event)},
+                    {event: "lostpointercapture", function: event => this.#endPan(event)},
                     {event: "click", function: async event => {
                         const branch = event.target.closest("[data-explorer-expand]")
                         if (branch) {
@@ -127,9 +136,61 @@ export class RuntimeGraphIC extends InteractionComponent {
                     }}
                 ],
                 style: [{when: {}, style: {display: "block", padding: "12px", backgroundColor: "#151719",
-                    color: "#E7F0F8", minHeight: "360px", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "auto"}}]}
+                    color: "#E7F0F8", minHeight: "360px", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "hidden", cursor: "grab", touchAction: "none"}}]}
         }})
     })
+    #cameraTransform() {
+        const {x, y, scale} = this.#camera
+        return "translate(" + x + "px," + y + "px) scale(" + scale + ")"
+    }
+    #cameraMarkup() {
+        return this.#markup().replace(/(<svg viewBox=[\s\S]*?<\/svg>)/, svg =>
+            '<div data-explorer-camera style="transform-origin:0 0;transform:' +
+            this.#cameraTransform() + '">' + svg + '</div>')
+    }
+    #updateCamera(surface) {
+        const layer = surface.querySelector("[data-explorer-camera]")
+        if (layer) layer.style.transform = this.#cameraTransform()
+    }
+    #wheel(event) {
+        const surface = event.currentTarget
+        const layer = surface.querySelector("[data-explorer-camera]")
+        if (!layer) return
+        event.preventDefault()
+        const rect = layer.getBoundingClientRect()
+        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientHeight : 1)
+        const old = this.#camera.scale
+        const scale = Math.max(.08, Math.min(8, old * Math.exp(-delta * .0015)))
+        const ratio = scale / old
+        this.#camera.x += (event.clientX - rect.left) * (1 - ratio)
+        this.#camera.y += (event.clientY - rect.top) * (1 - ratio)
+        this.#camera.scale = scale
+        this.#updateCamera(surface)
+    }
+    #startPan(event) {
+        if (event.button !== 0 || this.#drag || event.target.closest("[data-explorer-node],button,[data-explorer-expand]")) return
+        const surface = event.currentTarget
+        if (!surface.querySelector("[data-explorer-camera]")) return
+        event.preventDefault()
+        this.#drag = {id: event.pointerId, x: event.clientX, y: event.clientY}
+        surface.setPointerCapture(event.pointerId)
+        surface.style.cursor = "grabbing"
+    }
+    #pan(event) {
+        if (this.#drag?.id !== event.pointerId) return
+        this.#camera.x += event.clientX - this.#drag.x
+        this.#camera.y += event.clientY - this.#drag.y
+        this.#drag.x = event.clientX
+        this.#drag.y = event.clientY
+        this.#updateCamera(event.currentTarget)
+    }
+    #endPan(event) {
+        if (this.#drag?.id !== event.pointerId) return
+        this.#drag = null
+        const surface = event.currentTarget
+        surface.style.cursor = "grab"
+        if (surface.hasPointerCapture(event.pointerId)) surface.releasePointerCapture(event.pointerId)
+    }
     #escape(value) {
         return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
