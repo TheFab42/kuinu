@@ -507,9 +507,9 @@ export class RuntimeGraphIC extends InteractionComponent {
             parent.set(edge.to, edge.from)
         }
         const included = new Set()
-        for (const item of components.values()) {
+        for (const [occurrenceId, item] of components) {
             if (search && !(item.name + " " + item.className + " " + item.domain).toLocaleLowerCase().includes(search)) continue
-            let id = item.id
+            let id = occurrenceId
             while (components.has(id) && !included.has(id)) {
                 included.add(id)
                 id = parent.get(id)
