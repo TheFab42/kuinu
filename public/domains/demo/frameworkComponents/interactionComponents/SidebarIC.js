@@ -1,4 +1,5 @@
 import { InteractionComponent } from "../../../../kuinuCore/InteractionComponent.js"
+import { componentAppearance, componentIcon } from "./componentAppearance.js"
 
 export class SidebarIC extends InteractionComponent {
 
@@ -149,7 +150,9 @@ export class SidebarIC extends InteractionComponent {
         return headers.map(header => {
             const buttons = items.filter(item => item.headerId === header.id).map(item => {
                 const active = item.id === selected
-                return '<button type="button" data-sidebar-item="' + this.#escape(item.id) + '" aria-pressed="' + active + '" style="display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:8px;margin:3px 0;cursor:pointer;color:#252923;background:' + (active ? "#C7F000" : "#F3F4EF") + '">' + this.#escape(item.label) + '</button>'
+                const appearance = componentAppearance[item.id]
+                const icon = appearance ? '<span style="display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:5px;background:' + appearance.color + ';color:#414141">' + componentIcon(item.id) + '</span>' : ''
+                return '<button type="button" data-sidebar-item="' + this.#escape(item.id) + '" aria-pressed="' + active + '" style="display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;border-radius:5px;padding:5px;margin:3px 0;cursor:pointer;color:#252923;background:' + (active ? "#C7F000" : "#F3F4EF") + '">' + icon + '<span style="min-width:0;overflow-wrap:anywhere">' + this.#escape(item.label) + '</span></button>'
             }).join("")
             return '<div style="margin-bottom:14px"><strong>' + this.#escape(header.label) + '</strong>' + buttons + '</div>'
         }).join("")
