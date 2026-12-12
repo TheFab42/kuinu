@@ -27,7 +27,7 @@ export class DomainModelResolver {
             if (domains.has(id)) throw new Error("DomainModelResolver | duplicate domain: " + id)
             domains.set(id, {id, parent, file})
             for (const category of Object.keys(model)) {
-                if (category !== "domains" && !Object.hasOwn(categories, category)) throw new Error("DomainModelResolver | unknown category: " + category)
+                if (!["domains", "semantics", "knowledge", "discovery"].includes(category) && !Object.hasOwn(categories, category)) throw new Error("DomainModelResolver | unknown category: " + category)
             }
             for (const [category, type] of Object.entries(categories)) {
                 for (const [className, metadata] of Object.entries(object(model[category] ?? {}, category))) {
