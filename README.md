@@ -13,3 +13,5 @@ Authoritative documentation is in [docs/](docs/).
 AI developers: start with [AGENTS.md](AGENTS.md) and [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md).
 
 Historical documents in docs/legacy/ are not authoritative.
+
+Application development methodology: [docs/DEVELOPMENT_METHODOLOGY.md](docs/DEVELOPMENT_METHODOLOGY.md) — five maturity phases for human and AI developers, from requirements to visual refinement.

@@ -112,12 +112,12 @@ Declarations make many inconsistencies detectable before runtime, but do not gua
 
 ## CG-14 — Architecture-first, skeleton-first development
 
-For substantial multi-component work, prefer implementation maturity stages over arbitrary file-by-file decomposition:
+For substantial multi-component work, follow DEVELOPMENT_METHODOLOGY.md: requirements engineering, architectural design, executable architecture, functional completion and visual refinement. Prefer implementation maturity stages over arbitrary file-by-file decomposition:
 
-1. Agree on composition tree, ownership, responsibilities, main flow and relevant presentation relationships.
-2. Build the coherent protocol skeleton: register components, instantiate them, declare contracts, subscriptions, mappings, state machines and presentation relationships.
+1. Establish agreed requirements, shared/specific elements, reuse, layout and acceptance criteria; agree on a compact architectural visualization of component inventory, composition, ownership, responsibilities, main contracts/intents, states and presentation relationships.
+2. Build the entire coherent protocol skeleton in one agreed delivery step: register components, instantiate them, declare contracts, subscriptions, mappings, state machines and presentation relationships.
 3. Validate the main flow using identifiable visual placeholders, test controls, state indicators and intent responses. Placeholder behavior must be clearly identified and must not disguise production failure.
-4. Implement component internals against the agreed contracts.
+4. Complete all agreed flows, states, actions, contracts, intents, business logic and failure paths against the agreed architecture.
 5. Refine visualization, responsiveness, edge cases, recovery and regression tests.
 
 Run KPA after establishing the protocol skeleton and before implementing private functionality, where tooling is available. Resolve introduced incompatibilities and explicitly assess relevant indeterminate findings.

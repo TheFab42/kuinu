@@ -1,0 +1,54 @@
+# Kuinu — Application Development Methodology
+
+Applies to human and AI-assisted application development. ARCHITECTURE.md and PROTOCOL.md remain normative; CODING_GUIDELINES.md defines contribution obligations. The methodology develops the whole application through maturity stages rather than completing isolated components one by one. Scale the process to the task; do not repeat already agreed work.
+
+## Phase 1 — Requirements engineering
+
+Transform an unstructured request into an agreed functional scope. Understand the purpose, actors, main user/business flows, information, actions, conditions, states, external integrations, layout and responsive needs, failure scenarios and acceptance criteria. Identify common versus specific elements, opportunities for reuse, and suitable existing implementation patterns. Inspect existing application capabilities where relevant. Do not require users to know Kuinu terminology or prematurely commit to a technical solution.
+
+Distinguish explicit requirements, inferred needs, proposed solutions, assumptions and open questions. Ask focused questions when ambiguity materially affects scope or architecture; otherwise propose reasonable defaults for confirmation. Assign stable requirement IDs where useful and record observable acceptance criteria. Preserve already agreed requirements and skip redundant elicitation.
+
+Exit: agreed functional scope, main flows, shared/specific elements and acceptance criteria.
+
+## Phase 2 — Architectural design
+
+Translate requirements into a concrete, source-grounded implementation concept. Inspect the actual registry, component declarations, patterns and relevant dependencies. Establish the KPA baseline for architectural changes where available.
+
+Provide a compact visualization of the proposed Orchestrators, InteractionComponents, APIs and relevant Workspaces, with nesting/ownership, structural composition and presentation distinguished. Identify existing, reused, extended and new components; give their responsibilities and registered identities where known. Show principal flows with directed, named main intents and data contracts (including value/binding/callback modes where relevant), and main states, actions and transitions for components requiring state machines. Distinguish proposed relationships from verified runtime or KPA evidence. Use a companion table or separate flow view if a single diagram becomes crowded.
+
+Specify the layout, shared versus specific components, external service boundaries, authorization and subscription requirements. Do not introduce an Orchestrator, API or state machine merely to fill a template. Trace requirements to responsible components and planned verification. Resolve consequential architectural choices with the user before implementation.
+
+Exit: agreed component inventory, nesting, responsibilities, main interfaces, flows, states, layout and implementation scope. This is the main architectural approval checkpoint.
+
+## Phase 3 — Executable architecture
+
+Implement the agreed architecture as one coherent delivery step, not a series of per-file approval requests. Create or extend the actual Orchestrators, ICs, APIs, registry entries and necessary Workspace relationships. Establish the main contracts, fulfillment, subscriptions, authorization, state machines, mappings and presentation needed for the principal flows. Use actual framework mechanisms.
+
+Provide minimal identifiable visual placeholders, test buttons for main actions, state indicators, relevant data and actual intent responses where useful. Headless components remain headless; expose test controls through appropriate ICs. Clearly label stubbed service responses and incomplete behavior; never disguise failure or simulated behavior as real integration. The skeleton is the real application structure, not disposable mock components.
+
+Run KPA on the coherent skeleton, compare with baseline, investigate introduced incompatibilities and relevant unknowns, and exercise the main flows with appropriate smoke tests. If execution is unavailable, report that limitation and provide reproducible commands; do not claim the exit criterion has been verified.
+
+Exit: coherent executable architecture, principal flows demonstrated, main interfaces verified within available coverage, outstanding gaps recorded.
+
+## Phase 4 — Functional completion
+
+Expand from main flows and states to all agreed flows and states. Complete data contracts and resolution, intent parameters/results, subscriptions, actions, transitions, guards, business logic, service integration, error handling and recovery. Replace placeholders with real functionality while preserving agreed architecture. Verify acceptance criteria, negative paths, boundary conditions and relevant concurrency/lifecycle behavior. Re-run KPA after architectural changes and before delivery; add targeted tests.
+
+Exit: agreed functionality and failure paths implemented and verified to the extent supported by available tests; remaining limitations explicit.
+
+## Phase 5 — Visual refinement
+
+Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation.
+
+Exit: agreed UX and functional acceptance criteria met, verification evidence and outstanding limitations reported.
+
+## Cross-phase rules
+
+- Requirements traceability: for substantial work maintain a lightweight mapping of requirement ID, responsible component/flow, acceptance criterion and verification evidence. This is development documentation, not a runtime protocol extension.
+- Contract first: establish interfaces before dependent private implementation. Do not weaken contracts to silence diagnostics.
+- Controlled iteration: revisit earlier stages when evidence warrants it. Obtain agreement for material changes to scope or architecture, update affected requirements/contracts and repeat relevant verification. This is not a rigid waterfall.
+- Coherent execution: after architectural approval, execute the agreed stage as a package. Internal implementation may involve multiple files or commits; do not equate one delivery step with one giant file or mandatory single commit. Pause for genuine blockers or consequential new decisions.
+- Verification throughout: KPA is a development-time aid, not a substitute for runtime tests. Follow KPA_ARCHITECTURE.md and AI_DEVELOPMENT.md for commands, coverage and reporting. Distinguish implemented, statically assessed, execution-tested and user-confirmed behavior.
+- Scale to scope: small fixes need not produce five separate artifacts or approval rounds. Existing agreed requirements and architecture remain valid unless affected.
+
+A future Kuinu-based requirements/architecture design tool could represent intended requirements and architecture and compare them with KPA's extracted graph. This is a concept, not an implemented capability or new runtime requirement.

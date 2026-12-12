@@ -50,7 +50,13 @@ Inspect existing examples under public/domains/demo/ and relevant tests under te
 
 ## 05 — Implementation workflow
 
-Follow the architecture-first and contract-first workflow in CG-13 and CG-14.
+Follow DEVELOPMENT_METHODOLOGY.md and CG-13/CG-14. The five maturity phases apply to human and AI contributors; the following instructions operationalize them for AI.
+
+For unstructured requests, actively facilitate requirements engineering: clarify purpose, actors, main flows, information, shared versus specific elements, reuse, suitable patterns, layout, integrations, failure paths and acceptance criteria. Separate explicit requirements from assumptions and proposals; ask only consequential questions. Do not repeat already agreed requirements.
+
+Before substantial implementation, present a compact source-grounded architectural concept showing component inventory and nesting, responsibilities, main directed contracts/intents, principal states/transitions and layout. Distinguish ownership, composition and presentation. Identify reused versus new components and obtain agreement on material decisions. Trace substantial requirements to components and acceptance tests.
+
+After agreement, implement the entire executable architecture in one coherent delivery step with actual registrations and main interfaces, identifiable placeholders and test controls. Then complete all agreed flows, states, contracts, intents and actions, followed by visual refinement. Verify at each maturity checkpoint; do not ask for per-file approval or claim unavailable execution. Revisit earlier phases deliberately when needed.
 
 1. Identify the task's intended behavior and affected architectural components.
 2. Define component responsibilities, ownership, composition, contracts, fulfillment, communication and state transitions before private implementation.
