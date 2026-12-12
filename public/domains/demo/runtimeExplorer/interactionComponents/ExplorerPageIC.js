@@ -6,6 +6,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
  */
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
+        ownership: {children: ["kuinu.demo.GraphControlsIC","kuinu.demo.RuntimeGraphIC","kuinu.demo.NodeInspectorIC","kuinu.demo.PromptComponent"]},
         layer: "ExplorerPageIC",
         semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {

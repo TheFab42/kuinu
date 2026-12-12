@@ -7,6 +7,7 @@ export class EntryOrchestrator extends Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     static declaration = {
+        ownership: {children: ["kuinu.demo.AuthOrchestrator","kuinu.Workspace","kuinu.demo.EntryInteractionComponent2","kuinu.demo.BigPicturePage","kuinu.demo.ProtocolPage","kuinu.demo.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.demo.LandingPageOrchestrator","kuinu.demo.PizzaFactoryOrchestrator","kuinu.demo.AgentDemoOrchestrator","kuinu.demo.ExplorerOrchestrator"]},
         layer: 'EntryOrchestrator',
         semantics: {
             purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",

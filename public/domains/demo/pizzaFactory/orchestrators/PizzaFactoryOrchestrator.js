@@ -2,6 +2,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 
 export class PizzaFactoryOrchestrator extends Orchestrator {
     static declaration = {
+        ownership: {children: ["kuinu.demo.SupplierOrchestrator","kuinu.demo.ConsumerOrchestrator","kuinu.demo.PizzaFactoryPage"]},
         layer: "PizzaFactoryOrchestrator",
         semantics: {purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
             concepts: ["kuinu.demo:pizzaFactory"],

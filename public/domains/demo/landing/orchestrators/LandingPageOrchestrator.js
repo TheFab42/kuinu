@@ -2,6 +2,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 
 export class LandingPageOrchestrator extends Orchestrator {
     static declaration = {
+        ownership: {children: ["kuinu.demo.LandingPage"]},
         layer: "LandingPageOrchestrator",
         semantics: {purpose: "Present the informational Kuinu landing page"},
         intentContract: {

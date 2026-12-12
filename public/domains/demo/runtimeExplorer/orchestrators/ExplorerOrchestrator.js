@@ -7,6 +7,7 @@ import {buildAuthorizedProjection, buildStructuralProjection, findAuthorizedSema
  */
 export class ExplorerOrchestrator extends Orchestrator {
     static declaration = {
+        ownership: {children: ["kuinu.demo.ExplorerPageIC"]},
         layer: "ExplorerOrchestrator",
         semantics: {purpose: "Coordinate authorized, read-only runtime semantic exploration", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {

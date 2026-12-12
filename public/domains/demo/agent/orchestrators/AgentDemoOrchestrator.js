@@ -3,6 +3,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 export class AgentDemoOrchestrator extends Orchestrator {
 
     static declaration = {
+        ownership: {children: ["kuinu.demo.AgentDemoPage"]},
 
         layer: "AgentDemoOrchestrator",
 
