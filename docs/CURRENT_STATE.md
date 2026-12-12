@@ -12,6 +12,10 @@ Current implementation includes serialized FabElement refresh, Workspace present
 
 Remaining release verification: browser startup/navigation, Pizza Factory and agent demo, real Collection materialization/reordering and retained data refresh, native modal behavior, lifecycle cleanup and overlapping destruction, frontend API consumer compatibility, HTTP/database integration. Fix demonstrated release defects; defer new features and speculative improvements. Known limitations remain in RUNTIME.md and the historical reviews below.
 
+## KPA development checkpoint — 2026-12-12
+
+Branch feature/protocol-analyzer, analyzer revision 9310124: maintainer confirmed 30/30 KPA tests passed (504.530375 ms), zero failures/skips. Full analysis produced 330 compatible, 0 incompatible and 13 indeterminate findings, including 165 compatible authorization checks. See KPA_ARCHITECTURE.md for exact coverage, limitations and CLI commands. KPA is now integrated into the AI development workflow. Two redundant runtime declaration cleanups (NavigationInteractionComponent and BasicWidgets) were made during analyzer development; browser regression remains outstanding. KPA tests do not replace the separate 49 JavaScript runtime tests and 7 PHP dispatch checks recorded above. Cold-start AI development experiment remains pending.
+
 The following review records are historical checkpoints. Later entries supersede earlier status statements where applicable; they are not an additional current task list.
 
 ## Review 01 — Runtime infrastructure

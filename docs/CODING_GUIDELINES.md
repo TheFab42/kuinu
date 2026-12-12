@@ -108,7 +108,7 @@ AI contributors MUST verify statically detectable consistency before delivery; h
 - UI composition: element IDs, parent references and layout references.
 - Consumers: execution outcome handling and dependent result use.
 
-Declarations make many inconsistencies detectable before runtime, but do not guarantee flawless code. Dynamic values, algorithms, concurrency and integration still need testing. Automated static validation is a possible future enhancement, not a claim of existing tooling.
+Declarations make many inconsistencies detectable before runtime, but do not guarantee flawless code. Dynamic values, algorithms, concurrency and integration still need testing. Use KPA for supported static checks: AI contributors MUST follow the baseline, skeleton and final verification workflow in AI_DEVELOPMENT.md for architectural changes; human contributors SHOULD do likewise. KPA findings apply only to analyzed relationships. Unresolved findings require appropriate source inspection or tests; unavailable tooling must be reported. See KPA_ARCHITECTURE.md for scope and limitations.
 
 ## CG-14 — Architecture-first, skeleton-first development
 
@@ -119,6 +119,8 @@ For substantial multi-component work, prefer implementation maturity stages over
 3. Validate the main flow using identifiable visual placeholders, test controls, state indicators and intent responses. Placeholder behavior must be clearly identified and must not disguise production failure.
 4. Implement component internals against the agreed contracts.
 5. Refine visualization, responsiveness, edge cases, recovery and regression tests.
+
+Run KPA after establishing the protocol skeleton and before implementing private functionality, where tooling is available. Resolve introduced incompatibilities and explicitly assess relevant indeterminate findings.
 
 The skeleton is the actual application architecture, not disposable scaffolding. Components can subsequently be implemented independently against agreed contracts. For AI contributors, once architecture and scope are agreed, execute the coherent package rather than repeatedly requesting approval for individual files. Pause for genuine blockers, new architectural decisions or ambiguity. Report actual changes and verification; distinguish static review from runtime tests. AGENTS.md should reference this workflow.
 
@@ -134,4 +136,4 @@ Keep changes coherent, reviewable and scoped. Do not introduce unrelated renamin
 
 ## Application of these guidelines
 
-Architectural compliance is mandatory; recommended contribution conventions support maintainability without imposing one author's private programming habits. For unresolved architectural questions consult ARCHITECTURE.md, PROTOCOL.md and REQUIREMENTS.md. RUNTIME.md describes inspected implementation, not normative guarantees. IMPLEMENTATION_PATTERNS.md provides reference patterns; a future AGENTS.md may operationalize the contributor workflow.
+Architectural compliance is mandatory; recommended contribution conventions support maintainability without imposing one author's private programming habits. For unresolved architectural questions consult ARCHITECTURE.md, PROTOCOL.md and REQUIREMENTS.md. RUNTIME.md describes inspected implementation, not normative guarantees. IMPLEMENTATION_PATTERNS.md provides reference patterns; AGENTS.md operationalizes the contributor workflow.

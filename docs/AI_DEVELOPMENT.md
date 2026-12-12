@@ -72,7 +72,22 @@ Before delivery, inspect all changed and affected relationships for:
 
 Distinguish verified compatible, verified incompatible and not statically verifiable. Dynamic behavior requires appropriate targeted tests; absence of a detected error is not proof of compatibility.
 
-Kuinu Protocol Analyzer (KPA) is planned. Do not invent commands or claim it has run. Once available, discover its documented invocation, run it against changed components and affected relationships, correct demonstrated incompatibilities and report unresolved findings. Until then perform explicit source-level checks.
+### KPA verification workflow (mandatory for architectural changes)
+
+Read KPA_ARCHITECTURE.md for supported checks and limitations. From the repository root, install the isolated development dependency if necessary:
+
+```sh
+npm --prefix tools/kpa install
+node tools/kpa/analyze.mjs --all
+node tools/kpa/analyze.mjs --class kuinu.demo.PizzaSelector --dependencies --format json
+npm --prefix tools/kpa test
+```
+
+Replace the example class ID with the actual registered identity. Establish a baseline before changing declarations, repeat after the coherent skeleton is established, and repeat before delivery. Use scoped analysis for fast feedback and full analysis for final cross-component comparison. Scoped reports currently filter findings from a full analysis; dependency traversal covers symbolic composition and Collection members, not all transitive communication or imperative dependencies. Inspect affected counterpart classes manually and use full analysis when in doubt.
+
+Compare findings by code, endpoints, layer, attribute or intent and source evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
+
+If the execution environment cannot install dependencies or run Node against the checkout, disclose this, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.
 
 Discover and run applicable existing tests using repository instructions. Add targeted regression tests where appropriate. Distinguish source inspection, isolated automated tests, browser/integration tests and user-confirmed results. Never claim tests passed without evidence.
 
