@@ -770,20 +770,32 @@ export class RuntimeGraphIC extends InteractionComponent {
         const width = 192, height = 48, gapX = 80, gapY = 12, rootGap = 27, padding = 30
         const coordinates = new Map()
         let cursorY = padding, maxDepth = 0
-        const place = (id, depth) => {
+        const subtreeHeights = new Map()
+        const measure = id => {
+            const descendants = children.get(id) ?? []
+            const nodeHeight = groups.has(id) ? height / 2 : height
+            const childrenHeight = descendants.reduce((sum, child) => sum + measure(child), 0) +
+                Math.max(0, descendants.length - 1) * gapY
+            const footprint = Math.max(nodeHeight, childrenHeight)
+            subtreeHeights.set(id, footprint)
+            return footprint
+        }
+        for (const root of roots) measure(root)
+        const place = (id, depth, top = cursorY) => {
             maxDepth = Math.max(maxDepth, depth)
-            const descendants = children.get(id)
-            const nodeHeight = groups.has(id) ? height/2 : height
-            let centerY
-            if (!descendants.length) {
-                centerY = cursorY + nodeHeight / 2
-                cursorY += nodeHeight + gapY
-            } else {
-                const centers = descendants.map(child => place(child, depth + 1))
-                centerY = (centers[0] + centers.at(-1)) / 2
+            const descendants = children.get(id) ?? []
+            const nodeHeight = groups.has(id) ? height / 2 : height
+            const footprint = subtreeHeights.get(id)
+            const centerY = top + footprint / 2
+            const childrenHeight = descendants.reduce((sum, child) => sum + subtreeHeights.get(child), 0) +
+                Math.max(0, descendants.length - 1) * gapY
+            let childTop = centerY - childrenHeight / 2
+            for (const child of descendants) {
+                place(child, depth + 1, childTop)
+                childTop += subtreeHeights.get(child) + gapY
             }
             coordinates.set(id, {x: padding + depth * (width + gapX), y: centerY - nodeHeight / 2, height: nodeHeight})
-            return centerY
+            if (depth === 0) cursorY += footprint + gapY
         }
         for (const root of roots) {
             place(root, 0)
