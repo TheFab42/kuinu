@@ -467,6 +467,19 @@ export class RuntimeGraphIC extends InteractionComponent {
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div><svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
     }
 
+    #treeLegend(colors, relationships) {
+        const entry = (symbol, label) => '<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">' +
+            symbol + this.#escape(label) + '</span>'
+        const squares = colors.map(([label,color]) => entry(
+            '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;background:'+color+';border:1px solid #72828A"></span>',label))
+        const lines = relationships.map(([label,color,arrow]) => entry(
+            '<svg aria-hidden="true" width="28" height="12" viewBox="0 0 28 12"><path d="M1 6 H'+(arrow?23:27)+'" stroke="'+color+'" stroke-width="2" fill="none"/>'+
+            (arrow?'<path d="M21 2 L27 6 L21 10 Z" fill="'+color+'"/>':'')+'</svg>',label))
+        return '<aside aria-label="Graph legend" style="margin-left:auto;max-width:100%;font-size:11px;color:#E7F0F8;display:flex;flex-direction:column;gap:5px;align-items:flex-end">'+
+            '<strong>Legend</strong><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+squares.join("")+
+            '</div><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 12px">'+lines.join("")+'</div></aside>'
+    }
+
     #domainModelMarkup() {
         const projection = this.#snapshot.domainModel
         if (!projection) return '<p role="status">Caller-authorized Domain Model discovery is unavailable.</p>'
@@ -619,7 +632,10 @@ export class RuntimeGraphIC extends InteractionComponent {
         const empty=nodes.length?"":'<p>No authorized domain or '+authored+' records match this view.</p>'
         const size=this.#ownershipFit?'width="100%" style="height:auto;max-width:100%"':
             'width="'+Math.round(canvasWidth*this.#zoom)+'" height="'+Math.round(canvasHeight*this.#zoom)+'"'
-        const legend='<span style="color:#31C979">● outgoing</span> · <span style="color:#67B6FF">● incoming</span>'
+        const legend=this.#treeLegend([
+            ["Domain","#D6C9EC"], ...[["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type].color]),
+            ["Selected","#C7F000"]
+        ], [["Domain hierarchy","#81949D",false],["Outgoing permission","#31C979",true],["Incoming permission","#67B6FF",true],["All permission pairs","#9AAAB3",true]])
         const note=this.#allAuthorization?"All permission pairs grouped by domains.":
             selected?"Selected authorization only.":"Hierarchy only; select a domain or component to inspect authorization."
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">'+
@@ -627,9 +643,9 @@ export class RuntimeGraphIC extends InteractionComponent {
                 " domains · "+projection.nodes.filter(n=>n.kind===(this.#mode==="Declared"?"class":"instance")).length+" "+authored)+
             " · "+show+" permission links</div>"+
             '<div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">'+
-            this.#escape(note)+" "+legend+
+            this.#escape(note)+
             (projection.truncated?" · bounded domain discovery":"")+
-            (projection.authorizationTruncated?" · bounded authorization":"")+"</div>"+
+            (projection.authorizationTruncated?" · bounded authorization":"")+"</div>"+legend+
             (nodes.length?'<svg viewBox="0 0 '+canvasWidth+" "+canvasHeight+
                 '" '+size+' role="group" aria-label="Caller-authorized Domain Model tree">'+
                 '<defs><marker id="domain-outgoing" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#31C979"/></marker>'+
@@ -832,6 +848,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
                 relationshipCount + " ownership relationships") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
+            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace],["Selected","#C7F000"]],[["Ownership relationship","#81949D",false]]) +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
                 '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
                 this.#offsetX + "," + this.#offsetY + ')">' + lines + cards + '</g></svg>' : empty)
