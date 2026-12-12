@@ -14,3 +14,10 @@ test("visibility filters edges and counts before limiting", async () => {
     assert.deepEqual((await resolver.describe({}, {semanticId:id.domain("kuinu.demo")})).edges, [])
     assert.deepEqual(await resolver.resolve({}, {capabilityId:"unknown"}), {status:"unavailable"})
 })
+
+test("asynchronous authorization permits only explicit true", async () => {
+    const resolver = new SemanticResolver({readSnapshot:()=>snapshot,
+        canRead:async (_,node)=>node.id===id.domain("kuinu.demo") ? true : undefined})
+    assert.deepEqual(await resolver.discover({}), [{id:id.domain("kuinu.demo"),kind:"domain"}])
+    assert.deepEqual(await resolver.describe({}, {semanticId:id.domain("kuinu")}), {status:"unavailable"})
+})
