@@ -129,3 +129,40 @@ integration have not been independently validated.
 
 This section records the Phase 3 skeleton, not Phase 4/5 completion or
 acceptance of the full issue.
+
+## Runtime Explorer — Ownership Tree implementation (2026-12-12; REQ-001 #2)
+
+The former **Structure** perspective is named **Ownership Tree**. It uses one
+`RuntimeGraphIC` rendering path for both Declared Architecture and Live Runtime,
+with a deterministic left-to-right ownership forest. Independent roots remain
+independent, depth grows horizontally and sibling breadth vertically. Parents
+are centered between their first and last displayed children; orthogonal
+connectors share a vertical branch segment. Nodes are compact, with name/ID,
+class, domain and the **same icons/colors as the Components page**, imported
+from `componentAppearance.js`. Initial rendering retains native card size
+and supports scroll and zoom; **Fit view** is explicit. The existing selection
+and inspector intent path remains in use. Non-ownership perspectives retain
+their existing implementations.
+
+The projection is read-only and caller-bound. The trusted registry supplies
+the actual registered component role and scoped instance ID; the semantic
+graph/resolver returns only authorized summaries. The Explorer retains
+allowlisted fields and explicitly authorized `instanceOf` and `owns` edges.
+Live ownership is drawn **only** from `owns` edges whose two endpoints are
+authorized, and instance type/class/domain is shown only when its authorized
+class identity is also available. `contains` is domain/class containment and
+MUST NOT be substituted for ownership. Presentation, composition,
+subscription, authorization and semantic edges likewise never imply an owner.
+Unknown or hidden owner endpoints do not become fabricated parents.
+
+**Known limitation:** the current declarative graph does not expose a
+first-class class-to-class ownership declaration. Declared Architecture can
+display only authorized, registered component classes as independent roots
+with the limitation stated in the view; it cannot claim a declared ownership
+hierarchy. Live Runtime requires both authorized instance and class metadata,
+so an instance whose class metadata is unavailable is excluded. The
+100-node / 500-edge discovery bound and lack of browser integration testing
+remain. Absence of an edge is not proof that no owner exists.
+
+Remote KPA, semantic, Explorer and demo verification results are recorded
+in [issue #2](https://github.com/TheFab42/kuinu/issues/2).
