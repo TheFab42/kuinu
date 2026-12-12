@@ -96,6 +96,7 @@ export class ModuleRegistry {
     #moduleIdsByClass = new WeakMap()
     #declarationsByClass = new WeakMap()
     #live = new Set()
+    #semanticRevision = 0
     #identities = new WeakMap()
     #ownedInstances = new WeakMap()
     #instanceLifecycle
@@ -309,6 +310,7 @@ export class ModuleRegistry {
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
+        this.#semanticRevision++
     }
 
     // Class declarations are plain, serializable metadata, never instance code.
@@ -513,6 +515,7 @@ export class ModuleRegistry {
     // Trusted infrastructure snapshot only; never expose directly to discovery consumers.
     #semanticSnapshot() {
         return Object.freeze({
+            revision: this.#semanticRevision,
             domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
                 id: node.id, parent: node.parent?.id ?? null,
                 metadata: node.semanticMetadata ?? Object.freeze({}),
@@ -596,7 +599,7 @@ export class ModuleRegistry {
         if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
         for (const existing of this.#live) {
             if (!existing.entity.deref()) {
-                this.#live.delete(existing)
+                if (this.#live.delete(existing)) this.#semanticRevision++
                 continue
             }
             if (existing.owner.deref() === owner && existing.domain === domain && existing.layer === layer && existing.instanceId === instanceId) {
@@ -614,6 +617,7 @@ export class ModuleRegistry {
         }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
+        this.#semanticRevision++
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
         this.#ownedInstances.get(owner).add(entity)
     }
@@ -628,7 +632,7 @@ export class ModuleRegistry {
         }
         const owner = identity.owner.deref()
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
-        this.#live.delete(identity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
         this.#ownedInstances.delete(entity)
     }
@@ -639,12 +643,12 @@ export class ModuleRegistry {
         this.#instanceLifecycle?.failRegistration(entity)
         const owner = identity?.owner.deref()
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
-        this.#live.delete(identity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
         this.#ownedInstances.delete(entity)
         for (const entry of [...this.#live]) {
             const child = entry.entity.deref()
-            if (!child) this.#live.delete(entry)
+            if (!child) (this.#live.delete(entry) && this.#semanticRevision++)
             else if (entry.owner.deref() === entity) this.#unregisterLive(child)
         }
     }
@@ -710,7 +714,7 @@ export class ModuleRegistry {
         const matches = []
         for (const entry of this.#live) {
             const entity = entry.entity.deref()
-            if (!entity) { this.#live.delete(entry); continue }
+            if (!entity) { (this.#live.delete(entry) && this.#semanticRevision++); continue }
             if (entry.id === target && (instance === "unique" || instance === "all" || entity.id === instance?.id)) matches.push(entity)
         }
         if (!matches.length || (instance !== "all" && matches.length !== 1)) throw new Error("Registry | missing or ambiguous target: " + target)
