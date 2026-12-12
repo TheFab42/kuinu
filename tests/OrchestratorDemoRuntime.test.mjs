@@ -161,7 +161,10 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
         assert.equal(result.outcome, "executed", action + " " + JSON.stringify(result.context))
     }
 
-    assert.equal(bakery.currentState, "Closed")
+    // The integrated demo now starts Open; exercise the closed-to-open boundary explicitly.
+    assert.equal(bakery.currentState, "Open")
+    await succeeds(bakery, "closeBakery")
+    assert.equal(processing.currentState, "Closed")
     await succeeds(processing, "checkOrders") // fetch while closed
     assert.equal(generatedBatches.length, 1)
     assert.match(html(api, "status"), /&quot;pizza&quot;: &quot;Margherita&quot;/)
