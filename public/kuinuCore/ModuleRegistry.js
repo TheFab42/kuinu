@@ -100,6 +100,7 @@ export class ModuleRegistry {
     #identities = new WeakMap()
     #ownedInstances = new WeakMap()
     #instanceLifecycle
+    #inspectSubscription
     #kuinuDomainModel
     #userDomainModel
     #kuinuDomainModelUrl
@@ -114,7 +115,8 @@ export class ModuleRegistry {
     //          Constructor & internal functions
     // ------------------------------------------------------------------------------------------    
      
-    constructor({kuinu, instanceLifecycle}) {
+    constructor({kuinu, instanceLifecycle, inspectSubscription}) {
+        this.#inspectSubscription = inspectSubscription
         this.#instanceLifecycle = instanceLifecycle
         this.#parent = kuinu
         this.#id = 'kuinuRegistry'
@@ -795,6 +797,18 @@ export class ModuleRegistry {
                     from: ownerId, to: node.id, kind: "owns"
                 }))
             }
+        }
+        // Both endpoints have already passed caller-bound structural discovery.
+        // Direction is subscriber (recipient) → subscribed subject (sender).
+        const liveById = new Map([...this.#live].map(entry => [SemanticIdentity.instance(entry.runtimeId),entry.entity.deref()]))
+        for (const subscriber of selected) for (const subject of selected) {
+            if (subscriber.kind !== subject.kind) continue
+            const declared = subscriber.kind === "class"
+            const args = declared ? {senderClass:subject.classId,recipientClass:subscriber.classId} :
+                {sender:liveById.get(subject.id),recipient:liveById.get(subscriber.id)}
+            if (!this.#inspectSubscription?.(args)) continue
+            const kind = declared ? "declaredSubscribes" : "subscribes"
+            edges.push(Object.freeze({id:JSON.stringify([subscriber.id,kind,subject.id]),from:subscriber.id,to:subject.id,kind}))
         }
         edges.sort((a, b) => a.id.localeCompare(b.id))
         const nodes = selected.map(node => {
