@@ -84,7 +84,7 @@ export class GraphControlsIC extends InteractionComponent {
                         }
                     }}
                 ],
-                style: [{when: {}, style: {display: "block", padding: "8px", backgroundColor: "transparent", borderRadius: "10px"}}]}
+                style: [{when: {}, style: {display: "block", padding: "0", margin: "0", backgroundColor: "transparent", borderRadius: "10px"}}]}
         }})
     })
     #escape(value) {
@@ -97,8 +97,8 @@ export class GraphControlsIC extends InteractionComponent {
             ["Semantics","Semantic Network",'<path d="M5 5l7 7 7-7M12 12l-7 7m7-7 7 7"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>']
         ]
         return '<style>.explorer-toolbar button,.explorer-toolbar input,.explorer-toolbar label{font-family:inherit;font-size:13px;line-height:18px;box-sizing:border-box}.explorer-toolbar button,.explorer-toolbar input:not([type=range]){height:28px}.explorer-toolbar button{background:#394245;color:#eef3f4;border:0;border-radius:5px;padding:4px 8px;cursor:pointer}.explorer-toolbar button[aria-pressed="true"]{background:#C7F000;color:#172020}.explorer-toolbar input[type=range]{accent-color:#C7F000;touch-action:auto;width:130px}.explorer-toolbar input[type=range]::-webkit-slider-runnable-track{height:4px;background:#81949D;border-radius:4px}.explorer-toolbar input[type=range]::-webkit-slider-thumb{margin-top:-6px}.explorer-toolbar input:not([type=range]){background:#202627;color:#eef3f4}</style>'+
-            '<nav style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">'+views.map(([id,label,shape])=>'<button type="button" data-explorer-perspective="'+id+'" aria-pressed="'+(id===this.#perspective)+'" style="display:flex;align-items:center;gap:10px;border:0;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer;background:'+(id===this.#perspective?"#C7F000":"#e3e3df")+';color:#172020"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+shape+'</svg>'+label+'</button>').join("")+'</nav>'+
-            '<div style="background:#151719;padding:6px;border-radius:10px 10px 0 0"><div class="explorer-toolbar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#2C3235;color:#E7F0F8;padding:5px;border-radius:6px;font-size:13px">'+
+            '<nav style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+views.map(([id,label,shape])=>'<button type="button" data-explorer-perspective="'+id+'" aria-pressed="'+(id===this.#perspective)+'" style="display:flex;align-items:center;gap:10px;border:0;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer;background:'+(id===this.#perspective?"#C7F000":"#e3e3df")+';color:#172020"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+shape+'</svg>'+label+'</button>').join("")+'</nav>'+
+            '<div style="background:#151719;padding:8px 8px 0;border-radius:10px 10px 0 0"><div class="explorer-toolbar" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#2C3235;color:#E7F0F8;padding:5px;border-radius:6px;font-size:13px">'+
             ["Declared","Live"].map(mode=>'<button type="button" data-explorer-mode="'+mode+'" aria-pressed="'+(mode===this.#mode)+'">'+(mode==="Declared"?"Declared":"Live")+'</button>').join("")+
             (this.#perspective === "Domain Model" ?
                 '<button type="button" data-domain-all aria-pressed="' + this.#allAuthorization +
