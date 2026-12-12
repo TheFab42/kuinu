@@ -180,3 +180,18 @@ Use destruction when an owned instance must permanently cease to exist, not to s
 ## Maintenance
 
 When a pattern changes, verify its actual source and update status. Prefer links to maintained implementations rather than duplicating complete classes. Proposed capabilities must remain explicitly distinguished from supported runtime behavior. The initial catalog is source-inspected where indicated, not a completed runtime conformance audit.
+
+## IP-09 — Explicit declared class ownership and runtime ownership
+
+**Status:** Implemented source pattern (REQ-001 #2); browser acceptance is separate.
+
+**Use case:** View the intended ownership hierarchy of registered component classes before their children have been instantiated. A page orchestrator creates a page lazily; a reusable IC appears in more than one class-specific ownership path.
+
+**Protocol and implementation:** Add a plain static declaration such as `ownership: {children: ["kuinu.demo.PizzaFactoryPage", "kuinu.demo.SupplierOrchestrator"]}` on the class responsible for creation. List actual registered qualified identities, never inferred class names, rendering relationships or domain containment. The Module Registry checks references at bootstrap and exposes only `declaredOwns` class edges via caller-bound `discovery.structure`. `owns` edges represent actually instantiated children and do not depend on declared class relationships.
+
+**Visualization:** The Ownership Tree uses the authorized projection, preserving separate paths for reused classes, 48px cards and recursive class-path termination; a component selected under more than one path still resolves to its single authorized class identity. Bounded displays are marked incomplete.
+
+**References:** [EntryOrchestrator](../public/domains/demo/orchestrators/EntryOrchestrator.js), [ModuleRegistry](../public/kuinuCore/ModuleRegistry.js), [declared ownership layout](../public/domains/demo/runtimeExplorer/declaredOwnershipLayout.js), [regressions](../tests/DeclaredOwnership.test.mjs).
+
+**Avoid:** Inferring ownership from runtime activation, passing raw registry declarations into the UI, interpreting a class declaration as a runtime instance or treating a cross-domain declaration as authorization.
+
