@@ -198,6 +198,17 @@ export class Orchestrator {
     #messenger
     #messengerToken = {} 
 
+    // Read-only semantic queries use this orchestrator's authenticated Gate identity.
+    async discoverSemantics({kind, limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverSemantics", args: {kind, limit}})
+    }
+
+    async describeSemantics({semanticId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "describeSemantics", args: {semanticId}})
+    }
+
     #gate
     #gateToken = {} 
 
