@@ -132,6 +132,7 @@ export class ModuleRegistry {
                     semanticSnapshot: ()=>this.#semanticSnapshot(),
                     authorizeSemanticRead: args => this.#authorizeSemanticRead(args),
                     discoverStructure: args => this.#discoverStructure(args),
+                    discoverDomainModel: args => this.#discoverDomainModel(args),
                     registerInstance: args => this.#registerLive(args),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
@@ -805,6 +806,128 @@ export class ModuleRegistry {
             revision: null, nodes: Object.freeze(nodes),
             edges: Object.freeze(edges), limit, total: all.length,
             truncated: all.length > limit, complete: all.length <= limit
+        })
+    }
+
+
+    // This caller-bound domain projection is a view of the registry's existing
+    // access predicate. It does not grant permissions or expose policy objects.
+    #discoverDomainModel({requester, limit = 2000} = {}) {
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) {
+            throw new Error("Registry | invalid domain discovery limit")
+        }
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") {
+            throw new Error("Registry | domain discovery denied")
+        }
+        const permitted = ({targetDomain, policy}) => policy !== undefined &&
+            this.#allowsDomainAccess({sourceDomain: caller.domain, targetDomain, policy})
+        const domainPolicy = node => {
+            for (let current = node; current; current = current.parent) {
+                const policy = current.semanticMetadata?.discovery?.structure
+                if (policy !== undefined) return policy
+            }
+            return undefined
+        }
+        const visibleDomains = [...this.#domainsById.values()].filter(node =>
+            permitted({targetDomain: node.id, policy: domainPolicy(node)}))
+        const visibleDomainIds = new Set(visibleDomains.map(node => node.id))
+        const role = metadata => {
+            const type = metadata.module[metadata.className]?.type
+            return ({Workspace: "workspace", Orchestrator: "orchestrator",
+                interactionComponent: "interactionComponent", API: "api"})[type] ??
+                (metadata.type === "api" ? "api" : null)
+        }
+        // A component must independently satisfy its registered structural
+        // policy. Its domain must also be visible to preserve safe hierarchy.
+        const visibleClasses = [...this.#moduleRegistry.values()].filter(metadata =>
+            role(metadata) && visibleDomainIds.has(metadata.domain) &&
+            permitted({targetDomain: metadata.domain, policy: this.#structuralPolicy(metadata)}))
+        const visibleClassIds = new Set(visibleClasses.map(metadata => metadata.id))
+        const visibleInstances = [...this.#live].flatMap(entry => {
+            if (!visibleClassIds.has(entry.id)) return []
+            const entity = entry.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
+            return [{entry, entity}]
+        })
+        const allNodes = [
+            ...visibleDomains.map(domain => ({
+                id: SemanticIdentity.domain(domain.id), kind: "domain", domain: domain.id,
+                parentId: domain.parent && visibleDomainIds.has(domain.parent.id) ?
+                    SemanticIdentity.domain(domain.parent.id) : null
+            })),
+            ...visibleClasses.map(metadata => ({
+                id: SemanticIdentity.class(metadata.id), kind: "class",
+                classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
+            })),
+            ...visibleInstances.map(({entry}) => ({
+                id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
+                classId: entry.id, name: entry.instanceId, domain: entry.domain,
+                componentType: role(this.#moduleRegistry.get(entry.id))
+            }))
+        ].sort((a,b) => a.id.localeCompare(b.id))
+        const nodes = allNodes.slice(0, limit)
+        const selectedIds = new Set(nodes.map(node => node.id))
+        const edges = []
+        for (const node of nodes) {
+            if (node.kind === "domain" && node.parentId && selectedIds.has(node.parentId)) {
+                edges.push({from: node.parentId, to: node.id, kind: "domainContains"})
+            }
+            if (node.kind === "class" || node.kind === "instance") {
+                const domainId = SemanticIdentity.domain(node.domain)
+                if (selectedIds.has(domainId)) edges.push({
+                    from: domainId, to: node.id, kind: "domainMember"
+                })
+            }
+        }
+        // Evaluate the actual registry predicate, without translating/rebuilding
+        // the access scopes in the consumer. Source/recipient classes are independently
+        // structurally visible. Authorization is possible access, not subscription.
+        const classes = nodes.filter(node => node.kind === "class")
+        const instances = nodes.filter(node => node.kind === "instance")
+        const endpointGroups = [classes, instances]
+        const authorized = [], authorizationLimit = 12000
+        let authorizationTruncated = false
+        for (const endpoints of endpointGroups) {
+            for (const source of endpoints) {
+                for (const target of endpoints) {
+                    const recipient = this.#moduleRegistry.get(target.classId)
+                    if (!recipient) continue
+                    for (const [operation, policy] of [
+                        ["receiveIntents", recipient.access.receiveIntents],
+                        ["instantiate", recipient.access.instantiate]
+                    ]) {
+                        if (!this.#allowsDomainAccess({
+                            sourceDomain: source.domain, targetDomain: target.domain, policy
+                        })) continue
+                        if (authorized.length >= authorizationLimit) {
+                            authorizationTruncated = true
+                            break
+                        }
+                        authorized.push({from: source.id, to: target.id, operation})
+                    }
+                    if (authorizationTruncated) break
+                }
+                if (authorizationTruncated) break
+            }
+            if (authorizationTruncated) break
+        }
+        const domainCounts = new Map(visibleDomains.map(domain => [domain.id, {classes: 0, instances: 0}]))
+        for (const node of nodes) {
+            if (node.kind === "class") domainCounts.get(node.domain)?.classes++
+            if (node.kind === "instance") domainCounts.get(node.domain)?.instances++
+        }
+        const projectedNodes = nodes.map(node => Object.freeze(node.kind === "domain" ?
+            {...node, counts: Object.freeze(domainCounts.get(node.domain) ?? {classes: 0, instances: 0})} : node))
+        const projectEdge = edge => Object.freeze({
+            ...edge, id: JSON.stringify([edge.from, edge.kind ?? edge.operation, edge.to])
+        })
+        return Object.freeze({
+            revision: null, nodes: Object.freeze(projectedNodes),
+            edges: Object.freeze(edges.map(projectEdge).sort((a,b) => a.id.localeCompare(b.id))),
+            authorization: Object.freeze(authorized.map(projectEdge).sort((a,b) => a.id.localeCompare(b.id))),
+            limit, total: allNodes.length, truncated: allNodes.length > limit,
+            complete: allNodes.length <= limit, authorizationTruncated
         })
     }
 

@@ -204,6 +204,12 @@ export class Orchestrator {
             functionname: "discoverStructure", args: {limit}})
     }
 
+    // Domain membership and possible access, independently caller-authorized by the registry.
+    async discoverDomainModel({limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverDomainModel", args: {limit}})
+    }
+
     // Read-only semantic queries use this orchestrator's authenticated Gate identity.
     async discoverSemantics({kind, limit} = {}) {
         return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",

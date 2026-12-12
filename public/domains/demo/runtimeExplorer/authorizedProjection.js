@@ -134,3 +134,94 @@ export function buildStructuralProjection(response) {
         ])
     })
 }
+
+
+/**
+ * Validate the independent registry-authorized Domain Model DTO.
+ * This performs boundary validation only; permissions originate in ModuleRegistry.
+ */
+export function buildDomainModelProjection(response) {
+    if (!response || response.revision !== null ||
+        !Number.isSafeInteger(response.limit) || response.limit < 1 || response.limit > 2000 ||
+        !Number.isSafeInteger(response.total) || response.total < 0 ||
+        typeof response.truncated !== "boolean" || typeof response.complete !== "boolean" ||
+        response.complete === response.truncated || typeof response.authorizationTruncated !== "boolean" ||
+        !Array.isArray(response.nodes) || !Array.isArray(response.edges) ||
+        !Array.isArray(response.authorization) || response.nodes.length > response.limit ||
+        response.truncated !== (response.total > response.limit) ||
+        (!response.truncated && response.nodes.length !== response.total) ||
+        response.authorization.length > 12000) {
+        throw new Error("Invalid authorized domain projection")
+    }
+    const ids = new Set(), byId = new Map()
+    const nodes = response.nodes.map(node => {
+        if (!node || typeof node.id !== "string" || ids.has(node.id) ||
+            !["domain","class","instance"].includes(node.kind) ||
+            typeof node.domain !== "string" || node.domain.length > 160) {
+            throw new Error("Invalid domain node")
+        }
+        let parts
+        try { parts = JSON.parse(node.id) } catch { throw new Error("Invalid domain identity") }
+        if (!Array.isArray(parts) || parts.length !== 2 || parts[0] !== node.kind ||
+            (node.kind === "domain" && parts[1] !== node.domain) ||
+            (node.kind === "class" && parts[1] !== node.classId) ||
+            (node.kind === "instance" && typeof node.name !== "string") ||
+            (node.kind !== "domain" && (!["orchestrator","interactionComponent","workspace","api"].includes(node.componentType) ||
+                typeof node.classId !== "string" || !node.classId.startsWith(node.domain+".")))) {
+            throw new Error("Invalid domain identity fields")
+        }
+        const projected = Object.freeze(node.kind === "domain" ? {
+            id: node.id, kind: node.kind, domain: node.domain,
+            parentId: typeof node.parentId === "string" ? node.parentId : null,
+            counts: Object.freeze({
+                classes: node.counts?.classes, instances: node.counts?.instances
+            })
+        } : {
+            id: node.id, kind: node.kind, domain: node.domain,
+            classId: node.classId.slice(0,160), componentType: node.componentType,
+            ...(node.kind === "instance" ? {name: node.name.slice(0,120)} : {})
+        })
+        if (node.kind === "domain" && (!Number.isSafeInteger(projected.counts.classes) ||
+            !Number.isSafeInteger(projected.counts.instances) ||
+            projected.counts.classes < 0 || projected.counts.instances < 0)) {
+            throw new Error("Invalid domain counts")
+        }
+        ids.add(node.id)
+        byId.set(node.id, projected)
+        return projected
+    })
+    const edges = response.edges.map(edge => {
+        if (!edge || !ids.has(edge.from) || !ids.has(edge.to) ||
+            !["domainContains","domainMember"].includes(edge.kind) ||
+            byId.get(edge.from).kind !== "domain" ||
+            (edge.kind === "domainContains" && (byId.get(edge.to).kind !== "domain" ||
+                byId.get(edge.to).parentId !== edge.from)) ||
+            (edge.kind === "domainMember" && (byId.get(edge.to).kind === "domain" ||
+                byId.get(edge.from).domain !== byId.get(edge.to).domain))) {
+            throw new Error("Invalid domain hierarchy edge")
+        }
+        return Object.freeze({id: JSON.stringify([edge.from,edge.kind,edge.to]),
+            from: edge.from, to: edge.to, kind: edge.kind})
+    })
+    const authorization = response.authorization.map(edge => {
+        if (!edge || !ids.has(edge.from) || !ids.has(edge.to) ||
+            !["receiveIntents","instantiate"].includes(edge.operation) ||
+            !["class","instance"].includes(byId.get(edge.from).kind) ||
+            byId.get(edge.from).kind !== byId.get(edge.to).kind) {
+            throw new Error("Invalid domain authorization endpoint")
+        }
+        return Object.freeze({id: JSON.stringify([edge.from,edge.operation,edge.to]),
+            from: edge.from, to: edge.to, operation: edge.operation})
+    })
+    return Object.freeze({
+        revision: null, nodes: Object.freeze(nodes), edges: Object.freeze(edges),
+        authorization: Object.freeze(authorization),
+        truncated: response.truncated, authorizationTruncated: response.authorizationTruncated,
+        limitations: Object.freeze([
+            ...(response.truncated ? ["Domain discovery bounded: " + nodes.length + " of " + response.total + " nodes shown."] : []),
+            ...(response.authorizationTruncated ? ["Authorized relationship projection bounded to 12000 relationships."] : []),
+            "Authorization is a possible domain policy permission, not a subscription or successful communication.",
+            "Live instances update on Refresh or page activation; no push-based revision feed exists."
+        ])
+    })
+}

@@ -629,6 +629,7 @@ export class Kuinu {
                 },
                 'connectKuinu2Orchestrator': {
                     discoverStructure: (args, caller) => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "discoverStructure", args: {requester: caller, limit: args?.limit}}),
+                    discoverDomainModel: (args, caller) => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "discoverDomainModel", args: {requester: caller, limit: args?.limit}}),
                     discoverSemantics: (args, caller) => this.#semanticResolver.discover({requester: caller}, {kind: args?.kind, limit: args?.limit}),
                     describeSemantics: (args, caller) => this.#semanticResolver.describe({requester: caller}, {semanticId: args?.semanticId}),
                 resolveSemantics: (args, caller) => this.#semanticResolver.resolve({requester: caller}, {capabilityId: args?.capabilityId}),
