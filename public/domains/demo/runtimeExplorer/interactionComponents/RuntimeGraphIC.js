@@ -188,19 +188,20 @@ export class RuntimeGraphIC extends InteractionComponent {
         for (const root of roots) visit(root, 0)
         for (const node of visible) visit(node.id, 0)
 
-        // Stable, collision-free column layout. Group by structural depth, then
-        // deterministic identity order. Every card occupies an independent slot.
-        const width = 178, height = 58, gapX = 34, gapY = 45, padding = 30
-        const rowCount = Math.max(1, ...columns.map(column => column.length))
-        const canvasWidth = Math.max(760, columns.length * (width + gapX) + padding * 2)
-        const canvasHeight = Math.max(420, rowCount * (height + gapY) + padding * 2)
+        // Deterministic top-down grid. Levels are horizontal rows, each card
+        // occupies its own bounded column. No implied parentage from other edges.
+        const width = 178, height = 58, gapX = 34, gapY = 56, padding = 30
+        const columnCount = Math.max(1, ...columns.map(column => column.length))
+        const canvasWidth = Math.max(760, columnCount * (width + gapX) + padding * 2)
+        const canvasHeight = Math.max(420, columns.length * (height + gapY) + padding * 2)
         const coordinates = new Map()
         for (let depth = 0; depth < columns.length; depth++) {
-            const column = columns[depth]
-            for (let index = 0; index < column.length; index++) {
-                coordinates.set(column[index], {
-                    x: padding + depth * (width + gapX),
-                    y: padding + index * (height + gapY)
+            const level = columns[depth]
+            const startX = padding + (columnCount - level.length) * (width + gapX) / 2
+            for (let index = 0; index < level.length; index++) {
+                coordinates.set(level[index], {
+                    x: startX + index * (width + gapX),
+                    y: padding + depth * (height + gapY)
                 })
             }
         }
@@ -213,12 +214,12 @@ export class RuntimeGraphIC extends InteractionComponent {
         const lines = illustrated.map(edge => {
             const a = pos(edge.from), b = pos(edge.to)
             if (!a || !b) return ""
-            const startX = a.x + width, startY = a.y + height / 2
-            const endX = b.x, endY = b.y + height / 2
+            const startX = a.x + width / 2, startY = a.y + height
+            const endX = b.x + width / 2, endY = b.y
             const structuralEdge = structural.has(edge.kind)
             const d = structuralEdge ?
-                "M" + startX + " " + startY + " H" + ((startX + endX) / 2) +
-                " V" + endY + " H" + endX :
+                "M" + startX + " " + startY + " V" + ((startY + endY) / 2) +
+                " H" + endX + " V" + endY :
                 "M" + (a.x + width) + " " + (a.y + height / 2) +
                 " C" + (a.x + width + 35) + " " + (a.y + height / 2) +
                 " " + (b.x - 35) + " " + (b.y + height / 2) +
