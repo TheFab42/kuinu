@@ -79,7 +79,23 @@
                     "apis": {},
                     "domains": {}
                 }
+            },
+            "discovery": {
+                "structure": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo"
+                    ]
+                }
             }
+        }
+    },
+    "discovery": {
+        "structure": {
+            "scope": "explicit",
+            "domains": [
+                "kuinu.demo"
+            ]
         }
     }
 }

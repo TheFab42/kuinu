@@ -15,12 +15,46 @@
         "domains": {}
     },
     "demo": {
-        "discovery": {"read": "self"},
-        "knowledge": {"concepts": {"pizzaFactory": {"description": "A workflow coordinating pizza supply and consumer demand"}}},
-        "semantics": {"purpose": "Interactive Kuinu demonstrations", "capabilities": {
-            "getFactoryState": {"concept": "kuinu.demo:pizzaFactory", "purpose": "Read factory workflow states", "discovery": {"read": "self"}, "provider": {"class": "kuinu.demo.PizzaFactoryOrchestrator", "layer": "PizzaFactoryOrchestrator", "capability": "getFactoryState"}},
-            "getCurrentPizza": {"concept": "kuinu.demo:pizzaFactory", "purpose": "Read the currently consumed pizza", "discovery": {"read": "self"}, "provider": {"class": "kuinu.demo.PizzaFactoryOrchestrator", "layer": "PizzaFactoryOrchestrator", "capability": "getCurrentPizza"}}
-        }},
+        "discovery": {
+            "read": "self",
+            "structure": "self"
+        },
+        "knowledge": {
+            "concepts": {
+                "pizzaFactory": {
+                    "description": "A workflow coordinating pizza supply and consumer demand"
+                }
+            }
+        },
+        "semantics": {
+            "purpose": "Interactive Kuinu demonstrations",
+            "capabilities": {
+                "getFactoryState": {
+                    "concept": "kuinu.demo:pizzaFactory",
+                    "purpose": "Read factory workflow states",
+                    "discovery": {
+                        "read": "self"
+                    },
+                    "provider": {
+                        "class": "kuinu.demo.PizzaFactoryOrchestrator",
+                        "layer": "PizzaFactoryOrchestrator",
+                        "capability": "getFactoryState"
+                    }
+                },
+                "getCurrentPizza": {
+                    "concept": "kuinu.demo:pizzaFactory",
+                    "purpose": "Read the currently consumed pizza",
+                    "discovery": {
+                        "read": "self"
+                    },
+                    "provider": {
+                        "class": "kuinu.demo.PizzaFactoryOrchestrator",
+                        "layer": "PizzaFactoryOrchestrator",
+                        "capability": "getCurrentPizza"
+                    }
+                }
+            }
+        },
         "infrastructure": {},
         "orchestrators": {
             "EntryOrchestrator": {
@@ -68,14 +102,13 @@
                 }
             },
             "PizzaFactoryOrchestrator": {
-                "discovery": {"read": "self"},
+                "discovery": {
+                    "read": "self"
+                },
                 "path": "../domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
                 "access": {
                     "instantiate": "ancestors",
                     "receiveIntents": "ancestors"
-                },
-                "discovery": {
-                    "read": "self"
                 }
             },
             "SupplierOrchestrator": {
@@ -293,9 +326,6 @@
                 "path": "../domains/demo/apis/TestAPI.js"
             }
         },
-        "domains": {},
-        "discovery": {
-            "read": "self"
-        }
+        "domains": {}
     }
 }

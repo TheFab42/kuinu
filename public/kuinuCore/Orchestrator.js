@@ -198,6 +198,12 @@ export class Orchestrator {
     #messenger
     #messengerToken = {} 
 
+    // Independent structural observation; the Gate supplies the authenticated caller.
+    async discoverStructure({limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverStructure", args: {limit}})
+    }
+
     // Read-only semantic queries use this orchestrator's authenticated Gate identity.
     async discoverSemantics({kind, limit} = {}) {
         return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
