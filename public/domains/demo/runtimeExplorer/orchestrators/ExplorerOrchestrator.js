@@ -1,5 +1,5 @@
 import { Orchestrator } from "kuinu/Orchestrator.js"
-import {buildAuthorizedProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
+import {buildAuthorizedProjection, buildStructuralProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
 
 /**
  * Runtime Explorer controller. Only the existing caller-bound semantic adapter is used;
@@ -17,6 +17,8 @@ export class ExplorerOrchestrator extends Orchestrator {
 
     #page = null
     #snapshot = null
+    #semanticSnapshot = null
+    #structuralSnapshot = null
     #generation = 0
     #orchestrator = this.defineOrchestrator({
         layer: ExplorerOrchestrator.declaration.layer,
@@ -61,37 +63,69 @@ export class ExplorerOrchestrator extends Orchestrator {
 
     async #refresh() {
         const generation = ++this.#generation
-        try {
-            // discoverSemantics returns a caller-filtered bounded set, never a registry dump.
-            const nodes = await this.discoverSemantics({limit: 100})
-            const descriptions = await Promise.all(nodes.map(node =>
-                this.describeSemantics({semanticId: node.id})))
-            if (generation !== this.#generation) return
-            const snapshot = buildAuthorizedProjection(nodes, descriptions)
-            this.#snapshot = snapshot
-            await this.#deliver("applyView", {snapshot, status: "ready"})
-        } catch (error) {
-            if (generation !== this.#generation) return
-            // Invalidate the previous authorization-filtered view on failure.
-            this.#snapshot = null
-            await this.#deliver("applyView", {snapshot: {revision: null, nodes: [], edges: [],
-                limitations: ["Authorization or discovery unavailable. No private fallback."]}, status: "error"})
-            console.warn("[Runtime Explorer] authorized discovery failed", error)
+        // Independent Gate-authorized views. Semantic failure must not erase the
+        // structurally authorized Ownership Tree.
+        const [semantic, structural] = await Promise.allSettled([
+            (async () => {
+                const nodes = await this.discoverSemantics({limit: 100})
+                const descriptions = await Promise.all(nodes.map(node =>
+                    this.describeSemantics({semanticId: node.id})))
+                return buildAuthorizedProjection(nodes, descriptions)
+            })(),
+            this.discoverStructure({limit: 2000}).then(buildStructuralProjection)
+        ])
+        if (generation !== this.#generation) return
+        const semanticResult = semantic.status === "fulfilled" ? semantic.value : null
+        const structuralResult = structural.status === "fulfilled" ? structural.value : null
+        this.#semanticSnapshot = semanticResult
+        this.#structuralSnapshot = structuralResult
+        const nodes = new Map()
+        const edges = new Map()
+        for (const projection of [semanticResult, structuralResult]) {
+            for (const node of projection?.nodes ?? []) nodes.set(node.id, node)
+            for (const edge of projection?.edges ?? []) edges.set(edge.id, edge)
         }
+        const snapshot = {
+            revision: structuralResult?.revision ?? semanticResult?.revision ?? null,
+            nodes: [...nodes.values()], edges: [...edges.values()],
+            truncated: Boolean(semanticResult?.truncated || structuralResult?.truncated),
+            limitations: [
+                ...semanticResult?.limitations ?? ["Semantic discovery unavailable."],
+                ...structuralResult?.limitations ?? ["Structural discovery unavailable."]
+            ],
+            structuralNodeIds: structuralResult?.nodes.map(node => node.id) ?? [],
+            semanticNodeIds: semanticResult?.nodes.map(node => node.id) ?? []
+        }
+        this.#snapshot = snapshot
+        await this.#deliver("applyView", {snapshot,
+            status: structuralResult || semanticResult ? "ready" : "error"})
     }
 
     async #inspect({nodeId} = {}) {
-        // The selected ID must belong to the current caller-filtered projection.
-        // Revalidation through the caller-bound Gate alone is not enough when
-        // previous views have become stale or the current projection is bounded.
-        if (typeof nodeId !== "string" ||
-            !this.#snapshot?.nodes.some(node => node.id === nodeId)) {
+        if (typeof nodeId !== "string" || !this.#snapshot?.nodes.some(node => node.id === nodeId)) {
             await this.#deliver("applyDetails", {details: {status: "unavailable"}, revision: null})
+            return
+        }
+        // Structural identity is not a semantic read grant. Show structural
+        // identity only when the selected node lacks semantic permission.
+        if (!this.#semanticSnapshot?.nodes.some(node => node.id === nodeId)) {
+            const node = this.#structuralSnapshot?.nodes.find(candidate => candidate.id === nodeId)
+            const structuralIds = new Set(this.#structuralSnapshot?.nodes.map(item => item.id))
+            const details = node ? {
+                id: node.id, kind: node.kind, classId: node.classId, name: node.name,
+                domain: node.domain, componentType: node.componentType,
+                edges: (this.#structuralSnapshot?.edges ?? [])
+                    .filter(edge => edge.from === nodeId || edge.to === nodeId)
+                    .filter(edge => structuralIds.has(edge.from) && structuralIds.has(edge.to))
+                    .map(edge => ({from: edge.from, to: edge.to, type: edge.kind})),
+                provenance: "authorized structure; semantics unavailable"
+            } : {status: "unavailable"}
+            await this.#deliver("applyDetails", {details, revision: null})
             return
         }
         try {
             const result = await this.describeSemantics({semanticId: nodeId})
-            const allowedEdges = new Set(this.#snapshot.edges.map(edge => edge.id))
+            const allowedEdges = new Set(this.#semanticSnapshot.edges.map(edge => edge.id))
             const details = result?.status === "resolved" && result.node?.id === nodeId ?
                 {id: nodeId, kind: result.node.kind, edges: (result.edges ?? [])
                     .filter(edge => allowedEdges.has(JSON.stringify([edge.from, edge.type, edge.to])))
@@ -112,7 +146,7 @@ export class ExplorerOrchestrator extends Orchestrator {
         try {
             const nodes = await this.discoverSemantics({limit: 100})
             const matches = findAuthorizedSemanticMatches(question, nodes).filter(node =>
-                this.#snapshot?.nodes.some(visible => visible.id === node.id))
+                this.#semanticSnapshot?.nodes.some(visible => visible.id === node.id))
             trace[0].outcome = "resolved"
             await this.#deliver("applyAgentResult", {message: matches.length ?
                 "Authorized semantic matches (not an AI inference):\n" + matches.map(node => node.id).join("\n") :
