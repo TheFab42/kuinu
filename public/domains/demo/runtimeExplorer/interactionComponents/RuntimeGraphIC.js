@@ -126,7 +126,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     }}
                 ],
                 style: [{when: {}, style: {display: "block", padding: "12px", backgroundColor: "#151719",
-                    color: "#E7F0F8", minHeight: "360px", borderRadius: "12px", maxWidth: "100%", overflow: "auto"}}]}
+                    color: "#E7F0F8", minHeight: "360px", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "auto"}}]}
         }})
     })
     #escape(value) {
