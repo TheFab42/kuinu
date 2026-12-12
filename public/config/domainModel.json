@@ -72,6 +72,13 @@
                     "instantiate": "ancestors",
                     "receiveIntents": "ancestors"
                 }
+            },
+            "ExplorerOrchestrator": {
+                "path": "../domains/demo/runtimeExplorer/orchestrators/ExplorerOrchestrator.js",
+                "access": {
+                    "instantiate": "ancestors",
+                    "receiveIntents": "ancestors"
+                }
             }
         },
         "interactionComponents": {
@@ -132,22 +139,54 @@
             "ComponentsPageIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js"
             },
-            "OrchestratorExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrchestratorExampleIC.js"},
-            "BakeryWorkflowIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/BakeryWorkflowIC.js"},
-            "OrderProcessingIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrderProcessingIC.js"},
-            "OrdersAPIIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrdersAPIIC.js"},
-            "OrdersIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrdersIC.js"},
-            "PizzaProductionIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/PizzaProductionIC.js"},
-            "PizzaConsumerIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/PizzaConsumerIC.js"},
-            "InteractionComponentExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/InteractionComponentExampleIC.js"},
-            "WorkspaceExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/WorkspaceExampleIC.js"},
-            "APIExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/APIExampleIC.js"},
-            "AIAgentExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/AIAgentExampleIC.js"},
-            "CollectionExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/CollectionExampleIC.js"},
-            "FabElementExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/FabElementExampleIC.js"},
-            "WidgetsExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/WidgetsExampleIC.js"},
-            "DomainModelExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/DomainModelExampleIC.js"},
-            "KuinuProtocolExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/KuinuProtocolExampleIC.js"},
+            "OrchestratorExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/OrchestratorExampleIC.js"
+            },
+            "BakeryWorkflowIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/BakeryWorkflowIC.js"
+            },
+            "OrderProcessingIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/OrderProcessingIC.js"
+            },
+            "OrdersAPIIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/OrdersAPIIC.js"
+            },
+            "OrdersIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/OrdersIC.js"
+            },
+            "PizzaProductionIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/PizzaProductionIC.js"
+            },
+            "PizzaConsumerIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/PizzaConsumerIC.js"
+            },
+            "InteractionComponentExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/InteractionComponentExampleIC.js"
+            },
+            "WorkspaceExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/WorkspaceExampleIC.js"
+            },
+            "APIExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/APIExampleIC.js"
+            },
+            "AIAgentExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/AIAgentExampleIC.js"
+            },
+            "CollectionExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/CollectionExampleIC.js"
+            },
+            "FabElementExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/FabElementExampleIC.js"
+            },
+            "WidgetsExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/WidgetsExampleIC.js"
+            },
+            "DomainModelExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/DomainModelExampleIC.js"
+            },
+            "KuinuProtocolExampleIC": {
+                "path": "../domains/demo/frameworkComponents/interactionComponents/KuinuProtocolExampleIC.js"
+            },
             "DocumentationPageIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/DocumentationPageIC.js"
             },
@@ -178,21 +217,24 @@
             "ComponentVisualization": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/ComponentVisualization.js"
             },
-            "WorkflowIC": {             
+            "WorkflowIC": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js"
             },
             "MainWorkflowIC": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/MainWorkflowIC.js"
             },
-            "InteractionCompIC": {             
+            "InteractionCompIC": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/InteractionCompIC.js"
-            },            
+            },
             "ActiveInactiveItem2": {
                 "path": "../domains/demo/pizzaFactory/interactionComponents/ActiveInactiveItem2.js",
                 "access": {
                     "instantiate": "global"
                 }
-            }        
+            },
+            "ExplorerPageIC": {
+                "path": "../domains/demo/runtimeExplorer/interactionComponents/ExplorerPageIC.js"
+            }
         },
         "apis": {
             "TestAPI": {
