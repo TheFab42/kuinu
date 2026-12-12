@@ -4,7 +4,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class GraphControlsIC extends InteractionComponent {
     static declaration = {
         layer: "GraphControlsIC",
-        semantics: {purpose: "Choose a runtime-graph perspective, filter, zoom, and request refresh"},
+        semantics: {purpose: "Choose a runtime-graph perspective, filter, zoom, and request refresh", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
             inbound: {},
             outbound: {changeView: {}, refreshRequested: {}}
@@ -37,7 +37,7 @@ export class GraphControlsIC extends InteractionComponent {
         }}}),
         UIdefinition: () => ({default: {
             controls: {parent: this, className: "FabElement",
-                parameters: {tag: "div", innerHTML: () => this.#markup()},
+                parameters: {tag: "span", innerHTML: () => this.#markup()},
                 events: [
                     {event: "click", function: async event => {
                         const button = event.target.closest("[data-explorer-perspective]")
