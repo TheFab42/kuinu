@@ -39,6 +39,7 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 export class NavigationInteractionComponent extends InteractionComponent {
 
     static declaration = {
+        ownership: {children: ["kuinu.Collection"]},
         layer: 'NavigationInteractionComponent',
         semantics: {
     purpose: "Provides navigation between the primary destinations of the current application context.",

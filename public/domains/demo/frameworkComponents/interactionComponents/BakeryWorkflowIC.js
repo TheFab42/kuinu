@@ -3,6 +3,7 @@ import {demoButton, demoShell, demoPanelStyle, requireExecuted} from "./Orchestr
 
 export class BakeryWorkflowIC extends InteractionComponent {
     static declaration = {
+        ownership: {children: ["kuinu.demo.OrderProcessingIC"]},
         layer: "BakeryWorkflowIC",
         semantics: {purpose: "Simulate bakery lifecycle and own the order processing workflow IC"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
