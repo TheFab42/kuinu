@@ -24,12 +24,13 @@ export class GraphControlsIC extends InteractionComponent {
                     const allowed = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
                     if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
+                    if (args.fit === true) this.#zoom = 1
                     if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
                         this.#zoom = Math.min(2, Math.max(.5, this.#zoom + args.zoom))
                     }
                     await this.#interactionComponent.refreshInteractionComponent("controls")
                     return this.#interactionComponent.intent2Owner({type: "changeView",
-                        intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom}})
+                        intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom, fit: args.fit === true}})
                 }},
                 refreshRequested: {action: async () =>
                     this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}})}
@@ -43,6 +44,10 @@ export class GraphControlsIC extends InteractionComponent {
                         const button = event.target.closest("[data-explorer-perspective]")
                         if (button) await this.#interactionComponent.stateChange({action: "changeView",
                             args: {perspective: button.dataset.explorerPerspective}})
+                        if (event.target.closest("[data-explorer-fit]")) {
+                            await this.#interactionComponent.stateChange({action: "changeView",
+                                args: {fit: true}})
+                        }
                         if (event.target.closest("[data-explorer-refresh]")) {
                             await this.#interactionComponent.stateChange({action: "refreshRequested", args: {}})
                         }
@@ -76,6 +81,7 @@ export class GraphControlsIC extends InteractionComponent {
             '" style="padding:7px;max-width:175px;border:1px solid #aaa;border-radius:6px">' +
             '<button type="button" data-explorer-zoom="-0.25" aria-label="Zoom out">−</button>' +
             '<button type="button" data-explorer-zoom="0.25" aria-label="Zoom in">+</button>' +
+            '<button type="button" data-explorer-fit>Fit view</button>' +
             '<button type="button" data-explorer-refresh>Refresh</button></div>'
     }
 }
