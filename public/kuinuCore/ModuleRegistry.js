@@ -703,6 +703,14 @@ export class ModuleRegistry {
                 if (!capability) return false
                 policy = capability.discovery?.read
             }
+        } else if (kind === "instance") {
+            const entry = [...this.#live].find(item => item.runtimeId === qualifiedId)
+            const entity = entry?.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return false
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata) return false
+            targetDomain = entry.domain
+            policy = metadata.discovery?.read
         } else if (["class", "layer", "layerCapability"].includes(kind)) {
             const metadata = this.#moduleRegistry.get(qualifiedId)
             if (!metadata) return false
