@@ -101,8 +101,8 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {fontSize: "12px", color: "#596158"}}]},
             content: {parent: "shell", className: "BasicInteractionComponent",
                 style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(260px, 1fr)", gap: "12px"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(240px, 1fr)", gap: "12px"}},
+                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 260px)", gap: "12px", alignItems: "start"}},
+                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(200px, 235px)", gap: "12px", alignItems: "start"}},
                     {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px"}}
                 ]},
             RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.demo",
