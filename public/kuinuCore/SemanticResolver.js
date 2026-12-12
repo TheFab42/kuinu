@@ -23,13 +23,18 @@ export class SemanticResolver {
     #summary(node) {
         const purpose = node.kind === "domain" ? node.metadata?.semantics?.purpose :
             node.kind === "layer" ? node.declaration?.semantics?.purpose : node.declaration?.purpose
-        const description = node.kind === "concept" ? node.declaration?.description : undefined
+        const semantics = node.kind === "domain" ? node.metadata?.semantics : node.kind === "layer" ? node.declaration?.semantics : node.declaration
+        const description = semantics?.description
+        const userGoal = semantics?.userGoal
+        const guidance = semantics?.guidance
         return Object.freeze({id:node.id,kind:node.kind,
             ...(node.kind === "class" && typeof node.qualifiedId === "string" ? {classId: node.qualifiedId} : {}),
             ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),
             ...(node.kind === "instance" && typeof node.name === "string" ? {name: node.name} : {}),
             ...(typeof purpose === "string" ? {purpose} : {}),
-            ...(typeof description === "string" ? {description} : {})})
+            ...(typeof description === "string" ? {description} : {}),
+            ...(typeof userGoal === "string" ? {userGoal} : {}),
+            ...(typeof guidance === "string" ? {guidance} : {})})
     }
     #contract(node) {
         const contract = node.contract
