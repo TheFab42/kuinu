@@ -85,7 +85,7 @@ export class ExplorerPageIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "14px", boxSizing: "border-box",
-                    padding: "20px", width: "100%", minWidth: "0"}}]},
+                    padding: "12px", width: "100%", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto auto auto auto minmax(0, 1fr)"}}]},
             title: {parent: "shell", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
                 style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
@@ -100,15 +100,11 @@ export class ExplorerPageIC extends InteractionComponent {
                     " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
                 style: [{when: {}, style: {fontSize: "12px", color: "#596158"}}]},
             content: {parent: "shell", className: "BasicInteractionComponent",
-                style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 260px)", gap: "12px", alignItems: "start"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(200px, 235px)", gap: "12px", alignItems: "start"}},
-                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px"}}
-                ]},
+                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "0"}}]},
             RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.demo",
                 subscriptions: {outbound: ["applyProjection", "setView", "highlightReferences"]}},
             sidePanel: {parent: "content", className: "BasicInteractionComponent",
-                style: [{when: {}, style: {display: "grid", gap: "10px", minWidth: "0"}}]},
+                style: [{when: {}, style: {display: "none", gap: "10px", minWidth: "0"}}]},
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.demo",
                 subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo",
