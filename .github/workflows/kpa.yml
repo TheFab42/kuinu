@@ -52,6 +52,7 @@ jobs:
             node --check "$source"
           done
           node --test tests/OrchestratorDemo.test.mjs
+          node --experimental-vm-modules --test tests/OrchestratorDemoRuntime.test.mjs
       - name: Check generated component documentation
         if: always()
         run: node scripts/generate-component-details.mjs --check

@@ -53,7 +53,7 @@ test("timer owners cancel timers and reject callbacks from previous reset epochs
         assert.match(source, /clearTimeout\(this\.#timer\)/)
         assert.match(source, /this\.#generation\+\+/)
         assert.match(source, /generation !== this\.#generation/)
-        assert.match(source, /stateChange\(\{action, response: true\}\)/)
+        assert.match(source, /stateChange\(\{action(?:: "finishEating")?, response: true\}\)/)
     }
 })
 

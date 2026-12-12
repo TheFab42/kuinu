@@ -1,0 +1,201 @@
+import {test} from "node:test"
+import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
+import {resolve, dirname} from "node:path"
+import {fileURLToPath} from "node:url"
+import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
+
+// This harness executes the real IC action definitions with mocked Kuinu transport
+// and a deterministic timer. It does not claim browser rendering or runtime parity.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/demo/frameworkComponents/interactionComponents")
+const classNames = ["OrchestratorExampleIC", "BakeryWorkflowIC", "OrderProcessingIC", "OrdersAPIIC", "OrdersIC", "PizzaProductionIC", "PizzaConsumerIC"]
+
+class FakeClock {
+    now = 0
+    sequence = 0
+    pending = new Map()
+    setTimeout = (callback, delay) => {
+        const id = ++this.sequence
+        this.pending.set(id, {at: this.now + delay, callback})
+        return id
+    }
+    clearTimeout = id => this.pending.delete(id)
+    async tick(duration) {
+        const limit = this.now + duration
+        while (true) {
+            const ordered = [...this.pending].sort((a, b) => a[1].at - b[1].at || a[0] - b[0])
+            if (!ordered.length || ordered[0][1].at > limit) break
+            const [id, item] = ordered[0]
+            this.pending.delete(id)
+            this.now = item.at
+            item.callback()
+            // Async intent chains and independent timers resolve through microtasks.
+            for (let i = 0; i < 350; i++) await Promise.resolve()
+        }
+        this.now = limit
+        for (let i = 0; i < 350; i++) await Promise.resolve()
+    }
+}
+
+test("simulated bakery, production and autonomous FIFO consumer cooperate by real IC action definitions", async () => {
+    const clock = new FakeClock()
+    const traffic = []
+    class MockInteractionComponent {
+        constructor() {
+            this.children = {}
+            this.owner = null
+            this.inputs = {}
+        }
+        defineInteractionComponent(definition) {
+            this.definition = definition
+            this.currentState = definition.stateMachine().defaultState
+            return {
+                stateChange: async ({action, args = {}}) => this.execute(action, args),
+                getInteractionComponent: id => {
+                    if (!this.children[id]) throw new Error("Missing child: " + id)
+                    return this.children[id]
+                },
+                sendIntent: async ({recipient, targetLayer, intentType, intent = {}}) => {
+                    assert.equal(recipient.constructor.declaration.layer, targetLayer)
+                    return await dispatch(this, recipient, intentType, intent)
+                },
+                intent2Owner: async ({type, intent = {}}) => await dispatch(this, this.owner, type, intent),
+                data: async name => this.inputs[name],
+                refreshInteractionComponent: async id => {}
+            }
+        }
+        async execute(action, args = {}) {
+            const rules = this.definition.stateMachine().rules[this.currentState]?.actions ?? {}
+            const rule = rules[action]
+            if (!rule) return {outcome: "ignored", context: {reason: "actionNotAvailable", action}}
+            if (rule.guard && !await rule.guard(args)) return {outcome: "ignored", context: {reason: "guardRejected", action}}
+            const original = this.currentState
+            if (rule.interState) this.currentState = rule.interState
+            try {
+                const result = await rule.action?.(args)
+                if (rule.target) this.currentState = rule.target
+                return {outcome: "executed", result, context: {previousState: original, currentState: this.currentState}}
+            } catch (error) {
+                return {outcome: "failed", context: {reason: error.message, action}}
+            }
+        }
+    }
+    async function dispatch(sender, recipient, intentType, payload) {
+        assert.ok(recipient, "Missing recipient " + intentType)
+        const outbound = sender.constructor.declaration.intentContract.outbound[intentType]
+        const inbound = recipient.constructor.declaration.intentContract.inbound[intentType]
+        assert.ok(outbound, sender.constructor.name + " did not declare " + intentType)
+        assert.ok(inbound, recipient.constructor.name + " did not accept " + intentType)
+        for (const declaration of [outbound, inbound]) {
+            if (!declaration.parameters) continue
+            for (const [name, rule] of Object.entries(declaration.parameters)) {
+                assert.equal(typeof payload[name], rule.dataType, intentType + "." + name)
+            }
+        }
+        const action = recipient.definition.intentMapping().inbound[intentType]?.[0]?.action
+        assert.ok(action, "Unmapped intent: " + intentType)
+        const response = await recipient.execute(action, payload)
+        traffic.push({from: sender.constructor.name, to: recipient.constructor.name, intentType, outcome: response.outcome})
+        return response
+    }
+    const context = createContext({
+        console,
+        setTimeout: clock.setTimeout,
+        clearTimeout: clock.clearTimeout
+    })
+    const cache = new Map()
+    const fakeBase = new SyntheticModule(["InteractionComponent"], function () {
+        this.setExport("InteractionComponent", MockInteractionComponent)
+    }, {context, identifier: "fake:InteractionComponent"})
+    function resolveModule(path) {
+        if (!cache.has(path)) {
+            cache.set(path, new SourceTextModule(readFileSync(path, "utf8"), {context, identifier: path}))
+        }
+        return cache.get(path)
+    }
+    async function linker(specifier, referencingModule) {
+        if (specifier === "kuinu/InteractionComponent.js") return fakeBase
+        return resolveModule(resolve(dirname(referencingModule.identifier), specifier))
+    }
+    const constructors = {}
+    for (const name of classNames) {
+        const sourceModule = resolveModule(resolve(root, name + ".js"))
+        if (sourceModule.status === "unlinked") await sourceModule.link(linker)
+        if (sourceModule.status === "linked") await sourceModule.evaluate()
+        constructors[name] = sourceModule.namespace[name]
+    }
+    function instantiate(name, owner = null) {
+        const component = new constructors[name]()
+        component.owner = owner
+        for (const [id, spec] of Object.entries(component.definition.UIdefinition().default)) {
+            if (!constructors[spec.className]) continue
+            const child = instantiate(spec.className, component)
+            child.inputs = spec.contractFulfillment?.value ?? {}
+            component.children[id] = child
+        }
+        return component
+    }
+    const wrapper = instantiate("OrchestratorExampleIC")
+    const bakery = wrapper.children.bakery
+    const processing = bakery.children.workflow
+    const api = processing.children.api
+    const orders = processing.children.orders
+    const production = processing.children.production
+    const consumer = processing.children.consumer
+    const html = (component, id) => component.definition.UIdefinition().default[id].parameters.innerHTML()
+    const succeeds = async (component, action, args) => {
+        const result = await component.execute(action, args)
+        assert.equal(result.outcome, "executed", action + " " + JSON.stringify(result.context))
+    }
+
+    assert.equal(bakery.currentState, "Closed")
+    assert.equal((await processing.execute("checkOrders")).outcome, "ignored")
+    await succeeds(bakery, "openBakery")
+    assert.equal(bakery.currentState, "Open")
+    await succeeds(processing, "checkOrders")
+    assert.match(html(api, "status"), /4 orders returned/)
+    await succeeds(processing, "displayOrders")
+    assert.match(html(orders, "orders"), /Margherita/)
+    await succeeds(orders, "selectOrder", {id: 0})
+    await succeeds(processing, "bakePizza")
+    assert.equal(production.currentState, "Creating")
+    assert.equal((await processing.execute("bakePizza")).outcome, "ignored")
+    await clock.tick(1000)
+    assert.equal(production.currentState, "Baking")
+    await clock.tick(2000)
+    assert.equal(production.currentState, "Idle")
+    assert.match(html(orders, "orders"), /✓ Margherita/)
+    assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 0/)
+    await succeeds(orders, "selectOrder", {id: 1})
+    await succeeds(processing, "bakePizza")
+    await clock.tick(3000)
+    assert.match(html(consumer, "status"), /Queued: 2 · Eaten: 0/)
+    await succeeds(bakery, "closeBakery")
+    assert.equal(processing.currentState, "Closed")
+    assert.equal((await processing.execute("bakePizza")).outcome, "ignored")
+    await clock.tick(7000)
+    assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 1/)
+    await clock.tick(10000)
+    assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 2/)
+    assert.equal(consumer.currentState, "Idle")
+    assert.equal((await orders.execute("selectOrder", {id: 0})).outcome, "ignored")
+
+    await succeeds(bakery, "openBakery")
+    await succeeds(bakery, "resetBakery")
+    assert.equal(bakery.currentState, "Closed")
+    assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 0/)
+    await succeeds(bakery, "openBakery")
+    await succeeds(processing, "checkOrders")
+    await succeeds(processing, "displayOrders")
+    await succeeds(orders, "selectOrder", {id: 2})
+    await succeeds(processing, "bakePizza")
+    await succeeds(bakery, "resetBakery")
+    await clock.tick(30000)
+    assert.equal(production.currentState, "Idle")
+    assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 0/)
+    assert.ok(traffic.some(item => item.intentType === "getOrders" && item.outcome === "executed"))
+    assert.ok(traffic.some(item => item.intentType === "pizzaProduced" && item.outcome === "executed"))
+    assert.ok(traffic.some(item => item.intentType === "receivePizza" && item.outcome === "executed"))
+    assert.ok(traffic.some(item => item.intentType === "pizzaEaten" && item.outcome === "executed"))
+    assert.ok(traffic.some(item => item.intentType === "exampleObserved" && item.outcome === "executed"))
+})
