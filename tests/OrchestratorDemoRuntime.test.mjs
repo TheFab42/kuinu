@@ -163,7 +163,7 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.equal(bakery.currentState, "Closed")
     await succeeds(processing, "checkOrders") // fetch while closed
     assert.equal(generatedBatches.length, 1)
-    assert.match(html(api, "status"), /"pizza": "Margherita"/)
+    assert.match(html(api, "status"), /&quot;pizza&quot;: &quot;Margherita&quot;/)
     await succeeds(processing, "displayOrders")
     assert.equal((await orders.execute("selectOrder", {id: 0})).outcome, "ignored")
     await succeeds(bakery, "openBakery")
