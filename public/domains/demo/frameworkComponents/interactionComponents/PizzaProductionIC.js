@@ -64,7 +64,7 @@ export class PizzaProductionIC extends InteractionComponent {
         }}),
         UIdefinition: () => ({default: {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
-                demoShell("orchestrator", "Pizza Production · simulated orchestrator",
+                demoShell("orchestrator", "Pizza Production workflow",
                     "<div style='font-size:12px'>" + (this.#order ? escapeDemo(this.#order.pizza) : "Ready for next pizza") +
                     "<div style='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:8px'>" +
                     ["Create", "Bake", "QA check"].map((stage, index) => {
