@@ -2,6 +2,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class AgentDemoPage extends InteractionComponent {
     static declaration = {
+        ownership: {children: ["kuinu.demo.PromptComponent","kuinu.demo.PizzaSelector","kuinu.demo.AgentResponseComponent","kuinu.demo.ResultComponent"]},
         layer: "AgentDemoPage",
         semantics: {purpose: "Compose the prompt, pizza selector and result panels"},
         intentContract: {

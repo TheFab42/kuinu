@@ -2,6 +2,7 @@ import { ComponentVisualization } from "./ComponentVisualization.js"
 
 export class WorkflowIC extends ComponentVisualization {
     static declaration = {
+        ownership: {children: ["kuinu.demo.Bakery","kuinu.demo.HungryKuinu"]},
         layer: "WorkflowIC",
         semantics: {purpose: "Visualize an Orchestrator workflow"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {flightAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},

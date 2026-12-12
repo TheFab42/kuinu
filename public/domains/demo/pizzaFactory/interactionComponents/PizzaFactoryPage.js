@@ -8,6 +8,7 @@ import { formatIntentFeedback } from "../formatIntentFeedback.js"
 export class PizzaFactoryPage extends InteractionComponent {
 
     static declaration = {
+        ownership: {children: ["kuinu.demo.PromptComponent","kuinu.demo.AgentResponseComponent","kuinu.demo.MainWorkflowIC"]},
         
         layer: "PizzaFactoryPage",
         

@@ -2,6 +2,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class PizzaSelector extends InteractionComponent {
     static declaration = {
+        ownership: {children: ["kuinu.Collection"]},
         layer: "PizzaSelector",
         semantics: {purpose: "Select pizza and expose available options"},
         dataContract: {input: {value: {compact: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}}, output: {value: {}, binding: {selectedPizza: {dataType: "string"}}, callback: {}}},
