@@ -305,24 +305,28 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipMarkup() {
         // Both observation modes share one authorized, normalized ownership projection.
         const components = new Map()
+        const sourceNodes = Array.isArray(this.#snapshot.structuralNodeIds) ?
+            this.#snapshot.nodes.filter(node => this.#snapshot.structuralNodeIds.includes(node.id)) : this.#snapshot.nodes
+        const sourceIds = new Set(sourceNodes.map(node => node.id))
+        const sourceEdges = this.#snapshot.edges.filter(edge => sourceIds.has(edge.from) && sourceIds.has(edge.to))
         const classById = new Map()
-        for (const node of this.#snapshot.nodes) {
+        for (const node of sourceNodes) {
             if (node.kind === "class" && node.classId) classById.set(node.id, node)
         }
         const instanceClasses = new Map()
-        for (const edge of this.#snapshot.edges) {
+        for (const edge of sourceEdges) {
             if (edge.kind === "instanceOf" && classById.has(edge.to)) instanceClasses.set(edge.from, classById.get(edge.to))
         }
-        const eligible = [...this.#snapshot.nodes].filter(node => {
+        const eligible = [...sourceNodes].filter(node => {
             if (this.#mode === "Declared") {
                 return node.kind === "class" && ["orchestrator", "interactionComponent", "workspace"].includes(node.componentType)
             }
             const component = instanceClasses.get(node.id)
-            return node.kind === "instance" && component &&
-                ["orchestrator", "interactionComponent", "workspace"].includes(component.componentType)
+            return node.kind === "instance" && (component ||
+                (node.classId && ["orchestrator", "interactionComponent", "workspace"].includes(node.componentType)))
         })
         for (const node of eligible) {
-            const component = node.kind === "class" ? node : instanceClasses.get(node.id)
+            const component = node.kind === "class" ? node : (instanceClasses.get(node.id) ?? node)
             const qualified = component?.classId ?? ""
             const dot = qualified.lastIndexOf(".")
             components.set(node.id, Object.freeze({
@@ -336,7 +340,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         // In either mode, only explicit ownership is eligible. Class-to-class
         // ownership is currently not published; if authorized declarations are
         // added later, the same renderer will honor them without mode-specific layout.
-        const ownershipEdges = this.#snapshot.edges.filter(edge => edge.kind === "owns")
+        const ownershipEdges = sourceEdges.filter(edge => edge.kind === "owns")
         const search = this.#filter.trim().toLocaleLowerCase()
         // Search preserves authorized ancestors, so matching descendants are not shown as fabricated roots.
         const parent = new Map()
@@ -424,7 +428,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                 '<text x="12" y="43" font-size="12" fill="#27343B">' + this.#escape(klass) + '</text>' +
                 '<text x="12" y="63" font-size="10" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
         }).join("")
-        const info = this.#mode === "Declared" ?
+        const info = this.#snapshot.truncated && this.#snapshot.structuralNodeIds ?
+            "Structural discovery limit reached: the ownership tree is incomplete. Refresh or raise the explicit limit." : this.#mode === "Declared" ?
             "Declared class definitions have no authorized class ownership relationships in the current resolver." :
             "Only caller-authorized live ownership is shown; unobserved owners remain separate roots."
         const empty = included.size ? "" : '<p>No authorized component ownership records match this view.</p>'
