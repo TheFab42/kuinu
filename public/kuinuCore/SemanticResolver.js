@@ -20,17 +20,39 @@ export class SemanticResolver {
         const ids = new Set(nodes.map(node => node.id))
         return {revision: snapshot.revision ?? null, nodes, edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))}
     }
+    #summary(node) {
+        const purpose = node.kind === "domain" ? node.metadata?.semantics?.purpose :
+            node.kind === "layer" ? node.declaration?.semantics?.purpose : node.declaration?.purpose
+        const description = node.kind === "concept" ? node.declaration?.description : undefined
+        return Object.freeze({id:node.id,kind:node.kind,
+            ...(typeof purpose === "string" ? {purpose} : {}),
+            ...(typeof description === "string" ? {description} : {})})
+    }
+    #contract(node) {
+        const contract = node.contract
+        if (!contract) return undefined
+        const fields = rule => Object.freeze(Object.fromEntries(
+            ["dataType", "required"].filter(key => ["string","boolean"].includes(typeof rule?.[key]))
+                .map(key => [key,rule[key]])))
+        return Object.freeze({
+            parameters:Object.freeze(Object.fromEntries(Object.entries(contract.parameters ?? {}).map(([name,rule])=>[name,fields(rule)]))),
+            ...(contract.result ? {result:fields(contract.result)} : {})
+        })
+    }
     async discover(context, {kind, limit = 50} = {}) {
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid discovery limit")
         const graph = await this.#visible(context)
         const nodes = graph.nodes.filter(node => kind === undefined || node.kind === kind).slice(0, limit)
-        return Object.freeze(nodes.map(({id, kind}) => Object.freeze({id, kind})))
+        return Object.freeze(nodes.map(node => this.#summary(node)))
     }
     async describe(context, {semanticId} = {}) {
         const graph = await this.#visible(context)
         const node = graph.nodes.find(node => node.id === semanticId)
         if (!node) return Object.freeze({status:"unavailable"})
-        return Object.freeze({status:"resolved", node:Object.freeze({id:node.id,kind:node.kind}),
+        const provider = node.kind === "domainCapability" ? graph.nodes.find(candidate =>
+            graph.edges.some(edge => edge.from === node.id && edge.type === "delegatesCapability" && edge.to === candidate.id)) : node
+        const contract = provider ? this.#contract(provider) : undefined
+        return Object.freeze({status:"resolved", node:this.#summary(node), ...(contract ? {contract} : {}),
             edges:Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))})
     }
     async resolve(context, {capabilityId} = {}) {
