@@ -82,6 +82,24 @@ test("bakery and order processing retain structural enclosing panels", () => {
     }
 })
 
+test("order retrieval, compact controls and three production stage boxes are declared", () => {
+    const api = orchestratorDemoSources.OrdersAPIIC
+    const production = orchestratorDemoSources.PizzaProductionIC
+    const processing = orchestratorDemoSources.OrderProcessingIC
+    const orders = orchestratorDemoSources.OrdersIC
+    assert.ok(api.includes("numberOfOrders = 1 + Math.floor(Math.random() * 4)"))
+    assert.ok(api.includes("this.#nextOrderId++"))
+    assert.ok(api.includes("JSON.stringify(this.#latestOrders, null, 2)"))
+    assert.ok(production.includes("grid-template-columns:repeat(3,minmax(0,1fr))"))
+    assert.ok(production.includes("#444;color:#fff;font-weight:700"))
+    assert.ok(production.includes("#e3e3e3;color:#111;font-weight:400"))
+    assert.doesNotMatch(production, /○/)
+    assert.doesNotMatch(orders, /○/)
+    assert.ok(processing.includes("this.#pendingDisplay"))
+    assert.ok(processing.includes("this.#orders.push("))
+    assert.ok(processing.includes('demoButton("checkOrders", "Check orders")'))
+})
+
 test("all four workflow components remain mounted, visible, and in responsive reading order", () => {
     const source = orchestratorDemoSources.OrderProcessingIC
     const childDefinitions = [...source.matchAll(/(?:api|orders|production|consumer): \{parent: "stages", className: "([^"]+)"/g)]
@@ -91,7 +109,7 @@ test("all four workflow components remain mounted, visible, and in responsive re
     assert.equal((source.match(/style: \[\{when: \{\}, style: \{display: "grid", minWidth: "0"\}\}\]/g) ?? []).length, 4)
     assert.doesNotMatch(source, /#consumerVisible|#productionVisible/)
     assert.doesNotMatch(source, /display: \(\) =>|display: "none"/)
-    assert.match(source, /gridTemplateColumns: "repeat\(4,minmax\(0,1fr\)\)"/)
+    assert.ok(source.includes('gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,2fr)"'))
     assert.match(source, /gridTemplateColumns: "repeat\(2,minmax\(0,1fr\)\)"/)
     assert.match(source, /gridTemplateColumns: "minmax\(0,1fr\)"/)
 })

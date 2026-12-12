@@ -40,6 +40,9 @@ class FakeClock {
 test("simulated bakery, production and autonomous FIFO consumer cooperate by real IC action definitions", async () => {
     const clock = new FakeClock()
     const traffic = []
+    const generatedBatches = []
+    const randomValues = [0.99, 0, 0.25, 0.5, 0.75]
+    let randomIndex = 0
     class MockInteractionComponent {
         constructor() {
             this.children = {}
@@ -96,12 +99,14 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
         assert.ok(action, "Unmapped intent: " + intentType)
         const response = await recipient.execute(action, payload)
         traffic.push({from: sender.constructor.name, to: recipient.constructor.name, intentType, outcome: response.outcome})
+        if (intentType === "getOrders" && response.outcome === "executed") generatedBatches.push(response.result.map(order => ({...order})))
         return response
     }
     const context = createContext({
         console,
         setTimeout: clock.setTimeout,
-        clearTimeout: clock.clearTimeout
+        clearTimeout: clock.clearTimeout,
+        Math: Object.assign(Object.create(Math), {random: () => randomValues[randomIndex++ % randomValues.length]})
     })
     const cache = new Map()
     const fakeBase = new SyntheticModule(["InteractionComponent"], function () {
@@ -156,22 +161,32 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     }
 
     assert.equal(bakery.currentState, "Closed")
-    assert.equal((await processing.execute("checkOrders")).outcome, "ignored")
+    await succeeds(processing, "checkOrders") // fetch while closed
+    assert.equal(generatedBatches.length, 1)
+    assert.match(html(api, "status"), /"pizza": "Margherita"/)
+    await succeeds(processing, "displayOrders")
+    assert.equal((await orders.execute("selectOrder", {id: 0})).outcome, "ignored")
     await succeeds(bakery, "openBakery")
     assert.equal(bakery.currentState, "Open")
     await succeeds(processing, "checkOrders")
-    assert.match(html(api, "status"), /4 orders returned/)
+    assert.match(html(api, "status"), /Latest getOrders\(\) response \(4 orders/)
     await succeeds(processing, "displayOrders")
     assert.match(html(orders, "orders"), /Margherita/)
     await succeeds(orders, "selectOrder", {id: 0})
     await succeeds(processing, "bakePizza")
     assert.equal(production.currentState, "Creating")
     assert.equal((await processing.execute("bakePizza")).outcome, "ignored")
+    assert.match(html(production, "status"), /#444;color:#fff;font-weight:700/)
+    await succeeds(processing, "checkOrders") // repeated fetch during production
+    await succeeds(processing, "displayOrders") // do not enable selection mid-production
+    assert.equal((await orders.execute("selectOrder", {id: 8})).outcome, "ignored")
     await clock.tick(1000)
     assert.equal(production.currentState, "Baking")
     await clock.tick(2000)
     assert.equal(production.currentState, "Idle")
     assert.match(html(orders, "orders"), /✓ Margherita/)
+    assert.match(html(orders, "orders"), /data-order="8"/)
+    assert.match(html(orders, "orders"), /data-status="completed"/)
     assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 0/)
     await succeeds(orders, "selectOrder", {id: 1})
     await succeeds(processing, "bakePizza")
@@ -179,6 +194,10 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.match(html(consumer, "status"), /Queued: 2 · Eaten: 0/)
     await succeeds(bakery, "closeBakery")
     assert.equal(processing.currentState, "Closed")
+    await succeeds(processing, "checkOrders") // fetch again while closed, after completed orders
+    await succeeds(processing, "displayOrders")
+    assert.match(html(orders, "orders"), /✓ Margherita/)
+    assert.equal((await orders.execute("selectOrder", {id: 12})).outcome, "ignored")
     assert.equal((await processing.execute("bakePizza")).outcome, "ignored")
     await clock.tick(7000)
     assert.match(html(consumer, "status"), /Queued: 1 · Eaten: 1/)
@@ -187,12 +206,18 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.equal(consumer.currentState, "Idle")
     assert.equal((await orders.execute("selectOrder", {id: 0})).outcome, "ignored")
 
+    assert.equal(generatedBatches.length, 4)
+    assert.ok(generatedBatches.every(batch => batch.length >= 1 && batch.length <= 4))
+    const fetchedOrders = generatedBatches.flat()
+    assert.equal(new Set(fetchedOrders.map(order => order.id)).size, fetchedOrders.length)
+    assert.ok(fetchedOrders.every(order => ["Margherita", "Diavola", "Hawaii", "Prosciutto"].includes(order.pizza)))
     await succeeds(bakery, "openBakery")
     await succeeds(bakery, "resetBakery")
     assert.equal(bakery.currentState, "Closed")
     assert.match(html(consumer, "status"), /Queued: 0 · Eaten: 0/)
     await succeeds(bakery, "openBakery")
     await succeeds(processing, "checkOrders")
+    assert.equal(generatedBatches.at(-1)[0].id, 0) // reset also resets API IDs
     await succeeds(processing, "displayOrders")
     await succeeds(orders, "selectOrder", {id: 2})
     await succeeds(processing, "bakePizza")
