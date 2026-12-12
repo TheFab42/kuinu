@@ -231,4 +231,36 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     assert.ok(traffic.some(item => item.intentType === "pizzaEaten" && item.outcome === "executed"))
     assert.ok(traffic.some(item => item.intentType === "exampleObserved" && item.outcome === "executed"))
     assert.ok(observations.length > 0)
+
+    // Exercise each possible random batch size and preserve a selection across redisplay.
+    const typeDraws = [0, 0.25, 0.5, 0.75]
+    const randomQueue = []
+    for (const numberOfOrders of [1, 2, 3, 4]) {
+        randomQueue.push((numberOfOrders - 0.5) / 4)
+        randomQueue.push(...typeDraws.slice(0, numberOfOrders))
+    }
+    randomValues.splice(0, randomValues.length, ...randomQueue)
+    randomIndex = 0
+    const batchCountBeforeVariants = generatedBatches.length
+    await succeeds(processing, "checkOrders") // one order, bakery closed
+    await succeeds(processing, "displayOrders")
+    await succeeds(bakery, "openBakery")
+    await succeeds(orders, "selectOrder", {id: 0})
+    assert.match(html(orders, "orders"), /data-status="selected"/)
+    await succeeds(processing, "checkOrders") // two orders, selected item survives
+    await succeeds(processing, "displayOrders")
+    assert.match(html(orders, "orders"), /data-order="0" data-status="selected"/)
+    await succeeds(bakery, "closeBakery")
+    await succeeds(processing, "checkOrders") // three orders, bakery closed
+    await succeeds(processing, "displayOrders")
+    assert.equal((await orders.execute("selectOrder", {id: 3})).outcome, "ignored")
+    await succeeds(processing, "checkOrders") // four orders, bakery closed
+    await succeeds(processing, "displayOrders")
+    const varied = generatedBatches.slice(batchCountBeforeVariants)
+    assert.deepEqual(varied.map(batch => batch.length), [1, 2, 3, 4])
+    assert.equal(new Set(varied.flat().map(order => order.id)).size, 10)
+    assert.ok(varied.flat().every(order => typeDraws.some((_, index) => ["Margherita", "Diavola", "Hawaii", "Prosciutto"][index] === order.pizza)))
+    await succeeds(bakery, "resetBakery")
+    assert.match(html(api, "status"), /No response yet/)
+    assert.doesNotMatch(html(orders, "orders"), /data-order=/)
 })
