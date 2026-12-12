@@ -222,4 +222,46 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     }
     assert.ok(Math.max(...placed.map(item=>item.x))>1500, "deep ownership grows rightward")
     assert.ok(Math.max(...placed.map(item=>item.y))>3000, "broad ownership grows downward")
+
+    // A caller may have structural discovery but no semantic discovery.
+    // Only Ownership Tree is allowed to visualize those additional identities.
+    const structuralIds = new Set([ownerClass, childClass, ownerId, bakeryId])
+    const structuralNodes = ownershipSnapshot.nodes.filter(node => structuralIds.has(node.id))
+    const structuralEdges = ownershipSnapshot.edges.filter(edge =>
+        structuralIds.has(edge.from) && structuralIds.has(edge.to)).map(edge => ({
+            ...edge, id: JSON.stringify([edge.from,edge.kind,edge.to]),
+            provenance: "authorized structure"
+        }))
+    const structuralSnapshot = {
+        revision: 3, truncated: false, structuralTruncated: false, semanticTruncated: false,
+        limitations: ["Structural identity does not authorize semantic inspection."],
+        nodes: structuralNodes, edges: structuralEdges,
+        structuralNodeIds: structuralNodes.map(node => node.id), semanticNodeIds: [],
+        structuralEdgeIds: structuralEdges.map(edge => edge.id), semanticEdgeIds: []
+    }
+    await page.execute("applyView", {snapshot:structuralSnapshot,status:"ready"})
+    await page.execute("changeView", {perspective:"Ownership Tree",mode:"Live",filter:""})
+    const structureOnlyMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(structureOnlyMarkup,/Bakery one/)
+    assert.match(structureOnlyMarkup,/Factory one/)
+    assert.match(structureOnlyMarkup,/2 components · 1 ownership relationships/)
+    await page.execute("changeView", {perspective:"Semantics",mode:"Live"})
+    const semanticOnlyMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.doesNotMatch(semanticOnlyMarkup,/Bakery one/)
+    assert.doesNotMatch(semanticOnlyMarkup,/Factory one/)
+    assert.match(semanticOnlyMarkup,/No authorized nodes match/)
+    await page.execute("changeView", {perspective:"Ownership Tree",mode:"Declared"})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/2 components · 0 ownership relationships/)
+    await page.execute("applyView", {snapshot:{...structuralSnapshot,
+        truncated:true,structuralTruncated:true},status:"ready"})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/Structural discovery limit reached/)
+    await inspector.execute("showDetails", {details: {
+        id:bakeryId,kind:"instance",name:"Bakery one",classId:"kuinu.demo.Bakery",
+        domain:"kuinu.demo",componentType:"interactionComponent",
+        provenance:"authorized structure; semantics unavailable",edges:[]
+    },limitations:structuralSnapshot.limitations})
+    const inspectorMarkup = inspector.definition.UIdefinition().default.panel.parameters.innerHTML()
+    assert.match(inspectorMarkup,/Bakery one/)
+    assert.match(inspectorMarkup,/kuinu.demo.Bakery/)
+    assert.match(inspectorMarkup,/semantics unavailable/)
 })
