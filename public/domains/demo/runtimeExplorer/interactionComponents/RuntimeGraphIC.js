@@ -23,7 +23,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipFit = false
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
-    #semanticDecay = 2.4
+    #semanticDecay = 1.4
     #semanticLayoutCache = null
     #selected = null
     #collapsed = new Set()
@@ -52,7 +52,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
                 setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
-                    if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(3.5, semanticDecay))
+                    if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
                     if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
                     if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
                         this.#authorizationOperation = authorizationOperation
@@ -179,10 +179,25 @@ export class RuntimeGraphIC extends InteractionComponent {
     #centerSemanticNode(surface,node) {
         if(this.#perspective!=="Semantics") return
         const rect=node.querySelector("circle")?.getBoundingClientRect()
-        const viewport=surface.getBoundingClientRect()
         if(!rect) return
-        this.#camera.x+=viewport.left+surface.clientWidth/2-(rect.left+rect.width/2)
-        this.#camera.y+=viewport.top+surface.clientHeight/2-(rect.top+rect.height/2)
+        // Intersect the graph's content viewport with every clipping ancestor.
+        const bounds=surface.getBoundingClientRect()
+        let left=Math.max(0,bounds.left+surface.clientLeft),top=Math.max(0,bounds.top+surface.clientTop)
+        let right=Math.min(window.innerWidth,bounds.left+surface.clientLeft+surface.clientWidth),bottom=Math.min(window.innerHeight,bounds.top+surface.clientTop+surface.clientHeight)
+        for(let parent=surface.parentElement;parent;parent=parent.parentElement){
+            const style=getComputedStyle(parent),box=parent.getBoundingClientRect()
+            if(/auto|scroll|hidden|clip/.test(style.overflowX)){
+                left=Math.max(left,box.left+parent.clientLeft)
+                right=Math.min(right,box.left+parent.clientLeft+parent.clientWidth)
+            }
+            if(/auto|scroll|hidden|clip/.test(style.overflowY)){
+                top=Math.max(top,box.top+parent.clientTop)
+                bottom=Math.min(bottom,box.top+parent.clientTop+parent.clientHeight)
+            }
+        }
+        if(right<=left||bottom<=top)return
+        this.#camera.x+=(left+right)/2-(rect.left+rect.width/2)
+        this.#camera.y+=(top+bottom)/2-(rect.top+rect.height/2)
         this.#updateCamera(surface)
     }
     #cameraTransform() {
