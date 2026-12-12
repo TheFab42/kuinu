@@ -86,15 +86,15 @@ export class EntryOrchestrator extends Orchestrator {
                             style: [
                                 {
                                 when: {breakpoint: "screen"},  
-                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header header header" "sidebarLeft main sidebarRight" "footer footer footer"', gridTemplateColumns: "max-content auto max-content", backgroundColor: "transparent"}
+                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header header header" "sidebarLeft main sidebarRight" "footer footer footer"', gridTemplateColumns: "max-content minmax(0, 1fr) max-content", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
                                 },       
                                 {
                                 when: {breakpoint: "laptop"},  
-                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header header header" "sidebarLeft main sidebarRight" "footer footer footer"', gridTemplateColumns: "max-content auto max-content", backgroundColor: "transparent"}
+                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header header header" "sidebarLeft main sidebarRight" "footer footer footer"', gridTemplateColumns: "max-content minmax(0, 1fr) max-content", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
                                 },      
                                 {
                                 when: {breakpoint: "mobile"},  
-                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "100%", backgroundColor: "transparent"}
+                                style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
                                 },                      
                             ]
                         })  
