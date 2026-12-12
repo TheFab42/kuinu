@@ -1,4 +1,5 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { componentAppearance } from "../../frameworkComponents/interactionComponents/componentAppearance.js"
 
 /** Deterministic, read-only SVG projection of an already authorized graph DTO. */
 export class RuntimeGraphIC extends InteractionComponent {
@@ -387,9 +388,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const canvasWidth = Math.max(760, padding * 2 + (maxDepth + 1) * width + maxDepth * gapX)
         const canvasHeight = Math.max(420, cursorY - (roots.length ? rootGap + gapY : 0) + padding)
-        const clip = value => String(value ?? "").length > 25 ? String(value).slice(0, 24) + "…" : String(value ?? "")
-        const palette = {orchestrator: "#F4EFE4", interactionComponent: "#E7F0F8", workspace: "#EAE8F4"}
-        const icons = {orchestrator: "▶", interactionComponent: "▣", workspace: "▦"}
+        const clip = (value, limit = 25) => String(value ?? "").length > limit ? String(value).slice(0, limit - 1) + "…" : String(value ?? "")
         // One vertical branching segment per parent, with orthogonal horizontal child stubs.
         const lines = [...children].map(([id, descendants]) => {
             if (!descendants.length) return ""
@@ -407,16 +406,19 @@ export class RuntimeGraphIC extends InteractionComponent {
         }).join("")
         const cards = [...included].map(id => {
             const item = components.get(id), point = coordinates.get(id), selected = id === this.#selected
-            const title = clip(item.name), klass = clip(item.className || "Class unavailable")
+            const title = clip(item.name, 19), klass = clip(item.className || "Class unavailable")
             const domain = clip(item.domain || "Domain unavailable")
-            const fill = selected ? "#C7F000" : palette[item.type]
+            const appearance = componentAppearance[item.type]
+            const fill = selected ? "#C7F000" : appearance.color
             return '<g data-explorer-node="' + this.#escape(id) + '" role="button" tabindex="0" aria-label="' +
                 this.#escape(item.name + ", " + item.type) + '" style="cursor:pointer" transform="translate(' +
                 point.x + "," + point.y + ')"><rect width="' + width + '" height="' + height +
                 '" rx="10" fill="' + fill + '" stroke="' + (selected ? "#C7F000" : "#72828A") +
                 '" stroke-width="' + (selected ? "2.5" : ".8") + '"/>' +
-                '<text x="12" y="22" font-size="14" font-weight="700" fill="#172020">' +
-                this.#escape(icons[item.type] + " " + title) + '</text>' +
+                '<g transform="translate(7,5) scale(.82)" fill="none" stroke="#172020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                appearance.icon + '</g>' +
+                '<text x="35" y="23" font-size="14" font-weight="700" fill="#172020">' +
+                this.#escape(title) + '</text>' +
                 '<text x="12" y="43" font-size="12" fill="#27343B">' + this.#escape(klass) + '</text>' +
                 '<text x="12" y="63" font-size="10" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
         }).join("")
