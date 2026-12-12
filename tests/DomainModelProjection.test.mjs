@@ -150,7 +150,7 @@ test("limited or forged requests fail closed; pure layout is deterministic, nest
     assert.deepEqual([...a.positions],[...b.positions])
     assert.ok(a.positions.get(identity.domain("kuinu.demo.child.grandchild")).x >
         a.positions.get(identity.domain("kuinu.demo.child")).x)
-    const live=buildDomainTreeLayout(p,{mode:"Live"})
+    const live=buildDomainTreeLayout(p,{mode:"Live",expandedGroups:new Set(p.nodes.filter(n=>n.kind==="instance").map(n=>JSON.stringify(["componentGroup",n.domain,n.componentType])))})
     assert.ok(live.nodes.some(n=>n.kind==="instance"))
     assert.ok(!live.nodes.some(n=>n.kind==="class"))
     const hidden=buildDomainTreeLayout(p,{mode:"Declared",collapsed:new Set([identity.domain("kuinu.demo")])})
