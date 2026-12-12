@@ -32,6 +32,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipGroupIds = new Set()
     #camera = {x: 0, y: 0, scale: 1}
     #drag = null
+    #pendingFit = true
     #offsetX = 0
     #offsetY = 0
     #interactionComponent = this.defineInteractionComponent({
@@ -64,12 +65,17 @@ export class RuntimeGraphIC extends InteractionComponent {
                         this.#ownershipFit = false
                     }
                     if (perspectives.includes(perspective)) {
-                        if (perspective === "Semantics" && this.#perspective !== perspective) this.#selected = null
+                        if (this.#perspective !== perspective) {
+                            this.#pendingFit = true
+                            this.#camera = {x:0,y:0,scale:1}
+                            if (perspective === "Semantics") this.#selected = null
+                        }
                         this.#perspective = perspective
                     }
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
                     if (fit === true) {
+                        this.#pendingFit = true
                         this.#ownershipFit = ["Ownership Tree", "Domain Model"].includes(this.#perspective)
                         this.#fit = true
                         this.#zoom = 1
@@ -173,7 +179,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     }}
                 ],
                 style: [{when: {}, style: {display: "block", padding: "12px", backgroundColor: "#151719",
-                    color: "#E7F0F8", minHeight: "360px", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "hidden", cursor: "grab", touchAction: "none"}}]}
+                    color: "#E7F0F8", minHeight: "0", position: "relative", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "hidden", cursor: "grab", touchAction: "none"}}]}
         }})
     })
     #centerSemanticNode(surface,node) {
@@ -205,9 +211,24 @@ export class RuntimeGraphIC extends InteractionComponent {
         return "translate(" + x + "px," + y + "px) scale(" + scale + ")"
     }
     #cameraMarkup() {
-        return this.#markup().replace(/(<svg viewBox=[\s\S]*?<\/svg>)/, svg =>
-            '<div data-explorer-camera style="transform-origin:0 0;transform:' +
-            this.#cameraTransform() + '">' + svg + '</div>')
+        const markup=this.#markup().replace(/(<svg viewBox=[\s\S]*?<\/svg>)/, svg =>
+            '<div data-explorer-viewport style="position:absolute;inset:0;overflow:hidden"><div data-explorer-camera style="position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;transform:' +
+            this.#cameraTransform() + '">' + svg + '</div></div>')
+        if(this.#pendingFit) requestAnimationFrame(()=>this.#fitVisibleGraph())
+        return '<div style="position:relative;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>'
+    }
+    #fitVisibleGraph() {
+        if(!this.#pendingFit)return
+        const surface=document.querySelector('[data-explorer-viewport]')
+        const layer=surface?.querySelector('[data-explorer-camera]')
+        const svg=layer?.querySelector('svg')
+        if(!svg||!surface.clientWidth||!surface.clientHeight)return
+        const w=svg.width.baseVal.value,h=svg.height.baseVal.value
+        if(!w||!h)return
+        const scale=Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
+        this.#camera={scale,x:(surface.clientWidth-w*scale)/2,y:(surface.clientHeight-h*scale)/2}
+        this.#pendingFit=false
+        this.#updateCamera(surface)
     }
     #updateCamera(surface) {
         const layer = surface.querySelector("[data-explorer-camera]")
