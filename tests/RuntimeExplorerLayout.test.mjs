@@ -37,3 +37,13 @@ test("Runtime Explorer discards stale collapsed identity and retains authoritati
     assert.match(source, /else this\.#collapsed\.delete\(id\)/)
     assert.match(source, /search \|\| !hidden\.has\(node\.id\)/)
 })
+
+test("Explorer forwards fit and mode and keeps query beside inspector", () => {
+    const page = readFileSync(resolve("public/domains/demo/runtimeExplorer/interactionComponents/ExplorerPageIC.js"), "utf8")
+    assert.match(page, /setView", \{perspective, filter, zoom, fit, mode\}/)
+    for (const name of ["NodeInspectorIC", "prompt", "response"]) {
+        assert.ok(page.includes(name + ': {parent: "sidePanel"'))
+    }
+    assert.ok(source.includes('data-explorer-expand='))
+    assert.ok(source.includes('this.#fit ? "100%"'))
+})
