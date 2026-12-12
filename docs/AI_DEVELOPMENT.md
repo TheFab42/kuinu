@@ -111,7 +111,7 @@ Replace the example class ID with the actual registered identity. Establish a ba
 
 Compare findings by code, endpoints, layer, attribute or intent and source evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
 
-If the execution environment cannot install dependencies or run Node against the checkout, disclose this, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.
+If the execution environment cannot install dependencies or run Node against the checkout, use the remote GitHub Actions procedure below before declaring execution unavailable. If neither route works, disclose the limitation, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.
 
 Discover and run applicable existing tests using repository instructions. Add targeted regression tests where appropriate. Distinguish source inspection, isolated automated tests, browser/integration tests and user-confirmed results. Never claim tests passed without evidence.
 
@@ -123,6 +123,15 @@ The workflow `.github/workflows/kpa.yml` runs on pushes and pull requests and su
 
 Before architectural design retrieve baseline evidence; after implementation retrieve candidate evidence and compare diagnostic identities and source evidence. Verify that the run and report refer to the intended SHA and that execution completed. Pending, missing, expired, failed-to-start or stale evidence is not verification. A failed analysis with exit 1 is valid evidence of incompatibility, not successful verification; exit 2 is an execution failure. Report run links, commit, command exit codes, findings and unresolved limitations. Do not claim KPA execution based on manual inspection or a successful commit. If neither local nor remote execution is available, follow the limitation procedure above. GitHub Actions does not replace runtime tests.
 
+#### Operational procedure for repository-connected AI agents (verified 2026-12-12)
+
+1. Resolve the exact baseline or candidate commit SHA from the repository. Discover available GitHub connector capabilities rather than assuming local shell access or a workflow dispatch operation.
+2. Query workflow runs for that SHA with event push (GitHub connector: fetch_commit_workflow_runs). Select Kuinu Protocol Analysis and verify the run's head SHA and event. An authorized implementation push automatically triggers KPA; do not create unrelated commits merely to trigger a run.
+3. Retrieve the run jobs (fetch_workflow_run_jobs), then the kpa job logs (fetch_workflow_job_logs). If queued or running, check again within the available execution budget. If still pending, report the run and outstanding verification explicitly; do not claim completion or promise background work.
+4. Read the emitted execution report and actual test output, including both command exit codes, test counts, coverage and non-compatible diagnostic records. Verify the report commit against the intended revision. Retrieve artifact metadata (fetch_workflow_run_artifacts); use the full analysis.json artifact when detailed compatible findings or contract comparisons are needed. Log evidence is sufficient for the reported exit codes and printed diagnostics; do not claim artifact contents were inspected unless actually retrieved and read.
+5. Compare baseline and candidate findings by identity and evidence. If historical baseline evidence is missing, do not substitute historical aggregate counts for a fresh diagnostic comparison. Use an authorized local or remote execution route where possible and explicitly record any remaining baseline gap.
+6. Treat verification as part of autonomous phase execution, not a separate user approval checkpoint. Report actual run URL, commit SHA, commands, exit codes, test counts, findings and limitations before declaring a phase verified. Zero incompatible findings does not resolve indeterminate findings or establish runtime correctness.
+
 ## 07 — Knowledge maintenance
 
 Keep documentation and implementation aligned. Record adopted architectural decisions in the appropriate normative documents and rationale records where available; record implementation status and verification limits in CURRENT_STATE.md/RUNTIME.md. Track future capabilities in REQUIREMENTS.md or the agreed issue workflow. Update component-local descriptions when responsibilities or interfaces change.
@@ -133,4 +142,19 @@ Do not promote historical notes or proposed capabilities to current guarantees. 
 
 Use case: continuation of the interactive component documentation page, with Phase 1 requirements already agreed and a separate conversation instructed to read AGENTS.md and perform Phase 2. Maintainer-reported observations: the AI produced a methodology-aligned assessment and identified two consequential design questions. A deliberate request to proceed without answering them was refused, as intended. After clarification, the AI nevertheless continued to request individual implementation approvals and sometimes announced work rather than executing the full package. An explicit execution-mode handoff as above successfully changed the observed behavior and the maintainer reported that implementation proceeded.
 
-Interpretation: repository-based alignment and architectural approval discipline showed promising results; autonomous execution needed a clearer handoff in this instance. This is one qualitative experiment, not proof of a universal causal mechanism or model reliability. The explicit mode transition is adopted as a workflow improvement, not a runtime Kuinu state machine. Actual implementation correctness, completeness, KPA results and browser/runtime acceptance remain pending maintainer inspection and testing. Record subsequent evidence separately; do not infer successful implementation from tool activity or conversational behavior alone.
+Interpretation: repository-based alignment and architectural approval discipline showed promising results; autonomous execution needed a clearer handoff in this instance. This is one qualitative experiment, not proof of a universal causal mechanism or model reliability. The explicit mode transition is adopted as a workflow improvement, not a runtime Kuinu state machine. Do not infer successful implementation from tool activity or conversational behavior alone. Subsequent evidence is recorded below.
+
+### Follow-up evidence — remote KPA feedback loop (2026-12-12)
+
+The maintainer subsequently reported that the interactive documentation implementation worked flawlessly in their own check; this is user-confirmed behavior, not an independently executed browser regression suite. The AI acknowledged that it had not actually executed KPA during Phase 2 or Phase 3, despite the mandatory verification instructions. Manual source inspection and historical results had not established an execution baseline.
+
+To address the execution gap, commit a8f965ecccaf413966d304d91d3c9ffa11e26ea5 introduced the push-triggered GitHub Actions KPA workflow and remote verification instructions. The AI successfully retrieved the completed run, job logs and artifact metadata using the GitHub connector, without local shell execution.
+
+- Evidence: https://github.com/TheFab42/kuinu/actions/runs/48994680733 (push, attempt 1, success).
+- Analyzed revision: a8f965ecccaf413966d304d91d3c9ffa11e26ea5.
+- Commands: npm --prefix tools/kpa install --no-audit --no-fund (successful step); npm --prefix tools/kpa test (exit 0, 30 passed, 0 failed); node tools/kpa/analyze.mjs --all --format json (exit 0).
+- Findings: 396 compatible, 0 incompatible, 13 indeterminate (4 UI definitions, 4 fulfillment types, 5 subscription arguments).
+- Evidence artifact: kpa-evidence, ID 16624704801. Artifact existence and SHA association verified; ZIP contents were not independently extracted. Results were read from actual job logs.
+- Limitations: no freshly executed pre-implementation baseline or diagnostic-by-diagnostic historical comparison; no independent browser regression execution. GitHub warned about the deprecated Node runtime of the v4 actions, although execution succeeded.
+
+This demonstrates an operational remote execution and evidence retrieval loop for the tested revision and connector. It does not establish universal AI reliability, complete static coverage or future workflow availability. Always retrieve current commit-specific evidence rather than reuse these historical results as verification.
