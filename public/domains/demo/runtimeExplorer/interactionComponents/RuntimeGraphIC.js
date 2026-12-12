@@ -11,7 +11,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
     }
     #snapshot = {nodes: [], edges: []}
-    #perspective = "Structure"
+    #perspective = "Ownership Tree"
     #filter = ""
     #zoom = 1
     #mode = "Declared"
@@ -38,7 +38,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
                 setView: {action: async ({perspective, filter, zoom, fit, mode}) => {
-                    const perspectives = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
+                    const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (["Declared", "Live"].includes(mode)) this.#mode = mode
                     if (typeof zoom === "number" && zoom !== this.#zoom) this.#fit = false
                     if (perspectives.includes(perspective)) this.#perspective = perspective
@@ -140,9 +140,10 @@ export class RuntimeGraphIC extends InteractionComponent {
     }
 
     #markup() {
+        if (this.#perspective === "Ownership Tree") return this.#ownershipMarkup()
         const search = this.#filter.trim().toLocaleLowerCase()
         const allNodes = [...this.#snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id))
-        const matching = allNodes.filter(node => (this.#mode === "Declared" ? node.kind !== "instance" : ["domain", "instance"].includes(node.kind)) && (!search ||
+        const matching = allNodes.filter(node => (this.#mode === "Declared" ? node.kind !== "instance" : ["domain", "instance", "class"].includes(node.kind)) && (!search ||
             (node.id + " " + this.#nodeLabel(node)).toLocaleLowerCase().includes(search)))
         const fullStructure = this.#snapshot.edges.filter(edge =>
             edge.kind === "contains" || edge.kind === "owns")
@@ -165,7 +166,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const visible = matching.filter(node => search || !hidden.has(node.id)).slice(0, 100)
         const visibleIds = new Set(visible.map(node => node.id))
         const structural = new Set(["contains", "owns"])
-        const relationshipKinds = this.#perspective === "Structure" || this.#perspective === "Domain Model" ?
+        const relationshipKinds = this.#perspective === "Ownership Tree" || this.#perspective === "Domain Model" ?
             structural : this.#perspective === "Communication" ? new Set(["subscribes", "authorizes"]) :
             this.#perspective === "Semantics" ? new Set(["represents", "importsKnowledge",
                 "exposesCapability", "providesCapability", "delegatesCapability"]) :
@@ -224,7 +225,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         // Avoid visual edge spaghetti: Structure displays its layout edges; all
         // other perspectives show only relations touching the selected node.
         const illustrated = selectedEdges.filter(edge =>
-            this.#perspective === "Structure" || this.#perspective === "Domain Model" ||
+            this.#perspective === "Ownership Tree" || this.#perspective === "Domain Model" ||
             (this.#selected && (edge.from === this.#selected || edge.to === this.#selected)))
         const lines = illustrated.map(edge => {
             const a = pos(edge.from), b = pos(edge.to)
@@ -274,7 +275,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }).join("")
         const limited = matching.length > 100 || this.#snapshot.truncated
         const note = limited ? " · bounded discovery" : ""
-        const help = this.#perspective === "Structure" || this.#perspective === "Domain Model" ?
+        const help = this.#perspective === "Ownership Tree" || this.#perspective === "Domain Model" ?
             "Select a card to inspect its authorized relationships." :
             "Select a card to reveal its authorized relationships. Unobserved connections are not invented."
         return '<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:7px">' +
@@ -294,4 +295,138 @@ export class RuntimeGraphIC extends InteractionComponent {
             lines + cards + '</g></svg>' :
             '<p>No authorized nodes match. Unknown evidence is not rendered as a relationship.</p>')
     }
+    #ownershipMarkup() {
+        // Both observation modes share one authorized, normalized ownership projection.
+        const components = new Map()
+        const classById = new Map()
+        for (const node of this.#snapshot.nodes) {
+            if (node.kind === "class" && node.classId) classById.set(node.id, node)
+        }
+        const instanceClasses = new Map()
+        for (const edge of this.#snapshot.edges) {
+            if (edge.kind === "instanceOf" && classById.has(edge.to)) instanceClasses.set(edge.from, classById.get(edge.to))
+        }
+        const eligible = [...this.#snapshot.nodes].filter(node => {
+            if (this.#mode === "Declared") {
+                return node.kind === "class" && ["orchestrator", "interactionComponent", "workspace"].includes(node.componentType)
+            }
+            const component = instanceClasses.get(node.id)
+            return node.kind === "instance" && component &&
+                ["orchestrator", "interactionComponent", "workspace"].includes(component.componentType)
+        })
+        for (const node of eligible) {
+            const component = node.kind === "class" ? node : instanceClasses.get(node.id)
+            const qualified = component?.classId ?? ""
+            const dot = qualified.lastIndexOf(".")
+            components.set(node.id, Object.freeze({
+                id: node.id,
+                name: node.kind === "class" ? qualified.slice(dot + 1) : (node.name ?? this.#nodeLabel(node)),
+                className: qualified.slice(dot + 1),
+                domain: dot > 0 ? qualified.slice(0, dot) : "",
+                type: component.componentType
+            }))
+        }
+        const ownershipEdges = this.#mode === "Live" ?
+            this.#snapshot.edges.filter(edge => edge.kind === "owns") : []
+        const search = this.#filter.trim().toLocaleLowerCase()
+        // Search preserves authorized ancestors, so matching descendants are not shown as fabricated roots.
+        const parent = new Map()
+        for (const edge of [...ownershipEdges].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to))) {
+            if (!components.has(edge.from) || !components.has(edge.to) || edge.from === edge.to || parent.has(edge.to)) continue
+            let ancestor = edge.from
+            const visited = new Set([edge.to])
+            while (parent.has(ancestor) && !visited.has(ancestor)) {
+                visited.add(ancestor)
+                ancestor = parent.get(ancestor)
+            }
+            if (visited.has(ancestor)) continue
+            parent.set(edge.to, edge.from)
+        }
+        const included = new Set()
+        for (const item of components.values()) {
+            if (search && !(item.name + " " + item.className + " " + item.domain).toLocaleLowerCase().includes(search)) continue
+            let id = item.id
+            while (components.has(id) && !included.has(id)) {
+                included.add(id)
+                id = parent.get(id)
+            }
+        }
+        const children = new Map([...included].map(id => [id, []]))
+        const roots = []
+        for (const id of [...included].sort((a, b) => a.localeCompare(b))) {
+            const owner = parent.get(id)
+            if (owner && included.has(owner)) children.get(owner).push(id)
+            else roots.push(id)
+        }
+        const width = 192, height = 80, gapX = 80, gapY = 20, rootGap = 45, padding = 30
+        const coordinates = new Map()
+        let cursorY = padding, maxDepth = 0
+        const place = (id, depth) => {
+            maxDepth = Math.max(maxDepth, depth)
+            const descendants = children.get(id)
+            let centerY
+            if (!descendants.length) {
+                centerY = cursorY + height / 2
+                cursorY += height + gapY
+            } else {
+                const centers = descendants.map(child => place(child, depth + 1))
+                centerY = (centers[0] + centers.at(-1)) / 2
+            }
+            coordinates.set(id, {x: padding + depth * (width + gapX), y: centerY - height / 2})
+            return centerY
+        }
+        for (const root of roots) {
+            place(root, 0)
+            cursorY += rootGap
+        }
+        const canvasWidth = Math.max(760, padding * 2 + (maxDepth + 1) * width + maxDepth * gapX)
+        const canvasHeight = Math.max(420, cursorY - (roots.length ? rootGap + gapY : 0) + padding)
+        const clip = value => String(value ?? "").length > 25 ? String(value).slice(0, 24) + "…" : String(value ?? "")
+        const palette = {orchestrator: "#F4EFE4", interactionComponent: "#E7F0F8", workspace: "#EAE8F4"}
+        const icons = {orchestrator: "▶", interactionComponent: "▣", workspace: "▦"}
+        // One vertical branching segment per parent, with orthogonal horizontal child stubs.
+        const lines = [...children].map(([id, descendants]) => {
+            if (!descendants.length) return ""
+            const p = coordinates.get(id), center = p.y + height / 2
+            const branchX = p.x + width + gapX / 2
+            const childYs = descendants.map(child => coordinates.get(child).y + height / 2)
+            const trunk = '<path d="M' + (p.x + width) + " " + center + " H" + branchX +
+                " M" + branchX + " " + Math.min(center, ...childYs) + " V" + Math.max(center, ...childYs) +
+                '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
+            return trunk + descendants.map(child => {
+                const destination = coordinates.get(child)
+                return '<path d="M' + branchX + " " + (destination.y + height / 2) +
+                    " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
+            }).join("")
+        }).join("")
+        const cards = [...included].map(id => {
+            const item = components.get(id), point = coordinates.get(id), selected = id === this.#selected
+            const title = clip(item.name), klass = clip(item.className || "Class unavailable")
+            const domain = clip(item.domain || "Domain unavailable")
+            const fill = selected ? "#C7F000" : palette[item.type]
+            return '<g data-explorer-node="' + this.#escape(id) + '" role="button" tabindex="0" aria-label="' +
+                this.#escape(item.name + ", " + item.type) + '" style="cursor:pointer" transform="translate(' +
+                point.x + "," + point.y + ')"><rect width="' + width + '" height="' + height +
+                '" rx="10" fill="' + fill + '" stroke="' + (selected ? "#C7F000" : "#72828A") +
+                '" stroke-width="' + (selected ? "2.5" : ".8") + '"/>' +
+                '<text x="12" y="22" font-size="14" font-weight="700" fill="#172020">' +
+                this.#escape(icons[item.type] + " " + title) + '</text>' +
+                '<text x="12" y="43" font-size="12" fill="#27343B">' + this.#escape(klass) + '</text>' +
+                '<text x="12" y="63" font-size="10" fill="#5A666B">' + this.#escape(domain) + '</text></g>'
+        }).join("")
+        const info = this.#mode === "Declared" ?
+            "Declared class definitions have no authorized class ownership relationships in the current resolver." :
+            "Only caller-authorized live ownership is shown; unobserved owners remain separate roots."
+        const empty = included.size ? "" : '<p>No authorized component ownership records match this view.</p>'
+        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">' +
+            this.#escape(this.#mode + " · Ownership Tree · " + included.size + " components · " +
+                [...children.values()].reduce((sum, group) => sum + group.length, 0) + " ownership relationships") +
+            '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info) + '</div>' +
+            (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
+                '" width="' + Math.round(canvasWidth * (this.#fit ? 1 : this.#zoom)) +
+                '" height="' + Math.round(canvasHeight * (this.#fit ? 1 : this.#zoom)) +
+                '" role="group" aria-label="Authorized component ownership tree"><g transform="translate(' +
+                this.#offsetX + "," + this.#offsetY + ')">' + lines + cards + '</g></svg>' : empty)
+    }
+
 }
