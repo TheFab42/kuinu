@@ -1,6 +1,7 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { componentAppearance } from "../../frameworkComponents/interactionComponents/componentAppearance.js"
 import { expandDeclaredOwnership } from "../declaredOwnershipLayout.js"
+import { buildDomainTreeLayout } from "../domainModelLayout.js"
 
 /** Deterministic, read-only SVG projection of an already authorized graph DTO. */
 export class RuntimeGraphIC extends InteractionComponent {
@@ -19,6 +20,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #mode = "Live"
     #fit = true
     #ownershipFit = false
+    #allAuthorization = false
+    #authorizationOperation = "receiveIntents"
     #selected = null
     #collapsed = new Set()
     #camera = {x: 0, y: 0, scale: 1}
@@ -42,7 +45,11 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
-                setView: {action: async ({perspective, filter, zoom, fit, mode}) => {
+                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation}) => {
+                    if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
+                    if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
+                        this.#authorizationOperation = authorizationOperation
+                    }
                     const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (["Declared", "Live"].includes(mode)) this.#mode = mode
                     if (typeof zoom === "number" && zoom !== this.#zoom) {
@@ -53,7 +60,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
                     if (fit === true) {
-                        this.#ownershipFit = this.#perspective === "Ownership Tree"
+                        this.#ownershipFit = ["Ownership Tree", "Domain Model"].includes(this.#perspective)
                         this.#fit = true
                         this.#zoom = 1
                         this.#offsetX = this.#offsetY = 0
@@ -210,6 +217,7 @@ export class RuntimeGraphIC extends InteractionComponent {
 
     #markup() {
         if (this.#perspective === "Ownership Tree") return this.#ownershipMarkup()
+        if (this.#perspective === "Domain Model") return this.#domainModelMarkup()
         if (this.#perspective === "Semantics") return this.#semanticMarkup()
         const search = this.#filter.trim().toLocaleLowerCase()
         const sourceNodes = Array.isArray(this.#snapshot.semanticNodeIds) ?
@@ -441,6 +449,173 @@ export class RuntimeGraphIC extends InteractionComponent {
         }).join("")
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to focus its relationships</div><svg viewBox="0 0 700 '+Math.max(420,y)+'" width="'+Math.round(700*this.#zoom)+'" height="'+Math.round(Math.max(420,y)*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'
     }
+
+    #domainModelMarkup() {
+        const projection = this.#snapshot.domainModel
+        if (!projection) return '<p role="status">Caller-authorized Domain Model discovery is unavailable.</p>'
+        const layout = buildDomainTreeLayout(projection, {
+            mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed
+        })
+        const {nodes,byId,positions,children,width,height,gapX,canvasWidth,canvasHeight} = layout
+        const visible = new Set(nodes.map(node => node.id))
+        const selected = visible.has(this.#selected) ? byId.get(this.#selected) : null
+        const domainOf = node => node.domain
+        const domainId = domain => JSON.stringify(["domain",domain])
+        const operation = this.#authorizationOperation
+        const authorized = projection.authorization.filter(edge =>
+            edge.operation === operation && visible.has(edge.from) && visible.has(edge.to))
+        const pairs = new Set(authorized.map(edge => edge.from + "|" + edge.to))
+        const connected = new Set()
+        if (selected) connected.add(selected.id)
+        const paths = []
+        const arrow = (from,to,color,opacity,title,curvature=0,self=false) => {
+            const a=positions.get(from),b=positions.get(to)
+            if (!a || !b) return ""
+            const ax=a.x+width, ay=a.y+height/2, bx=b.x, by=b.y+height/2
+            let d
+            if (self || from === to) {
+                const x=a.x+width/2, y=a.y
+                d="M"+(x+20)+" "+y+" C"+(x+68)+" "+(y-50)+" "+(x-68)+" "+(y-50)+" "+(x-20)+" "+y
+            } else {
+                const dx=Math.max(35,Math.abs(bx-ax)*.4)
+                d="M"+ax+" "+ay+" C"+(ax+dx)+" "+(ay+curvature)+
+                    " "+(bx-dx)+" "+(by+curvature)+" "+bx+" "+by
+            }
+            const marker=color==="#31C979"?"domain-outgoing":color==="#67B6FF"?"domain-incoming":"domain-neutral"
+            return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+
+                '" stroke-width="'+(opacity===1?"2.4":"1.4")+'" marker-end="url(#'+marker+
+                ')" aria-label="'+this.#escape(title)+'"><title>'+this.#escape(title)+'</title></path>'
+        }
+        // For all-authorizations, collapse equivalent class/instance permissions to
+        // domain-pair summaries. Every count derives from actual projected edges.
+        const aggregates=new Map()
+        const addAggregate=(from,to,edge)=>{
+            if (!visible.has(from) || !visible.has(to)) return
+            const key=from+"|"+to
+            const previous=aggregates.get(key)
+            if (previous) previous.count++
+            else aggregates.set(key,{from,to,count:1})
+        }
+        if (this.#allAuthorization || selected?.kind==="domain") {
+            const domainSelected=selected?.kind==="domain" ? selected.domain : null
+            const inside = domain => domainSelected &&
+                (domain === domainSelected || domain.startsWith(domainSelected+"."))
+            for (const edge of authorized) {
+                const source=byId.get(edge.from),target=byId.get(edge.to)
+                if (!source || !target) continue
+                if (domainSelected && !inside(source.domain) && !inside(target.domain) && !this.#allAuthorization) continue
+                const from=domainId(domainSelected && inside(source.domain) ? domainSelected : source.domain)
+                const to=domainId(domainSelected && inside(target.domain) ? domainSelected : target.domain)
+                addAggregate(from,to,edge)
+            }
+            const aggregatePairs=new Set(aggregates.keys())
+            for (const {from,to,count} of [...aggregates.values()].sort((a,b)=>
+                a.from.localeCompare(b.from)||a.to.localeCompare(b.to))) {
+                const outgoing=selected?.kind==="domain" && from===selected.id
+                const incoming=selected?.kind==="domain" && to===selected.id
+                const relevant=!selected || outgoing || incoming
+                const color=outgoing?"#31C979":incoming?"#67B6FF":"#9AAAB3"
+                const opacity=relevant?1:.17
+                const reverse=aggregatePairs.has(to+"|"+from)
+                const curvature=reverse?(from<to?-22:22):0
+                paths.push(arrow(from,to,color,opacity,
+                    count+" "+operation+" permissions across authorized endpoints",curvature))
+                if (relevant && selected) {connected.add(from);connected.add(to)}
+            }
+        }
+        // A component focus uses the exact authorized component endpoints, not
+        // coarse domain authorization or inferred subscription connections.
+        if (selected && selected.kind!=="domain") {
+            for (const edge of authorized) {
+                if (edge.from!==selected.id && edge.to!==selected.id) continue
+                const outgoing=edge.from===selected.id
+                const color=outgoing?"#31C979":"#67B6FF"
+                const reverse=pairs.has(edge.to+"|"+edge.from)
+                const curvature=reverse?(edge.from<edge.to?-20:20):0
+                paths.push(arrow(edge.from,edge.to,color,1,
+                    (outgoing?"Outgoing ":"Incoming ")+operation+" permission",
+                    curvature,edge.from===edge.to))
+                connected.add(edge.from);connected.add(edge.to)
+            }
+        }
+        const hierarchy=[...children].map(([id,descendants])=>{
+            if (!descendants.length) return ""
+            const p=positions.get(id),center=p.y+height/2
+            const branchX=p.x+width+gapX/2
+            const ys=descendants.map(child=>positions.get(child).y+height/2)
+            return '<path d="M'+(p.x+width)+' '+center+' H'+branchX+
+                ' M'+branchX+' '+Math.min(center,...ys)+' V'+Math.max(center,...ys)+
+                '" fill="none" stroke="#81949D" stroke-width="1.6"/>'+
+                descendants.map(child=>{
+                    const point=positions.get(child)
+                    return '<path d="M'+branchX+' '+(point.y+height/2)+' H'+point.x+
+                        '" fill="none" stroke="#81949D" stroke-width="1.6"/>'
+                }).join("")
+        }).join("")
+        const clip=(value,limit=25)=>{
+            const s=String(value??"")
+            return s.length>limit?s.slice(0,limit-1)+"…":s
+        }
+        const cards=nodes.map(node=>{
+            const p=positions.get(node.id)
+            const active=selected?.id===node.id
+            const isDomain=node.kind==="domain"
+            const appearance=isDomain?{color:"#D6C9EC",
+                icon:componentAppearance.domainModel.icon}:componentAppearance[node.componentType]
+            const label=isDomain?node.domain.split(".").at(-1):
+                node.kind==="class"?node.classId.split(".").at(-1):node.name
+            const detail=isDomain?
+                (this.#mode==="Declared"?node.counts.classes+" classes":node.counts.instances+" instances")+" (direct)" :
+                node.classId.split(".").at(-1)
+            const subtitle=isDomain?clip(node.domain,29):clip(node.domain,29)
+            const focused=Boolean(selected)
+            const related=!focused || connected.has(node.id) ||
+                (selected?.kind==="domain" &&
+                    (node.domain===selected.domain || node.domain.startsWith(selected.domain+".")))
+            const fill=active?"#C7F000":appearance?.color??"#E7F0F8"
+            const expandable=isDomain && (children.get(node.id)?.length || this.#collapsed.has(node.id))
+            return '<g data-explorer-node="'+this.#escape(node.id)+'" role="button" tabindex="0" aria-label="'+
+                this.#escape(label+", "+(isDomain?"domain":node.componentType))+
+                '" opacity="'+(related?1:.2)+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')">'+
+                '<rect width="'+width+'" height="'+height+'" rx="7" fill="'+fill+
+                '" stroke="'+(active?"#C7F000":"#72828A")+
+                '" stroke-width="'+(active?"2.5":".8")+'"/>'+
+                '<g transform="translate(7,3) scale(.62)" fill="none" stroke="#172020" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+
+                appearance.icon+'</g>'+
+                '<text x="28" y="15" font-size="12" font-weight="700" fill="#172020">'+this.#escape(clip(label,20))+'</text>'+
+                '<text x="9" y="29" font-size="10" fill="#27343B">'+this.#escape(clip(detail,29))+'</text>'+
+                '<text x="9" y="41" font-size="9" fill="#5A666B">'+this.#escape(subtitle)+'</text>'+
+                (expandable?'<g data-explorer-expand="'+this.#escape(node.id)+
+                    '" role="button" tabindex="0" aria-label="Toggle subdomains and members">'+
+                    '<circle cx="179" cy="36" r="9" fill="#C7F000"/>'+
+                    '<text x="175" y="40" font-size="13" fill="#172020">'+
+                    (this.#collapsed.has(node.id)?"+":"−")+'</text></g>':"")+
+                '<title>'+this.#escape(label+" — "+detail+" — "+node.domain)+'</title></g>'
+        }).join("")
+        const authored=this.#mode==="Declared"?"classes":"live instances"
+        const show=paths.length
+        const empty=nodes.length?"":'<p>No authorized domain or '+authored+' records match this view.</p>'
+        const size=this.#ownershipFit?'width="100%" style="height:auto;max-width:100%"':
+            'width="'+Math.round(canvasWidth*this.#zoom)+'" height="'+Math.round(canvasHeight*this.#zoom)+'"'
+        const legend='<span style="color:#31C979">● outgoing</span> · <span style="color:#67B6FF">● incoming</span>'
+        const note=this.#allAuthorization?"All permission pairs grouped by domains.":
+            selected?"Selected authorization only.":"Hierarchy only; select a domain or component to inspect authorization."
+        return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:8px">'+
+            this.#escape(this.#mode+" · Domain Model · "+nodes.filter(n=>n.kind==="domain").length+
+                " domains · "+nodes.filter(n=>n.kind!=="domain").length+" "+authored)+
+            " · "+show+" permission links</div>"+
+            '<div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">'+
+            this.#escape(note)+" "+legend+
+            (projection.truncated?" · bounded domain discovery":"")+
+            (projection.authorizationTruncated?" · bounded authorization":"")+"</div>"+
+            (nodes.length?'<svg viewBox="0 0 '+canvasWidth+" "+canvasHeight+
+                '" '+size+' role="group" aria-label="Caller-authorized Domain Model tree">'+
+                '<defs><marker id="domain-outgoing" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#31C979"/></marker>'+
+                '<marker id="domain-incoming" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#67B6FF"/></marker>'+
+                '<marker id="domain-neutral" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#9AAAB3"/></marker></defs>'+
+                '<g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+hierarchy+paths.join("")+cards+'</g></svg>':empty)
+    }
+
     #ownershipMarkup() {
         // Both observation modes share one authorized, normalized ownership projection.
         const components = new Map()
