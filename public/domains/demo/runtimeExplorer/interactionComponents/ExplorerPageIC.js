@@ -68,9 +68,9 @@ export class ExplorerPageIC extends InteractionComponent {
                     await this.#send("RuntimeGraphIC", "highlightReferences", {references})
                     await this.#interactionComponent.refreshInteractionComponent("response")
                 }},
-                changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation}) =>
+                changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) =>
                     this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode,
-                        allAuthorization, authorizationOperation})},
+                        allAuthorization, authorizationOperation, semanticDecay})},
                 selectionChanged: {action: async ({nodeId, revision}) => {
                     if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
                     this.#selected = nodeId
