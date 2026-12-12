@@ -7,6 +7,7 @@ import { DiagnosticReport } from "./DiagnosticReport.js"
 import { StaticReferenceResolver } from "./StaticReferenceResolver.js"
 import { ArchitecturalRelationshipExtractor } from "./ArchitecturalRelationshipExtractor.js"
 import { CollectionMemberResolver } from "./CollectionMemberResolver.js"
+import { InheritedContractResolver } from "./InheritedContractResolver.js"
 
 export class ProtocolAnalyzer {
     async analyze({root, frameworkFile, applicationFile}) {
@@ -71,8 +72,13 @@ export class ProtocolAnalyzer {
             const binding = source.imports.flatMap(item => item.bindings.map(binding => ({...binding, reference: item.source}))).find(item => item.local === targetName)
             if (binding) {
                 try {
-                    if (!binding.reference.startsWith(".") || binding.imported === "*") throw new Error("Unsupported import reference")
-                    targetSource = await load(loader.resolveReference({file: source.file, reference: binding.reference}))
+                    if (binding.imported === "*") throw new Error("Unsupported namespace import")
+                    // Match the Kuinu demo import map in public/config/start.html.
+                    if (binding.reference.startsWith("kuinu/")) {
+                        targetSource = await load(loader.resolveReference({file: "public/config/start.html", reference: "../kuinuCore/" + binding.reference.slice("kuinu/".length)}))
+                    } else if (binding.reference.startsWith(".")) {
+                        targetSource = await load(loader.resolveReference({file: source.file, reference: binding.reference}))
+                    } else throw new Error("Unsupported import reference")
                     exportKind = binding.imported === "default" ? "default" : "named"
                     targetName = binding.imported
                 } catch (error) {
@@ -85,6 +91,7 @@ export class ProtocolAnalyzer {
         }
         const relationshipCoverage = new ArchitecturalRelationshipExtractor().extract({graph, diagnostics, catalog})
         const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
-        return {schemaVersion: 1, catalog, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "uiComposition", ...relationshipCoverage, ...collectionCoverage, compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
+        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "uiComposition", ...relationshipCoverage, ...collectionCoverage, compatibilityChecks: 0, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
     }
 }
