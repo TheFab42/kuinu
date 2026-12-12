@@ -10,7 +10,7 @@ export class GraphControlsIC extends InteractionComponent {
             outbound: {changeView: {}, refreshRequested: {}}
         }
     }
-    #perspective = "Ownership Tree"
+    #perspective = "Semantics"
     #filter = ""
     #mode = "Live"
     #zoom = 1
