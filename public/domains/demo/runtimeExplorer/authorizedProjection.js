@@ -65,3 +65,71 @@ export function findAuthorizedSemanticMatches(prompt, discovered, limit = 12) {
     return discovered.filter(node => typeof node?.id === "string" &&
         terms.some(term => node.id.toLocaleLowerCase().includes(term))).slice(0, limit)
 }
+
+/**
+ * Structural discovery is already caller-authorized by ModuleRegistry. The
+ * adapter validates the DTO boundary and cannot manufacture missing endpoints.
+ */
+export function buildStructuralProjection(response) {
+    if (!response || !Number.isSafeInteger(response.revision) ||
+        !Number.isSafeInteger(response.limit) || response.limit < 1 ||
+        !Number.isSafeInteger(response.total) || response.total < 0 ||
+        typeof response.truncated !== "boolean" || typeof response.complete !== "boolean" ||
+        response.complete === response.truncated ||
+        !Array.isArray(response.nodes) || !Array.isArray(response.edges) ||
+        response.nodes.length > response.limit ||
+        response.truncated !== (response.total > response.limit) ||
+        (!response.truncated && response.total !== response.nodes.length)) {
+        throw new Error("Invalid structural discovery response")
+    }
+    const ids = new Set()
+    const classes = new Set()
+    const nodes = response.nodes.map(node => {
+        if (!node || typeof node.id !== "string" || ids.has(node.id) ||
+            !["class", "instance"].includes(node.kind) ||
+            !["orchestrator", "interactionComponent", "workspace"].includes(node.componentType) ||
+            typeof node.classId !== "string" || typeof node.domain !== "string" ||
+            (node.kind === "instance" && (typeof node.name !== "string" || !node.name))) {
+            throw new Error("Invalid structural discovery node")
+        }
+        const expected = node.kind === "class" ? ["class", node.classId] : null
+        let parsed
+        try { parsed = JSON.parse(node.id) } catch { throw new Error("Invalid structural identity") }
+        if (!Array.isArray(parsed) || parsed.length !== 2 ||
+            (expected && JSON.stringify(parsed) !== JSON.stringify(expected)) ||
+            (node.kind === "instance" && parsed[0] !== "instance")) {
+            throw new Error("Invalid structural identity")
+        }
+        ids.add(node.id)
+        if (node.kind === "class") classes.add(node.id)
+        return Object.freeze({
+            id: node.id, kind: node.kind, classId: node.classId.slice(0, 160),
+            componentType: node.componentType, domain: node.domain.slice(0, 160),
+            ...(node.kind === "instance" ? {name: node.name.slice(0, 120)} : {}),
+            provenance: "authorized structure"
+        })
+    })
+    const edges = response.edges.map(edge => {
+        if (!edge || !ids.has(edge.from) || !ids.has(edge.to) ||
+            !["owns", "instanceOf"].includes(edge.kind) ||
+            (edge.kind === "instanceOf" && !classes.has(edge.to))) {
+            throw new Error("Invalid structural relationship")
+        }
+        return Object.freeze({
+            id: JSON.stringify([edge.from, edge.kind, edge.to]),
+            from: edge.from, to: edge.to, kind: edge.kind,
+            provenance: "authorized structure"
+        })
+    })
+    return Object.freeze({
+        revision: response.revision, nodes: Object.freeze(nodes),
+        edges: Object.freeze(edges), truncated: response.truncated,
+        total: response.total, complete: response.complete,
+        limitations: Object.freeze([
+            ...(response.truncated ? ["Structural discovery incomplete: " + nodes.length +
+                " of " + response.total + " component records returned."] : []),
+            "Only explicit registered ownership is shown; parent nodes denied by policy are not inferred.",
+            "Structural identity does not authorize semantic inspection or execution."
+        ])
+    })
+}
