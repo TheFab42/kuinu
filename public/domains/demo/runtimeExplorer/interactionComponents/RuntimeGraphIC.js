@@ -15,6 +15,9 @@ export class RuntimeGraphIC extends InteractionComponent {
     #filter = ""
     #zoom = 1
     #selected = null
+    #collapsed = new Set()
+    #offsetX = 0
+    #offsetY = 0
     #interactionComponent = this.defineInteractionComponent({
         layer: RuntimeGraphIC.declaration.layer,
         dataModel: () => ({}),
@@ -32,11 +35,27 @@ export class RuntimeGraphIC extends InteractionComponent {
                     if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
-                setView: {action: async ({perspective, filter, zoom}) => {
+                setView: {action: async ({perspective, filter, zoom, fit}) => {
                     const perspectives = ["Structure", "Communication", "Semantics", "Execution", "Domain Model"]
                     if (perspectives.includes(perspective)) this.#perspective = perspective
                     if (typeof filter === "string") this.#filter = filter.slice(0, 120)
                     if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
+                    if (fit === true) {
+                        this.#zoom = 1
+                        this.#offsetX = this.#offsetY = 0
+                    }
+                    await this.#interactionComponent.refreshInteractionComponent("graph")
+                }},
+                toggleBranch: {action: async ({nodeId}) => {
+                    if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                    if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
+                    else this.#collapsed.add(nodeId)
+                    await this.#interactionComponent.refreshInteractionComponent("graph")
+                }},
+                moveCanvas: {action: async ({dx, dy}) => {
+                    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+                    this.#offsetX = Math.max(-2000, Math.min(2000, this.#offsetX + dx))
+                    this.#offsetY = Math.max(-2000, Math.min(2000, this.#offsetY + dy))
                     await this.#interactionComponent.refreshInteractionComponent("graph")
                 }},
                 highlightReferences: {action: async ({references}) => {
@@ -59,6 +78,21 @@ export class RuntimeGraphIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
                 events: [
                     {event: "click", function: async event => {
+                        const branch = event.target.closest("[data-explorer-expand]")
+                        if (branch) {
+                            await this.#interactionComponent.stateChange({action: "toggleBranch",
+                                args: {nodeId: branch.dataset.explorerExpand}})
+                            return
+                        }
+                        const pan = event.target.closest("[data-explorer-pan]")
+                        if (pan) {
+                            const direction = pan.dataset.explorerPan
+                            await this.#interactionComponent.stateChange({action: "moveCanvas", args: {
+                                dx: direction === "left" ? -100 : direction === "right" ? 100 : 0,
+                                dy: direction === "up" ? -100 : direction === "down" ? 100 : 0
+                            }})
+                            return
+                        }
                         const node = event.target.closest("[data-explorer-node]")
                         if (node) await this.#interactionComponent.stateChange({action: "selectNode",
                             args: {nodeId: node.dataset.explorerNode}})
@@ -98,7 +132,21 @@ export class RuntimeGraphIC extends InteractionComponent {
         const allNodes = [...this.#snapshot.nodes].sort((a, b) => a.id.localeCompare(b.id))
         const matching = allNodes.filter(node => !search ||
             (node.id + " " + this.#nodeLabel(node)).toLocaleLowerCase().includes(search))
-        const visible = matching.slice(0, 100)
+        const fullStructure = this.#snapshot.edges.filter(edge =>
+            edge.kind === "contains" || edge.kind === "owns")
+        const descendants = new Map(this.#snapshot.nodes.map(node => [node.id, []]))
+        for (const edge of fullStructure) descendants.get(edge.from)?.push(edge.to)
+        const hidden = new Set(), traverse = (id, visited = new Set()) => {
+            if (visited.has(id)) return
+            visited.add(id)
+            for (const child of descendants.get(id) ?? []) {
+                hidden.add(child)
+                traverse(child, visited)
+            }
+        }
+        for (const id of this.#collapsed) traverse(id)
+        // When searching, show matches regardless of collapsed ancestry.
+        const visible = matching.filter(node => search || !hidden.has(node.id)).slice(0, 100)
         const visibleIds = new Set(visible.map(node => node.id))
         const structural = new Set(["contains", "owns"])
         const relationshipKinds = this.#perspective === "Structure" || this.#perspective === "Domain Model" ?
@@ -208,7 +256,12 @@ export class RuntimeGraphIC extends InteractionComponent {
         const help = this.#perspective === "Structure" || this.#perspective === "Domain Model" ?
             "Select a card to inspect its authorized relationships." :
             "Select a card to reveal its authorized relationships. Unobserved connections are not invented."
-        return '<div role="status" style="font-size:12px;margin-bottom:7px;color:#E7F0F8">' +
+        return '<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:7px">' +
+            ["left", "up", "down", "right"].map(direction =>
+                '<button type="button" data-explorer-pan="' + direction + '" aria-label="Pan ' +
+                direction + '" style="padding:3px 8px;border:1px solid #546166;background:#263036;color:#fff;border-radius:5px">' +
+                ({left:"←",right:"→",up:"↑",down:"↓"}[direction]) + '</button>').join("") + '</div>' +
+            '<div role="status" style="font-size:12px;margin-bottom:7px;color:#E7F0F8">' +
             this.#escape(this.#perspective) + ' · ' + visible.length + ' authorized nodes · ' +
             illustrated.length + ' visible relationships' + note + '</div>' +
             '<div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(help) + '</div>' +
@@ -216,7 +269,8 @@ export class RuntimeGraphIC extends InteractionComponent {
             '" width="' + Math.round(canvasWidth * this.#zoom) +
             '" height="' + Math.round(canvasHeight * this.#zoom) +
             '" role="group" aria-label="Authorized semantic architecture">' +
-            lines + cards + '</svg>' :
+            '<g transform="translate(' + this.#offsetX + ',' + this.#offsetY + ')">' +
+            lines + cards + '</g></svg>' :
             '<p>No authorized nodes match. Unknown evidence is not rendered as a relationship.</p>')
     }
 }
