@@ -182,6 +182,12 @@ export class ModuleRegistry {
         this.#userDomainModel = model
     }
 
+    #validateDiscovery(discovery) {
+        this.#assertObject(discovery, "semantic discovery policy")
+        if (Object.keys(discovery).some(key => key !== "read")) throw new Error("Registry | unknown discovery operation")
+        if (Object.hasOwn(discovery, "read")) this.#normalizeAccess({instantiate: discovery.read})
+    }
+
     #normalizeAccess(access = {}) {
         if (!access || typeof access !== "object" || Array.isArray(access)) throw new Error("Registry | invalid access policy")
         const scopes = ["self", "descendants", "ancestors", "branch", "global", "explicit"]
@@ -388,6 +394,7 @@ export class ModuleRegistry {
             if (Object.hasOwn(semantics, "capabilities")) {
                 assertEntries(semantics.capabilities, "semantics.capabilities")
                 for (const capability of Object.values(semantics.capabilities)) {
+                    if (Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
                     if (typeof capability.intent !== "string" ||
                         !Object.hasOwn(declaration.intentContract?.inbound ?? {}, capability.intent)) fail("semantic capability requires an existing inbound intent")
                 }
@@ -460,6 +467,12 @@ export class ModuleRegistry {
         for (const section of ["semantics", "knowledge", "discovery"]) {
             if (!Object.hasOwn(domain, section)) continue
             this.#assertObject(domain[section], domainId + "." + section)
+            if (section === "discovery") this.#validateDiscovery(domain[section])
+            if (section === "semantics") {
+                for (const capability of Object.values(domain[section].capabilities ?? {})) {
+                    if (capability && Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
+                }
+            }
             semanticMetadata[section] = this.#snapshotDeclaration(domain[section], domainId + "." + section)
         }
         const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
@@ -483,6 +496,7 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
+                if (Object.hasOwn(metadata, "discovery")) this.#validateDiscovery(metadata.discovery)
                 const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
                 const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
