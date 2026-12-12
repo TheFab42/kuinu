@@ -165,61 +165,61 @@ export class ComponentsPageIC extends InteractionComponent {
                 orchestrator: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Orchestrator", description: "Coordinate application lifecycles, business workflows and the dynamic presentation of InteractionComponents.", responsibilities: ["Coordinate business workflows and application lifecycle","Own API access and dynamic presentation"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Orchestrator", title: "Orchestrator", description: "Coordinate application lifecycles, business workflows and the dynamic presentation of InteractionComponents.", responsibilities: ["Coordinate business workflows and application lifecycle","Own API access and dynamic presentation"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("orchestrator")
                 },
                 interactionComponent: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "InteractionComponent", description: "Encapsulate user interaction, internal state and declarative UI composition within a defined responsibility boundary.", responsibilities: ["Encapsulate local interaction and state","Compose child components and declare contracts"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "InteractionComponent", title: "InteractionComponent", description: "Encapsulate user interaction, internal state and declarative UI composition within a defined responsibility boundary.", responsibilities: ["Encapsulate local interaction and state","Compose child components and declare contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("interactionComponent")
                 },
                 workspace: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Workspace", description: "Provide the presentation environment in which InteractionComponents are arranged according to slots and presentation policies.", responsibilities: ["Arrange components in presentation slots","Apply presentation policies"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Workspace", title: "Workspace", description: "Provide the presentation environment in which InteractionComponents are arranged according to slots and presentation policies.", responsibilities: ["Arrange components in presentation slots","Apply presentation policies"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("workspace")
                 },
                 api: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "API", description: "Encapsulate access to external services and backend functionality through explicitly defined service contracts.", responsibilities: ["Encapsulate external service access","Expose explicit service contracts"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "API", title: "API", description: "Encapsulate access to external services and backend functionality through explicitly defined service contracts.", responsibilities: ["Encapsulate external service access","Expose explicit service contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("api")
                 },
                 aiAgent: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "AI Agent", description: "Enable agentic interaction with application capabilities through explicit semantics, contracts and authorized intents.", responsibilities: ["Interpret user goals using declared semantics","Interact through authorized intents"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "AI Agent", title: "AI Agent", description: "Enable agentic interaction with application capabilities through explicit semantics, contracts and authorized intents.", responsibilities: ["Interpret user goals using declared semantics","Interact through authorized intents"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("aiAgent")
                 },
                 collection: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Collection", description: "Represent data-driven sets of InteractionComponents through declarative item definitions and individual contract fulfillment.", responsibilities: ["Manage data-driven component instances","Fulfill item-specific contracts"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Collection", title: "Collection", description: "Represent data-driven sets of InteractionComponents through declarative item definitions and individual contract fulfillment.", responsibilities: ["Manage data-driven component instances","Fulfill item-specific contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("collection")
                 },
                 fabElement: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "FabElement", description: "Provide declarative access to native visual elements, including their properties, styles and events.", responsibilities: ["Render native visual elements","Apply declarative styles and events"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "FabElement", title: "FabElement", description: "Provide declarative access to native visual elements, including their properties, styles and events.", responsibilities: ["Render native visual elements","Apply declarative styles and events"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("fabElement")
                 },
                 widgets: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Widgets", description: "Provide reusable InteractionComponents that encapsulate common user interaction patterns.", responsibilities: ["Encapsulate reusable interaction patterns","Expose consistent contracts"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Widgets", title: "Widgets", description: "Provide reusable InteractionComponents that encapsulate common user interaction patterns.", responsibilities: ["Encapsulate reusable interaction patterns","Expose consistent contracts"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("widgets")
                 },
                 domainModel: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Domain Model", description: "Define the application structure, component availability and authorization boundaries between domains.", responsibilities: ["Register available components","Define authorization boundaries"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Domain Model", title: "Domain Model", description: "Define the application structure, component availability and authorization boundaries between domains.", responsibilities: ["Register available components","Define authorization boundaries"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("domainModel")
                 },
                 kuinuProtocol: {
                     parent: "content",
                     className: "DocumentationPageIC",
-                    contractFulfillment: {value: {title: "Kuinu Protocol", description: "Establish a common declarative language for component semantics, contracts, communication, state and behavior.", responsibilities: ["Declare semantics and contracts","Describe communication, state and behavior"]}, binding: {}, callback: {}},
+                    contractFulfillment: {value: {topic: "Kuinu Protocol", title: "Kuinu Protocol", description: "Establish a common declarative language for component semantics, contracts, communication, state and behavior.", responsibilities: ["Declare semantics and contracts","Describe communication, state and behavior"]}, binding: {}, callback: {}},
                     style: this.#pageStyle("kuinuProtocol")
                 }
             }

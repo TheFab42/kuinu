@@ -132,6 +132,16 @@
             "ComponentsPageIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js"
             },
+            "OrchestratorExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/OrchestratorExampleIC.js"},
+            "InteractionComponentExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/InteractionComponentExampleIC.js"},
+            "WorkspaceExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/WorkspaceExampleIC.js"},
+            "APIExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/APIExampleIC.js"},
+            "AIAgentExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/AIAgentExampleIC.js"},
+            "CollectionExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/CollectionExampleIC.js"},
+            "FabElementExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/FabElementExampleIC.js"},
+            "WidgetsExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/WidgetsExampleIC.js"},
+            "DomainModelExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/DomainModelExampleIC.js"},
+            "KuinuProtocolExampleIC": {"path": "../domains/demo/frameworkComponents/interactionComponents/KuinuProtocolExampleIC.js"},
             "DocumentationPageIC": {
                 "path": "../domains/demo/frameworkComponents/interactionComponents/DocumentationPageIC.js"
             },
