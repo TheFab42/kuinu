@@ -339,7 +339,16 @@ export class LayerDeclaration {
             subscriptions: target.subscriptions
         }
         if (declaration.ownership !== undefined) source.ownership = declaration.ownership
-        const normalized = this.normalize(source, {
+        // API declarations have already been validated before normalization.
+        // Do not reintroduce synthesized behavioral sections during fulfillment.
+        const fulfillmentSource = context.entityType === "API"
+            ? {
+                serviceContract: source.serviceContract,
+                intentContract: {outbound: source.intentContract?.outbound ?? {}},
+                ...(source.ownership !== undefined ? {ownership: source.ownership} : {})
+            }
+            : source
+        const normalized = this.normalize(fulfillmentSource, {
             component, layer: layerId, entityType: context.entityType
         })
         for (const key of ["stateMachine", "intentMapping", "dataModel", "composition", "subscriptions"]) {
