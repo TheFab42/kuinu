@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url))
 test("builds real catalog with distinct registered and source identities", async () => {
     const result = await new ProtocolAnalyzer().analyze({root})
     const nodes = new Map(result.graph.nodes.map(node => [node.id, node]))
-    const demo = nodes.get("kuinu.demo.AuthOrchestrator")
+    const demo = nodes.get("kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator")
     const other = nodes.get("kuinu.test.AuthOrchestrator")
     assert.ok(demo.classId)
     assert.equal(demo.classId, other.classId)
