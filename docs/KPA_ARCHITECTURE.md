@@ -4,7 +4,7 @@ Status: initial operational static-analysis engine, verified locally by the main
 
 ## Boundaries
 
-KPA is development-only, headless and deterministic. It parses source without importing or executing analyzed application modules. Acorn is an isolated development dependency; no application runtime dependency or build step is introduced. ProtocolAnalyzer coordinates ordinary JavaScript engine classes. Runtime validation remains authoritative. Investigate shared pure compatibility rules only after parity tests.
+KPA is development-only, headless and deterministic. It parses source without importing or executing analyzed application modules. Acorn is an isolated development dependency; no application runtime dependency or build step is introduced. ProtocolAnalyzer coordinates ordinary JavaScript engine classes. Runtime validation remains authoritative. KPA reuses the pure LayerDeclaration validator for statically extracted Nadira layers. This provides shared declaration checks, not complete runtime parity.
 
 ## Implemented pipeline
 
@@ -43,6 +43,23 @@ node tools/kpa/analyze.mjs --help
 ```
 
 Optional --root selects the repository root. --all and --class are mutually exclusive; --dependencies requires --class. Exit codes: 0 no incompatible findings in scope; 1 incompatible findings; 2 invocation/analysis error. Indeterminate findings do not cause exit 1. Scoped CLI analysis filters a full report; coverage metrics remain global. Dependency expansion follows extracted UI/member composition, not every architectural dependency. JSON CLI output contains schemaVersion, scope, coverage, diagnostics and contracts; the engine report additionally exposes catalog and graph. No --changed option currently exists. A dependency lockfile should be committed if not already present.
+
+## KPA-driven correction workflow
+
+Install dependencies once, then run tests and analysis independently. Do not chain analysis behind a successful test exit using `&&`: failing regression tests must not prevent collection of application diagnostics.
+
+```sh
+npm --prefix tools/kpa test
+node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-report.json
+```
+
+An analyzer exit code of 1 is an expected diagnostic outcome when incompatibilities exist; the JSON report remains usable. Exit code 2 indicates an invocation or analysis failure and requires investigation before relying on the report. Test-suite failures are a separate verification result, not an analyzer exit status.
+
+For application migration, prioritize source parsing errors, declaration validation errors, remaining legacy declarations, then fulfillment and communication violations. Group repeated findings by root cause. Investigate indeterminate findings rather than assuming they are defects or successes. Rerun analysis after meaningful correction batches and verify application startup independently.
+
+Correct application declarations against the authoritative protocol. Do not weaken framework validation, suppress diagnostics, or change KPA to accommodate invalid application code. Report suspected framework defects and analyzer limitations separately; changes to those mechanisms require their own authorization. Preserve intended functionality and regression tests.
+
+The historical baseline below is not a current green-test claim. During Nadira migration, run #446 (commit cd4b55e) reported five failing KPA tests while analysis still produced actionable diagnostics, including the same SettingsDemo enum declaration error reported by runtime validation.
 
 ## Verification semantics
 
