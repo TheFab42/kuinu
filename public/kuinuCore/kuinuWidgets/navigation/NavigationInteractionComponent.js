@@ -39,17 +39,15 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 export class NavigationInteractionComponent extends InteractionComponent {
 
     static declaration = {
-        ownership: {children: ["kuinu.Collection"]},
-        layer: 'NavigationInteractionComponent',
+        identity: {id: "NavigationInteractionComponent", name: "Navigation Interaction Component", type: "InteractionComponent"},
         semantics: {
-            "purpose": "Present navigation destinations",
-            "description": "Composes home and navigation items, manages selection markers and forwards selection to the owner.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:widget",
-                "kuinu.webPage:navigation"
-            ],
-            "guidance": "The owner decides destination routing."
+            purpose: "Present navigation destinations",
+            description: "Composes home and navigation items, manages selection markers and forwards selection to the owner.",
+            guidance: "The owner decides destination routing."
         },
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:widget", "kuinu.webPage:navigation"]},
+        layer: {
+            ownership: {children: ["kuinu.Collection"]},
         dataContract: {
             input: {
                 value: {
@@ -77,42 +75,15 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 },            
             },
             outbound: {
-                event: {action: 'string', element: 'entity'},
+                event: {parameters: {action: {dataType: 'string'}, element: {dataType: 'string'}, id: {dataType: 'string', optional: true}}},
                 activate: {},
                 inactivate: {},
                 pending: {},
                 cancelPending: {}
             }
-        }
-    }
-
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Initial Registration & Semantics
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-
-    #interactionComponent = this.defineInteractionComponent({
-        layer: NavigationInteractionComponent.declaration.layer,
-        intentMapping: () => ({inbound: {
-            itemClick: [{action: "itemClick"}]
-        }}),
-        stateMachine: () => {return this.#stateMachine},
-        dataModel: () => {return this.#dataModel},
-        UIdefinition: ()=>{return this.#UIdefinition},
-        onInitialize: async () => await this.#initialize(),
-    }); 
-
-
-
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Data Contract & Internal Data Model
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    
-
-    #dataModel = {
+        },
+            intentMapping: {inbound: {itemClick: [{action: "itemClick"}]}},
+            dataModel: {
         pictureURL: {dataType: 'string',defaultValue: "no value passed",
             resolve: [
               {method: 'binding', source: 'homePicURL'}
@@ -126,21 +97,17 @@ export class NavigationInteractionComponent extends InteractionComponent {
         height: {
             dataType: 'string', defaultValue: "65px",
             resolve: [
-                {method: 'derive', source: 'heightInteger', modifier: (input)=>{
-                    // access whatever needed via this.#interactionComponent.data, or
-                    // this.#interactionComponent.outputContract(interactionComponent)
-                    return input.toString() + "px"
-                }}
+                {method: 'derive', source: 'heightInteger', modifier: "heightToPixels"}
             ],
         },    
         activeColor: {
-            dataType: 'string', defaultValue: "",
+            dataType: 'array', defaultValue: [],
             resolve: [
                 {method: 'binding', source: 'active'}
             ],
         },           
         inactiveColor: {
-            dataType: 'string', defaultValue: "",
+            dataType: 'array', defaultValue: [],
             resolve: [
                 {method: 'binding', source: 'inactive'}
             ],
@@ -150,33 +117,27 @@ export class NavigationInteractionComponent extends InteractionComponent {
               {method: 'binding', source: 'items'}
             ],            
         }
-    }     
-    
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Contract
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    
+    },
+            stateMachine: {
+                defaultState: "Default",
+                initialAction: null,
+                rules: {
+                    Default: {definition: {id: 0, priority: -1}, actions: {
+                        itemClick: {interState: "Default", target: "Default", action: "navigate"}
+                    }}
+                }
+            }
+        }
+    }
 
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         State Machine
-    // -------------------------------------------------------------------------------------------------------------------------------------
+    #interactionComponent = this.defineInteractionComponent({
+        layer: NavigationInteractionComponent.declaration.identity.id,
+        actions: {navigate: async args => await this.#navigate(args)},
+        modifiers: {heightToPixels: input => input.toString() + "px"},
+        UIdefinition: () => this.#UIdefinition,
+        onInitialize: async () => await this.#initialize()
+    })
 
-
-    #stateMachine = {
-        defaultState: "Default",
-        initialAction: null,
-        rules: {
-            Default: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    itemClick: {interState: "Default", target: "Default", action: async (args)=>{
-                        return await this.#navigate(args)
-
-                    }},          
-                },
-            },  
-        }         
-    }    
 
     #navigationPending = false
     #activeItem = null
