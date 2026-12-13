@@ -360,3 +360,23 @@ operationally validated. The remaining API, IC ownership, mixed
 Workspace/API composition, and concept migrations are precisely blocked by
 the listed framework capabilities and are preserved on their existing working
 mechanisms.
+
+## Package 2 — Entity Knowledge Architecture checkpoint
+
+Source-level checkpoint: `a1949c74`, with resolver correction `814957b`.
+The earlier migration report above describes its historical baseline, not the
+current implementation status. All 67 existing concept declarations have been
+converted to common entity declarations; 60 relationship-type concepts were
+added. The registry, semantic graph, KnowledgeResolver and initial Explorer
+integration now support the common representation.
+
+Declared capabilities are not evidence of execution authorization. Authorization
+and runtime availability remain unresolved until authoritative governance
+establishes them. Boolean relation aggregation supports decisive false evidence
+for all and decisive true evidence for any; the opposite result requires complete
+visible evidence. Missing or hidden targets must not be treated as complete.
+
+Stable entity IDs are supported, but domain-qualified relation references remain
+in migrated consumers and require normalization. The compatibility facade and
+legacy projections remain pending consolidation. No tests were run for this
+checkpoint; runtime correctness and full migration completeness are unverified.
