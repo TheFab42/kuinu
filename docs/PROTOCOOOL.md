@@ -363,3 +363,7 @@ CompositionDeclaration validates member references, cardinality and composition-
 ## Implementation checkpoint — ownership registration enforcement
 
 The registry now checks explicit owner composition at live registration, rejects undeclared or ambiguous members, and enforces maximum cardinality against registered owned instances. Member identity is retained on the internal live record; existing rollback/destruction removes it with that record. Legacy owners remain unchanged. This is a synchronous registration-boundary guard, not a pre-construction reservation: named factory requests, pre-constructor validation, automatic subscriptions, minimum cardinality and target layer acceptance remain pending. No application composition declarations are enabled yet. Integration tests have not been run.
+
+## Implementation checkpoint — named orchestrator instantiation
+
+Orchestrator layers expose instantiate({component, id, contract, targetWorkspace, subscriptions}). The registry resolves and authorizes the declared target and reserves maximum cardinality among named requests before calling the existing IC/Orchestrator factory; reservations are released in finally. Gate derives the owner from the caller. This is transitional: reservations are not yet consumed atomically by registration, legacy factory calls can compete with named requests, and registration still infers the member by entity. Automatic declarative subscriptions, IC composition, Workspace/API factories and integration tests remain outstanding. No application composition declarations enabled.

@@ -641,6 +641,8 @@ export class Kuinu {
                     }),
                     createElement: async (args, caller)=>{return await this.#createFabElement({...args, requestor: caller})},
                     createOrchestrator: async (args, caller)=>{return await this.#createOrchestrator({...args, requestor: caller})},
+                    reserveComposition: ({member}, caller) => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'reserveComposition', args: {owner: caller, member}}),
+                    releaseComposition: ({token}, caller) => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'releaseComposition', args: {owner: caller, token}}),
                     createAPI: async (args, caller)=>this.#createAPI(args, caller),
                     createWorkspace: async (args, caller)=>{return await this.#createWorkspace({...args, requestor: caller})},
                     getModule: async (args, caller)=>{return await this.#getModule({...args, requestor: caller})},

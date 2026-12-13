@@ -143,6 +143,7 @@ export class Orchestrator {
             executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
             destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "requestDestruction", args: {entity}}),
             destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "destructionStatus", args: {entity}}),
+            instantiate: async (args) => this.#instantiateDeclared(args),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
@@ -649,6 +650,18 @@ export class Orchestrator {
 
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
+
+    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions}) {
+        const invoke = (functionname, args) => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname, args})
+        const reservation = await invoke("reserveComposition", {member: component})
+        try {
+            const {className, domain, type} = reservation
+            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions})
+            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions})
+        } finally {
+            await invoke("releaseComposition", {token: reservation.token})
+        }
+    }
 
     async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace}) {
         const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGetByType({id: targetWorkspace, type: 'workspace'})

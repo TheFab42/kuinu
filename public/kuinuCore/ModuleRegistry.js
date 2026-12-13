@@ -96,6 +96,7 @@ export class ModuleRegistry {
     #moduleRegistry = new Map()
     #domainModel = {}
     #entityCatalog = new Map()
+    #compositionReservations = new WeakMap()
     #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
     #moduleIdsByClass = new WeakMap()
     #declarationsByClass = new WeakMap()
@@ -140,6 +141,8 @@ export class ModuleRegistry {
                     discoverStructure: args => this.#discoverStructure(args),
                     discoverDomainModel: args => this.#discoverDomainModel(args),
                     registerInstance: args => this.#registerLive(args),
+                    reserveComposition: args => this.#reserveComposition(args),
+                    releaseComposition: ({owner, token}) => this.#compositionReservations.get(owner)?.delete(token),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
@@ -695,6 +698,31 @@ export class ModuleRegistry {
             static _className = className
         };
     }    
+
+    #reserveComposition({owner, member}) {
+        this.#instanceLifecycle.assertAlive(owner)
+        const metadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+        const composition = metadata?.entityDeclaration?.layer?.composition
+        if (!composition) throw new Error("Registry | owner has no declared composition")
+        const reservations = this.#compositionReservations.get(owner) ?? new Map()
+        const plan = CompositionDeclaration.plan({
+            composition, member,
+            subscriptions: metadata.entityDeclaration.layer.subscriptions ?? {},
+            registrations: [...this.#moduleRegistry.values()].flatMap(entry => entry.entityDeclaration ?
+                [{entity: entry.entityDeclaration.identity.id, id: entry.id}] : []),
+            liveCount: [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                this.#identities.get(child)?.compositionMember === member).length,
+            pendingCount: [...reservations.values()].filter(value => value === member).length
+        })
+        const target = this.#moduleRegistry.get(plan.registration.id)
+        if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
+        const type = target.module[target.className].type
+        if (!["Orchestrator", "interactionComponent"].includes(type)) throw new Error("Registry | unsupported named factory type")
+        const token = crypto.randomUUID()
+        reservations.set(token, member)
+        this.#compositionReservations.set(owner, reservations)
+        return {token, className: target.className, domain: target.domain, type}
+    }
 
     #registerLive({entity, owner, moduleId, layer}) {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
