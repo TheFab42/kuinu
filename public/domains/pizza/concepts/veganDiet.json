@@ -1,0 +1,13 @@
+{
+    "description": "A diet excluding animal-derived ingredients.",
+    "relations": [
+        {
+            "type": "excludes",
+            "target": "kuinu.pizza:animalDerived"
+        },
+        {
+            "type": "allows",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

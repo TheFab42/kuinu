@@ -1,0 +1,9 @@
+{
+    "description": "Mineral seasoning; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

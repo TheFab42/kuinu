@@ -1,0 +1,9 @@
+{
+    "description": "Water; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

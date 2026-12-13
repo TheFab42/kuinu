@@ -196,6 +196,12 @@
                         },
                         "dough": {
                             "path": "../domains/pizza/pizzaBakery/concepts/dough.json"
+                        },
+                        "baking": {
+                            "path": "../domains/pizza/pizzaBakery/concepts/baking.json"
+                        },
+                        "baker": {
+                            "path": "../domains/pizza/pizzaBakery/concepts/baker.json"
                         }
                     }
                 }
@@ -251,6 +257,46 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "tomato": {
+                            "path": "../domains/pizza/ingredients/concepts/tomato.json"
+                        },
+                        "flour": {
+                            "path": "../domains/pizza/ingredients/concepts/flour.json"
+                        },
+                        "water": {
+                            "path": "../domains/pizza/ingredients/concepts/water.json"
+                        },
+                        "yeast": {
+                            "path": "../domains/pizza/ingredients/concepts/yeast.json"
+                        },
+                        "salt": {
+                            "path": "../domains/pizza/ingredients/concepts/salt.json"
+                        },
+                        "oliveOil": {
+                            "path": "../domains/pizza/ingredients/concepts/oliveOil.json"
+                        },
+                        "basil": {
+                            "path": "../domains/pizza/ingredients/concepts/basil.json"
+                        },
+                        "mozzarella": {
+                            "path": "../domains/pizza/ingredients/concepts/mozzarella.json"
+                        },
+                        "ham": {
+                            "path": "../domains/pizza/ingredients/concepts/ham.json"
+                        },
+                        "salami": {
+                            "path": "../domains/pizza/ingredients/concepts/salami.json"
+                        },
+                        "pineapple": {
+                            "path": "../domains/pizza/ingredients/concepts/pineapple.json"
+                        },
+                        "chili": {
+                            "path": "../domains/pizza/ingredients/concepts/chili.json"
+                        }
+                    }
                 }
             }
         },
@@ -289,6 +335,18 @@
                 },
                 "hawaii": {
                     "path": "../domains/pizza/concepts/hawaii.json"
+                },
+                "veganCompatible": {
+                    "path": "../domains/pizza/concepts/veganCompatible.json"
+                },
+                "animalDerived": {
+                    "path": "../domains/pizza/concepts/animalDerived.json"
+                },
+                "veganDiet": {
+                    "path": "../domains/pizza/concepts/veganDiet.json"
+                },
+                "marinara": {
+                    "path": "../domains/pizza/concepts/marinara.json"
                 }
             }
         }

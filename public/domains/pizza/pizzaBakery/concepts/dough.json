@@ -1,6 +1,26 @@
 {
-    "description": "The prepared base of a pizza.",
+    "description": "Typical basic pizza dough made from flour, water, yeast, salt and optionally olive oil. This recipe is vegan.",
     "relations": [
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:flour"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:water"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:yeast"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:salt"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:oliveOil"
+        },
         {
             "type": "ingredientOf",
             "target": "kuinu.pizza:pizza"

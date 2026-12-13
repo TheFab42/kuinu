@@ -1,0 +1,9 @@
+{
+    "description": "Plant-derived herb; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

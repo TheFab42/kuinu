@@ -1,0 +1,9 @@
+{
+    "description": "Plant-derived spicy pepper; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

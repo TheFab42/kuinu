@@ -1,9 +1,21 @@
 {
-    "description": "Pizza variety traditionally topped with tomato, mozzarella and basil.",
+    "description": "Vegetarian pizza with tomato and mozzarella; not vegan with dairy cheese.",
     "relations": [
         {
             "type": "varietyOf",
             "target": "kuinu.pizza:pizzaVariety"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.pizzaBakery:dough"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:tomato"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:mozzarella"
         }
     ]
 }

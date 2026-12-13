@@ -1,0 +1,9 @@
+{
+    "description": "Wheat flour; plant-derived and vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

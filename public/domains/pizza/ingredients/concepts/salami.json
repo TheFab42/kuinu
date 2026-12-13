@@ -1,0 +1,9 @@
+{
+    "description": "Conventional meat sausage; not vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:animalDerived"
+        }
+    ]
+}

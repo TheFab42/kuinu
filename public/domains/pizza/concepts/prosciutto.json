@@ -1,9 +1,17 @@
 {
-    "description": "Pizza variety typically topped with ham.",
+    "description": "Mild ham pizza; not vegan.",
     "relations": [
         {
             "type": "varietyOf",
             "target": "kuinu.pizza:pizzaVariety"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.pizzaBakery:dough"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:ham"
         }
     ]
 }

@@ -57,7 +57,13 @@ export class PromptComponent extends InteractionComponent {
                     className: "FabElement", 
                     parameters: {tag: "textarea"},
                     events: [
-                        {event: "input", function: event => {this.#prompt = event.target.value}}
+                        {event: "input", function: event => {this.#prompt = event.target.value}},
+                        {event: "keydown", function: async event => {
+                            if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return
+                            event.preventDefault()
+                            if (event.repeat || !this.#prompt.trim()) return
+                            await this.#interactionComponent.stateChange({action: "submit", args: {}})
+                        }}
                     ],
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: async () => await this.#interactionComponent.data("compact") ? "48px" : breakpoint === "mobile" ? "120px" : "100px", height: async () => await this.#interactionComponent.data("compact") ? "52px" : "auto", padding: async () => await this.#interactionComponent.data("compact") ? "6px" : "12px", borderRadius: "8px", fontSize: async () => await this.#interactionComponent.data("compact") ? "14px" : "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))
                 },

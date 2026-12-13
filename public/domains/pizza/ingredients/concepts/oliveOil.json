@@ -1,0 +1,9 @@
+{
+    "description": "Plant-derived oil; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

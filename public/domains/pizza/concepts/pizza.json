@@ -1,3 +1,13 @@
 {
-    "description": "Pizza is a baked dish consisting of dough and toppings."
+    "description": "A baked dish of dough and toppings. Dietary suitability depends on its ingredients.",
+    "relations": [
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.pizzaBakery:dough"
+        },
+        {
+            "type": "producedBy",
+            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
+        }
+    ]
 }

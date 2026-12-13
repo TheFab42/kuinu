@@ -1,0 +1,9 @@
+{
+    "description": "Meat from pigs; not vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:animalDerived"
+        }
+    ]
+}

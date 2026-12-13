@@ -1,0 +1,9 @@
+{
+    "description": "Conventional dairy cheese made from animal milk; not vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:animalDerived"
+        }
+    ]
+}

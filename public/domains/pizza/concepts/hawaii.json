@@ -1,9 +1,21 @@
 {
-    "description": "Pizza variety with pineapple, typically paired with ham; the current pizza selector describes it as ham, pineapple and sweet.",
+    "description": "Sweet ham and pineapple pizza; not vegan.",
     "relations": [
         {
             "type": "varietyOf",
             "target": "kuinu.pizza:pizzaVariety"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.pizzaBakery:dough"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:ham"
+        },
+        {
+            "type": "hasIngredient",
+            "target": "kuinu.pizza.ingredients:pineapple"
         }
     ]
 }

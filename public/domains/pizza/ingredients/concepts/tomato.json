@@ -1,0 +1,9 @@
+{
+    "description": "Plant-derived fruit; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}

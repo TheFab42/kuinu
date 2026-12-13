@@ -1,0 +1,9 @@
+{
+    "description": "Yeast used to leaven dough; vegan.",
+    "relations": [
+        {
+            "type": "hasDietaryProperty",
+            "target": "kuinu.pizza:veganCompatible"
+        }
+    ]
+}
