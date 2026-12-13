@@ -45,14 +45,8 @@ export function resolvePresentations(presentations, capacity = Infinity) {
     )
 
     const visible = new Set()
-    const stayCandidates = candidates.filter(({presentation}) => presentation.policy === "stay")
-    if (stayCandidates.length) {
-        const existing = stayCandidates.reduce((oldest, candidate) =>
-            candidate.presentation.sequence < oldest.presentation.sequence ? candidate : oldest)
-        visible.add(existing.presentation)
-    }
     for (const {presentation} of candidates) {
-        if (presentation.policy === "stay") continue
+        if (presentation.policy === "stay" && visible.size > 0) continue
         visible.add(presentation)
         if (presentation.policy === "replace" || visible.size >= capacity) break
     }
