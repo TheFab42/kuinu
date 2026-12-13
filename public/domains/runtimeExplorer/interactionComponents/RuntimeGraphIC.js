@@ -571,6 +571,12 @@ export class RuntimeGraphIC extends InteractionComponent {
     // Relationship labels describe evidence, never imply additional authorization or communication.
     #treeLegend() { return "" }
 
+    #connectorLabel(x, y, label, color = "#B1BCC0", opacity = 1) {
+        return '<text x="'+x+'" y="'+(y-5)+'" text-anchor="middle" font-size="10" fill="'+color+
+            '" opacity="'+opacity+'" pointer-events="none" stroke="#202629" stroke-width="3" paint-order="stroke">'+
+            this.#escape(label)+'</text>'
+    }
+
     #domainModelMarkup() {
         const projection = this.#snapshot.domainModel
         if (!projection) return '<p role="status">Caller-authorized Domain Model discovery is unavailable.</p>'
@@ -593,9 +599,11 @@ export class RuntimeGraphIC extends InteractionComponent {
             const a=positions.get(from),b=positions.get(to)
             if (!a || !b) return ""
             const ax=a.x+width, ay=a.y+height/2, bx=b.x, by=b.y+height/2
-            let d
+            let d, labelX=(ax+bx)/2, labelY=(ay+by)/2+curvature*.75
             if (self || from === to) {
                 const x=a.x+width/2, y=a.y
+                labelX=x
+                labelY=y-37.5
                 d="M"+(x+20)+" "+y+" C"+(x+68)+" "+(y-50)+" "+(x-68)+" "+(y-50)+" "+(x-20)+" "+y
             } else {
                 const dx=Math.max(35,Math.abs(bx-ax)*.4)
@@ -605,7 +613,8 @@ export class RuntimeGraphIC extends InteractionComponent {
             const marker=color==="#31C979"?"domain-outgoing":color==="#67B6FF"?"domain-incoming":"domain-neutral"
             return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+
                 '" stroke-width="'+(opacity===1?"2.4":"1.4")+'" marker-end="url(#'+marker+
-                ')" aria-label="'+this.#escape(title)+'"><title>'+this.#escape(title)+'</title></path>'
+                ')" aria-label="'+this.#escape(title)+'"><title>'+this.#escape(title)+'</title></path>'+
+                this.#connectorLabel(labelX,labelY,({instantiate:"may instantiate",receiveIntents:"may send intents to",read:"may read",structure:"may inspect structure"})[operation] ?? operation,color,opacity)
         }
         // For all-authorizations, collapse equivalent class/instance permissions to
         // domain-pair summaries. Every count derives from actual projected edges.
@@ -664,9 +673,11 @@ export class RuntimeGraphIC extends InteractionComponent {
             const p=positions.get(id),center=p.y+p.height/2
             const branchX=p.x+width+gapX/2
             const ys=descendants.map(child=>positions.get(child).y+positions.get(child).height/2)
+            const label=byId.get(id)?.kind==="domain" && descendants.every(child=>byId.get(child)?.kind==="domain") ?
+                this.#connectorLabel((p.x+width+branchX)/2,center,"contains") : ""
             return '<path d="M'+(p.x+width)+' '+center+' H'+branchX+
                 ' M'+branchX+' '+Math.min(center,...ys)+' V'+Math.max(center,...ys)+
-                '" fill="none" stroke="#81949D" stroke-width="1.6"/>'+
+                '" fill="none" stroke="#81949D" stroke-width="1.6"/>'+label+
                 descendants.map(child=>{
                     const point=positions.get(child)
                     return '<path d="M'+branchX+' '+(point.y+point.height/2)+' H'+point.x+
@@ -848,6 +859,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const componentCount = included.size - Number(included.has(bootstrapId))
         const relationshipCount = [...included].filter(id => parent.get(id) !== bootstrapId && included.has(parent.get(id))).length
+        const architecturalParent = new Map(parent)
         const groups = new Map()
         const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces"}
         for (const id of [...included]) {
@@ -932,10 +944,21 @@ export class RuntimeGraphIC extends InteractionComponent {
             const trunk = '<path d="M' + (p.x + width) + " " + center + " H" + branchX +
                 " M" + branchX + " " + Math.min(center, ...childYs) + " V" + Math.max(center, ...childYs) +
                 '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
-            return trunk + descendants.map(child => {
+            const relationship = child => {
+                if (groups.has(child)) return ""
+                const actualParent = architecturalParent.get(child)
+                if (actualParent === bootstrapId) return "owns"
+                if (actualParent && workspaceSlotParents.get(child) === actualParent) return "contains"
+                return actualParent && (actualParent === id || groups.has(id)) ?
+                    (this.#mode === "Declared" ? "declares ownership" : "owns") : ""
+            }
+            const verbs = descendants.map(relationship)
+            const shared = verbs[0] && verbs.every(verb => verb === verbs[0]) ? verbs[0] : ""
+            return trunk + (shared ? this.#connectorLabel((p.x+width+branchX)/2,center,shared) : "") + descendants.map(child => {
                 const destination = coordinates.get(child)
                 return '<path d="M' + branchX + " " + (destination.y + destination.height / 2) +
-                    " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>'
+                    " H" + destination.x + '" stroke="#81949D" fill="none" stroke-width="1.6"/>' +
+                    (!shared && relationship(child) ? this.#connectorLabel((branchX+destination.x)/2,destination.y+destination.height/2,relationship(child)) : "")
             }).join("")
         }).join("")
         // Project only recorded subscription edges onto visible ownership occurrences.
@@ -972,7 +995,8 @@ export class RuntimeGraphIC extends InteractionComponent {
             return '<path d="M'+ax+' '+ay+' C'+bend+' '+ay+' '+bend+' '+by+' '+bx+' '+by+
                 '" fill="none" stroke="'+color+'" stroke-width="2" '+(aggregated?'stroke-dasharray="5 4" ':'')+
                 'marker-end="url(#ownership-'+(outgoing?'outgoing':'incoming')+')"><title>'+
-                (outgoing?'Outgoing':'Incoming')+' subscription'+(aggregated?' (collapsed endpoint)':'')+'</title></path>'
+                (outgoing?'Outgoing':'Incoming')+' subscription'+(aggregated?' (collapsed endpoint)':'')+'</title></path>'+
+                this.#connectorLabel((ax+bx)/8+bend*.75,(ay+by)/2,aggregated?"subscriptions":"subscribes to",color)
         }).join("")
         const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
         const cards = [...included].map(id => {
