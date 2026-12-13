@@ -339,3 +339,7 @@ Quality criteria: deterministic, discoverable, non-redundant, enforceable and re
 ## Implementation checkpoint — entity foundation
 
 The registry now validates explicit common entity metadata, separates metadata-only class declarations from executable layers, checks duplicate explicit stable identities across the candidate catalog, and retains registration references in its trusted semantic snapshot. Legacy declarations remain unchanged. Target executable layers are explicitly rejected until fulfillment support exists. No public discovery access is added. Concept graph projection, reference resolution, migration and integration verification remain outstanding. Identity grammar is provisional. Unit tests added; execution not verified in the repository environment.
+
+## Implementation checkpoint — shared value validation
+
+ContractHandler delegates existing value checks to ValueDeclaration, preserving enum and format behavior and legacy null defaults unless nullable is explicit. The new resolveInput helper distinguishes omission, explicit values and validated defaults; it is not yet wired into fulfillment registration or DataResolver. Required values remain required even with a default in this target helper. General constraints, callable optionality, static data models and full migration remain pending. Tests added but not executed.

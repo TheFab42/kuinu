@@ -33,6 +33,8 @@
  * - Lifecycle wrappers and reverse cleanup indexes
  */
 
+import { ValueDeclaration } from "./ValueDeclaration.js"
+
 export class ContractHandler {
     
     #parent
@@ -346,106 +348,8 @@ export class ContractHandler {
     // ---------------------------------------------------------------------------------------------------------------------------------
 
     static validateValue(value, definition) {
-
-        const {
-            dataType,
-            format,
-            defaultValue
-        } = definition
-
-
-        if (definition.enum !== undefined && (!Array.isArray(definition.enum) || !definition.enum.includes(value))) return false
-
-        // null is explicitly permitted when null is the declared default
-        if (value === null && defaultValue === null) {
-            return true
-        }
-
-
-        switch (dataType) {
-
-            case 'array':
-
-                if (!Array.isArray(value)) {
-                    return false
-                }
-
-                if (!format) {
-                    return true
-                }
-
-                return value.every(
-                    entry => ContractHandler.#validateFormat(entry, format)
-                )
-
-
-            case 'object':
-
-                if (
-                    !value ||
-                    typeof value !== 'object' ||
-                    Array.isArray(value)
-                ) {
-                    return false
-                }
-
-                if (!format) {
-                    return true
-                }
-
-                return ContractHandler.#validateFormat(value, format)
-
-
-            case 'function':
-
-                return typeof value === 'function'
-
-
-            default:
-
-                return typeof value === dataType
-        }
+        return ValueDeclaration.validateValue(value, definition)
     }
-
-
-    static #validateFormat(value, format) {
-
-        /*
-         * Array of primitives:
-         *
-         * format: 'string'
-         */
-
-        if (typeof format === 'string') {
-            return typeof value === format
-        }
-
-
-        /*
-         * Structured object:
-         *
-         * format: {
-         *     breakpoint: 'string',
-         *     color: 'string'
-         * }
-         */
-
-        if (
-            !value ||
-            typeof value !== 'object' ||
-            Array.isArray(value)
-        ) {
-            return false
-        }
-
-
-        return Object.entries(format).every(
-            ([key, dataType]) =>
-                Object.hasOwn(value, key) &&
-                typeof value[key] === dataType
-        )
-    }
-
 
     registerContractOLD({fulfiller, consumer, className = null, byClass = false, contract, token}) {
 
