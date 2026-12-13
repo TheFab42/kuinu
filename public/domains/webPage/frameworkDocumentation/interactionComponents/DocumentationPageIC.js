@@ -37,7 +37,7 @@ export class DocumentationPageIC extends InteractionComponent {
                 output: {value: {}, binding: {}, callback: {}}
             },
 
-            intentContract: {inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}, outbound: {}},
+            intentContract: {inbound: {exampleObserved: {parameters: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}, outbound: {}},
 
             intentMapping: ({
                 inbound: {exampleObserved: [{action: "observe"}]}
