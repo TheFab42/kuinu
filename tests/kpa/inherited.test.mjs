@@ -5,7 +5,7 @@ import { ProtocolAnalyzer } from "../../tools/kpa/engine/ProtocolAnalyzer.js"
 
 test("preserves autonomous inherited contract layers in real derived components", async () => {
     const result = await new ProtocolAnalyzer().analyze({root: fileURLToPath(new URL("../../", import.meta.url))})
-    const contract = result.contracts.find(item => item.moduleId === "kuinu.demo.DoubleDerivedComponent")
+    const contract = result.contracts.find(item => item.moduleId === "kuinu.demo.proofOfConcepts.collections.DoubleDerivedComponent")
     assert.ok(contract)
     assert.equal(contract.status, "resolved", contract.issues.join("; "))
     const names = contract.layers.map(layer => layer.name)
