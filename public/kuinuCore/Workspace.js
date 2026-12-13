@@ -36,6 +36,7 @@ import { FabElement } from "./FabElement.js";
 import { Gate } from "./Gate.js";
 import { resolvePresentations } from "./PresentationResolver.js";
 import { mergeSettings } from "./RuntimeConstraints.js";
+import { ValueDeclaration } from "./ValueDeclaration.js";
 import { LayerDeclaration } from "./LayerDeclaration.js";
 
 
@@ -59,6 +60,8 @@ export class Workspace extends FabElement{
                 present: {
                     parameters: {
                         claims: {dataType: "array"},
+                        ownerOrchestrator: {dataType: "object"},
+                        id: {dataType: "string", optional: true},
                         targetWorkspace: {dataType: "string", optional: true}
                     },
                     result: {dataType: "object"}
@@ -110,12 +113,29 @@ export class Workspace extends FabElement{
         })
         this.#definition = Object.freeze({...definition})
         return Object.freeze({
-            services: () => this.#definition.services()
+            invoke: async (name, inputArgs, caller) => {
+                const contract = declaration.serviceContract[name]
+                if (!contract) throw new Error("Workspace | unknown service: " + name)
+                for (const key of Object.keys(inputArgs)) {
+                    if (!Object.hasOwn(contract.parameters, key)) throw new Error("Workspace | unexpected argument: " + key)
+                }
+                for (const [key, entry] of Object.entries(contract.parameters)) {
+                    if (inputArgs[key] === undefined && entry.optional) continue
+                    if (!ValueDeclaration.validateValue(inputArgs[key], entry)) throw new Error("Workspace | invalid argument: " + key)
+                }
+                const result = await this.#definition.services()[name]({inputArgs, caller})
+                if (contract.result && !ValueDeclaration.validateValue(result, contract.result)) throw new Error("Workspace | invalid service result: " + name)
+                return result
+            }
         })
     }
 
     #classDeclaration() {
         const declarations = Object.values(this.constructor.kuinuDeclarations ?? {})
+        if (!declarations.length && this.constructor === Workspace) {
+            const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = LayerDeclaration.normalize(Workspace.declaration.layer, {component: "Workspace", layer: "Workspace", entityType: "Workspace"})
+            return {...contracts, layer: "Workspace", targetBehavior: {stateMachine, intentMapping, dataModel, composition, subscriptions}}
+        }
         if (declarations.length !== 1) throw new Error("Workspace | exactly one class declaration layer required")
         return declarations[0]
     }
@@ -123,11 +143,13 @@ export class Workspace extends FabElement{
     #workspace = this.defineWorkspace({
         layer: Workspace.declaration.identity.id,
         services: {
-            present: async ({claims, targetWorkspace, caller}) => await this.#handleRequest({
-                claims, targetWorkspace
-            }, caller),
-            withdraw: async ({entity}) => await this.#releasePresentation(entity),
-            resolveTarget: async ({slot}) => this.#slots[slot]?.entity ?? null
+            present: async ({inputArgs, caller}) => await this.#handleRequest(inputArgs, caller),
+            withdraw: async ({inputArgs}) => await this.#releasePresentation(inputArgs.entity),
+            resolveTarget: async ({inputArgs}) => {
+                const entity = this.#slots[inputArgs.slot]?.entity
+                if (!entity) throw new Error("Workspace | unknown target")
+                return entity
+            }
         }
     })
 
@@ -150,7 +172,7 @@ export class Workspace extends FabElement{
                     },
                     releasePresentation: ({entity}, caller) => {
                         if (caller !== this.#kuinu) throw new Error("Workspace | unauthorized presentation cleanup")
-                        return this.#releasePresentation(entity)
+                        return this.#workspace.invoke("withdraw", {entity}, caller)
                     },
                     registerOrchestrator: (orchestrator)=>{
                         this.#connectOrchestrator(orchestrator)
@@ -161,7 +183,7 @@ export class Workspace extends FabElement{
                     }
                 },
                 'connectOrchestrator2Workspace': {
-                    requestPresentation: async (args, caller)=>{return await this.#workspace.services().present({...args, caller})},
+                    requestPresentation: async (args, caller)=>{return await this.#workspace.invoke("present", args, caller)},
                     refreshPresentations: async ()=>{return await this.#resolvePresentationSlots()},
                     testConnection: ()=>{
                         console.warn(`[${this.id}] Workspace | connection successful`)
