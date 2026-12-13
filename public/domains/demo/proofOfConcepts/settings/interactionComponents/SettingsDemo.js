@@ -12,12 +12,12 @@ export class SettingsDemo extends InteractionComponent {
             "purpose": "Demonstrate inherited settings and runtime enum constraints",
             "description": "Reads color and font size settings, resolves available bond types and validates the supplied output value."
         },
-        relations: {represents: ["kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"],}
-
+        relations: {represents: ["kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"]},
         layer: {
             settingsContract: {
                 color: {dataType: "string"},
-                fontSize: {dataType: "number"}
+                fontSize: {dataType: "number"},
+                language: {dataType: "string", defaultValue: "en"}
             },
 
             dataContract: {
@@ -25,7 +25,12 @@ export class SettingsDemo extends InteractionComponent {
                 output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
             },
 
-            intentContract: {inbound: {}, outbound: {}},
+            intentContract: {
+                inbound: {},
+                outbound: {
+                    languageSelected: {parameters: {language: {dataType: "string"}}}
+                }
+            },
 
             intentMapping: ({
                 inbound: {}
@@ -58,13 +63,36 @@ export class SettingsDemo extends InteractionComponent {
                     contractFulfillment: {binding: {value: async () => {
                         const color = this.#interactionComponent.setting("color")
                         const fontSize = this.#interactionComponent.setting("fontSize")
+                        const language = this.#interactionComponent.setting("language")
                         const options = await this.#interactionComponent.enumOptions({direction: "output", name: "bondType"})
                         await this.#interactionComponent.validateEnum({direction: "output", name: "bondType", value: "parent"})
-                        return `Settings: color=${color}, fontSize=${fontSize}; enum: ${options.join(", ")}`
+                        return `Settings: color=${color}, fontSize=${fontSize}, language=${language}; enum: ${options.join(", ")}`
                     }}},
                     style: [{when: {breakpoint: "screen"}, style: {fontSize: "18px", color: "#333333"}}]
+                },
+                english: {
+                    parent: this,
+                    className: "FabElement",
+                    parameters: {tag: "button", innerHTML: "English"},
+                    events: [{event: "click", function: async () => await this.#selectLanguage("en")}],
+                    style: [{when: {}, style: {marginRight: "8px"}}]
+                },
+                japanese: {
+                    parent: this,
+                    className: "FabElement",
+                    parameters: {tag: "button", innerHTML: "Japanese"},
+                    events: [{event: "click", function: async () => await this.#selectLanguage("ja")}],
+                    style: [{when: {}, style: {}}]
                 }
             }
         })
     })
+    async #selectLanguage(language) {
+        await this.#interactionComponent.sendIntent({
+            recipient: this.owner,
+            intentType: "languageSelected",
+            intent: {language}
+        })
+        await this.#interactionComponent.refreshInteractionComponent("label")
+    }
 }

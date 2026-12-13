@@ -33,7 +33,22 @@ export class EntryOrchestrator extends Orchestrator {
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
                 PizzaFactoryOrchestrator: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
                 ExplorerOrchestrator: {entity: "ExplorerOrchestrator", cardinality: "1"},
-                AgentDemoOrchestrator: {entity: "AgentDemoOrchestrator", cardinality: "1"}
+                AgentDemoOrchestrator: {entity: "AgentDemoOrchestrator", cardinality: "1"},
+                SettingsDemo: {entity: "SettingsDemo", cardinality: "1"},
+                LanguageContent: {entity: "LanguageContent", cardinality: "1"}
+            },
+            presentation: {
+                entryWorkspace: {component: "EntryWorkspace", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                navigation: {component: "NavigationInteractionComponent", workspace: "EntryWorkspace", target: "header", intent: "present", policy: "replace"},
+                loading: {component: "LoadingOverlay", workspace: "EntryWorkspace", target: "modal", intent: "present", policy: "replace"},
+                loadingWithdrawal: {component: "LoadingOverlay", workspace: "EntryWorkspace", target: "modal", intent: "withdraw"},
+                landing: {component: "LandingPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                bigPicture: {component: "BigPicturePage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                protocol: {component: "ProtocolPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                components: {component: "ComponentsPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                languageSelector: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "present", policy: "replace"},
+                languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"}
             },
 
             dataContract: {
@@ -49,6 +64,7 @@ export class EntryOrchestrator extends Orchestrator {
                     start: {},
                     activate: {},
                     event: {},
+                    languageSelected: {parameters: {language: {dataType: "string"}}},
                 },
                 outbound: {
                     activate: {},
@@ -59,7 +75,8 @@ export class EntryOrchestrator extends Orchestrator {
                 inbound: {
                     start: [{action: "start"}],
                     activate: [{action: "activate"}],
-                    event: [{action: "navigate"}]
+                    event: [{action: "navigate"}],
+                    languageSelected: [{action: "languageSelected"}]
                 }
             }),
 
@@ -83,6 +100,7 @@ export class EntryOrchestrator extends Orchestrator {
                         definition: {id: 0, priority: -1},
                         actions: {
                             navigate: {interState: "Started", target: "Started", action: "Started_navigate"},
+                                languageSelected: {interState: "Started", target: "Started", action: "Started_languageSelected"},
                         },
                     },
 
@@ -118,7 +136,12 @@ export class EntryOrchestrator extends Orchestrator {
                     component: "entryWorkspace",
                     id: "EntryWorkspace",
                     contract: {
-                        settings: {fontSize: 24},
+                        settings: {fontSize: 24, language: "en", density: "comfortable"},
+                        settingsContract: {
+                            fontSize: {dataType: "number", defaultValue: 24},
+                            language: {dataType: "string", defaultValue: "en"},
+                            density: {dataType: "string", defaultValue: "comfortable"}
+                        },
                         slots: {
                         header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist"]},
                         main: { max: 1, gridArea: "main", policies: ["Invisible", "Replace", "Coexist"]},
@@ -154,6 +177,13 @@ export class EntryOrchestrator extends Orchestrator {
                 await this.#orchestrator.instantiate({component: "BigPicturePage", id: "BigPicturePage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
+                await this.#orchestrator.instantiate({component: "SettingsDemo", id: "SettingsDemo", contract: {}})
+                await this.#orchestrator.instantiate({component: "LanguageContent", id: "LanguageContent", contract: {}})
+                await this.#orchestrator.subscribe({
+                    target: this.#orchestrator.InteractionComponents("SettingsDemo"),
+                    direction: "inbound",
+                    intents: ["languageSelected"]
+                })
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
@@ -225,19 +255,19 @@ export class EntryOrchestrator extends Orchestrator {
 
             Activated_start: async ()=>{
 
-                await this.#orchestrator.requestPresentation({claims: [
-                    {id: "EntryWorkspace", slot: "main", policy: "Replace"},
-                ]})
-
-                await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                    {id: "NavigationInteractionComponent", slot: "header", policy: "Replace"},
-                    //{id: "SettingsDemo", slot: "footer", policy: "Replace"},
-                ]})
+                await this.#orchestrator.requestPresentation({presentation: "entryWorkspace"})
+                await this.#orchestrator.requestPresentation({presentation: "navigation"})
+                await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
+                await this.#orchestrator.requestPresentation({presentation: "languageContent"})
                 await this.#showLanding()
 
             },
 
-            Started_navigate: async args => await this.#navigate(args)
+            Started_navigate: async args => await this.#navigate(args),
+            Started_languageSelected: async ({language}) => await this.#orchestrator.updateWorkspaceSettings({
+                targetWorkspace: "EntryWorkspace",
+                settings: {language}
+            })
         }
     });
 
@@ -265,34 +295,24 @@ export class EntryOrchestrator extends Orchestrator {
     async #navigate(args) {
         let presented = false
         try {
-            await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "LoadingOverlay", slot: "modal", policy: "Replace"}
-            ]})
+            await this.#orchestrator.requestPresentation({presentation: "loading"})
             presented = true
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
             return await this.#navigateDestination(args)
         } finally {
-            if (presented) await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "LoadingOverlay", action: "withdraw"}
-            ]})
+            if (presented) await this.#orchestrator.requestPresentation({presentation: "loadingWithdrawal"})
         }
     }
 
     async #navigateDestination({id, element}) {
         if (id === "bigPicture") {
-            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "BigPicturePage", slot: "main", policy: "Replace"}
-            ]})
+            return await this.#orchestrator.requestPresentation({presentation: "bigPicture"})
         }
         if (id === "protocol") {
-            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "ProtocolPage", slot: "main", policy: "Replace"}
-            ]})
+            return await this.#orchestrator.requestPresentation({presentation: "protocol"})
         }
         if (id === "components") {
-            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "ComponentsPageIC", slot: "main", policy: "Replace"}
-            ]})
+            return await this.#orchestrator.requestPresentation({presentation: "components"})
         }
         if (id === "pizzaFactory") {
             if (!this.#pizzaFactoryOrchestrator) {
@@ -324,9 +344,7 @@ export class EntryOrchestrator extends Orchestrator {
         }
         if (element === "homeButton" || id === "home") return await this.#showLanding()
         if (id === "classic") {
-            return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
-                {id: "EntryInteractionComponent2", slot: "main", policy: "Replace"}
-            ]})
+            return await this.#orchestrator.requestPresentation({presentation: "classic"})
         }
     }
 }

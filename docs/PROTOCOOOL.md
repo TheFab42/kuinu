@@ -527,3 +527,34 @@ PizzaFactoryOrchestrator declares its supplier, consumer and page as named compo
 ### Package 3 — API and Workspace service boundaries
 
 Named composition declares permitted children and cardinality; explicit instantiation establishes ownership. Orchestrators may compose Orchestrators, InteractionComponents, APIs and Workspaces. API instances are private to their owning Orchestrator. Named services declare parameters and results, fulfilled by named functions. Validation surrounds invocation independently of transport. Workspaces provide modality-specific presentation services for present, withdraw and resolveTarget; the root Workspace is explicit framework bootstrap infrastructure. Presentation ownership and authorization remain independent of service declaration. The authoritative structural projection exposes Workspace slot shells without counting them as actual Workspace instances. **Implementation Complete — Awaiting Verification.**
+
+### Package 6 — presentation and Workspace settings
+
+Named presentation declarations use the following syntax:
+
+```js
+presentation: {
+    navigation: {
+        component: "NavigationInteractionComponent",
+        workspace: "EntryWorkspace",
+        target: "header",
+        intent: "present",
+        policy: "replace",
+        priority: 0,
+        reveal: "oncomplete"
+    }
+}
+```
+
+An Orchestrator invokes a declaration with
+`requestPresentation({presentation: "navigation"})`. The Workspace remains the
+exclusive admission authority and may resolve `coexist`, `replace` or `stay`
+policies. Equal priority requests resolve newest-first.
+
+Workspace settings are declared with `settingsContract` and supplied with
+`settings` at instantiation. Runtime updates use
+`updateWorkspaceSettings({targetWorkspace, settings})` and removals use
+`removeWorkspaceSettings({targetWorkspace, names})`. The effective Workspace
+context is shallowly merged with explicit underlying Workspace layers; the
+nearest layer takes precedence and objects remain complete values. Interaction
+Components read `setting("language")` or `settingsContext()` on render.

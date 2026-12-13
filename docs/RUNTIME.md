@@ -213,3 +213,18 @@ remain. Absence of an edge is not proof that no owner exists.
 
 Remote KPA, semantic, Explorer and demo verification results are recorded
 in [issue #2](https://github.com/TheFab42/kuinu/issues/2).
+
+## Package 6 — presentation and settings runtime
+
+`Workspace` enqueues presentation operations and resolves them through
+`resolvePresentations`. Records distinguish entity instance, slot, owner,
+visibility and sequence. `coexist`, `replace` and `stay` are deterministic
+policies; priority is resolved per presentation record and equal priority uses
+sequence.
+
+Workspace settings use `#localSettings`, `#declaredSettings` and an optional
+explicit `underlyingWorkspace`. `settingsContext()` shallowly merges layers and
+reports provenance. `updateSettings` and `removeSettings` are named protected
+services with caller authorization through the existing Workspace Gate
+connection. InteractionComponents resolve the structural presentation
+Workspace and read the effective context on render.

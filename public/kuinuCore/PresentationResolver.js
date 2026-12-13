@@ -33,7 +33,7 @@ export function resolvePresentations(presentations, capacity = Infinity) {
     const candidates = presentations.filter(presentation => presentation.visible).map(presentation => {
         const priority = presentation.resolvePriority()
         if (!Number.isFinite(priority)) throw new Error("Invalid presentation priority")
-        if (!["coexist", "replace"].includes(presentation.policy)) {
+        if (!["coexist", "replace", "stay"].includes(presentation.policy)) {
             throw new Error("Invalid presentation policy")
         }
         return {presentation, priority}
@@ -46,6 +46,7 @@ export function resolvePresentations(presentations, capacity = Infinity) {
 
     const visible = new Set()
     for (const {presentation} of candidates) {
+        if (presentation.policy === "stay" && visible.size > 0) continue
         visible.add(presentation)
         if (presentation.policy === "replace" || visible.size >= capacity) break
     }

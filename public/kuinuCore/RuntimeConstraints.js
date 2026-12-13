@@ -58,30 +58,17 @@ export function mergeSettings(base = {}, local = {}) {
             (typeof value === "number" && Number.isFinite(value))) return value
         throw new Error("Settings | expected serializable value")
     }
-    const merge = (parent, child) => {
-        if (!isRecord(parent) || !isRecord(child)) throw new Error("Settings | expected object")
-        if (visited.has(parent) || visited.has(child)) throw new Error("Settings | cyclic value")
-        visited.add(parent)
-        visited.add(child)
-        try {
-            const result = Object.create(null)
-            for (const [key, value] of Object.entries(parent)) {
-                assertKey(key)
-                result[key] = copy(value)
-            }
-            for (const [key, value] of Object.entries(child)) {
-                assertKey(key)
-                result[key] = isRecord(value) && isRecord(result[key])
-                    ? merge(result[key], value)
-                    : copy(value)
-            }
-            return Object.freeze(result)
-        } finally {
-            visited.delete(parent)
-            visited.delete(child)
-        }
+    if (!isRecord(base) || !isRecord(local)) throw new Error("Settings | expected object")
+    const result = Object.create(null)
+    for (const [key, value] of Object.entries(base)) {
+        assertKey(key)
+        result[key] = copy(value)
     }
-    return merge(base, local)
+    for (const [key, value] of Object.entries(local)) {
+        assertKey(key)
+        result[key] = copy(value)
+    }
+    return Object.freeze(result)
 }
 
 export function readSetting(settings, contract, name) {

@@ -73,6 +73,18 @@ export class Workspace extends FabElement{
                 resolveTarget: {
                     parameters: {slot: {dataType: "string"}},
                     result: {dataType: "object"}
+                },
+                updateSettings: {
+                    parameters: {settings: {dataType: "object"}},
+                    result: {dataType: "object"}
+                },
+                removeSettings: {
+                    parameters: {names: {dataType: "array"}},
+                    result: {dataType: "object"}
+                },
+                getSettingsContext: {
+                    parameters: {},
+                    result: {dataType: "object"}
                 }
             }
         }
@@ -145,6 +157,9 @@ export class Workspace extends FabElement{
         services: {
             present: async ({inputArgs, caller}) => await this.#handleRequest(inputArgs, caller),
             withdraw: async ({inputArgs}) => await this.#releasePresentation(inputArgs.entity),
+            updateSettings: async ({inputArgs, caller}) => await this.#updateSettings(inputArgs.settings, caller),
+            removeSettings: async ({inputArgs, caller}) => await this.#removeSettings(inputArgs.names, caller),
+            getSettingsContext: async () => this.#settingsContext(),
             resolveTarget: async ({inputArgs}) => {
                 const entity = this.#slots[inputArgs.slot]?.entity
                 if (!entity) throw new Error("Workspace | unknown target")
@@ -185,6 +200,9 @@ export class Workspace extends FabElement{
                 'connectOrchestrator2Workspace': {
                     requestPresentation: async (args, caller)=>{return await this.#workspace.invoke("present", args, caller)},
                     resolveTarget: async (args, caller)=>{return await this.#workspace.invoke("resolveTarget", args, caller)},
+                    updateSettings: async (args, caller)=>{return await this.#workspace.invoke("updateSettings", args, caller)},
+                    removeSettings: async (args, caller)=>{return await this.#workspace.invoke("removeSettings", args, caller)},
+                    getSettingsContext: async (args, caller)=>{return await this.#workspace.invoke("getSettingsContext", args, caller)},
                     refreshPresentations: async ()=>{return await this.#resolvePresentationSlots()},
                     testConnection: ()=>{
                         console.warn(`[${this.id}] Workspace | connection successful`)
@@ -219,7 +237,21 @@ export class Workspace extends FabElement{
                 return [name, {gridArea: slot.gridArea, accessibleLabel: slot.accessibleLabel, capacity}]
             }))
         }
+        this.#declaredSettings = mergeSettings({}, parameters?.settings ?? {})
         this.#localSettings = mergeSettings({}, parameters?.settings ?? {})
+        this.#settingsContract = Object.freeze({...parameters?.settingsContract ?? {}})
+        for (const [name, entry] of Object.entries(this.#settingsContract)) {
+            if (!Object.hasOwn(this.#localSettings, name) && entry?.defaultValue !== undefined) {
+                const defaults = Object.create(null)
+                for (const [key, value] of Object.entries(this.#localSettings)) defaults[key] = value
+                defaults[name] = entry.defaultValue
+                this.#localSettings = mergeSettings({}, defaults)
+                this.#declaredSettings = mergeSettings({}, defaults)
+            }
+        }
+        this.#underlyingWorkspace = parameters?.underlyingWorkspace instanceof Workspace
+            ? parameters.underlyingWorkspace
+            : null
     }
 
     #connectOrchestrator(orchestrator) {
@@ -280,11 +312,71 @@ export class Workspace extends FabElement{
 
 
     #localSettings = Object.freeze({})
+    #declaredSettings = Object.freeze({})
+    #settingsContract = Object.freeze({})
+    #underlyingWorkspace = null
     get localSettings() {return this.#localSettings}
+    get declaredSettings() {return this.#declaredSettings}
+    get settingsContext() {return this.#settingsContext()}
     get settings() {
-        let parent = this.parent
-        while (parent && !(parent instanceof Workspace)) parent = parent.parent
-        return mergeSettings(parent?.settings ?? {}, this.#localSettings)
+        return this.#settingsContext().effective
+    }
+    #settingsContext() {
+        const underlying = this.#underlyingWorkspace
+        const seen = new Set([this])
+        const layers = []
+        let cursor = underlying
+        while (cursor instanceof Workspace) {
+            if (seen.has(cursor)) throw new Error("Workspace | cyclic settings context")
+            seen.add(cursor)
+            layers.push(cursor)
+            cursor = cursor.underlyingWorkspace
+        }
+        const orderedLayers = [...layers].reverse()
+        let effective = Object.freeze({})
+        for (const layer of orderedLayers) effective = mergeSettings(effective, layer.localSettings)
+        effective = mergeSettings(effective, this.#localSettings)
+        const provenance = Object.create(null)
+        for (const layer of orderedLayers) {
+            for (const [key] of Object.entries(layer.localSettings)) {
+                provenance[key] = layer.id
+            }
+        }
+        for (const [key] of Object.entries(this.#localSettings)) provenance[key] = this.id
+        return Object.freeze({
+            effective,
+            provenance: Object.freeze(provenance),
+            local: this.#localSettings,
+            declared: this.#declaredSettings
+        })
+    }
+    get underlyingWorkspace() { return this.#underlyingWorkspace }
+    #updateSettings(settings, caller) {
+        if (!caller) throw new Error("Workspace | authorized settings caller required")
+        if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("Settings | invalid update")
+        const next = Object.create(null)
+        for (const [key, value] of Object.entries(this.#localSettings)) next[key] = value
+        for (const [key, value] of Object.entries(settings)) {
+            if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Settings | unsafe key")
+            if (Object.keys(this.#settingsContract).length && !Object.hasOwn(this.#settingsContract, key)) throw new Error("Settings | undeclared setting: " + key)
+            if (Object.hasOwn(this.#settingsContract, key) && !ValueDeclaration.validateValue(value, this.#settingsContract[key])) throw new Error("Settings | invalid value: " + key)
+            next[key] = value
+        }
+        this.#localSettings = mergeSettings({}, next)
+        return this.#settingsContext()
+    }
+    #removeSettings(names, caller) {
+        if (!caller) throw new Error("Workspace | authorized settings caller required")
+        if (!Array.isArray(names) || names.some(name => typeof name !== "string")) throw new Error("Settings | invalid removal")
+        if (Object.keys(this.#settingsContract).length) {
+            for (const name of names) if (!Object.hasOwn(this.#settingsContract, name)) throw new Error("Settings | undeclared setting: " + name)
+        }
+        const next = Object.create(null)
+        for (const [key, value] of Object.entries(this.#localSettings)) {
+            if (!names.includes(key)) next[key] = value
+        }
+        this.#localSettings = mergeSettings({}, next)
+        return this.#settingsContext()
     }
 
     
@@ -414,7 +506,7 @@ export class Workspace extends FabElement{
                 const policy = (item.policy ?? "coexist").toLowerCase()
                 const reveal = (item.reveal ?? "OnComplete").toLowerCase()
                 if (!["progressive", "oncomplete"].includes(reveal)) throw new Error("Invalid presentation reveal")
-                if (!["coexist", "replace"].includes(policy)) throw new Error("Invalid presentation policy")
+                if (!["coexist", "replace", "stay"].includes(policy)) throw new Error("Invalid presentation policy")
                 if (existing && existing.slot !== item.slot) throw new Error("Withdraw presentation before changing slots")
                 await this.#gate.invoke({
                     entity: this.#kuinu, service: 'connectKuinu',
@@ -440,7 +532,7 @@ export class Workspace extends FabElement{
                 const presentation = {
                     entity: item.entity, owner: caller, slot: item.slot, policy,
                     visible: true, reveal, sequence: ++this.#presentationSequence,
-                    resolvePriority: claim.resolvePriority ?? (() => claim.priority)
+                    resolvePriority: () => item.priority ?? claim.priority ?? claim.resolvePriority?.() ?? 0
                 }
                 try {
                     if (slot.gridArea === "modal") await setPending(false)

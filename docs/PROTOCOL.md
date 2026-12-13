@@ -290,3 +290,12 @@ A style declaration is an array of `{when, style}` records. Zero matches resolve
 
 ## Backend service response semantics
 Backend scalar parameter declarations are required unless `optional: true` with explicit `defaultValue`; omission uses that default, while explicit null is a value and must match its declared type. Defaults are checked when used. Backend policy denial bodies require a nonempty string `error`. In frontend API configured response handling, matching response rules may emit intents but do not convert non-success HTTP responses into successful service results; the rejection exposes status and parsed body if rule execution and parsing complete. Successful results are transformed and validated against the service contract. HTTP status and Kuinu intent/action outcomes are distinct.
+
+## 13. Package 6 presentation and settings
+
+- Named presentation declarations associate a stable component reference, Workspace reference, named target and explicit intent with the declaring functional layer.
+- Workspace owns presentation admission. Supported policies are `coexist`, `replace` and `stay`; priority is a presentation parameter. Equal priorities resolve by newest presentation sequence.
+- Presentation does not instantiate, destroy, reinitialize or transfer ownership of components. Withdraw and relocation change presentation relationships only.
+- Workspace settings are authoritative and local to each Workspace instance. Effective settings combine explicitly established underlying Workspace layers by nearest-layer precedence. Values are complete setting values; objects are not recursively merged.
+- Runtime `updateSettings` and `removeSettings` services preserve unrelated local values and declarative baselines. Removal reveals an underlying value or removes the local override when none exists.
+- InteractionComponents access their effective presentation Workspace context on render through the protected `settingsContext()` and `setting(name)` APIs. Consumers may not mutate authoritative settings.

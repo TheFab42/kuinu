@@ -451,10 +451,10 @@ export class ModuleRegistry {
     #validateDeclaration(declaration, type, moduleId) {
         const common = ["layer", "semantics", "ownership"]
         const sectionsByType = {
-            interactionComponent: ["dataContract", "intentContract", "presentationContract", "settingsContract"],
-            orchestrator: ["dataContract", "intentContract", "settingsContract"],
+            interactionComponent: ["dataContract", "intentContract", "presentationContract", "presentation", "settingsContract"],
+            orchestrator: ["dataContract", "intentContract", "presentation", "settingsContract"],
             api: ["serviceContract", "intentContract"],
-            workspace: ["presentationContract", "settingsContract"]
+            workspace: ["presentationContract", "presentation", "settingsContract", "serviceContract"]
         }
         const sections = sectionsByType[type]
         const fail = message => {throw new Error("Registry | declaration [" + moduleId + "/" + declaration.layer + "]: " + message)}
@@ -536,6 +536,16 @@ export class ModuleRegistry {
             if (!Array.isArray(modalities) || !modalities.length ||
                 modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
                 new Set(modalities).size !== modalities.length) fail("invalid presentation modalities")
+        }
+        if (declaration.presentation) {
+            assertRecord(declaration.presentation, "presentation")
+            for (const [name, presentation] of Object.entries(declaration.presentation)) {
+                assertKeys(presentation, ["component", "workspace", "target", "intent", "policy", "priority", "reveal"], "presentation." + name)
+                if (typeof presentation.component !== "string" || typeof presentation.workspace !== "string" ||
+                    typeof presentation.target !== "string" || typeof presentation.intent !== "string") fail("invalid presentation." + name)
+                if (!["present", "withdraw", "show", "hide"].includes(presentation.intent)) fail("invalid presentation intent")
+                if (presentation.policy !== undefined && !["coexist", "replace", "stay"].includes(String(presentation.policy).toLowerCase())) fail("invalid presentation policy")
+            }
         }
     }
 

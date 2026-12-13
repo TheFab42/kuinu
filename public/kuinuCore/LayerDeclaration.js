@@ -148,7 +148,7 @@ export class LayerDeclaration {
         record(layer, "layer")
         assertKeys(layer, [
             "dataContract", "intentContract", "settingsContract", "presentationContract", "serviceContract",
-            "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
+            "presentation", "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
         ], "layer")
         const normalizePresentationContract = value => {
             if (value === undefined) return Object.freeze({})
@@ -156,11 +156,39 @@ export class LayerDeclaration {
             assertKeys(source, ["modalities"], "presentationContract")
             return Object.freeze({...source})
         }
+        const normalizePresentationDeclarations = value => {
+            if (value === undefined) return Object.freeze({})
+            const source = record(value, "presentation")
+            const result = {}
+            for (const [name, declaration] of Object.entries(source)) {
+                if (!name.trim()) fail("presentation", "empty presentation name")
+                record(declaration, "presentation." + name)
+                assertKeys(declaration, ["component", "workspace", "target", "intent", "policy", "priority", "reveal"], "presentation." + name)
+                if (typeof declaration.component !== "string" || !declaration.component.trim()) fail("presentation." + name, "component required")
+                if (typeof declaration.workspace !== "string" || !declaration.workspace.trim()) fail("presentation." + name, "workspace required")
+                if (typeof declaration.target !== "string" || !declaration.target.trim()) fail("presentation." + name, "target required")
+                if (typeof declaration.intent !== "string" || !["present", "withdraw", "show", "hide"].includes(declaration.intent)) fail("presentation." + name, "invalid intent")
+                if (declaration.policy !== undefined && !["coexist", "replace", "stay"].includes(String(declaration.policy).toLowerCase())) fail("presentation." + name, "invalid policy")
+                if (declaration.priority !== undefined && (!Number.isFinite(declaration.priority))) fail("presentation." + name, "invalid priority")
+                if (declaration.reveal !== undefined && !["progressive", "oncomplete"].includes(String(declaration.reveal).toLowerCase())) fail("presentation." + name, "invalid reveal")
+                result[name] = Object.freeze({
+                    component: declaration.component,
+                    workspace: declaration.workspace,
+                    target: declaration.target,
+                    intent: declaration.intent,
+                    policy: String(declaration.policy ?? "coexist").toLowerCase(),
+                    priority: declaration.priority ?? 0,
+                    reveal: String(declaration.reveal ?? "oncomplete").toLowerCase()
+                })
+            }
+            return Object.freeze(result)
+        }
         const normalized = Object.freeze({
             dataContract: normalizeDataContract(layer.dataContract),
             intentContract: normalizeIntentContract(layer.intentContract),
             settingsContract: normalizeEntries(layer.settingsContract, "settingsContract"),
             presentationContract: normalizePresentationContract(layer.presentationContract),
+            presentation: normalizePresentationDeclarations(layer.presentation),
             serviceContract: normalizeServiceContract(layer.serviceContract),
             stateMachine: normalizeStateMachine(layer.stateMachine),
             intentMapping: normalizeIntentMapping(layer.intentMapping),
@@ -267,6 +295,7 @@ export class LayerDeclaration {
             intentContract: declaration.intentContract,
             settingsContract: declaration.settingsContract,
             presentationContract: declaration.presentationContract,
+            presentation: declaration.presentation,
             serviceContract: declaration.serviceContract,
             stateMachine: target.stateMachine ?? undefined,
             intentMapping: target.intentMapping,
@@ -542,6 +571,13 @@ export class LayerDeclaration {
             if (!Array.isArray(modalities) || !modalities.length ||
                 modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
                 new Set(modalities).size !== modalities.length) fail("presentationContract", "invalid modalities")
+        }
+        for (const [name, declaration] of Object.entries(layer.presentation)) {
+            for (const key of ["component", "workspace", "target", "intent", "policy", "priority", "reveal"]) {
+                if (!Object.hasOwn(declaration, key) && ["component", "workspace", "target", "intent"].includes(key)) {
+                    fail("presentation." + name, "missing " + key)
+                }
+            }
         }
         for (const [name, entry] of Object.entries(layer.dataModel)) {
             record(entry, "dataModel." + name)

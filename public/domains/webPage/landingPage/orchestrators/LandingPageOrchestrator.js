@@ -19,6 +19,9 @@ export class LandingPageOrchestrator extends Orchestrator {
             composition: {
                 page: {entity: "LandingPage", cardinality: "1"}
             },
+            presentation: {
+                landingPage: {component: "LandingPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
+            },
 
             intentContract: {
                 inbound: {activate: {semantics: "Present the landing page in the main workspace slot."}},
@@ -57,15 +60,11 @@ export class LandingPageOrchestrator extends Orchestrator {
                     id: "LandingPage",
                     contract: {}
                 })
-                await this.#orchestrator.requestPresentation({
-                    claims: [{id: "LandingPage", slot: "main", policy: "Replace"}]
-                })
+                await this.#orchestrator.requestPresentation({presentation: "landingPage"})
             },
 
             Active_activate: async () => {
-                await this.#orchestrator.requestPresentation({
-                    claims: [{id: "LandingPage", slot: "main", policy: "Replace"}]
-                })
+                await this.#orchestrator.requestPresentation({presentation: "landingPage"})
             }
         }
     })

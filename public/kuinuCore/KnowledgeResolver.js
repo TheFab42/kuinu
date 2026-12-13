@@ -202,6 +202,13 @@ export class KnowledgeResolver {
         for (const name of Object.keys(declaration.serviceContract ?? {})) {
             declared.push(Object.freeze({kind: "service", name}))
         }
+        for (const name of Object.keys(declaration.presentation ?? {})) {
+            const presentation = declaration.presentation[name]
+            declared.push(Object.freeze({kind: "presentation", name, workspace: presentation.workspace, target: presentation.target, intent: presentation.intent, policy: presentation.policy}))
+        }
+        for (const name of Object.keys(declaration.settingsContract ?? {})) {
+            declared.push(Object.freeze({kind: "setting", name, contract: declaration.settingsContract[name]}))
+        }
         for (const [direction, contract] of Object.entries(declaration.dataContract ?? {})) {
             for (const [category, entries] of Object.entries(contract ?? {})) {
                 for (const name of Object.keys(entries ?? {})) {

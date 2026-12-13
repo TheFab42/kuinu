@@ -1957,6 +1957,25 @@
                                         ]
                                     }
                                 }
+                            },
+                            "LanguageContent": {
+                                "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/LanguageContent.js",
+                                "discovery": {
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.settings",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.settings",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
+                                }
                             }
                         },
                         "apis": {},

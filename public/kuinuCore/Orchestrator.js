@@ -95,6 +95,26 @@ export class Orchestrator {
             const workspace = this.#workspace
             return readSetting(workspace?.settings ?? {}, this.#classDeclaration(layer).settingsContract, name)
         },
+        updateWorkspaceSettings: async ({targetWorkspace = this.#workspace, settings}) => {
+            if (typeof targetWorkspace === "string") targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+            if (!targetWorkspace) throw new Error(`[${this.id}] unknown settings workspace`)
+            return await this.#gate.invoke({
+                entity: targetWorkspace,
+                service: "accessWorkspace",
+                functionname: "updateSettings",
+                args: {settings}
+            })
+        },
+        removeWorkspaceSettings: async ({targetWorkspace = this.#workspace, names}) => {
+            if (typeof targetWorkspace === "string") targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+            if (!targetWorkspace) throw new Error(`[${this.id}] unknown settings workspace`)
+            return await this.#gate.invoke({
+                entity: targetWorkspace,
+                service: "accessWorkspace",
+                functionname: "removeSettings",
+                args: {names}
+            })
+        },
         enumOptions: async ({direction = "input", type = "value", name, context = {}}) => {
             const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
             return await resolveEnum(rule, this.#layerDefinition(layer).enumResolvers, context)
@@ -697,7 +717,9 @@ export class Orchestrator {
                 id, subscriptions, compositionToken,
                 style: contract.style,
                 slots: contract.slots,
-                settings: contract.settings
+                settings: contract.settings,
+                settingsContract: contract.settingsContract,
+                underlyingWorkspace: contract.underlyingWorkspace
             })
             return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken})
         } finally {
@@ -770,7 +792,10 @@ export class Orchestrator {
             
     }    
 
-    async #instantiateWorkspace({id, style, slots, settings, subscriptions, compositionToken}) {
+    async #instantiateWorkspace({id, style, slots, settings, settingsContract, underlyingWorkspace, subscriptions, compositionToken}) {
+        if (typeof underlyingWorkspace === "string") {
+            underlyingWorkspace = this.#registryGetByType({id: underlyingWorkspace, type: "workspace"})
+        }
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
@@ -786,7 +811,9 @@ export class Orchestrator {
                 parent: this.#workspace,
                 parameters: {
                     slots: slots,
-                    settings
+                    settings,
+                    settingsContract,
+                    underlyingWorkspace
                 }
             }
         })
@@ -981,7 +1008,22 @@ export class Orchestrator {
         }))
     }
 
-    async #requestPresentation({targetWorkspace = this.#workspace, claims = [], layer = this.#defaultLayer}) { 
+    async #requestPresentation({presentation, targetWorkspace, claims = [], layer = this.#defaultLayer}) {
+        if (presentation !== undefined) {
+            if (typeof presentation !== "string") throw new Error(`[${this.id}] presentation name required`)
+            const declaration = this.#classDeclaration(layer).presentation?.[presentation]
+            if (!declaration) throw new Error(`[${this.id}] unknown presentation declaration: ${presentation}`)
+            targetWorkspace ??= declaration.workspace
+            claims = [{
+                id: declaration.component,
+                slot: declaration.target,
+                action: declaration.intent,
+                policy: declaration.policy,
+                priority: declaration.priority,
+                reveal: declaration.reveal
+            }]
+        }
+        targetWorkspace ??= this.#workspace
         if (typeof targetWorkspace === "string") {
             targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
         }

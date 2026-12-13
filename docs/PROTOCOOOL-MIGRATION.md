@@ -400,3 +400,16 @@ checkpoint; runtime correctness and full migration completeness are unverified.
 ## Package 3 — API and Workspace checkpoint
 
 The API and Workspace static declarations, named service fulfillment and named composition factories were introduced in `d58f9c7`. EntryOrchestrator children were migrated to named composition and its legacy ownership duplicate was removed. API invocation validates input and result independently of transport. Follow-up changes preserve mandatory behavioral state machines, service-only normalization and root Workspace bootstrap, and route presentation, cleanup and target resolution through named Workspace services. The authoritative structural projection exposes live Workspace slot shells as structural-only records, and the Runtime Explorer retains actual Workspace ownership independently of visual grouping. Runtime verification remains deferred. **Implementation Complete — Awaiting Verification.**
+
+## Package 6 — presentation and settings architecture
+
+Framework Workspaces now expose named settings update/removal/context services.
+Settings values are shallowly resolved across explicit underlying Workspace
+layers with nearest-layer precedence. InteractionComponents read settings from
+their actual presentation Workspace, not from Orchestrator ownership.
+
+EntryOrchestrator declares named presentation relationships and migrates its
+main entry, navigation, loading, landing and documentation presentations to
+`requestPresentation({presentation: "name"})`. LandingPageOrchestrator uses the
+same declaration mechanism. SettingsDemo and LanguageContent demonstrate local
+language updates through an authorized ordinary intent and Workspace service.
