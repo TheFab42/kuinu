@@ -13,8 +13,8 @@ export class IconButton extends InteractionComponent {
 
         layer: {
             dataContract: {input: {value: {}, binding: {
-                picture: {dataType: "function"},
-                backgroundColor: {dataType: "function"}
+                picture: {dataType: "string"},
+                backgroundColor: {dataType: "string"}
             }, callback: {}}},
 
             intentContract: {inbound: {}, outbound: {click: {}}},
