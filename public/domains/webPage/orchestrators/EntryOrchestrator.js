@@ -229,7 +229,7 @@ export class EntryOrchestrator extends Orchestrator {
                 subscriptions: {outbound: ["activate"]}
             })
         }
-        return await this.#orchestrator.sendIntent({recipient: this.#landingPageOrchestrator, intentType: "activate", intent: {}})
+        return await this.#orchestrator.sendIntent({recipient: this.#landingPageOrchestrator, intentType: "activate", intent: {}, async: true})
     }
 
     async #navigate({id, element}) {
@@ -258,7 +258,7 @@ export class EntryOrchestrator extends Orchestrator {
                     subscriptions: {outbound: ["activate"]}
                 })
             }
-            return await this.#orchestrator.sendIntent({recipient: this.#pizzaFactoryOrchestrator, intentType: "activate", intent: {}})
+            return await this.#orchestrator.sendIntent({recipient: this.#pizzaFactoryOrchestrator, intentType: "activate", intent: {}, async: true})
         }
         if (id === "runtimeExplorer") {
             if (!this.#explorerOrchestrator) {
@@ -267,7 +267,7 @@ export class EntryOrchestrator extends Orchestrator {
                     targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}
                 })
             }
-            return await this.#orchestrator.sendIntent({recipient: this.#explorerOrchestrator, intentType: "activate", intent: {}})
+            return await this.#orchestrator.sendIntent({recipient: this.#explorerOrchestrator, intentType: "activate", intent: {}, async: true})
         }
         if (id === "agent") {
             if (!this.#agentDemoOrchestrator) {
@@ -279,7 +279,7 @@ export class EntryOrchestrator extends Orchestrator {
                     subscriptions: {outbound: ["activate"]}
                 })
             }
-            return await this.#orchestrator.sendIntent({recipient: this.#agentDemoOrchestrator, intentType: "activate", intent: {}})
+            return await this.#orchestrator.sendIntent({recipient: this.#agentDemoOrchestrator, intentType: "activate", intent: {}, async: true})
         }
         if (element === "homeButton" || id === "home") return await this.#showLanding()
         if (id === "classic") {

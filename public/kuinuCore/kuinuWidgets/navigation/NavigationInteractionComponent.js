@@ -79,7 +79,9 @@ export class NavigationInteractionComponent extends InteractionComponent {
             outbound: {
                 event: {action: 'string', element: 'entity'},
                 activate: {},
-                inactivate: {}
+                inactivate: {},
+                pending: {},
+                cancelPending: {}
             }
         }
     }
@@ -168,44 +170,56 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 definition: {id: 0, priority: -1},
                 actions: {
                     itemClick: {interState: "Default", target: "Default", action: async (args)=>{
-                        const navItems = await this.#interactionComponent.callContract({
-                            fulfiller: this.#interactionComponent.getInteractionComponent('navItemCollection'),
-                            type: 'binding',
-                            name: 'collectionItems'
-                        })
+                        return await this.#navigate(args)
 
-                        this.#interactionComponent.sendIntent({
-                            recipient: args.interactionComponent, 
-                            intentType: 'activate',
-                            intent: {},
-                            async: true
-                        })     
-                        
-                        for (let component of navItems) {
-                            if (component.id != args.id) {
-                                this.#interactionComponent.sendIntent({
-                                    recipient: component, 
-                                    intentType: 'inactivate',
-                                    intent: {},
-                                    async: true
-                                })                                  
-                            }
-
-                        }
-                        return await this.#interactionComponent.intent2Owner({
-                            type: "event", intent: {action: "click", element: "navItem", id: args.id}
-                        })
                     }},          
                 },
             },  
         }         
     }    
 
+    #navigationPending = false
+    #activeItem = null
+
+    async #navigate(args) {
+        if (this.#navigationPending) return {outcome: "ignored", context: {reason: "navigationPending"}}
+        this.#navigationPending = true
+        const item = args.interactionComponent
+        const pending = item && item !== this.#activeItem
+        const send = (recipient, intentType) => this.#interactionComponent.sendIntent({
+            recipient, intentType, intent: {}, async: true
+        })
+        let committed = false
+        try {
+            if (pending) {
+                const response = await send(item, "pending")
+                if (response.outcome !== "executed") return response
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            }
+            const response = await this.#interactionComponent.intent2Owner({
+                type: "event", intent: {action: "click", element: args.element ?? "navItem", id: args.id}, async: true
+            })
+            if (response?.outcome !== "executed" || response.result?.outcome === "failed" ||
+                response.result?.outcome === "ignored") return response
+            if (item) await send(item, "activate")
+            if (this.#activeItem && this.#activeItem !== item) await send(this.#activeItem, "inactivate")
+            this.#activeItem = item ?? null
+            committed = true
+            return response
+        } finally {
+            try {
+                if (pending && !committed) await send(item, "cancelPending")
+            } finally {
+                this.#navigationPending = false
+            }
+        }
+    }
+
     async #initialize() {
         await this.#interactionComponent.subscribe({
             sender: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
             recipient: {className: "NavItem", domain: "kuinu.widgets.navigation"},
-            intents: ["activate", "inactivate"]
+            intents: ["activate", "inactivate", "pending", "cancelPending"]
         })
         await this.#interactionComponent.subscribe({
             sender: {className: "NavItem", domain: "kuinu.widgets.navigation"},
@@ -257,7 +271,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                         event: 'click', 
                         function: ()=>
                             {
-                                this.#interactionComponent.intent2Owner({type: 'event', intent: {action: 'click', element: 'homeButton'}})
+                                return this.#navigate({element: 'homeButton'})
                             }
                     }
                 ],            
