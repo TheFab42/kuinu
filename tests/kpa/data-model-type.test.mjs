@@ -18,3 +18,23 @@ test("does not infer unawaited or unresolved data accesses",()=>{
         assert.equal(resolver.resolve({expression:{kind:"unresolved",source}}).status,"indeterminate")
     }
 })
+
+test("infers types from a Nadira static functional layer", () => {
+    const literal = value => ({kind: "literal", value})
+    const object = entries => ({kind: "object", entries: Object.entries(entries).map(([name, value]) => ({kind: "property", name, value}))})
+    const sourceClass = {
+        declaration: {declarations: [{value: object({
+            identity: object({id: literal("Example")}),
+            layer: object({dataModel: object({height: object({dataType: literal("string"), defaultValue: literal("65px")})})})
+        })}]},
+        resolvedLayerDefinitions: [{field: "ic", status: "extracted", properties: [{name: "layer", status: "resolved", value: literal("Example")}]}]
+    }
+    const resolver = new DataModelTypeResolver()
+    const expression = {kind: "unresolved", source: "await this.#ic.data('height')"}
+    const result = resolver.resolve({expression, sourceClass})
+    assert.equal(result.status, "inferred")
+    assert.equal(result.dataType, "string")
+    assert.equal(result.nullable, false)
+    sourceClass.resolvedLayerDefinitions[0].properties[0].value = literal("Other")
+    assert.equal(resolver.resolve({expression, sourceClass}).status, "indeterminate")
+})
