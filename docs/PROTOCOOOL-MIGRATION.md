@@ -380,3 +380,7 @@ Stable entity IDs are supported, but domain-qualified relation references remain
 in migrated consumers and require normalization. The compatibility facade and
 legacy projections remain pending consolidation. No tests were run for this
 checkpoint; runtime correctness and full migration completeness are unverified.
+
+## Package 3 — API and Workspace checkpoint
+
+The API and Workspace static declarations, named service fulfillment and named composition factories were introduced in `d58f9c7`. EntryOrchestrator children were migrated to named composition; API invocation validates input and result independently of transport. Follow-up changes preserve mandatory behavioral state machines, service-only normalization and root Workspace bootstrap, and route presentation and cleanup through named Workspace services. Runtime verification remains deferred. Explorer workspace grouping and full Workspace service integration remain outstanding; this checkpoint does not establish acceptance.
