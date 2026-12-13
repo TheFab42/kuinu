@@ -2,9 +2,13 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { DerivedComponent } from "./DerivedComponent.js"
 
 export class DoubleDerivedComponent extends DerivedComponent {
-
     static declaration = {
-        layer: 'DoubleDerivedComponent',
+        identity: {
+            id: "DoubleDerivedComponent",
+            name: "Double Derived Component",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Demonstrate multi-level contract inheritance",
             "description": "Extends DerivedComponent with independent inputs and explicit aliases to both ancestor layers.",
@@ -12,65 +16,75 @@ export class DoubleDerivedComponent extends DerivedComponent {
                 "kuinu.demo.proofOfConcepts.collections:layerContracts"
             ]
         },
-        dataContract: {
-            input: {
-            value: {
-                heightDoubleDerived: {dataType: 'number', defaultValue: null},
-                width: {dataType: 'number', defaultValue: null}
+
+        layer: {
+            dataContract: {
+                input: {
+                value: {
+                    heightDoubleDerived: {dataType: 'number', defaultValue: null},
+                    width: {dataType: 'number', defaultValue: null}
+                },
+                binding: {
+                    labelDoubleDerived: {dataType: 'function', defaultValue: null},
+                    value: {dataType: 'function', defaultValue: null}
+                },
+                callback: {
+                    callbackDoubleDerived: {dataType: 'function', defaultValue: null},
+                    calculate: {dataType: 'function', defaultValue: null}
+                }
+            }
             },
-            binding: {
-                labelDoubleDerived: {dataType: 'function', defaultValue: null},
-                value: {dataType: 'function', defaultValue: null}
+
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: {
+                nestedHeightNested: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'heightNested', layer: 'NestedComponent', modifier: "nestedHeightNested_modifier"}]},
+                nestedWidth: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'width', layer: 'NestedComponent', modifier: "nestedWidth_modifier"}]},
+                nestedLabelNested: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'labelNested', layer: 'NestedComponent', modifier: "nestedLabelNested_modifier"}]},
+                nestedValue: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'value', layer: 'NestedComponent', modifier: "nestedValue_modifier"}]},
+                nestedCallbackNested: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'callbackNested', layer: 'NestedComponent', modifier: "nestedCallbackNested_modifier"}]},
+                nestedCalculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'calculate', layer: 'NestedComponent', modifier: "nestedCalculate_modifier"}]},
+                derivedHeightDerived: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'heightDerived', layer: 'DerivedComponent', modifier: "derivedHeightDerived_modifier"}]},
+                derivedWidth: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'width', layer: 'DerivedComponent', modifier: "derivedWidth_modifier"}]},
+                derivedLabelDerived: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'labelDerived', layer: 'DerivedComponent', modifier: "derivedLabelDerived_modifier"}]},
+                derivedValue: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'value', layer: 'DerivedComponent', modifier: "derivedValue_modifier"}]},
+                derivedCallbackDerived: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'callbackDerived', layer: 'DerivedComponent', modifier: "derivedCallbackDerived_modifier"}]},
+                derivedCalculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'calculate', layer: 'DerivedComponent', modifier: "derivedCalculate_modifier"}]},
+                heightDoubleDerived: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'heightDoubleDerived'}]},
+                width: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'width'}]},
+                labelDoubleDerived: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'labelDoubleDerived'}]},
+                value: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'value'}]},
+                callbackDoubleDerived: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'callbackDoubleDerived'}]},
+                calculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'calculate'}]}
             },
-            callback: {
-                callbackDoubleDerived: {dataType: 'function', defaultValue: null},
-                calculate: {dataType: 'function', defaultValue: null}
+
+            stateMachine: {
+                defaultState: "Default", initialAction: "activate",
+                rules: {
+                    Default: {definition: {id: 0, priority: -1},
+                        actions: {
+                            activate: {interState: "Activating", target: "Activated", action: "Default_activate"},
+                        },
+                    },
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Activated: {definition: {id: 2, priority: -1}, actions: {}},
+                }
             }
         }
-        },
-        intentContract: {inbound: {}, outbound: {}}
     }
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: DoubleDerivedComponent.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        layer: DoubleDerivedComponent.declaration.identity.id,
+
         outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
         }))},
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },   
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},
-            }     
-        }},
-        // NADIRA — LAYER MIGRATION: explicit ancestor aliases; no contract merging.
-        dataModel: ()=>{return {
-            nestedHeightNested: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'heightNested', layer: 'NestedComponent', modifier: (input) => input}]},
-            nestedWidth: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'width', layer: 'NestedComponent', modifier: (input) => input}]},
-            nestedLabelNested: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'labelNested', layer: 'NestedComponent', modifier: (input) => input}]},
-            nestedValue: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'value', layer: 'NestedComponent', modifier: (input) => input}]},
-            nestedCallbackNested: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'callbackNested', layer: 'NestedComponent', modifier: (input) => input}]},
-            nestedCalculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'calculate', layer: 'NestedComponent', modifier: (input) => input}]},
-            derivedHeightDerived: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'heightDerived', layer: 'DerivedComponent', modifier: (input) => input}]},
-            derivedWidth: {dataType: 'number', defaultValue: null, resolve: [{method: 'derive', source: 'width', layer: 'DerivedComponent', modifier: (input) => input}]},
-            derivedLabelDerived: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'labelDerived', layer: 'DerivedComponent', modifier: (input) => input}]},
-            derivedValue: {dataType: 'string', defaultValue: null, resolve: [{method: 'derive', source: 'value', layer: 'DerivedComponent', modifier: (input) => input}]},
-            derivedCallbackDerived: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'callbackDerived', layer: 'DerivedComponent', modifier: (input) => input}]},
-            derivedCalculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'derive', source: 'calculate', layer: 'DerivedComponent', modifier: (input) => input}]},
-            heightDoubleDerived: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'heightDoubleDerived'}]},
-            width: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'width'}]},
-            labelDoubleDerived: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'labelDoubleDerived'}]},
-            value: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'value'}]},
-            callbackDoubleDerived: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'callbackDoubleDerived'}]},
-            calculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'calculate'}]}
-        }},
+
         UIdefinition: ()=>{return {default: {
             pocHeadingDoubleDerived: {
                 parent: this, className: 'TextElement',
@@ -262,7 +276,25 @@ export class DoubleDerivedComponent extends DerivedComponent {
             }
         }}},
 
-    });     
+        actions: {
+            Default_activate: async ()=>{}
+        },
+
+        modifiers: {
+            nestedHeightNested_modifier: (input) => input,
+            nestedWidth_modifier: (input) => input,
+            nestedLabelNested_modifier: (input) => input,
+            nestedValue_modifier: (input) => input,
+            nestedCallbackNested_modifier: (input) => input,
+            nestedCalculate_modifier: (input) => input,
+            derivedHeightDerived_modifier: (input) => input,
+            derivedWidth_modifier: (input) => input,
+            derivedLabelDerived_modifier: (input) => input,
+            derivedValue_modifier: (input) => input,
+            derivedCallbackDerived_modifier: (input) => input,
+            derivedCalculate_modifier: (input) => input
+        }
+    });
 
 
     #outerShellStyle = []
@@ -271,9 +303,6 @@ export class DoubleDerivedComponent extends DerivedComponent {
     #UIdefinition = { // no subcomponents
         default: {}
     }
-
-    #dataModel = {
-    }   
 }
 
 // 

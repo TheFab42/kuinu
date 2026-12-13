@@ -3,30 +3,110 @@ import { inspectProtocol } from "../inspectProtocol.js"
 
 export class ComponentVisualization extends InteractionComponent {
     static declaration = {
-        layer: "ComponentVisualization",
-        semantics: {description: "Displays component states, available manual actions and protocol feedback.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Visualize a component state machine and its protocol responses"},
-        dataContract: {
-            input: {
-                value: {
-                    workflow: {dataType: "string"},
-                    componentClass: {dataType: "string"},
-                    backgroundColor: {dataType: "string", defaultValue: "#fcf6ce"},
-                    icon: {dataType: "string", defaultValue: "▶"},
-                    iconColor: {dataType: "string", defaultValue: "#91ad00"},
-                    protocolSource: {dataType: "string"},
-                    label: {dataType: 'string', defaultValue: null},
-                    stateMachine: {dataType: 'object', defaultValue: null},  
-                },
-                binding: {},
-                callback: {
-                    executeAction: {dataType: "function", defaultValue: null},
-                    currentState: {dataType: 'function', defaultValue: null},
-                }
-            }
+        identity: {
+            id: "ComponentVisualization",
+            name: "Component Visualization",
+            type: "InteractionComponent"
         },
-        intentContract: {
-            inbound: {clicked: {}, refreshWorkflow: {}}, 
-            outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}, refreshResponse: {}}
+
+        semantics: {description: "Displays component states, available manual actions and protocol feedback.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Visualize a component state machine and its protocol responses"},
+
+        layer: {
+            dataContract: {
+                input: {
+                    value: {
+                        workflow: {dataType: "string"},
+                        componentClass: {dataType: "string"},
+                        backgroundColor: {dataType: "string", defaultValue: "#fcf6ce"},
+                        icon: {dataType: "string", defaultValue: "▶"},
+                        iconColor: {dataType: "string", defaultValue: "#91ad00"},
+                        protocolSource: {dataType: "string"},
+                        label: {dataType: 'string', defaultValue: null},
+                        stateMachine: {dataType: 'object', defaultValue: null},
+                    },
+                    binding: {},
+                    callback: {
+                        executeAction: {dataType: "function", defaultValue: null},
+                        currentState: {dataType: 'function', defaultValue: null},
+                    }
+                }
+            },
+
+            intentContract: {
+                inbound: {clicked: {}, refreshWorkflow: {}},
+                outbound: {workflowAction: {result: {dataType: "object"}}, refreshItem: {}, refreshResponse: {}}
+            },
+
+            intentMapping: ({
+                inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}
+            }),
+
+            dataModel: ({
+                componentClass: {dataType: "string", resolve: [{method: "value", source: "componentClass"}]},
+                backgroundColor: {dataType: "string", resolve: [{method: "value", source: "backgroundColor"}]},
+                icon: {dataType: "string", resolve: [{method: "value", source: "icon"}]},
+                iconColor: {dataType: "string", resolve: [{method: "value", source: "iconColor"}]},
+                protocolSource: {dataType: "string", resolve: [{method: "value", source: "protocolSource"}]},
+                workflow: {dataType: "string", resolve: [{method: "value", source: "workflow"}]},
+
+                label: {
+                    dataType: 'string',
+                    defaultValue: "no title",
+                    resolve: [
+                    {method: 'value', source: 'label'}
+                    ],
+                },
+
+                stateMachine: {
+                    dataType: "object",
+                    resolve: [{method: "value", source: "stateMachine"}]
+                },
+
+                states: {
+                    dataType: "array",
+                    resolve: [{method: "derive", source: "stateMachine", modifier: "states_modifier"
+                    }]
+                },
+
+                actions: {
+                    dataType: "array",
+                    resolve: [{method: "derive", source: "states", modifier: "actions_modifier"
+                    }]
+                },
+
+                executeAction: {dataType: "function", resolve: [{method: "callback", source: "executeAction"}]},
+
+                currentStateCallback: {
+                    dataType: "function",
+                    resolve: [{method: "callback", source: "currentState"}]
+                },
+
+                currentState: {
+                    dataType: "string",
+                    resolve: [{method: "derive", source: "currentStateCallback", modifier: "currentState_modifier"}]
+                },
+
+                availableActions: {
+                    dataType: "array",
+                    resolve: [{method: "derive", source: "states", modifier: "availableActions_modifier"}]
+                },
+
+                isActionAvailable: {
+                    dataType: "function",
+                    resolve: [{method: "derive", source: "availableActions", modifier: "isActionAvailable_modifier"}]
+                }
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {definition: {id: 0, priority: 0}, actions: {
+                        clicked: {action: "Available_clicked"},
+                        refreshWorkflow: {action: "Available_refreshWorkflow"}
+                    }},
+                }
+            })
         }
     }
 
@@ -51,69 +131,8 @@ export class ComponentVisualization extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: ComponentVisualization.declaration.layer,
-        intentMapping: () => ({inbound: {clicked: [{action: "clicked"}], refreshWorkflow: [{action: "refreshWorkflow"}]}}),
-        dataModel: () => ({
-            componentClass: {dataType: "string", resolve: [{method: "value", source: "componentClass"}]},
-            backgroundColor: {dataType: "string", resolve: [{method: "value", source: "backgroundColor"}]},
-            icon: {dataType: "string", resolve: [{method: "value", source: "icon"}]},
-            iconColor: {dataType: "string", resolve: [{method: "value", source: "iconColor"}]},
-            protocolSource: {dataType: "string", resolve: [{method: "value", source: "protocolSource"}]},
-            workflow: {dataType: "string", resolve: [{method: "value", source: "workflow"}]},
-            label: {
-                dataType: 'string',
-                defaultValue: "no title",
-                resolve: [
-                {method: 'value', source: 'label'}
-                ],            
-            },        
-            stateMachine: {
-                dataType: "object",
-                resolve: [{method: "value", source: "stateMachine"}]
-            },
-            states: {
-                dataType: "array",
-                resolve: [{method: "derive", source: "stateMachine", modifier: async stateMachine =>
-                    Object.entries(((await this.#interactionComponent.data("workflow")) === "visual" ? this.#interactionComponent.getStateMachine(await this.#interactionComponent.data("componentClass")) : await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
-                        value: state,
-                        actions: Object.keys(rule.actions ?? {})
-                    }))
-                }]
-            },
-            actions: {
-                dataType: "array",
-                resolve: [{method: "derive", source: "states", modifier: states =>
-                    [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action}))
-                }]
-            },
-            executeAction: {dataType: "function", resolve: [{method: "callback", source: "executeAction"}]},
-            currentStateCallback: {
-                dataType: "function",
-                resolve: [{method: "callback", source: "currentState"}]
-            },
-            currentState: {
-                dataType: "string",
-                resolve: [{method: "derive", source: "currentStateCallback", modifier: async resolveCallback => {
-                    if (await this.#interactionComponent.data("workflow") === "visual") return this.#interactionComponent.getCurrentState(await this.#interactionComponent.data("componentClass"))
-                    const callback = await resolveCallback()
-                    return typeof callback === "function" ? await callback() : null
-                }}]
-            },
-            availableActions: {
-                dataType: "array",
-                resolve: [{method: "derive", source: "states", modifier: async states => {
-                    const currentState = await this.#interactionComponent.data("currentState")
-                    return states.find(state => state.value === currentState)?.actions ?? []
-                }}]
-            },
-            isActionAvailable: {
-                dataType: "function",
-                resolve: [{method: "derive", source: "availableActions", modifier: async availableActions => {
-                    const actions = await availableActions
-                    return action => actions.includes(action)
-                }}]
-            },
-        }),
+        layer: ComponentVisualization.declaration.identity.id,
+
         onRender: async () => {
             const workflowClass = {domain: "kuinu.demo.pizzaFactory", className: await this.#interactionComponent.data("componentClass")}
             await this.#interactionComponent.subscribe({
@@ -127,40 +146,7 @@ export class ComponentVisualization extends InteractionComponent {
                 intents: [{intentType: "refreshItem", sourceLayer: "ComponentVisualization"}]
             })
         },
-        stateMachine: () => ({
-            defaultState: "Available",
-            rules: {
-                Available: {definition: {id: 0, priority: 0}, actions: {
-                    clicked: {action: async ({id}) => {
-                        const available = await this.#interactionComponent.data("isActionAvailable")
-                        let response
-                        if (await this.#actionMode(id) !== "manual") {
-                            response = {outcome: "ignored", context: {reason: "actionNotExposed"}}
-                        } else if (!available(id)) {
-                            response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
-                        } else {
-                            const workflow = await this.#interactionComponent.data("workflow")
-                            if (workflow === "visual") {
-                                response = await this.#interactionComponent.stateChange({layer: await this.#interactionComponent.data("componentClass"), action: id, args: {}, response: true})
-                            } else {
-                                response = await this.#interactionComponent.intent2Owner({type: "workflowAction", targetLayer: workflow === "main" ? undefined : "MainWorkflowIC", intent: {action: id, workflow}})
-                            }
-                        }
-                        // Relay actions return the downstream protocol response as their result.
-                        let actionResponse = response
-                        while (actionResponse?.outcome === "executed" && actionResponse.result && typeof actionResponse.result === "object" && ["executed", "ignored", "failed"].includes(actionResponse.result.outcome)) {
-                            actionResponse = actionResponse.result
-                        }
-                        this.#lastResponse = {action: id, response: actionResponse}
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("responseItem"), intentType: "refreshResponse", intent: {}})
-                        await this.#refreshState()
-                        return response
-                    }},
-                    refreshWorkflow: {action: async () => await this.#refreshState()}
-                }},
-            }
-        }),
-        
+
         UIdefinition: () => ({default: {
             innerShell: {
                 parent: this, className: "BasicInteractionComponent", 
@@ -218,7 +204,7 @@ export class ComponentVisualization extends InteractionComponent {
             },      
             icon: {
                 parent: "header", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: async () => '<span style="display:inline-block;background:' + await this.#interactionComponent.data("iconColor") + ';color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;font-size:12px">' + await this.#interactionComponent.data("icon") + '</span>',}, style: [
+                parameters: {tag: "span", innerHTML: async () => '<span style="display:inline-block;background:' + (await this.#interactionComponent.data("iconColor")) + ';color:white;border-radius:3px;width:25px;height:25px;line-height:25px;text-align:center;font-size:12px">' + (await this.#interactionComponent.data("icon")) + '</span>',}, style: [
                     {
                         when: {breakpoint: 'screen'},
                         style: {fontSize: "18px", fontWeight: "bold", gridColumn: "1", gridRow: "1", minWidth: "0", overflowWrap: "anywhere"}
@@ -358,10 +344,10 @@ export class ComponentVisualization extends InteractionComponent {
                         contractFulfillment: () => ({value: {}, binding: {
                             label: id => id,
                             backgroundColorActive: () => "#A8CC00",
-                            backgroundColorInactive: async id => await this.#actionMode(id) === "automatic" ? "#dddddd" : "#eeeeee",
+                            backgroundColorInactive: async id => (await this.#actionMode(id)) === "automatic" ? "#dddddd" : "#eeeeee",
                             initiallyActive: async id => {
                                 const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
-                                return await this.#actionMode(id) === "manual" && isActionAvailable(id)
+                                return (await this.#actionMode(id)) === "manual" && isActionAvailable(id);
                             },
                             clickRecipient: async () => ({domain: "kuinu.demo.pizzaFactory", className: await this.#interactionComponent.data("componentClass"), targetLayer: "ComponentVisualization"})
                         }, callback: {}})
@@ -433,7 +419,64 @@ export class ComponentVisualization extends InteractionComponent {
                 ]
             },
 
-        }})
+        }}),
+
+        actions: {
+            Available_clicked: async ({id}) => {
+                const available = await this.#interactionComponent.data("isActionAvailable")
+                let response
+                if ((await this.#actionMode(id)) !== "manual") {
+                    response = {outcome: "ignored", context: {reason: "actionNotExposed"}}
+                } else if (!available(id)) {
+                    response = {outcome: "ignored", context: {reason: "actionNotAvailable"}}
+                } else {
+                    const workflow = await this.#interactionComponent.data("workflow")
+                    if (workflow === "visual") {
+                        response = await this.#interactionComponent.stateChange({layer: await this.#interactionComponent.data("componentClass"), action: id, args: {}, response: true})
+                    } else {
+                        response = await this.#interactionComponent.intent2Owner({type: "workflowAction", targetLayer: workflow === "main" ? undefined : "MainWorkflowIC", intent: {action: id, workflow}})
+                    }
+                }
+                // Relay actions return the downstream protocol response as their result.
+                let actionResponse = response
+                while (actionResponse?.outcome === "executed" && actionResponse.result && typeof actionResponse.result === "object" && ["executed", "ignored", "failed"].includes(actionResponse.result.outcome)) {
+                    actionResponse = actionResponse.result
+                }
+                this.#lastResponse = {action: id, response: actionResponse}
+                await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("responseItem"), intentType: "refreshResponse", intent: {}})
+                await this.#refreshState()
+                return response
+            },
+
+            Available_refreshWorkflow: async () => await this.#refreshState()
+        },
+
+        modifiers: {
+            states_modifier: async stateMachine =>
+                Object.entries(((await this.#interactionComponent.data("workflow")) === "visual" ? this.#interactionComponent.getStateMachine(await this.#interactionComponent.data("componentClass")) : await stateMachine)?.rules ?? {}).map(([state, rule]) => ({
+                    value: state,
+                    actions: Object.keys(rule.actions ?? {})
+                })),
+
+            actions_modifier: states =>
+                [...new Set(states.flatMap(state => state.actions))].map(action => ({value: action})),
+
+            currentState_modifier: async resolveCallback => {
+                if ((await this.#interactionComponent.data("workflow")) === "visual") return this.#interactionComponent.getCurrentState(await this.#interactionComponent.data("componentClass"))
+                const callback = await resolveCallback()
+                return typeof callback === "function" ? await callback() : null
+            },
+
+            availableActions_modifier: async states => {
+                const currentState = await this.#interactionComponent.data("currentState")
+                return states.find(state => state.value === currentState)?.actions ?? []
+            },
+
+            isActionAvailable_modifier: async availableActions => {
+                const actions = await availableActions
+                return action => actions.includes(action)
+            }
+        }
     })
 
     async #refreshState() {

@@ -4,12 +4,46 @@ import {demoPanelStyle, demoShell, escapeDemo} from "./OrchestratorDemoUI.js"
 // Independent FIFO consumer, with exactly one outstanding 10-second timer.
 export class PizzaConsumerIC extends InteractionComponent {
     static declaration = {
-        layer: "PizzaConsumerIC",
+        identity: {
+            id: "PizzaConsumerIC",
+            name: "Pizza Consumer IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Simulates independent FIFO consumption and reports each completed pizza.", concepts: ["kuinu.pizza:pizza","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
-        intentContract: {
-            inbound: {receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {}},
-            outbound: {pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}}
+
+        layer: {
+            dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
+
+            intentContract: {
+                inbound: {receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {}},
+                outbound: {pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}}
+            },
+
+            intentMapping: ({
+                inbound: {receivePizza: [{action: "receivePizza"}], resetConsumer: [{action: "resetConsumer"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Idle",
+
+                rules: {
+                    Idle: {definition: {id: 0, priority: 0}, actions: {
+                        receivePizza: {guard: "Idle_receivePizza_guard",
+                            target: "Eating", action: "Idle_receivePizza"
+                        },
+                        resetConsumer: {action: "Idle_resetConsumer"}
+                    }},
+                    Eating: {definition: {id: 1, priority: 0}, actions: {
+                        receivePizza: {guard: "Eating_receivePizza_guard",
+                            action: "Eating_receivePizza"
+                        },
+                        finishEating: {guard: "Eating_finishEating_guard", action: "Eating_finishEating"},
+                        goIdle: {guard: "Eating_goIdle_guard", target: "Idle", action: "Eating_goIdle"},
+                        resetConsumer: {target: "Idle", action: "Eating_resetConsumer"}
+                    }}
+                }
+            })
         }
     }
     #queue = []
@@ -18,53 +52,8 @@ export class PizzaConsumerIC extends InteractionComponent {
     #generation = 0
     #consumptionInProgress = false
     #interactionComponent = this.defineInteractionComponent({
-        layer: PizzaConsumerIC.declaration.layer,
-        intentMapping: () => ({inbound: {receivePizza: [{action: "receivePizza"}], resetConsumer: [{action: "resetConsumer"}]}}),
-        stateMachine: () => ({defaultState: "Idle", rules: {
-            Idle: {definition: {id: 0, priority: 0}, actions: {
-                receivePizza: {guard: ({id, pizza}) => Number.isInteger(id) && typeof pizza === "string" && !!pizza,
-                    target: "Eating", action: async order => {
-                        this.#queue.push({...order})
-                        await this.#redraw()
-                        this.#schedule()
-                    }
-                },
-                resetConsumer: {action: async () => await this.#reset()}
-            }},
-            Eating: {definition: {id: 1, priority: 0}, actions: {
-                receivePizza: {guard: ({id, pizza}) => Number.isInteger(id) && typeof pizza === "string" && !!pizza,
-                    action: async order => {
-                        this.#queue.push({...order})
-                        await this.#redraw()
-                        // Re-arm only if the previous pizza finished before this
-                        // delivery was processed; do not reset a live 10s clock.
-                        if (this.#timer === null && !this.#consumptionInProgress) this.#schedule()
-                    }
-                },
-                finishEating: {guard: () => this.#queue.length > 0, action: async () => {
-                    const generation = this.#generation
-                    const order = this.#queue.shift()
-                    this.#consumptionInProgress = true
-                    this.#eaten++
-                    await this.#redraw()
-                    if (generation !== this.#generation) return
-                    const response = await this.#interactionComponent.intent2Owner({
-                        type: "pizzaEaten", intent: {id: order.id, pizza: order.pizza}
-                    })
-                    if (response.outcome !== "executed") console.error("PizzaConsumerIC | observation rejected", response)
-                    if (generation !== this.#generation) return
-                    if (this.#queue.length) this.#schedule()
-                    else {
-                        // The state machine owns the Eating → Idle transition. A nested
-                        // stateChange from this running action would race its parent.
-                        this.#consumptionInProgress = false
-                        this.#scheduleIdle()
-                    }
-                }},
-                goIdle: {guard: () => this.#queue.length === 0 && !this.#consumptionInProgress, target: "Idle", action: async () => await this.#redraw()},
-                resetConsumer: {target: "Idle", action: async () => await this.#reset()}
-            }}
-        }}),
+        layer: PizzaConsumerIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             status: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () =>
                 demoShell("interactionComponent", "Kuinu · autonomous consumer",
@@ -77,7 +66,56 @@ export class PizzaConsumerIC extends InteractionComponent {
                     '</div><div style="font-size:11px">Queued: ' + this.#queue.length + " · Eaten: " + this.#eaten + "</div>",
                     "", this.#queue.length ? "Eating" : "Idle")
             }, style: demoPanelStyle}
-        }})
+        }}),
+
+        actions: {
+            Idle_receivePizza: async order => {
+                    this.#queue.push({...order})
+                    await this.#redraw()
+                    this.#schedule()
+                },
+
+            Idle_resetConsumer: async () => await this.#reset(),
+
+            Eating_receivePizza: async order => {
+                this.#queue.push({...order})
+                await this.#redraw()
+                // Re-arm only if the previous pizza finished before this
+                // delivery was processed; do not reset a live 10s clock.
+                if (this.#timer === null && !this.#consumptionInProgress) this.#schedule()
+            },
+
+            Eating_finishEating: async () => {
+                const generation = this.#generation
+                const order = this.#queue.shift()
+                this.#consumptionInProgress = true
+                this.#eaten++
+                await this.#redraw()
+                if (generation !== this.#generation) return
+                const response = await this.#interactionComponent.intent2Owner({
+                    type: "pizzaEaten", intent: {id: order.id, pizza: order.pizza}
+                })
+                if (response.outcome !== "executed") console.error("PizzaConsumerIC | observation rejected", response)
+                if (generation !== this.#generation) return
+                if (this.#queue.length) this.#schedule()
+                else {
+                    // The state machine owns the Eating → Idle transition. A nested
+                    // stateChange from this running action would race its parent.
+                    this.#consumptionInProgress = false
+                    this.#scheduleIdle()
+                }
+            },
+
+            Eating_goIdle: async () => await this.#redraw(),
+            Eating_resetConsumer: async () => await this.#reset()
+        },
+
+        guards: {
+            Idle_receivePizza_guard: ({id, pizza}) => Number.isInteger(id) && typeof pizza === "string" && !!pizza,
+            Eating_receivePizza_guard: ({id, pizza}) => Number.isInteger(id) && typeof pizza === "string" && !!pizza,
+            Eating_finishEating_guard: () => this.#queue.length > 0,
+            Eating_goIdle_guard: () => this.#queue.length === 0 && !this.#consumptionInProgress
+        }
     })
     #schedule() {
         if (this.#timer !== null || !this.#queue.length) return

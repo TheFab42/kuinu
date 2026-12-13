@@ -4,117 +4,104 @@ import { componentAppearance, componentIcon } from "./componentAppearance.js"
 export class SidebarIC extends InteractionComponent {
 
     static declaration = {
-        layer: "SidebarIC",
+        identity: {
+            id: "SidebarIC",
+            name: "Sidebar IC",
+            type: "InteractionComponent"
+        },
 
         semantics: {description: "Displays grouped contract-supplied navigation items and relays valid selections to its owner.", concepts: ["kuinu.webPage:navigation"], 
             purpose: "Display grouped navigation items and communicate selection intents"
         },
 
-        dataContract: {
-            input: {
-                value: {
-                    headers: {dataType: "array"},
-                    items: {dataType: "array"}
-                },
-                binding: {
-                    selectedItemId: {dataType: "string"}
-                },
-                callback: {}
-            },
-            output: {
-                value: {},
-                binding: {},
-                callback: {}
-            }
-        },
-
-        intentContract: {
-            inbound: {
-                refreshSelection: {}
-            },
-            outbound: {
-                itemClick: {
-                    id: {dataType: "string"}
-                }
-            }
-        }
-    }
-
-    #interactionComponent = this.defineInteractionComponent({
-
-        layer: SidebarIC.declaration.layer,
-
-        dataModel: () => ({
-            headers: {
-                dataType: "array",
-                resolve: [
-                    {method: "value", source: "headers"}
-                ]
-            },
-            items: {
-                dataType: "array",
-                resolve: [
-                    {method: "value", source: "items"}
-                ]
-            },
-            selectedItemId: {
-                dataType: "string",
-                resolve: [
-                    {method: "binding", source: "selectedItemId"}
-                ]
-            }
-        }),
-
-        intentMapping: () => ({
-            inbound: {
-                refreshSelection: [
-                    {action: "refreshSelection"}
-                ]
-            }
-        }),
-
-        stateMachine: () => ({
-            defaultState: "Available",
-            rules: {
-                Available: {
-                    definition: {
-                        id: 0,
-                        priority: 0
+        layer: {
+            dataContract: {
+                input: {
+                    value: {
+                        headers: {dataType: "array"},
+                        items: {dataType: "array"}
                     },
-                    actions: {
+                    binding: {
+                        selectedItemId: {dataType: "string"}
+                    },
+                    callback: {}
+                },
+                output: {
+                    value: {},
+                    binding: {},
+                    callback: {}
+                }
+            },
 
-                        itemClick: {
-                            action: async ({id}) => {
+            intentContract: {
+                inbound: {
+                    refreshSelection: {}
+                },
+                outbound: {
+                    itemClick: {
+                        id: {dataType: "string"}
+                    }
+                }
+            },
 
-                                const items =
-                                    await this.#interactionComponent.data("items")
+            intentMapping: ({
+                inbound: {
+                    refreshSelection: [
+                        {action: "refreshSelection"}
+                    ]
+                }
+            }),
 
-                                if (!items.some(item => item.id === id)) {
-                                    return {
-                                        outcome: "ignored",
-                                        context: {
-                                            reason: "unknownSidebarItem",
-                                            id
-                                        }
-                                    }
-                                }
+            dataModel: ({
+                headers: {
+                    dataType: "array",
+                    resolve: [
+                        {method: "value", source: "headers"}
+                    ]
+                },
 
-                                return await this.#interactionComponent.intent2Owner({
-                                    type: "itemClick",
-                                    intent: {id}
-                                })
-                            }
+                items: {
+                    dataType: "array",
+                    resolve: [
+                        {method: "value", source: "items"}
+                    ]
+                },
+
+                selectedItemId: {
+                    dataType: "string",
+                    resolve: [
+                        {method: "binding", source: "selectedItemId"}
+                    ]
+                }
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {
+                        definition: {
+                            id: 0,
+                            priority: 0
                         },
+                        actions: {
 
-                        refreshSelection: {
-                            action: async () => {
-                                await this.#interactionComponent.refreshInteractionComponent("navigation")
+                            itemClick: {
+                                action: "Available_itemClick"
+                            },
+
+                            refreshSelection: {
+                                action: "Available_refreshSelection"
                             }
                         }
                     }
                 }
-            }
-        }),
+            })
+        }
+    }
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: SidebarIC.declaration.identity.id,
 
         UIdefinition: () => ({
             default: {
@@ -140,7 +127,34 @@ export class SidebarIC extends InteractionComponent {
                     }}]
                 }
             }
-        })
+        }),
+
+        actions: {
+            Available_itemClick: async ({id}) => {
+
+                const items =
+                    await this.#interactionComponent.data("items")
+
+                if (!items.some(item => item.id === id)) {
+                    return {
+                        outcome: "ignored",
+                        context: {
+                            reason: "unknownSidebarItem",
+                            id
+                        }
+                    }
+                }
+
+                return await this.#interactionComponent.intent2Owner({
+                    type: "itemClick",
+                    intent: {id}
+                })
+            },
+
+            Available_refreshSelection: async () => {
+                await this.#interactionComponent.refreshInteractionComponent("navigation")
+            }
+        }
     })
 
     async #navigationMarkup() {

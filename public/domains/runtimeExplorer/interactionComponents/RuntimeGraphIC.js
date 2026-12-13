@@ -8,7 +8,12 @@ import { buildDomainTreeLayout } from "../domainModelLayout.js"
 /** Deterministic, read-only SVG projection of an already authorized graph DTO. */
 export class RuntimeGraphIC extends InteractionComponent {
     static declaration = {
-        layer: "RuntimeGraphIC",
+        identity: {
+            id: "RuntimeGraphIC",
+            name: "Runtime Graph IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Display authorized semantic nodes and typed relationships without runtime access",
             "description": "Renders supplied graph projections, including semantic constellation, ownership and domain layouts, and manages local focus and camera state.",
@@ -19,9 +24,38 @@ export class RuntimeGraphIC extends InteractionComponent {
                 "kuinu.runtimeExplorer:ownershipTree"
             ]
         },
-        intentContract: {
-            inbound: {applyProjection: {}, setView: {}, highlightReferences: {}},
-            outbound: {selectionChanged: {}}
+
+        layer: {
+            intentContract: {
+                inbound: {applyProjection: {}, setView: {}, highlightReferences: {}},
+                outbound: {selectionChanged: {}}
+            },
+
+            intentMapping: ({
+                inbound: {
+                    applyProjection: [{action: "applyProjection"}],
+                    setView: [{action: "setView"}],
+                    highlightReferences: [{action: "highlightReferences"}]
+                }
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {Available: {
+                    definition: {id: 0, priority: -1},
+                    actions: {
+                        applyProjection: {action: "Available_applyProjection"},
+                        setView: {action: "Available_setView"},
+                        toggleBranch: {action: "Available_toggleBranch"},
+                        moveCanvas: {action: "Available_moveCanvas"},
+                        highlightReferences: {action: "Available_highlightReferences"},
+                        selectNode: {action: "Available_selectNode"}
+                    }
+                }}
+            })
         }
     }
     #snapshot = {nodes: [], edges: []}
@@ -49,104 +83,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #offsetX = 0
     #offsetY = 0
     #interactionComponent = this.defineInteractionComponent({
-        layer: RuntimeGraphIC.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({inbound: {
-            applyProjection: [{action: "applyProjection"}],
-            setView: [{action: "setView"}],
-            highlightReferences: [{action: "highlightReferences"}]
-        }}),
-        stateMachine: () => ({defaultState: "Available", rules: {Available: {
-            definition: {id: 0, priority: -1},
-            actions: {
-                applyProjection: {action: async ({snapshot}) => {
-                    if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
-                    this.#snapshot = snapshot
-                    if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                }},
-                setView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
-                    if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
-                        this.#selected=focusNodeId
-                        await this.#interactionComponent.refreshInteractionComponent("graph")
-                        return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
-                    }
-                    if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
-                    if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
-                    if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
-                        this.#authorizationOperation = authorizationOperation
-                    }
-                    const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
-                    if (["Declared", "Live"].includes(mode)) this.#mode = mode
-                    if (typeof zoom === "number" && zoom !== this.#zoom) {
-                        this.#fit = false
-                        this.#ownershipFit = false
-                    }
-                    if (perspectives.includes(perspective)) {
-                        if (this.#perspective !== perspective) {
-                            this.#pendingFit = true
-                            this.#readableInitialZoom = true
-                            this.#camera = {x:0,y:0,scale:1}
-                            if (perspective === "Semantics") this.#selected = null
-                        }
-                        this.#perspective = perspective
-                    }
-                    if (typeof filter === "string") this.#filter = filter.slice(0, 120)
-                    if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
-                    if (fit === true) {
-                        this.#readableInitialZoom = false
-                        this.#pendingFit = true
-                        this.#ownershipFit = ["Ownership Tree", "Domain Model"].includes(this.#perspective)
-                        this.#fit = true
-                        this.#zoom = 1
-                        this.#offsetX = this.#offsetY = 0
-                        this.#camera = {x: 0, y: 0, scale: 1}
-                    }
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                }},
-                toggleBranch: {action: async ({nodeId}) => {
-                    const domainModel = this.#perspective === "Domain Model" ? this.#snapshot.domainModel : null
-                    const domainNode = domainModel ? buildDomainTreeLayout(domainModel, {
-                        mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed,
-                        expandedGroups: this.#expandedDomainGroups
-                    }).byId.get(nodeId) : null
-                    if (this.#perspective === "Ownership Tree" && this.#ownershipGroupIds.has(nodeId)) {
-                        if (this.#expandedOwnershipGroups.has(nodeId)) this.#expandedOwnershipGroups.delete(nodeId)
-                        else this.#expandedOwnershipGroups.add(nodeId)
-                    } else if (domainNode?.kind === "group") {
-                        if (this.#expandedDomainGroups.has(nodeId)) this.#expandedDomainGroups.delete(nodeId)
-                        else this.#expandedDomainGroups.add(nodeId)
-                    } else {
-                        if (domainModel ? domainNode?.kind !== "domain" :
-                            !this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                        if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
-                        else this.#collapsed.add(nodeId)
-                    }
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                }},
-                moveCanvas: {action: async ({dx, dy}) => {
-                    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
-                    this.#fit = false
-                    this.#ownershipFit = false
-                    this.#offsetX = Math.max(-2000, Math.min(2000, this.#offsetX + dx))
-                    this.#offsetY = Math.max(-2000, Math.min(2000, this.#offsetY + dy))
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                }},
-                highlightReferences: {action: async ({references}) => {
-                    const refs = Array.isArray(references) ? references : []
-                    this.#agentNodes = new Set(refs.filter(ref => typeof ref.nodeId === "string").map(ref => ref.nodeId))
-                    this.#agentEdges = new Set(refs.filter(ref => typeof ref.edgeId === "string").map(ref => ref.edgeId))
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                }},
-                selectNode: {action: async ({nodeId}) => {
-                    if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                    this.#selected = nodeId
-                    await this.#interactionComponent.refreshInteractionComponent("graph")
-                    return this.#interactionComponent.intent2Owner({type: "selectionChanged",
-                        intent: {nodeId, revision: this.#snapshot.revision ?? null}})
-                }}
-            }
-        }}}),
+        layer: RuntimeGraphIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             graph: {parent: this, className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#cameraMarkup()},
@@ -196,7 +134,101 @@ export class RuntimeGraphIC extends InteractionComponent {
                 ],
                 style: [{when: {}, style: {display: "block", padding: "12px", backgroundColor: "#151719",
                     color: "#E7F0F8", minHeight: "0", position: "relative", height: "100%", width: "100%", boxSizing: "border-box", borderRadius: "12px", maxWidth: "100%", overflow: "hidden", cursor: "grab", touchAction: "none"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_applyProjection: async ({snapshot}) => {
+                if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
+                this.#snapshot = snapshot
+                if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) this.#selected = null
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+            },
+
+            Available_setView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
+                if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
+                    this.#selected=focusNodeId
+                    await this.#interactionComponent.refreshInteractionComponent("graph")
+                    return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
+                }
+                if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
+                if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
+                if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
+                    this.#authorizationOperation = authorizationOperation
+                }
+                const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
+                if (["Declared", "Live"].includes(mode)) this.#mode = mode
+                if (typeof zoom === "number" && zoom !== this.#zoom) {
+                    this.#fit = false
+                    this.#ownershipFit = false
+                }
+                if (perspectives.includes(perspective)) {
+                    if (this.#perspective !== perspective) {
+                        this.#pendingFit = true
+                        this.#readableInitialZoom = true
+                        this.#camera = {x:0,y:0,scale:1}
+                        if (perspective === "Semantics") this.#selected = null
+                    }
+                    this.#perspective = perspective
+                }
+                if (typeof filter === "string") this.#filter = filter.slice(0, 120)
+                if (typeof zoom === "number" && Number.isFinite(zoom)) this.#zoom = Math.max(.5, Math.min(2, zoom))
+                if (fit === true) {
+                    this.#readableInitialZoom = false
+                    this.#pendingFit = true
+                    this.#ownershipFit = ["Ownership Tree", "Domain Model"].includes(this.#perspective)
+                    this.#fit = true
+                    this.#zoom = 1
+                    this.#offsetX = this.#offsetY = 0
+                    this.#camera = {x: 0, y: 0, scale: 1}
+                }
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+            },
+
+            Available_toggleBranch: async ({nodeId}) => {
+                const domainModel = this.#perspective === "Domain Model" ? this.#snapshot.domainModel : null
+                const domainNode = domainModel ? buildDomainTreeLayout(domainModel, {
+                    mode: this.#mode, filter: this.#filter, collapsed: this.#collapsed,
+                    expandedGroups: this.#expandedDomainGroups
+                }).byId.get(nodeId) : null
+                if (this.#perspective === "Ownership Tree" && this.#ownershipGroupIds.has(nodeId)) {
+                    if (this.#expandedOwnershipGroups.has(nodeId)) this.#expandedOwnershipGroups.delete(nodeId)
+                    else this.#expandedOwnershipGroups.add(nodeId)
+                } else if (domainNode?.kind === "group") {
+                    if (this.#expandedDomainGroups.has(nodeId)) this.#expandedDomainGroups.delete(nodeId)
+                    else this.#expandedDomainGroups.add(nodeId)
+                } else {
+                    if (domainModel ? domainNode?.kind !== "domain" :
+                        !this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                    if (this.#collapsed.has(nodeId)) this.#collapsed.delete(nodeId)
+                    else this.#collapsed.add(nodeId)
+                }
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+            },
+
+            Available_moveCanvas: async ({dx, dy}) => {
+                if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+                this.#fit = false
+                this.#ownershipFit = false
+                this.#offsetX = Math.max(-2000, Math.min(2000, this.#offsetX + dx))
+                this.#offsetY = Math.max(-2000, Math.min(2000, this.#offsetY + dy))
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+            },
+
+            Available_highlightReferences: async ({references}) => {
+                const refs = Array.isArray(references) ? references : []
+                this.#agentNodes = new Set(refs.filter(ref => typeof ref.nodeId === "string").map(ref => ref.nodeId))
+                this.#agentEdges = new Set(refs.filter(ref => typeof ref.edgeId === "string").map(ref => ref.edgeId))
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+            },
+
+            Available_selectNode: async ({nodeId}) => {
+                if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                this.#selected = nodeId
+                await this.#interactionComponent.refreshInteractionComponent("graph")
+                return this.#interactionComponent.intent2Owner({type: "selectionChanged",
+                    intent: {nodeId, revision: this.#snapshot.revision ?? null}})
+            }
+        }
     })
     #centerSemanticNode(surface,node) {
         if(this.#perspective!=="Semantics") return
@@ -231,7 +263,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             '<div data-explorer-viewport style="position:absolute;inset:0;overflow:hidden"><div data-explorer-camera style="position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;transform:' +
             this.#cameraTransform() + '">' + svg + '</div></div>')
         if(this.#pendingFit) requestAnimationFrame(()=>this.#fitVisibleGraph())
-        return '<style>[data-explorer-overlay]>[role=status]{position:absolute;bottom:8px;right:10px;margin:0!important;color:#A9B6BA!important;font-size:11px!important;max-width:95%;text-align:right}</style><div data-explorer-overlay style="position:absolute;inset:0;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>'
+        return '<style>[data-explorer-overlay]>[role=status]{position:absolute;bottom:8px;right:10px;margin:0!important;color:#A9B6BA!important;font-size:11px!important;max-width:95%;text-align:right}</style><div data-explorer-overlay style="position:absolute;inset:0;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>';
     }
     #fitVisibleGraph() {
         if(!this.#pendingFit)return
@@ -299,11 +331,11 @@ export class RuntimeGraphIC extends InteractionComponent {
             const parts = JSON.parse(node.id)
             if (Array.isArray(parts) && parts.length > 1) {
                 const raw = String(parts.at(-1))
-                if (parts[0] === "instance") return raw.split(/[/:]/).at(-1)
+                if (parts[0] === "instance") return raw.split(/[/:]/).at(-1);
                 return raw.split(".").at(-1)
             }
         } catch {}
-        return node.id.split(/[.:/]/).at(-1)
+        return node.id.split(/[.:/]/).at(-1);
     }
 
     #markup() {
@@ -487,7 +519,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             if (node.kind === "instance") {
                 const name = node.name
                 return typeof name === "string" && name && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(name)
-                    ? name : className(node) || "Unnamed instance"
+                    ? name : className(node) || "Unnamed instance";
             }
             const parts = identity(node)
             return String(parts.at(-1) ?? this.#nodeLabel(node)).split(".").at(-1)

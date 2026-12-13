@@ -40,7 +40,7 @@ test("all seven actual IC source examples match committed runtime files exactly"
 test("all six new ICs are registered for real instantiation without broadening domain access", () => {
     const registry = JSON.parse(readFileSync(join(repositoryRoot, "public/config/domainModel.json"), "utf8"))
     for (const name of classes.slice(1)) {
-        const entry = registry.demo.interactionComponents[name]
+        const entry = registry.webPage.domains.frameworkDocumentation.interactionComponents[name]
         assert.ok(entry, "Unregistered component: " + name)
         assert.equal(entry.path, "../domains/webPage/frameworkDocumentation/interactionComponents/" + name + ".js")
         assert.equal(entry.access, undefined)

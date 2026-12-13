@@ -16,7 +16,7 @@ const protocolKeywords = new Set([
 ])
 
 function escapeHTML(value) {
-    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function highlight(source) {
@@ -35,17 +35,34 @@ function highlight(source) {
 
 export class ProtocolPage extends InteractionComponent {
     static declaration = {
-        layer: "ProtocolPage",
+        identity: {
+            id: "ProtocolPage",
+            name: "Protocol Page",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Displays the protocol overview and syntax-highlighted PizzaOven example source.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Explain the Kuinu Protocol through a visual overview and annotated source"},
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}
+            })
+        }
     }
 
     #source = ""
     #interactionComponent = this.defineInteractionComponent({
-        layer: ProtocolPage.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}}),
+        layer: ProtocolPage.declaration.identity.id,
+
         onInitialize: async () => {
             try {
                 const response = await fetch(exampleURL)
@@ -56,6 +73,7 @@ export class ProtocolPage extends InteractionComponent {
                 this.#source = "// PizzaOven.js could not be loaded."
             }
         },
+
         UIdefinition: () => ({default: {
             picture: {
                 parent: this,

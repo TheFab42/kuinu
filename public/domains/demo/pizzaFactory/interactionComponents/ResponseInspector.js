@@ -2,27 +2,42 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class ResponseInspector extends InteractionComponent {
     static declaration = {
-        layer: "ResponseInspector",
+        identity: {
+            id: "ResponseInspector",
+            name: "Response Inspector",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Displays the bound protocol response, outcome and expandable details.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Inspect a protocol response"},
-        dataContract: {input: {value: {}, binding: {response: {dataType: "object"}}, callback: {}}},
-        intentContract: {inbound: {refreshResponse: {}}, outbound: {}}
+
+        layer: {
+            dataContract: {input: {value: {}, binding: {response: {dataType: "object"}}, callback: {}}},
+            intentContract: {inbound: {refreshResponse: {}}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {refreshResponse: [{action: "refreshResponse"}]}
+            }),
+
+            dataModel: ({
+                response: {dataType: "object", resolve: [{method: "binding", source: "response"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {definition: {id: 0, priority: 0}, actions: {
+                        refreshResponse: {action: "Available_refreshResponse"}
+                    }}
+                }
+            })
+        }
     }
 
     #open = false
     #interactionComponent = this.defineInteractionComponent({
-        layer: ResponseInspector.declaration.layer,
-        intentMapping: () => ({inbound: {refreshResponse: [{action: "refreshResponse"}]}}),
-        dataModel: () => ({
-            response: {dataType: "object", resolve: [{method: "binding", source: "response"}]}
-        }),
-        stateMachine: () => ({defaultState: "Available", rules: {
-            Available: {definition: {id: 0, priority: 0}, actions: {
-                refreshResponse: {action: async () => {
-                    await this.#interactionComponent.refreshInteractionComponent("summary")
-                    await this.#interactionComponent.refreshInteractionComponent("details")
-                }}
-            }}
-        }}),
+        layer: ResponseInspector.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "4px", backgroundColor: "#ffffff", border: "1px solid #aeb5a7", borderRadius: "8px", padding: "8px", minWidth: "0"}}]},
             summary: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: async () => {
@@ -44,7 +59,14 @@ export class ResponseInspector extends InteractionComponent {
                 await this.#interactionComponent.refreshInteractionComponent("overlay")
             }}], style: [{when: {}, style: {cursor: "pointer", fontSize: "20px"}}]},
             details: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(JSON.stringify(await this.#interactionComponent.data("response"), null, 2) ?? "No response")}, style: [{when: {}, style: {gridColumn: "1 / -1", fontFamily: "monospace", fontSize: "13px", whiteSpace: "pre-wrap", overflowWrap: "anywhere"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_refreshResponse: async () => {
+                await this.#interactionComponent.refreshInteractionComponent("summary")
+                await this.#interactionComponent.refreshInteractionComponent("details")
+            }
+        }
     })
 
     #escape(text) {

@@ -2,9 +2,13 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 
 export class LayoutComponent extends InteractionComponent {
-
     static declaration = {
-        layer: 'LayoutComponent',
+        identity: {
+            id: "LayoutComponent",
+            name: "Layout Component",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Demonstrate responsive composition and layer-specific fulfillment",
             "description": "Arranges base and derived components across breakpoints and supplies separate contracts for their inheritance layers.",
@@ -13,29 +17,39 @@ export class LayoutComponent extends InteractionComponent {
                 "kuinu.demo.proofOfConcepts.collections:layerContracts"
             ]
         },
-        dataContract: {
-            input: {value: {}, binding: {}, callback: {}}
-        },
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            dataContract: {
+                input: {value: {}, binding: {}, callback: {}}
+            },
+
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: {},
+
+            stateMachine: {
+                defaultState: "Default", initialAction: "activate",
+                rules: {
+                    Default: {definition: {id: 0, priority: -1},
+                        actions: {
+                            activate: {interState: "Activating", target: "Activated", action: "Default_activate"},
+                        },
+                    },
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Activated: {definition: {id: 2, priority: -1}, actions: {}},
+                }
+            }
+        }
     }
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: LayoutComponent.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },   
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},
-            }     
-        }},
-        dataModel: ()=>{return {}},
+        layer: LayoutComponent.declaration.identity.id,
+
         UIdefinition: ()=>{return {default: {
             title: {
                 parent: this, className: 'TextElement', 
@@ -154,9 +168,10 @@ export class LayoutComponent extends InteractionComponent {
             },                      
         }}},
 
-        
-
-    });     
+        actions: {
+            Default_activate: async ()=>{}
+        }
+    });
 
 
     #outerShellStyle = []
@@ -165,9 +180,6 @@ export class LayoutComponent extends InteractionComponent {
     #UIdefinition = { // no subcomponents
         default: {}
     }
-
-    #dataModel = {
-    }   
 }
 
 // 

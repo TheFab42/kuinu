@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs"
 import {resolve, dirname} from "node:path"
 import {fileURLToPath, pathToFileURL} from "node:url"
 import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
+import {LayerDeclaration} from "../public/kuinuCore/LayerDeclaration.js"
 
 // This harness executes the real IC action definitions with mocked Kuinu transport
 // and a deterministic timer. It does not claim browser rendering or runtime parity.
@@ -50,6 +51,15 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
             this.inputs = {}
         }
         defineInteractionComponent(definition) {
+            const declaration = this.constructor.declaration
+            const layer = declaration.layer
+            if (layer && typeof layer === "object") {
+                const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = layer
+                definition = LayerDeclaration.fulfill({
+                    ...contracts,
+                    targetBehavior: {stateMachine, intentMapping, dataModel, composition, subscriptions}
+                }, definition)
+            }
             this.definition = definition
             this.currentState = definition.stateMachine().defaultState
             return {
@@ -59,7 +69,8 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
                     return this.children[id]
                 },
                 sendIntent: async ({recipient, targetLayer, intentType, intent = {}}) => {
-                    assert.equal(recipient.constructor.declaration.layer, targetLayer)
+                    const declaration = recipient.constructor.declaration
+                    assert.equal(typeof declaration.layer === "object" ? declaration.identity.id : declaration.layer, targetLayer)
                     return await dispatch(this, recipient, intentType, intent)
                 },
                 intent2Owner: async ({type, intent = {}}) => await dispatch(this, this.owner, type, intent),
@@ -85,8 +96,10 @@ test("simulated bakery, production and autonomous FIFO consumer cooperate by rea
     }
     async function dispatch(sender, recipient, intentType, payload) {
         assert.ok(recipient, "Missing recipient " + intentType)
-        const outbound = sender.constructor.declaration.intentContract.outbound[intentType]
-        const inbound = recipient.constructor.declaration.intentContract.inbound[intentType]
+        const senderLayer = sender.constructor.declaration.layer
+        const recipientLayer = recipient.constructor.declaration.layer
+        const outbound = (typeof senderLayer === "object" ? senderLayer : sender.constructor.declaration).intentContract.outbound[intentType]
+        const inbound = (typeof recipientLayer === "object" ? recipientLayer : recipient.constructor.declaration).intentContract.inbound[intentType]
         assert.ok(outbound, sender.constructor.name + " did not declare " + intentType)
         assert.ok(inbound, recipient.constructor.name + " did not accept " + intentType)
         for (const declaration of [outbound, inbound]) {

@@ -3,29 +3,77 @@ import { WorkflowIC } from "./WorkflowIC.js"
 export class MainWorkflowIC extends WorkflowIC {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.pizzaFactory.WorkflowIC"]},
-        layer: "MainWorkflowIC",
-        semantics: {description: "Composes the main, supplier and consumer workflow visualizations and forwards actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Represent the main workflow and its supplier and consumer workflows"},
-        dataContract: {
-            input: {
-                value: {
-                    stateMachineSupplier: {dataType: "object"},
-                    stateMachineConsumer: {dataType: "object"}
-                },
-                binding: {},
-                callback: {
-                    stateSupplier: {dataType: "function"},
-                    stateConsumer: {dataType: "function"}
-                }
-            },
-            output: {value: {}, binding: {flightAnchors: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}
+        identity: {
+            id: "MainWorkflowIC",
+            name: "Main Workflow IC",
+            type: "InteractionComponent"
         },
-        intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}, visualAction: {result: {dataType: "object"}}}}
+
+        semantics: {description: "Composes the main, supplier and consumer workflow visualizations and forwards actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Represent the main workflow and its supplier and consumer workflows"},
+
+        layer: {
+            ownership: {children: ["kuinu.demo.pizzaFactory.WorkflowIC"]},
+
+            dataContract: {
+                input: {
+                    value: {
+                        stateMachineSupplier: {dataType: "object"},
+                        stateMachineConsumer: {dataType: "object"}
+                    },
+                    binding: {},
+                    callback: {
+                        stateSupplier: {dataType: "function"},
+                        stateConsumer: {dataType: "function"}
+                    }
+                },
+                output: {value: {}, binding: {flightAnchors: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}
+            },
+
+            intentContract: {inbound: {workflowAction: {result: {dataType: "object"}}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}}, outbound: {workflowAction: {result: {dataType: "object"}}, refreshWorkflow: {}, visualAction: {result: {dataType: "object"}}}},
+
+            intentMapping: ({
+                inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}], visualAction: [{action: "visualAction"}]}
+            }),
+
+            dataModel: ({
+                stateMachineSupplier: {
+                    dataType: "object",
+                    resolve: [{method: "value", source: "stateMachineSupplier"}]
+                },
+
+                stateMachineConsumer: {
+                    dataType: "object",
+                    resolve: [{method: "value", source: "stateMachineConsumer"}]
+                },
+
+                stateSupplier: {
+                    dataType: "function",
+                    resolve: [{method: "callback", source: "stateSupplier"}]
+                },
+
+                stateConsumer: {
+                    dataType: "function",
+                    resolve: [{method: "callback", source: "stateConsumer"}]
+                }
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {definition: {id: 0, priority: 0}, actions: {
+                        workflowAction: {action: "Available_workflowAction"},
+                        visualAction: {action: "Available_visualAction"},
+                        refreshChildren: {action: "Available_refreshChildren"}
+                    }}
+                }
+            })
+        }
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: MainWorkflowIC.declaration.layer,
-        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], refreshChildren: [{action: "refreshChildren"}], visualAction: [{action: "visualAction"}]}}),
+        layer: MainWorkflowIC.declaration.identity.id,
+
         outputFulfillment: () => ({
             value: {},
             binding: {selectedPizza: async () => await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), type: "binding", name: "selectedPizza", layer: "WorkflowIC"}), flightAnchors: async () => {
@@ -36,41 +84,7 @@ export class MainWorkflowIC extends WorkflowIC {
             }},
             callback: {}
         }),
-        dataModel: () => ({
-            stateMachineSupplier: {
-                dataType: "object",
-                resolve: [{method: "value", source: "stateMachineSupplier"}]
-            },
-            stateMachineConsumer: {
-                dataType: "object",
-                resolve: [{method: "value", source: "stateMachineConsumer"}]
-            },
-            stateSupplier: {
-                dataType: "function",
-                resolve: [{method: "callback", source: "stateSupplier"}]
-            },
-            stateConsumer: {
-                dataType: "function",
-                resolve: [{method: "callback", source: "stateConsumer"}]
-            }
-        }),
-        stateMachine: () => ({
-            defaultState: "Available",
-            rules: {
-                Available: {definition: {id: 0, priority: 0}, actions: {
-                    workflowAction: {action: async ({workflow, action}) => await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}})},
-                    visualAction: {action: async ({workflow, action, args = {}}) => {
-                        if (!["supplier", "consumer"].includes(workflow)) return {outcome: "ignored", context: {reason: "unknownVisualWorkflow"}}
-                        const recipient = this.#interactionComponent.getInteractionComponent(workflow === "supplier" ? "supplierWorkflow" : "consumerWorkflow")
-                        return await this.#interactionComponent.sendIntent({recipient, targetLayer: "WorkflowIC", intentType: "visualAction", intent: {action, args}})
-                    }},
-                    refreshChildren: {action: async () => {
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
-                        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
-                    }}
-                }}
-            }
-        }),
+
         UIdefinition: () => ({default: {
             subordinateWorkflows: {
                 parent: "content", parentLayer: "ComponentVisualization", className: "BasicInteractionComponent",
@@ -161,6 +175,21 @@ export class MainWorkflowIC extends WorkflowIC {
                     }
                 ]
             }
-        }})
+        }}),
+
+        actions: {
+            Available_workflowAction: async ({workflow, action}) => await this.#interactionComponent.intent2Owner({type: "workflowAction", intent: {workflow, action}}),
+
+            Available_visualAction: async ({workflow, action, args = {}}) => {
+                if (!["supplier", "consumer"].includes(workflow)) return {outcome: "ignored", context: {reason: "unknownVisualWorkflow"}}
+                const recipient = this.#interactionComponent.getInteractionComponent(workflow === "supplier" ? "supplierWorkflow" : "consumerWorkflow")
+                return await this.#interactionComponent.sendIntent({recipient, targetLayer: "WorkflowIC", intentType: "visualAction", intent: {action, args}})
+            },
+
+            Available_refreshChildren: async () => {
+                await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("supplierWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
+                await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("consumerWorkflow"), targetLayer: "ComponentVisualization", intentType: "refreshWorkflow", intent: {}})
+            }
+        }
     })
 }

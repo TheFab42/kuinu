@@ -10,7 +10,12 @@ function picture(source, description) {
 
 export class LandingPage extends InteractionComponent {
     static declaration = {
-        layer: "LandingPage",
+        identity: {
+            id: "LandingPage",
+            name: "Landing Page",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Introduce Kuinu through its architecture and visual identity",
             "description": "Presents the framework introduction, five architectural principles and Kuinu pizza imagery in a responsive layout.",
@@ -20,7 +25,21 @@ export class LandingPage extends InteractionComponent {
                 "kuinu.webPage.landingPage:architecturePrinciple"
             ]
         },
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+            })
+        }
     }
 
     #styles(style) {
@@ -31,13 +50,8 @@ export class LandingPage extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: LandingPage.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        dataModel: () => ({}),
-        stateMachine: () => ({
-            defaultState: "Default",
-            rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
-        }),
+        layer: LandingPage.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             shell: {
                 parent: this, className: "BasicInteractionComponent",

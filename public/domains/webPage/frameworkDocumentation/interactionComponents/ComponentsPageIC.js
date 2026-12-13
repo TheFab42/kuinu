@@ -3,19 +3,50 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ComponentsPageIC extends InteractionComponent {
 
     static declaration = {
-        ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC","kuinu.webPage.frameworkDocumentation.DocumentationPageIC"]},
-        layer: "ComponentsPageIC",
+        identity: {
+            id: "ComponentsPageIC",
+            name: "Components Page IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Coordinates sidebar selection and refreshes the selected documentation content.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], 
             purpose: "Explain the components and configuration concepts of the Kuinu framework",
             userGoal: "Explore the Kuinu framework and understand its architectural principles"
         },
-        dataContract: {
-            input: {value: {}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
-        },
-        intentContract: {
-            inbound: {itemClick: {id: {dataType: "string"}}},
-            outbound: {refreshSelection: {}}
+
+        layer: {
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC","kuinu.webPage.frameworkDocumentation.DocumentationPageIC"]},
+
+            dataContract: {
+                input: {value: {}, binding: {}, callback: {}},
+                output: {value: {}, binding: {}, callback: {}}
+            },
+
+            intentContract: {
+                inbound: {itemClick: {id: {dataType: "string"}}},
+                outbound: {refreshSelection: {}}
+            },
+
+            intentMapping: ({
+                inbound: {itemClick: [{action: "selectPage"}]}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {
+                        definition: {id: 0, priority: 0},
+                        actions: {
+                            selectPage: {
+                                action: "Available_selectPage"
+                            }
+                        }
+                    }
+                }
+            })
         }
     }
 
@@ -41,48 +72,8 @@ export class ComponentsPageIC extends InteractionComponent {
     ]
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: ComponentsPageIC.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({
-            inbound: {itemClick: [{action: "selectPage"}]}
-        }),
-        stateMachine: () => ({
-            defaultState: "Available",
-            rules: {
-                Available: {
-                    definition: {id: 0, priority: 0},
-                    actions: {
-                        selectPage: {
-                            action: async ({id}) => {
-                                if (!this.#items.some(item => item.id === id)) {
-                                    return {outcome: "ignored", context: {reason: "unknownDocumentationPage", id}}
-                                }
-                                if (this.#selectedItemId === id) {
-                                    return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
-                                }
+        layer: ComponentsPageIC.declaration.identity.id,
 
-                                const previousItemId = this.#selectedItemId
-                                this.#selectedItemId = id
-
-                                await this.#interactionComponent.refreshInteractionComponent(previousItemId)
-                                await this.#interactionComponent.refreshInteractionComponent(id)
-
-                                const response = await this.#interactionComponent.sendIntent({
-                                    recipient: this.#interactionComponent.getInteractionComponent("sidebar"),
-                                    targetLayer: "SidebarIC",
-                                    intentType: "refreshSelection",
-                                    intent: {}
-                                })
-
-                                if (response.outcome !== "executed") {
-                                    throw new Error("ComponentsPageIC | sidebar refresh failed")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }),
         UIdefinition: () => ({
             default: {
                 innerShell: {
@@ -224,7 +215,35 @@ export class ComponentsPageIC extends InteractionComponent {
                     style: this.#pageStyle("kuinuProtocol")
                 }
             }
-        })
+        }),
+
+        actions: {
+            Available_selectPage: async ({id}) => {
+                if (!this.#items.some(item => item.id === id)) {
+                    return {outcome: "ignored", context: {reason: "unknownDocumentationPage", id}}
+                }
+                if (this.#selectedItemId === id) {
+                    return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
+                }
+
+                const previousItemId = this.#selectedItemId
+                this.#selectedItemId = id
+
+                await this.#interactionComponent.refreshInteractionComponent(previousItemId)
+                await this.#interactionComponent.refreshInteractionComponent(id)
+
+                const response = await this.#interactionComponent.sendIntent({
+                    recipient: this.#interactionComponent.getInteractionComponent("sidebar"),
+                    targetLayer: "SidebarIC",
+                    intentType: "refreshSelection",
+                    intent: {}
+                })
+
+                if (response.outcome !== "executed") {
+                    throw new Error("ComponentsPageIC | sidebar refresh failed")
+                }
+            }
+        }
     })
 
     #pageStyle(pageId) {

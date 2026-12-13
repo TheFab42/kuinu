@@ -53,38 +53,38 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 defaultState: "Instantiated",
                 rules: {
                     Instantiated: {definition: {id: 0, priority: -1}, actions: {
-                        activate: {interState: "Ready", target: "Ready", action: "Instantiated_action_0"}
+                        activate: {interState: "Ready", target: "Ready", action: "Instantiated_activate"}
                     }},
                     Activating: {definition: {id: 1, priority: -1}, actions: {}},
                     Ready: {definition: {id: 2, priority: -1}, actions: {
-                        activate: {action: "Ready_action_1"},
-                        getCurrentPizza: {action: "Ready_action_2"},
-                        getFactoryState: {action: "Ready_action_3"},
-                        workflowAction: {action: "Ready_action_4"},
-                        deliveryAttempt: {action: "Ready_action_5"},
-                        start: {interState: "Running", target: "Running", action: "Ready_action_6"}
+                        activate: {action: "Ready_activate"},
+                        getCurrentPizza: {action: "Ready_getCurrentPizza"},
+                        getFactoryState: {action: "Ready_getFactoryState"},
+                        workflowAction: {action: "Ready_workflowAction"},
+                        deliveryAttempt: {action: "Ready_deliveryAttempt"},
+                        start: {interState: "Running", target: "Running", action: "Ready_start"}
                     }},
                     Running: {definition: {id: 3, priority: -1}, actions: {
-                        activate: {action: "Running_action_7"},
-                        getCurrentPizza: {action: "Running_action_8"},
-                        getFactoryState: {action: "Running_action_9"},
-                        workflowAction: {action: "Running_action_10"},
-                        pause: {guard: "Running_guard_11", interState: "Paused", target: "Paused", action: "Running_action_12"},
-                        foodRequest: {action: "Running_action_13"},
-                        pizzaAvailable: {action: "Running_action_14"},
-                        deliveryAttempt: {action: "Running_action_15"},
-                        deliveryCancelled: {action: "Running_action_16"},
-                        deliveryCompleted: {action: "Running_action_17"}
+                        activate: {action: "Running_activate"},
+                        getCurrentPizza: {action: "Running_getCurrentPizza"},
+                        getFactoryState: {action: "Running_getFactoryState"},
+                        workflowAction: {action: "Running_workflowAction"},
+                        pause: {guard: "Running_pause_guard", interState: "Paused", target: "Paused", action: "Running_pause"},
+                        foodRequest: {action: "Running_foodRequest"},
+                        pizzaAvailable: {action: "Running_pizzaAvailable"},
+                        deliveryAttempt: {action: "Running_deliveryAttempt"},
+                        deliveryCancelled: {action: "Running_deliveryCancelled"},
+                        deliveryCompleted: {action: "Running_deliveryCompleted"}
                     }},
                     Paused: {definition: {id: 4, priority: -1}, actions: {
-                        activate: {action: "Paused_action_18"},
-                        getCurrentPizza: {action: "Paused_action_19"},
-                        getFactoryState: {action: "Paused_action_20"},
-                        workflowAction: {action: "Paused_action_21"},
-                        deliveryAttempt: {action: "Paused_action_22"},
-                        resume: {interState: "Running", target: "Running", action: "Paused_action_23"},
-                        foodRequest: {action: "Paused_action_24"},
-                        pizzaAvailable: {action: "Paused_action_25"}
+                        activate: {action: "Paused_activate"},
+                        getCurrentPizza: {action: "Paused_getCurrentPizza"},
+                        getFactoryState: {action: "Paused_getFactoryState"},
+                        workflowAction: {action: "Paused_workflowAction"},
+                        deliveryAttempt: {action: "Paused_deliveryAttempt"},
+                        resume: {interState: "Running", target: "Running", action: "Paused_resume"},
+                        foodRequest: {action: "Paused_foodRequest"},
+                        pizzaAvailable: {action: "Paused_pizzaAvailable"}
                     }}
                 }
             }
@@ -102,7 +102,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         layer: PizzaFactoryOrchestrator.declaration.identity.id,
         outputFulfillment: () => ({value: {}, binding: {deliveredPizza: () => ({...this.#deliveredPizza})}, callback: {}}),
         actions: {
-            Instantiated_action_0: async () => {
+            Instantiated_activate: async () => {
                         this.#supplierOrchestrator = await this.#orchestrator.instantiate({component: "supplier", id: "SupplierOrchestrator"
                         })
                         this.#consumerOrchestrator = await this.#orchestrator.instantiate({component: "consumer", id: "ConsumerOrchestrator"
@@ -131,14 +131,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         })
                         await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})
                     },
-            Ready_action_1: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
-            Ready_action_2: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
-            Ready_action_3: async () => ({
+            Ready_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Ready_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
+            Ready_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
                         supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
                         consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
                     }),
-            Ready_action_4: async ({workflow, action, args = {}}) => {
+            Ready_workflowAction: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
                             if (response.outcome === "executed" && response.result !== true) {
@@ -157,16 +157,16 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         }
                         return {outcome: "ignored", context: {reason: "actionNotExposed"}}
                     },
-            Ready_action_5: async () => false,
-            Ready_action_6: async () => {},
-            Running_action_7: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
-            Running_action_8: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
-            Running_action_9: async () => ({
+            Ready_deliveryAttempt: async () => false,
+            Ready_start: async () => {},
+            Running_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Running_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
+            Running_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
                         supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
                         consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
                     }),
-            Running_action_10: async ({workflow, action, args = {}}) => {
+            Running_workflowAction: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
                             if (response.outcome === "executed" && response.result !== true) {
@@ -185,31 +185,31 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         }
                         return {outcome: "ignored", context: {reason: "actionNotExposed"}}
                     },
-            Running_action_12: async () => {},
-            Running_action_13: async () => {
+            Running_pause: async () => {},
+            Running_foodRequest: async () => {
                         this.#pendingFoodRequest = true
                         const response = await this.#orchestrator.sendIntent({
                             recipient: this.#supplierOrchestrator, intentType: "orderPizza", intent: {}
                         })
                         if (response.outcome !== "executed") console.warn("PizzaFactory | order pending")
                     },
-            Running_action_14: async ({pizza}) => {
+            Running_pizzaAvailable: async ({pizza}) => {
                         if (pizza?.type !== "pizza" || pizza.baked !== true) throw new Error("PizzaFactory | invalid pizza")
                         this.#availablePizza = pizza
                     },
-            Running_action_15: async () => {
+            Running_deliveryAttempt: async () => {
                         if (this.#deliveryPending || !this.#pendingFoodRequest || !this.#availablePizza) return false
                         const supplierState = await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"})
                         if (supplierState !== "DeliveryPending") return false
                         this.#deliveryPending = true
                         return true
                     },
-            Running_action_16: async () => {
+            Running_deliveryCancelled: async () => {
                         if (!this.#deliveryPending) return
                         this.#deliveryPending = false
                         await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "deliveryRejected", intent: {}})
                     },
-            Running_action_17: async () => {
+            Running_deliveryCompleted: async () => {
                         if (!this.#deliveryPending) return {accepted: false}
                         const response = await this.#orchestrator.sendIntent({
                             recipient: this.#consumerOrchestrator, intentType: "receivePizza", intent: {pizza: this.#availablePizza}
@@ -227,14 +227,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         this.#availablePizza = null
                         return {accepted: true, pizza: {...this.#deliveredPizza}}
                     },
-            Paused_action_18: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
-            Paused_action_19: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
-            Paused_action_20: async () => ({
+            Paused_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Paused_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
+            Paused_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
                         supplier: await this.#orchestrator.callContract({fulfiller: this.#supplierOrchestrator, type: "binding", name: "currentState"}),
                         consumer: await this.#orchestrator.callContract({fulfiller: this.#consumerOrchestrator, type: "binding", name: "currentState"})
                     }),
-            Paused_action_21: async ({workflow, action, args = {}}) => {
+            Paused_workflowAction: async ({workflow, action, args = {}}) => {
                         if (workflow === "supplier" && action === "initializeDelivery") {
                             const response = await this.#orchestrator.sendIntent({recipient: this.#supplierOrchestrator, intentType: "initializeDelivery", intent: {}})
                             if (response.outcome === "executed" && response.result !== true) {
@@ -253,8 +253,8 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         }
                         return {outcome: "ignored", context: {reason: "actionNotExposed"}}
                     },
-            Paused_action_22: async () => false,
-            Paused_action_23: async () => {
+            Paused_deliveryAttempt: async () => false,
+            Paused_resume: async () => {
                         if (this.#pendingFoodRequest && !this.#availablePizza) {
                             const response = await this.#orchestrator.sendIntent({
                                 recipient: this.#supplierOrchestrator, intentType: "orderPizza", intent: {}
@@ -262,14 +262,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                             if (response.outcome !== "executed") console.warn("PizzaFactory | order pending")
                         }
                     },
-            Paused_action_24: async () => {this.#pendingFoodRequest = true},
-            Paused_action_25: async ({pizza}) => {
+            Paused_foodRequest: async () => {this.#pendingFoodRequest = true},
+            Paused_pizzaAvailable: async ({pizza}) => {
                         if (pizza?.type !== "pizza" || pizza.baked !== true) throw new Error("PizzaFactory | invalid pizza")
                         this.#availablePizza = pizza
                     }
         },
         guards: {
-            Running_guard_11: () => !this.#deliveryPending
+            Running_pause_guard: () => !this.#deliveryPending
         }
     })
 }

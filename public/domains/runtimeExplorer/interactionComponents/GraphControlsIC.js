@@ -3,7 +3,12 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 /** Local perspective and search controls. Owner decides how to apply the view. */
 export class GraphControlsIC extends InteractionComponent {
     static declaration = {
-        layer: "GraphControlsIC",
+        identity: {
+            id: "GraphControlsIC",
+            name: "Graph Controls IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Choose a runtime-graph perspective, filter, zoom, and request refresh",
             "description": "Maintains local perspective, declared/live mode, filter, zoom, authorization display and semantic reach controls.",
@@ -14,9 +19,30 @@ export class GraphControlsIC extends InteractionComponent {
                 "kuinu.runtimeExplorer:semanticNetwork"
             ]
         },
-        intentContract: {
-            inbound: {},
-            outbound: {changeView: {}, refreshRequested: {}}
+
+        layer: {
+            intentContract: {
+                inbound: {},
+                outbound: {changeView: {}, refreshRequested: {}}
+            },
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {Available: {
+                    definition: {id: 0, priority: -1},
+                    actions: {
+                        changeView: {action: "Available_changeView"},
+                        refreshRequested: {action: "Available_refreshRequested"}
+                    }
+                }}
+            })
         }
     }
     #perspective = "Semantics"
@@ -27,35 +53,8 @@ export class GraphControlsIC extends InteractionComponent {
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
     #interactionComponent = this.defineInteractionComponent({
-        layer: GraphControlsIC.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => ({defaultState: "Available", rules: {Available: {
-            definition: {id: 0, priority: -1},
-            actions: {
-                changeView: {action: async args => {
-                    const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
-                    if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
-                    if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
-                    if (["Declared", "Live"].includes(args.mode)) this.#mode = args.mode
-                    if (typeof args.allAuthorization === "boolean") this.#allAuthorization = args.allAuthorization
-                    if (["receiveIntents", "instantiate"].includes(args.authorizationOperation)) {
-                        this.#authorizationOperation = args.authorizationOperation
-                    }
-                    if (Number.isFinite(args.semanticDecay)) this.#semanticDecay = Math.max(.15,Math.min(2.2,args.semanticDecay))
-                    if (args.fit === true) this.#zoom = 1
-                    if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
-                        this.#zoom = Math.min(2, Math.max(.5, this.#zoom + args.zoom))
-                    }
-                    if (!Number.isFinite(args.semanticDecay) && typeof args.filter !== "string") await this.#interactionComponent.refreshInteractionComponent("controls")
-                    return this.#interactionComponent.intent2Owner({type: "changeView",
-                        intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom, fit: args.fit === true, mode: this.#mode,
-                            allAuthorization: this.#allAuthorization, authorizationOperation: this.#authorizationOperation, semanticDecay: this.#semanticDecay}})
-                }},
-                refreshRequested: {action: async () =>
-                    this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}})}
-            }
-        }}}),
+        layer: GraphControlsIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             controls: {parent: this, className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
@@ -94,7 +93,32 @@ export class GraphControlsIC extends InteractionComponent {
                     }}
                 ],
                 style: [{when: {}, style: {display: "block", padding: "0", margin: "0", backgroundColor: "transparent", borderRadius: "10px"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_changeView: async args => {
+                const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
+                if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
+                if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
+                if (["Declared", "Live"].includes(args.mode)) this.#mode = args.mode
+                if (typeof args.allAuthorization === "boolean") this.#allAuthorization = args.allAuthorization
+                if (["receiveIntents", "instantiate"].includes(args.authorizationOperation)) {
+                    this.#authorizationOperation = args.authorizationOperation
+                }
+                if (Number.isFinite(args.semanticDecay)) this.#semanticDecay = Math.max(.15,Math.min(2.2,args.semanticDecay))
+                if (args.fit === true) this.#zoom = 1
+                if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
+                    this.#zoom = Math.min(2, Math.max(.5, this.#zoom + args.zoom))
+                }
+                if (!Number.isFinite(args.semanticDecay) && typeof args.filter !== "string") await this.#interactionComponent.refreshInteractionComponent("controls")
+                return this.#interactionComponent.intent2Owner({type: "changeView",
+                    intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom, fit: args.fit === true, mode: this.#mode,
+                        allAuthorization: this.#allAuthorization, authorizationOperation: this.#authorizationOperation, semanticDecay: this.#semanticDecay}})
+            },
+
+            Available_refreshRequested: async () =>
+                this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}})
+        }
     })
     #escape(value) {
         return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")

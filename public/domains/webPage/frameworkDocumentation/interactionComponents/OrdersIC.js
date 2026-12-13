@@ -3,15 +3,60 @@ import {demoButton, demoPanelStyle, demoShell, requireExecuted} from "./Orchestr
 
 export class OrdersIC extends InteractionComponent {
     static declaration = {
-        layer: "OrdersIC",
-        semantics: {description: "Displays contract-supplied orders, controls selection and marks completed orders.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
-        dataContract: {
-            input: {value: {orders: {dataType: "array"}}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+        identity: {
+            id: "OrdersIC",
+            name: "Orders IC",
+            type: "InteractionComponent"
         },
-        intentContract: {
-            inbound: {displayOrders: {}, enableSelection: {}, disableSelection: {}, markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {}},
-            outbound: {orderSelected: {parameters: {id: {dataType: "number"}}}}
+
+        semantics: {description: "Displays contract-supplied orders, controls selection and marks completed orders.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
+
+        layer: {
+            dataContract: {
+                input: {value: {orders: {dataType: "array"}}, binding: {}, callback: {}},
+                output: {value: {}, binding: {}, callback: {}}
+            },
+
+            intentContract: {
+                inbound: {displayOrders: {}, enableSelection: {}, disableSelection: {}, markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {}},
+                outbound: {orderSelected: {parameters: {id: {dataType: "number"}}}}
+            },
+
+            intentMapping: ({
+                inbound: {
+                    displayOrders: [{action: "displayOrders"}], enableSelection: [{action: "enableSelection"}],
+                    disableSelection: [{action: "disableSelection"}], markOrderCompleted: [{action: "markOrderCompleted"}],
+                    resetOrders: [{action: "resetOrders"}]
+                }
+            }),
+
+            dataModel: ({
+                orders: {dataType: "array", resolve: [{method: "value", source: "orders"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Disabled",
+
+                rules: {
+                    Disabled: {definition: {id: 0, priority: 0}, actions: {
+                        displayOrders: {action: "Disabled_displayOrders"},
+                        enableSelection: {target: "Enabled", action: "Disabled_enableSelection"},
+                        disableSelection: {action: "Disabled_disableSelection"},
+                        markOrderCompleted: {action: "Disabled_markOrderCompleted"},
+                        resetOrders: {action: "Disabled_resetOrders"}
+                    }},
+                    Enabled: {definition: {id: 1, priority: 0}, actions: {
+                        selectOrder: {guard: "Enabled_selectOrder_guard",
+                            action: "Enabled_selectOrder"
+                        },
+                        disableSelection: {target: "Disabled", action: "Enabled_disableSelection"},
+                        enableSelection: {action: "Enabled_enableSelection"},
+                        displayOrders: {action: "Enabled_displayOrders"},
+                        markOrderCompleted: {action: "Enabled_markOrderCompleted"},
+                        resetOrders: {target: "Disabled", action: "Enabled_resetOrders"}
+                    }}
+                }
+            })
         }
     }
     #orders = []
@@ -19,38 +64,8 @@ export class OrdersIC extends InteractionComponent {
     #enabled = false
     #selected = null
     #interactionComponent = this.defineInteractionComponent({
-        layer: OrdersIC.declaration.layer,
-        dataModel: () => ({orders: {dataType: "array", resolve: [{method: "value", source: "orders"}]}}),
-        intentMapping: () => ({inbound: {
-            displayOrders: [{action: "displayOrders"}], enableSelection: [{action: "enableSelection"}],
-            disableSelection: [{action: "disableSelection"}], markOrderCompleted: [{action: "markOrderCompleted"}],
-            resetOrders: [{action: "resetOrders"}]
-        }}),
-        stateMachine: () => ({defaultState: "Disabled", rules: {
-            Disabled: {definition: {id: 0, priority: 0}, actions: {
-                displayOrders: {action: async () => {
-                    await this.#syncOrders()
-                }},
-                enableSelection: {target: "Enabled", action: async () => {this.#enabled = true; await this.#redraw()}},
-                disableSelection: {action: async () => {}},
-                markOrderCompleted: {action: async ({id}) => await this.#mark(id)},
-                resetOrders: {action: async () => await this.#reset()}
-            }},
-            Enabled: {definition: {id: 1, priority: 0}, actions: {
-                selectOrder: {guard: ({id}) => this.#displayed && this.#orders.some(order => order.id === id && !order.done),
-                    action: async ({id}) => {
-                        requireExecuted(await this.#interactionComponent.intent2Owner({type: "orderSelected", intent: {id}}), "Select order")
-                        this.#selected = id
-                        await this.#redraw()
-                    }
-                },
-                disableSelection: {target: "Disabled", action: async () => {this.#enabled = false; await this.#redraw()}},
-                enableSelection: {action: async () => {}},
-                displayOrders: {action: async () => await this.#syncOrders()},
-                markOrderCompleted: {action: async ({id}) => await this.#mark(id)},
-                resetOrders: {target: "Disabled", action: async () => await this.#reset()}
-            }}
-        }}),
+        layer: OrdersIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             orders: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: () => {
                 const controls = this.#displayed ? this.#orders.map(order =>
@@ -69,7 +84,34 @@ export class OrdersIC extends InteractionComponent {
                 })
                 if (response.outcome !== "executed") console.warn("OrdersIC | selection rejected", response)
             }}], style: demoPanelStyle}
-        }})
+        }}),
+
+        actions: {
+            Disabled_displayOrders: async () => {
+                await this.#syncOrders()
+            },
+
+            Disabled_enableSelection: async () => {this.#enabled = true; await this.#redraw()},
+            Disabled_disableSelection: async () => {},
+            Disabled_markOrderCompleted: async ({id}) => await this.#mark(id),
+            Disabled_resetOrders: async () => await this.#reset(),
+
+            Enabled_selectOrder: async ({id}) => {
+                requireExecuted(await this.#interactionComponent.intent2Owner({type: "orderSelected", intent: {id}}), "Select order")
+                this.#selected = id
+                await this.#redraw()
+            },
+
+            Enabled_disableSelection: async () => {this.#enabled = false; await this.#redraw()},
+            Enabled_enableSelection: async () => {},
+            Enabled_displayOrders: async () => await this.#syncOrders(),
+            Enabled_markOrderCompleted: async ({id}) => await this.#mark(id),
+            Enabled_resetOrders: async () => await this.#reset()
+        },
+
+        guards: {
+            Enabled_selectOrder_guard: ({id}) => this.#displayed && this.#orders.some(order => order.id === id && !order.done)
+        }
     })
     async #syncOrders() {
         const incoming = await this.#interactionComponent.data("orders")

@@ -6,8 +6,12 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
  */
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent"]},
-        layer: "ExplorerPageIC",
+        identity: {
+            id: "ExplorerPageIC",
+            name: "Explorer Page IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Compose authorized runtime graph, controls, inspector and semantic query interface",
             "description": "Composes controls, graph, inspector and prompt; distributes projections and relays selection and query requests.",
@@ -17,13 +21,51 @@ export class ExplorerPageIC extends InteractionComponent {
                 "kuinu.runtimeExplorer:runtimeExploration"
             ]
         },
-        intentContract: {
-            inbound: {
-                applyView: {}, applyDetails: {}, applyAgentResult: {},
-                changeView: {}, inspectNeighbor: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
+
+        layer: {
+            ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent"]},
+
+            intentContract: {
+                inbound: {
+                    applyView: {}, applyDetails: {}, applyAgentResult: {},
+                    changeView: {}, inspectNeighbor: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
+                },
+                outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
+                    applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}, showAgentResponse: {}}
             },
-            outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
-                applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}, showAgentResponse: {}}
+
+            intentMapping: ({
+                inbound: {
+                    applyView: [{action: "applyView"}],
+                    applyDetails: [{action: "applyDetails"}],
+                    applyAgentResult: [{action: "applyAgentResult"}],
+                    changeView: [{action: "changeView"}],
+                    inspectNeighbor: [{action:"inspectNeighbor"}],
+                    selectionChanged: [{action: "selectionChanged"}],
+                    refreshRequested: [{action: "refreshRequested"}],
+                    promptSubmitted: [{action: "promptSubmitted"}]
+                }
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {Available: {
+                    definition: {id: 0, priority: -1},
+                    actions: {
+                        applyView: {action: "Available_applyView"},
+                        applyDetails: {action: "Available_applyDetails"},
+                        applyAgentResult: {action: "Available_applyAgentResult"},
+                        changeView: {action: "Available_changeView"},
+                        inspectNeighbor: {action: "Available_inspectNeighbor"},
+                        selectionChanged: {action: "Available_selectionChanged"},
+                        refreshRequested: {action: "Available_refreshRequested"},
+                        promptSubmitted: {action: "Available_promptSubmitted"}
+                    }
+                }}
+            })
         }
     }
 
@@ -33,68 +75,8 @@ export class ExplorerPageIC extends InteractionComponent {
     #mode = "live"
     #trace = []
     #interactionComponent = this.defineInteractionComponent({
-        layer: ExplorerPageIC.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({inbound: {
-            applyView: [{action: "applyView"}],
-            applyDetails: [{action: "applyDetails"}],
-            applyAgentResult: [{action: "applyAgentResult"}],
-            changeView: [{action: "changeView"}],
-            inspectNeighbor: [{action:"inspectNeighbor"}],
-            selectionChanged: [{action: "selectionChanged"}],
-            refreshRequested: [{action: "refreshRequested"}],
-            promptSubmitted: [{action: "promptSubmitted"}]
-        }}),
-        stateMachine: () => ({defaultState: "Available", rules: {Available: {
-            definition: {id: 0, priority: -1},
-            actions: {
-                applyView: {action: async ({snapshot, status}) => {
-                    if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
-                    this.#snapshot = snapshot
-                    this.#status = status
-                    if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) {
-                        this.#selected = null
-                        await this.#send("NodeInspectorIC", "showDetails", {
-                            details: {status: "Selected node is no longer authorized or available"},
-                            limitations: snapshot.limitations
-                        })
-                    } else {
-                        await this.#send("NodeInspectorIC", "showDetails", {
-                            details: {status: "Select a node for authorized details"},
-                            limitations: snapshot.limitations
-                        })
-                    }
-                    await this.#send("RuntimeGraphIC", "applyProjection", {snapshot})
-                    await this.#interactionComponent.refreshInteractionComponent("status")
-                }},
-                applyDetails: {action: async ({details}) =>
-                    this.#send("NodeInspectorIC", "showDetails", {
-                        details: details ?? {status: "unavailable"}, limitations: this.#snapshot.limitations
-                    })},
-                applyAgentResult: {action: async ({message, trace, references}) => {
-                    await this.#send("response", "showAgentResponse", {message: String(message ?? "")})
-                    await this.#send("RuntimeGraphIC", "highlightReferences", {references: references ?? []})
-                }},
-                changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
-                    if (mode) this.#mode = mode
-                    return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay})
-                }},
-                inspectNeighbor: {action: async ({nodeId}) => {
-                    if(this.#snapshot.nodes.some(n=>n.id===nodeId)) await this.#send("RuntimeGraphIC","setView",{focusNodeId:nodeId})
-                }},
-                selectionChanged: {action: async ({nodeId, revision}) => {
-                    if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
-                    this.#selected = nodeId
-                    return this.#interactionComponent.intent2Owner({
-                        type: "inspectRequested", intent: {nodeId, revision}
-                    })
-                }},
-                refreshRequested: {action: async () =>
-                    this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}, async: true})},
-                promptSubmitted: {action: async ({prompt}) =>
-                    this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt, mode: this.#mode}, async: true})}
-            }
-        }}}),
+        layer: ExplorerPageIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "0px", boxSizing: "border-box",
@@ -128,7 +110,62 @@ export class ExplorerPageIC extends InteractionComponent {
                 contractFulfillment: {value: {compact: true, fillHeight: true, heading: "Agent response", initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
                 subscriptions: {outbound: ["showAgentResponse"]},
                 style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0", overflow: "hidden"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_applyView: async ({snapshot, status}) => {
+                if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
+                this.#snapshot = snapshot
+                this.#status = status
+                if (this.#selected && !snapshot.nodes.some(node => node.id === this.#selected)) {
+                    this.#selected = null
+                    await this.#send("NodeInspectorIC", "showDetails", {
+                        details: {status: "Selected node is no longer authorized or available"},
+                        limitations: snapshot.limitations
+                    })
+                } else {
+                    await this.#send("NodeInspectorIC", "showDetails", {
+                        details: {status: "Select a node for authorized details"},
+                        limitations: snapshot.limitations
+                    })
+                }
+                await this.#send("RuntimeGraphIC", "applyProjection", {snapshot})
+                await this.#interactionComponent.refreshInteractionComponent("status")
+            },
+
+            Available_applyDetails: async ({details}) =>
+                this.#send("NodeInspectorIC", "showDetails", {
+                    details: details ?? {status: "unavailable"}, limitations: this.#snapshot.limitations
+                }),
+
+            Available_applyAgentResult: async ({message, trace, references}) => {
+                await this.#send("response", "showAgentResponse", {message: String(message ?? "")})
+                await this.#send("RuntimeGraphIC", "highlightReferences", {references: references ?? []})
+            },
+
+            Available_changeView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
+                if (mode) this.#mode = mode
+                return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay})
+            },
+
+            Available_inspectNeighbor: async ({nodeId}) => {
+                if(this.#snapshot.nodes.some(n=>n.id===nodeId)) await this.#send("RuntimeGraphIC","setView",{focusNodeId:nodeId})
+            },
+
+            Available_selectionChanged: async ({nodeId, revision}) => {
+                if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                this.#selected = nodeId
+                return this.#interactionComponent.intent2Owner({
+                    type: "inspectRequested", intent: {nodeId, revision}
+                })
+            },
+
+            Available_refreshRequested: async () =>
+                this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}, async: true}),
+
+            Available_promptSubmitted: async ({prompt}) =>
+                this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt, mode: this.#mode}, async: true})
+        }
     })
 
     async #send(id, intentType, intent) {

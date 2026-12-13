@@ -10,9 +10,28 @@ function picture(filename, description) {
 
 export class BigPicturePage extends InteractionComponent {
     static declaration = {
-        layer: "BigPicturePage",
+        identity: {
+            id: "BigPicturePage",
+            name: "Big Picture Page",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Presents an illustrated overview of framework architecture and layers.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation","kuinu.webPage.frameworkDocumentation:orchestration","kuinu.webPage.frameworkDocumentation:interaction","kuinu.webPage.frameworkDocumentation:workspace"], purpose: "Present the Kuinu framework architecture overview"},
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}
+            })
+        }
     }
 
     #styles(style) {
@@ -23,10 +42,8 @@ export class BigPicturePage extends InteractionComponent {
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: BigPicturePage.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}}),
+        layer: BigPicturePage.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             shell: {
                 parent: this, className: "BasicInteractionComponent",

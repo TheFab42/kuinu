@@ -2,9 +2,13 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 
 export class CollectionComponent extends InteractionComponent {
-
     static declaration = {
-        layer: 'CollectionComponent',
+        identity: {
+            id: "CollectionComponent",
+            name: "Collection Component",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Provide a minimal component for collection experiments",
             "description": "Declares empty input and intent contracts and an empty UI; not a collection implementation.",
@@ -12,33 +16,45 @@ export class CollectionComponent extends InteractionComponent {
                 "kuinu.webPage.frameworkDocumentation:collection"
             ]
         },
-        dataContract: {
-            input: {value: {}, binding: {}, callback: {}}
-        },
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            dataContract: {
+                input: {value: {}, binding: {}, callback: {}}
+            },
+
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: {},
+
+            stateMachine: {
+                defaultState: "Default", initialAction: "activate",
+                rules: {
+                    Default: {definition: {id: 0, priority: -1},
+                        actions: {
+                            activate: {interState: "Activating", target: "Activated", action: "Default_activate"},
+                        },
+                    },
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Activated: {definition: {id: 2, priority: -1}, actions: {}}
+                }
+            }
+        }
     }
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: CollectionComponent.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        layer: CollectionComponent.declaration.identity.id,
         outerShellStyle: ()=>{return []},
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },   
-            }     
-        }},
-        dataModel: ()=>{return {}},
         UIdefinition: ()=>{return {default: {}}},
 
-        
-
-    });     
+        actions: {
+            Default_activate: async ()=>{}
+        }
+    });
 
 
     #outerShellStyle = []
@@ -47,9 +63,6 @@ export class CollectionComponent extends InteractionComponent {
     #UIdefinition = { // no subcomponents
         default: {}
     }
-
-    #dataModel = {
-    }   
 }
 
 // 

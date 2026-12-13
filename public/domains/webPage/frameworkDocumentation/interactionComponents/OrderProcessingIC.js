@@ -4,25 +4,71 @@ import {demoButton, demoShell, demoPanelStyle, escapeDemo, requireExecuted} from
 // Owns coordination, never reaches into a sibling's private state.
 export class OrderProcessingIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrdersAPIIC","kuinu.webPage.frameworkDocumentation.OrdersIC","kuinu.webPage.frameworkDocumentation.PizzaProductionIC","kuinu.webPage.frameworkDocumentation.PizzaConsumerIC"]},
-        layer: "OrderProcessingIC",
+        identity: {
+            id: "OrderProcessingIC",
+            name: "Order Processing IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Coordinates simulated order retrieval, selection, production and consumption without accessing sibling private state.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Coordinate simulated orders API, orders, pizza production and independent consumer through intents"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
-        intentContract: {
-            inbound: {
-                openWorkflow: {}, closeWorkflow: {}, resetWorkflow: {},
-                orderSelected: {parameters: {id: {dataType: "number"}}},
-                pizzaProduced: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}},
-                pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
+
+        layer: {
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrdersAPIIC","kuinu.webPage.frameworkDocumentation.OrdersIC","kuinu.webPage.frameworkDocumentation.PizzaProductionIC","kuinu.webPage.frameworkDocumentation.PizzaConsumerIC"]},
+            dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
+
+            intentContract: {
+                inbound: {
+                    openWorkflow: {}, closeWorkflow: {}, resetWorkflow: {},
+                    orderSelected: {parameters: {id: {dataType: "number"}}},
+                    pizzaProduced: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}},
+                    pizzaEaten: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}
+                },
+                outbound: {
+                    getOrders: {result: {dataType: "array"}}, resetOrdersAPI: {},
+                    displayOrders: {}, enableSelection: {}, disableSelection: {},
+                    markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {},
+                    startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {},
+                    receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {},
+                    exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}
+                }
             },
-            outbound: {
-                getOrders: {result: {dataType: "array"}}, resetOrdersAPI: {},
-                displayOrders: {}, enableSelection: {}, disableSelection: {},
-                markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {},
-                startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {},
-                receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {},
-                exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}
-            }
+
+            intentMapping: ({
+                inbound: {
+                    openWorkflow: [{action: "openWorkflow"}], closeWorkflow: [{action: "closeWorkflow"}],
+                    resetWorkflow: [{action: "resetWorkflow"}], orderSelected: [{action: "selectOrder"}],
+                    pizzaProduced: [{action: "productionCompleted"}], pizzaEaten: [{action: "consumptionObserved"}]
+                }
+            }),
+
+            stateMachine: ({
+                defaultState: "Open",
+
+                rules: {
+                    Closed: {definition: {id: 0, priority: 0}, actions: {
+                        openWorkflow: {target: "Open", action: "Closed_openWorkflow"},
+                        checkOrders: {action: "Closed_checkOrders"},
+                        displayOrders: {guard: "Closed_displayOrders_guard", action: "Closed_displayOrders"},
+                        resetWorkflow: {action: "Closed_resetWorkflow"},
+                        productionCompleted: {action: "Closed_productionCompleted"},
+                        consumptionObserved: {action: "Closed_consumptionObserved"}
+                    }},
+                    Open: {definition: {id: 1, priority: 0}, actions: {
+                        closeWorkflow: {target: "Closed", action: "Open_closeWorkflow"},
+                        checkOrders: {action: "Open_checkOrders"},
+                        displayOrders: {guard: "Open_displayOrders_guard", action: "Open_displayOrders"},
+                        selectOrder: {guard: "Open_selectOrder_guard",
+                            action: "Open_selectOrder"
+                        },
+                        bakePizza: {guard: "Open_bakePizza_guard",
+                            action: "Open_bakePizza"
+                        },
+                        resetWorkflow: {target: "Closed", action: "Open_resetWorkflow"},
+                        productionCompleted: {action: "Open_productionCompleted"},
+                        consumptionObserved: {action: "Open_consumptionObserved"}
+                    }}
+                }
+            })
         }
     }
     #open = true
@@ -35,63 +81,8 @@ export class OrderProcessingIC extends InteractionComponent {
     #orders = []
     #activity = []
     #interactionComponent = this.defineInteractionComponent({
-        layer: OrderProcessingIC.declaration.layer,
-        intentMapping: () => ({inbound: {
-            openWorkflow: [{action: "openWorkflow"}], closeWorkflow: [{action: "closeWorkflow"}],
-            resetWorkflow: [{action: "resetWorkflow"}], orderSelected: [{action: "selectOrder"}],
-            pizzaProduced: [{action: "productionCompleted"}], pizzaEaten: [{action: "consumptionObserved"}]
-        }}),
-        stateMachine: () => ({defaultState: "Open", rules: {
-            Closed: {definition: {id: 0, priority: 0}, actions: {
-                openWorkflow: {target: "Open", action: async () => {
-                    this.#open = true
-                    if (this.#displayed && !this.#producing) await this.#send("orders", "OrdersIC", "enableSelection")
-                    await this.#redraw()
-                }},
-                checkOrders: {action: async () => await this.#checkOrders()},
-                displayOrders: {guard: () => this.#pendingDisplay, action: async () => await this.#displayOrders()},
-                resetWorkflow: {action: async () => await this.#reset()},
-                productionCompleted: {action: async order => await this.#complete(order)},
-                consumptionObserved: {action: async order => await this.#consumed(order)}
-            }},
-            Open: {definition: {id: 1, priority: 0}, actions: {
-                closeWorkflow: {target: "Closed", action: async () => {
-                    this.#open = false
-                    if (this.#displayed) await this.#send("orders", "OrdersIC", "disableSelection")
-                    await this.#redraw()
-                }},
-                checkOrders: {action: async () => await this.#checkOrders()},
-                displayOrders: {guard: () => this.#pendingDisplay, action: async () => await this.#displayOrders()},
-                selectOrder: {guard: ({id}) => this.#displayed && !this.#producing && this.#orders.some(order => order.id === id && !order.done),
-                    action: async ({id}) => {
-                        this.#selected = id
-                        await this.#redraw()
-                        await this.#observe("orderSelected intent → executed", "Orders displayed", "Order " + id + " selected")
-                    }
-                },
-                bakePizza: {guard: () => this.#displayed && !this.#producing && this.#orders.some(order => order.id === this.#selected && !order.done),
-                    action: async () => {
-                        const order = this.#orders.find(item => item.id === this.#selected)
-                        this.#activeOrder = {id: order.id, pizza: order.pizza}
-                        this.#producing = true
-                        try {
-                            requireExecuted(await this.#send("orders", "OrdersIC", "disableSelection"), "Disable selection")
-                            requireExecuted(await this.#send("production", "PizzaProductionIC", "startProduction", this.#activeOrder), "Start production")
-                            await this.#redraw()
-                            await this.#observe("startProduction intent → executed", "Idle", "Creating")
-                        } catch (error) {
-                            this.#producing = false
-                            this.#activeOrder = null
-                            if (this.#open) await this.#send("orders", "OrdersIC", "enableSelection")
-                            throw error
-                        }
-                    }
-                },
-                resetWorkflow: {target: "Closed", action: async () => await this.#reset()},
-                productionCompleted: {action: async order => await this.#complete(order)},
-                consumptionObserved: {action: async order => await this.#consumed(order)}
-            }}
-        }}),
+        layer: OrderProcessingIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             panel: {parent: this, className: "BasicInteractionComponent", style: demoPanelStyle.map(rule => ({...rule, style: {...rule.style, gap: "40px", background: "#F4EFE4", border: "1px solid #b7b7b7", borderRadius: "6px", padding: "9px"}}))},
             heading: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => demoShell(
@@ -128,7 +119,64 @@ export class OrderProcessingIC extends InteractionComponent {
                 subscriptions: {outbound: ["receivePizza", "resetConsumer"].map(intentType => ({intentType, sourceLayer: "OrderProcessingIC", targetLayer: "PizzaConsumerIC"}))},
                 style: [{when: {}, style: {display: "grid", minWidth: "0"}}]},
             activity: {parent: "panel", className: "FabElement", parameters: {tag: "span", innerHTML: () => '<strong>Actual intent activity / protocol responses</strong><div>' + this.#activity.slice(-10).map(escapeDemo).join("<br>") + '</div>'}, style: [{when: {}, style: {fontSize: "11px", color: "#555", padding: "6px", overflowWrap: "anywhere"}}]}
-        }})
+        }}),
+
+        actions: {
+            Closed_openWorkflow: async () => {
+                this.#open = true
+                if (this.#displayed && !this.#producing) await this.#send("orders", "OrdersIC", "enableSelection")
+                await this.#redraw()
+            },
+
+            Closed_checkOrders: async () => await this.#checkOrders(),
+            Closed_displayOrders: async () => await this.#displayOrders(),
+            Closed_resetWorkflow: async () => await this.#reset(),
+            Closed_productionCompleted: async order => await this.#complete(order),
+            Closed_consumptionObserved: async order => await this.#consumed(order),
+
+            Open_closeWorkflow: async () => {
+                this.#open = false
+                if (this.#displayed) await this.#send("orders", "OrdersIC", "disableSelection")
+                await this.#redraw()
+            },
+
+            Open_checkOrders: async () => await this.#checkOrders(),
+            Open_displayOrders: async () => await this.#displayOrders(),
+
+            Open_selectOrder: async ({id}) => {
+                this.#selected = id
+                await this.#redraw()
+                await this.#observe("orderSelected intent → executed", "Orders displayed", "Order " + id + " selected")
+            },
+
+            Open_bakePizza: async () => {
+                const order = this.#orders.find(item => item.id === this.#selected)
+                this.#activeOrder = {id: order.id, pizza: order.pizza}
+                this.#producing = true
+                try {
+                    requireExecuted(await this.#send("orders", "OrdersIC", "disableSelection"), "Disable selection")
+                    requireExecuted(await this.#send("production", "PizzaProductionIC", "startProduction", this.#activeOrder), "Start production")
+                    await this.#redraw()
+                    await this.#observe("startProduction intent → executed", "Idle", "Creating")
+                } catch (error) {
+                    this.#producing = false
+                    this.#activeOrder = null
+                    if (this.#open) await this.#send("orders", "OrdersIC", "enableSelection")
+                    throw error
+                }
+            },
+
+            Open_resetWorkflow: async () => await this.#reset(),
+            Open_productionCompleted: async order => await this.#complete(order),
+            Open_consumptionObserved: async order => await this.#consumed(order)
+        },
+
+        guards: {
+            Closed_displayOrders_guard: () => this.#pendingDisplay,
+            Open_displayOrders_guard: () => this.#pendingDisplay,
+            Open_selectOrder_guard: ({id}) => this.#displayed && !this.#producing && this.#orders.some(order => order.id === id && !order.done),
+            Open_bakePizza_guard: () => this.#displayed && !this.#producing && this.#orders.some(order => order.id === this.#selected && !order.done)
+        }
     })
     async #checkOrders() {
         const fetched = requireExecuted(await this.#send("api", "OrdersAPIIC", "getOrders"), "getOrders")

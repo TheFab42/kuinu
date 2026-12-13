@@ -4,30 +4,52 @@ import {InteractionComponent} from "kuinu/InteractionComponent.js"
 // that simulates its role; no actual API or Orchestrator is instantiated inside an IC.
 export class OrchestratorExampleIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.webPage.frameworkDocumentation.BakeryWorkflowIC"]},
-        layer: "OrchestratorExampleIC",
+        identity: {
+            id: "OrchestratorExampleIC",
+            name: "Orchestrator Example IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Hosts registered interaction components that simulate orchestration roles and relay observations; does not instantiate real orchestrators.", concepts: ["kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
-        intentContract: {
-            inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},
-            outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}
+
+        layer: {
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.BakeryWorkflowIC"]},
+            dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
+
+            intentContract: {
+                inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},
+                outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}
+            },
+
+            intentMapping: ({
+                inbound: {exampleObserved: [{action: "relayObservation"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {
+                    Available: {definition: {id: 0, priority: 0}, actions: {
+                        relayObservation: {action: "Available_relayObservation"}
+                    }}
+                }
+            })
         }
     }
     #interactionComponent = this.defineInteractionComponent({
-        layer: OrchestratorExampleIC.declaration.layer,
-        intentMapping: () => ({inbound: {exampleObserved: [{action: "relayObservation"}]}}),
-        stateMachine: () => ({defaultState: "Available", rules: {
-            Available: {definition: {id: 0, priority: 0}, actions: {
-                relayObservation: {action: async ({action, previous, next}) => {
-                    const response = await this.#interactionComponent.intent2Owner({
-                        type: "exampleObserved", intent: {action, previous, next}
-                    })
-                    if (response.outcome !== "executed") throw new Error("OrchestratorExampleIC | observation delivery failed")
-                }}
-            }}
-        }}),
+        layer: OrchestratorExampleIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             bakery: {parent: this, className: "BakeryWorkflowIC", style: [{when: {}, style: {display: "grid", width: "100%", minWidth: "0"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_relayObservation: async ({action, previous, next}) => {
+                const response = await this.#interactionComponent.intent2Owner({
+                    type: "exampleObserved", intent: {action, previous, next}
+                })
+                if (response.outcome !== "executed") throw new Error("OrchestratorExampleIC | observation delivery failed")
+            }
+        }
     })
 }

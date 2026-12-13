@@ -2,7 +2,12 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class SettingsDemo extends InteractionComponent {
     static declaration = {
-        layer: "SettingsDemo",
+        identity: {
+            id: "SettingsDemo",
+            name: "Settings Demo",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Demonstrate inherited settings and runtime enum constraints",
             "description": "Reads color and font size settings, resolves available bond types and validates the supplied output value.",
@@ -10,27 +15,43 @@ export class SettingsDemo extends InteractionComponent {
                 "kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"
             ]
         },
-        settingsContract: {
-            color: {dataType: "string"},
-            fontSize: {dataType: "number"}
-        },
-        dataContract: {
-            input: {value: {}, binding: {}, callback: {}},
-            output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
-        },
-        intentContract: {inbound: {}, outbound: {}}
+
+        layer: {
+            settingsContract: {
+                color: {dataType: "string"},
+                fontSize: {dataType: "number"}
+            },
+
+            dataContract: {
+                input: {value: {}, binding: {}, callback: {}},
+                output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
+            },
+
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+            })
+        }
     }
 
     #bondTypes = ["parent", "sibling", "guardian"]
     #interactionComponent = this.defineInteractionComponent({
-        layer: SettingsDemo.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}}),
-        dataModel: () => ({}),
+        layer: SettingsDemo.declaration.identity.id,
+
         enumResolvers: {
             availableBondTypes: async () => [...this.#bondTypes]
         },
+
         outputFulfillment: () => ({value: {bondType: "parent"}}),
+
         UIdefinition: () => ({
             default: {
                 label: {

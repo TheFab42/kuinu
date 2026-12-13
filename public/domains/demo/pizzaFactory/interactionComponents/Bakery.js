@@ -2,11 +2,34 @@ import { InteractionCompIC } from "./InteractionCompIC.js"
 
 export class Bakery extends InteractionCompIC {
     static declaration = {
-        ownership: {children: ["kuinu.demo.agent.PizzaSelector"]},
-        layer: "Bakery",
+        identity: {
+            id: "Bakery",
+            name: "Bakery",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Displays pizza selection, preparation, baking and delivery animation; provides departure geometry.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.pizza.pizzaBakery:pizzaOven","kuinu.pizza:pizza"],  purpose: "Visualize the preparation and flight of a pizza"},
-        dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
-        intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, pizzaRequested: {}}, outbound: {selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}}}}
+
+        layer: {
+            ownership: {children: ["kuinu.demo.agent.PizzaSelector"]},
+            dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
+            intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, pizzaRequested: {}}, outbound: {selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}}}},
+
+            intentMapping: ({
+                inbound: {showRawPizza: [{action: "showRawPizza"}], showBakedPizza: [{action: "showBakedPizza"}], flyPizza: [{action: "flyPizza"}], flightCompleted: [{action: "flightCompleted"}], pizzaRequested: [{action: "pizzaRequested"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Empty",
+
+                rules: {
+                    Empty: {definition: {id: 0, priority: 0}, actions: {pizzaRequested: {action: "Empty_pizzaRequested"}, showRawPizza: {interState: "RawPizza", target: "RawPizza", action: "Empty_showRawPizza"}}},
+                    RawPizza: {definition: {id: 1, priority: 0}, actions: {pizzaRequested: {action: "RawPizza_pizzaRequested"}, showBakedPizza: {interState: "BakedPizza", target: "BakedPizza", action: "RawPizza_showBakedPizza"}}},
+                    BakedPizza: {definition: {id: 2, priority: 0}, actions: {pizzaRequested: {action: "BakedPizza_pizzaRequested"}, flyPizza: {interState: "PizzaFlying", target: "PizzaFlying", action: "BakedPizza_flyPizza"}}},
+                    PizzaFlying: {definition: {id: 3, priority: 0}, actions: {pizzaRequested: {action: "PizzaFlying_pizzaRequested"}, flightCompleted: {interState: "Empty", target: "Empty", action: "PizzaFlying_flightCompleted"}}}
+                }
+            })
+        }
     }
     async #selectPizza(pizza) {
         const response = await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("pizzaSelector"), intentType: "selectPizza", targetLayer: "PizzaSelector", intent: {pizza}})
@@ -15,8 +38,8 @@ export class Bakery extends InteractionCompIC {
     }
     #flight = null
     #interactionComponent = this.defineInteractionComponent({
-        layer: Bakery.declaration.layer,
-        intentMapping: () => ({inbound: {showRawPizza: [{action: "showRawPizza"}], showBakedPizza: [{action: "showBakedPizza"}], flyPizza: [{action: "flyPizza"}], flightCompleted: [{action: "flightCompleted"}], pizzaRequested: [{action: "pizzaRequested"}]}}),
+        layer: Bakery.declaration.identity.id,
+
         outputFulfillment: () => ({
             value: {},
             binding: {selectedPizza: async () => await this.#interactionComponent.callContract({fulfiller: this.#interactionComponent.getInteractionComponent("pizzaSelector"), type: "binding", name: "selectedPizza", layer: "PizzaSelector"}), departureAnchor: async () => {
@@ -25,20 +48,7 @@ export class Bakery extends InteractionCompIC {
             }},
             callback: {}
         }),
-        stateMachine: () => ({
-            defaultState: "Empty",
-            rules: {
-                Empty: {definition: {id: 0, priority: 0}, actions: {pizzaRequested: {action: async ({pizza}) => await this.#selectPizza(pizza)}, showRawPizza: {interState: "RawPizza", target: "RawPizza", action: async () => await this.#refreshIllustration()}}},
-                RawPizza: {definition: {id: 1, priority: 0}, actions: {pizzaRequested: {action: async ({pizza}) => await this.#selectPizza(pizza)}, showBakedPizza: {interState: "BakedPizza", target: "BakedPizza", action: async () => await this.#refreshIllustration()}}},
-                BakedPizza: {definition: {id: 2, priority: 0}, actions: {pizzaRequested: {action: async ({pizza}) => await this.#selectPizza(pizza)}, flyPizza: {interState: "PizzaFlying", target: "PizzaFlying", action: async ({departure, destination, duration = 1200} = {}) => {
-                    if (!departure || !destination) return await this.#refreshIllustration()
-                    this.#flight = {departure, destination, duration}
-                    await this.#refreshIllustration()
-                    await new Promise(resolve => setTimeout(resolve, duration))
-                }}}},
-                PizzaFlying: {definition: {id: 3, priority: 0}, actions: {pizzaRequested: {action: async ({pizza}) => await this.#selectPizza(pizza)}, flightCompleted: {interState: "Empty", target: "Empty", action: async () => {this.#flight = null; await this.#refreshIllustration()}}}}
-            }
-        }),
+
         UIdefinition: () => ({default: {
             pizzaSelector: {
                 parent: "content", parentLayer: "ComponentVisualization", className: "PizzaSelector", domain: "kuinu.demo.agent",
@@ -65,7 +75,25 @@ export class Bakery extends InteractionCompIC {
                     return illustrations[{Empty: "Idle", RawPizza: "PizzaCreated", BakedPizza: "PizzaBaked"}[state]]
                 }}
             }
-        }})
+        }}),
+
+        actions: {
+            Empty_pizzaRequested: async ({pizza}) => await this.#selectPizza(pizza),
+            Empty_showRawPizza: async () => await this.#refreshIllustration(),
+            RawPizza_pizzaRequested: async ({pizza}) => await this.#selectPizza(pizza),
+            RawPizza_showBakedPizza: async () => await this.#refreshIllustration(),
+            BakedPizza_pizzaRequested: async ({pizza}) => await this.#selectPizza(pizza),
+
+            BakedPizza_flyPizza: async ({departure, destination, duration = 1200} = {}) => {
+                if (!departure || !destination) return await this.#refreshIllustration()
+                this.#flight = {departure, destination, duration}
+                await this.#refreshIllustration()
+                await new Promise(resolve => setTimeout(resolve, duration))
+            },
+
+            PizzaFlying_pizzaRequested: async ({pizza}) => await this.#selectPizza(pizza),
+            PizzaFlying_flightCompleted: async () => {this.#flight = null; await this.#refreshIllustration()}
+        }
     })
     async #refreshIllustration() {
         await this.#interactionComponent.refreshInteractionComponent("illustration")

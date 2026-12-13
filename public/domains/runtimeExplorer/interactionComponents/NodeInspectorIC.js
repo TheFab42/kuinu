@@ -3,7 +3,12 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 /** Metadata-only inspector; it never receives raw instances or registry objects. */
 export class NodeInspectorIC extends InteractionComponent {
     static declaration = {
-        layer: "NodeInspectorIC",
+        identity: {
+            id: "NodeInspectorIC",
+            name: "Node Inspector IC",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Show authorized selected-node metadata with evidence provenance",
             "description": "Displays supplied selected-node metadata, relations, provenance and limitations, and requests inspection of related nodes.",
@@ -14,23 +19,32 @@ export class NodeInspectorIC extends InteractionComponent {
                 "kuinu.runtimeExplorer:semanticNetwork"
             ]
         },
-        intentContract: {inbound: {showDetails: {}}, outbound: {inspectNeighbor: {}}}
+
+        layer: {
+            intentContract: {inbound: {showDetails: {}}, outbound: {inspectNeighbor: {}}},
+
+            intentMapping: ({
+                inbound: {showDetails: [{action: "showDetails"}]}
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Available",
+
+                rules: {Available: {
+                    definition: {id: 0, priority: -1},
+                    actions: {showDetails: {action: "Available_showDetails"}}
+                }}
+            })
+        }
     }
     #details = {status: "Select an authorized node"}
     #limitations = []
     #tab = "knowledge"
     #interactionComponent = this.defineInteractionComponent({
-        layer: NodeInspectorIC.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({inbound: {showDetails: [{action: "showDetails"}]}}),
-        stateMachine: () => ({defaultState: "Available", rules: {Available: {
-            definition: {id: 0, priority: -1},
-            actions: {showDetails: {action: async ({details, limitations}) => {
-                this.#details = details ?? {status: "unavailable"}
-                this.#limitations = Array.isArray(limitations) ? limitations : []
-                await this.#interactionComponent.refreshInteractionComponent("panel")
-            }}}
-        }}}),
+        layer: NodeInspectorIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             panel: {parent: this, className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
@@ -47,7 +61,15 @@ export class NodeInspectorIC extends InteractionComponent {
                 }}],
                 style: [{when: {}, style: {display: "block", padding: "15px", backgroundColor: "#242A2C", color: "#E7F0F8",
                     borderRadius: "8px", border: "1px solid #394245", minWidth: "0", overflowWrap: "anywhere", fontSize: "13px"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_showDetails: async ({details, limitations}) => {
+                this.#details = details ?? {status: "unavailable"}
+                this.#limitations = Array.isArray(limitations) ? limitations : []
+                await this.#interactionComponent.refreshInteractionComponent("panel")
+            }
+        }
     })
     #escape(value) {
         return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")

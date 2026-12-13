@@ -20,29 +20,48 @@ import { exampleSources, orchestratorDemoSources } from './exampleSources.js'
 
 export class DocumentationPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrchestratorExampleIC"]},
-        layer: "DocumentationPageIC",
-        semantics: {description: "Displays contract-supplied topic content, examples, source and observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], purpose: "Provide the shared structure for interactive framework documentation"},
-        dataContract: {
-            input: {value: {topic: {dataType: "string"}, title: {dataType: "string"}, description: {dataType: "string"}, responsibilities: {dataType: "array"}}, binding: {}, callback: {}},
-            output: {value: {}, binding: {}, callback: {}}
+        identity: {
+            id: "DocumentationPageIC",
+            name: "Documentation Page IC",
+            type: "InteractionComponent"
         },
-        intentContract: {inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}, outbound: {}}
+
+        semantics: {description: "Displays contract-supplied topic content, examples, source and observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], purpose: "Provide the shared structure for interactive framework documentation"},
+
+        layer: {
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrchestratorExampleIC"]},
+
+            dataContract: {
+                input: {value: {topic: {dataType: "string"}, title: {dataType: "string"}, description: {dataType: "string"}, responsibilities: {dataType: "array"}}, binding: {}, callback: {}},
+                output: {value: {}, binding: {}, callback: {}}
+            },
+
+            intentContract: {inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {exampleObserved: [{action: "observe"}]}
+            }),
+
+            dataModel: ({
+                topic: {dataType: "string", resolve: [{method: "value", source: "topic"}]},
+                title: {dataType: "string", resolve: [{method: "value", source: "title"}]},
+                description: {dataType: "string", resolve: [{method: "value", source: "description"}]},
+                responsibilities: {dataType: "array", resolve: [{method: "value", source: "responsibilities"}]}
+            }),
+
+            stateMachine: ({
+                defaultState: "Available",
+                rules: {Available: {definition: {id: 0, priority: 0}, actions: {observe: {action: "Available_observe"}}}}
+            })
+        }
     }
 
     #selectedDemoComponent = "OrchestratorExampleIC"
     #sourceOpen = false
     #observation = "No intent observed yet"
     #interactionComponent = this.defineInteractionComponent({
-        layer: DocumentationPageIC.declaration.layer,
-        intentMapping: () => ({inbound: {exampleObserved: [{action: "observe"}]}}),
-        stateMachine: () => ({defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {observe: {action: async ({action, previous, next}) => {this.#observation = action + ": " + previous + " → " + next + " (received exampleObserved intent)"; await this.#interactionComponent.refreshInteractionComponent("observationTitle")}}}}}}),
-        dataModel: () => ({
-            topic: {dataType: "string", resolve: [{method: "value", source: "topic"}]},
-            title: {dataType: "string", resolve: [{method: "value", source: "title"}]},
-            description: {dataType: "string", resolve: [{method: "value", source: "description"}]},
-            responsibilities: {dataType: "array", resolve: [{method: "value", source: "responsibilities"}]}
-        }),
+        layer: DocumentationPageIC.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
             description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", fontWeight: "normal"}}]},
@@ -69,7 +88,11 @@ export class DocumentationPageIC extends InteractionComponent {
                 }}],
                 style: [{when: {}, style: {fontSize: "13px", padding: "4px 8px", maxWidth: "100%", backgroundColor: "#fff"}}]},
             protocolBody: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(JSON.stringify((await this.#exampleKey()) === "Orchestrator" ? this.#orchestratorDemoDeclarations[this.#selectedDemoComponent] : this.#exampleDeclarations[await this.#exampleKey()], null, 2))}, style: [{when: {}, style: {whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace", fontSize: "12px", maxHeight: "720px", overflow: "auto"}}]}
-        }})
+        }}),
+
+        actions: {
+            Available_observe: async ({action, previous, next}) => {this.#observation = action + ": " + previous + " → " + next + " (received exampleObserved intent)"; await this.#interactionComponent.refreshInteractionComponent("observationTitle")}
+        }
     })
 
     #orchestratorDemoDeclarations = {OrchestratorExampleIC: OrchestratorExampleIC.declaration, BakeryWorkflowIC: BakeryWorkflowIC.declaration, OrderProcessingIC: OrderProcessingIC.declaration, OrdersAPIIC: OrdersAPIIC.declaration, OrdersIC: OrdersIC.declaration, PizzaProductionIC: PizzaProductionIC.declaration, PizzaConsumerIC: PizzaConsumerIC.declaration}
@@ -99,9 +122,9 @@ export class DocumentationPageIC extends InteractionComponent {
         if (entry.reference) {
             body += heading("Reference: " + entry.file)
             body += entry.reference.split("\n\n").map(block => {
-                if (block.startsWith("#")) return heading(block.replace(/^#+\s*/, ""))
-                if (block.startsWith("- ")) return list(block.split("\n").map(line => line.replace(/^- /, "")))
-                if (block.startsWith("\x60\x60\x60")) return "<pre style='white-space:pre-wrap;overflow-wrap:anywhere'>" + this.#escape(block.replace(/^\x60\x60\x60[^\n]*\n|\n\x60\x60\x60$/g, "")) + "</pre>"
+                if (block.startsWith("#")) return heading(block.replace(/^#+\s*/, ""));
+                if (block.startsWith("- ")) return list(block.split("\n").map(line => line.replace(/^- /, "")));
+                if (block.startsWith("\x60\x60\x60")) return "<pre style='white-space:pre-wrap;overflow-wrap:anywhere'>" + this.#escape(block.replace(/^\x60\x60\x60[^\n]*\n|\n\x60\x60\x60$/g, "")) + "</pre>";
                 return paragraph(block)
             }).join("")
         }

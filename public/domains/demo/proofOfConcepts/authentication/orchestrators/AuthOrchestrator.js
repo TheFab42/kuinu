@@ -1,9 +1,13 @@
 import { Orchestrator } from "kuinu/Orchestrator.js";
 
 export class AuthOrchestrator extends Orchestrator {
-
     static declaration = {
-        layer: 'AuthOrchestrator',
+        identity: {
+            id: "AuthOrchestrator",
+            name: "Auth Orchestrator",
+            type: "Orchestrator"
+        },
+
         semantics: {
             "purpose": "Demonstrate access-denied workflow handling",
             "description": "Transitions from instantiated to activated and then to AccessDenied on the corresponding intent; does not implement credential recovery.",
@@ -12,24 +16,54 @@ export class AuthOrchestrator extends Orchestrator {
                 "kuinu.webPage.frameworkDocumentation:orchestration"
             ]
         },
-        dataContract: {
-            input: {
-                value: {
-                    version: {dataType: 'string', defaultValue: 'default'}
-                },
-                binding: {},
-                callback: {}        
-            }
-        },
-        intentContract: {
-            inbound: {
-                accessDenied: {},
-                activate: {},
-                start: {},
+
+        layer: {
+            dataContract: {
+                input: {
+                    value: {
+                        version: {dataType: 'string', defaultValue: 'default'}
+                    },
+                    binding: {},
+                    callback: {}
+                }
             },
-            outbound: {
-                
-            }
+
+            intentContract: {
+                inbound: {
+                    accessDenied: {},
+                    activate: {},
+                    start: {},
+                },
+                outbound: {
+
+                }
+            },
+
+            intentMapping: ({
+                inbound: {
+                    accessDenied: [{action: "accessDenied"}],
+                    activate: [{action: "activate"}]
+                }
+            }),
+
+            stateMachine: ({
+                defaultState: "Instantiated",
+                rules: {
+                    Instantiated: {definition: {id: 0, priority: -1},
+                        actions: {
+                            activate: {interState: "Activating", target: "Activated", action: "Instantiated_activate"},
+                        },
+                    },
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Activated: {
+                        definition: {id: 0, priority: -1},
+                        actions: {
+                            accessDenied: {interState: "AccessDenied", target: "AccessDenied", action: "Activated_accessDenied"},
+                        },
+                    },
+                    AccessDenied: {definition: {id: 1, priority: 99}, actions: {}},
+                }
+            })
         }
     }
 
@@ -39,61 +73,25 @@ export class AuthOrchestrator extends Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
 
-    
+
     #orchestrator = this.defineOrchestrator({
-        layer: AuthOrchestrator.declaration.layer,
-        intentMapping: () => ({inbound: {
-            accessDenied: [{action: "accessDenied"}],
-            activate: [{action: "activate"}],
-            start: [{action: "start"}]
-        }}),
-        stateMachine: () => {return this.#stateMachine},
-        dataModel: () => {return this.#dataModel},
-    });      
-  
+        layer: AuthOrchestrator.declaration.identity.id,
 
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Data Contract & Internal Data Model
-    // -------------------------------------------------------------------------------------------------------------------------------------
-        
-
-    #dataModel = {}
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Contract
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    
-      
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         State Machine
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    #stateMachine = {
-        defaultState: "Instantiated",
-        rules: { 
-            Instantiated: {definition: {id: 0, priority: -1},
-                actions: {
-                    activate: {interState: "Activating", target: "Activated", action: async ()=>{
-                        console.log("Auth Orchestrator Activated")
-                        // do basic stuff
-                    }},                     
-                },
-            },   
-            Activating: {definition: {id: 1, priority: -1}, actions: {}},
-            Activated: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    accessDenied: {interState: "AccessDenied", target: "AccessDenied", action: async (args)=>{
-                        console.log("Auth Orchestrator: Access is denied. args:", args)
-
-                    }},
-                },
+        actions: {
+            Instantiated_activate: async ()=>{
+                console.log("Auth Orchestrator Activated")
+                // do basic stuff
             },
-            AccessDenied: {definition: {id: 1, priority: 99}, actions: {}},
-        }     
-    }
- 
+
+            Activated_accessDenied: async (args)=>{
+                console.log("Auth Orchestrator: Access is denied. args:", args)
+
+            }
+        }
+    });
+
+
+
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
@@ -138,7 +136,7 @@ export class AuthOrchestrator extends Orchestrator {
             else {this.orchestrators["AppOverviewWF"].start({})}
         }
         
-    }    
+    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Intent Handling
@@ -165,8 +163,4 @@ export class AuthOrchestrator extends Orchestrator {
             {breakpoint: "mobile", backgroundImage: "url(./resources/kg1.jpeg)", backgroundColor: "rgba(255, 238, 247, 0.85)", backgroundBlendMode: "overlay", backgroundSize: "auto auto"},         
         ]
     }
-
 }
-
-
-

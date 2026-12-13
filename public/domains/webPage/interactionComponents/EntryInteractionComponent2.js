@@ -1,9 +1,13 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class EntryInteractionComponent2 extends InteractionComponent {
-
     static declaration = {
-        layer: 'EntryInteractionComponent2',
+        identity: {
+            id: "EntryInteractionComponent2",
+            name: "Entry Interaction Component 2",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Present the application entry screen.",
             "description": "Displays an entry title and embedded layout example in a responsive shell.",
@@ -11,68 +15,46 @@ export class EntryInteractionComponent2 extends InteractionComponent {
                 "kuinu.webPage:website"
             ]
         },
-        dataContract: {
-            input: {
-        value: {
-            version: {dataType: 'string', defaultValue: 'default'}
+
+        layer: {
+            dataContract: {
+                input: {
+            value: {
+                version: {dataType: 'string', defaultValue: 'default'}
+            },
+            binding: {},
+            callback: {}
+        }
+            },
+
+            intentContract: {
+            inbound: {},
+            outbound: {}
         },
-        binding: {},
-        callback: {}      
-    }
-        },
-        intentContract: {
-        inbound: {},
-        outbound: {}
-    }
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+            })
+        }
     }
 
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Initial Registration & Semantics
     // -------------------------------------------------------------------------------------------------------------------------------------
-    
+
     #interactionComponent = this.defineInteractionComponent({
-        layer: EntryInteractionComponent2.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => {return this.#stateMachine},
-        dataModel: () => {return this.#dataModel},
-        UIdefinition: ()=>{return this.#UIdefinition},
-    });  
+        layer: EntryInteractionComponent2.declaration.identity.id,
+        UIdefinition: ()=>{return this.#UIdefinition}
+    });
 
 
-    
-    
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Data Contract & Internal Data Model
-    // -------------------------------------------------------------------------------------------------------------------------------------
-        
 
-    #dataModel = {
-        data: {}
-    }
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Contract
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         State Machine
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    #stateMachine = {
-        defaultState: "Default",
-        initialAction: "instantiate",
-        rules: {
-            Default: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    instantiate: {interState: null, target: "Instantiated", action: async ()=>{return this.#initialize()}},
-                },
-            },
-            Instantiated: {definition: {id: 1, priority: -1}, actions: {}},  
-        }         
-    }    
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Internal Functions
@@ -80,7 +62,7 @@ export class EntryInteractionComponent2 extends InteractionComponent {
 
     #initialize() {
         // would be needed if more complicated state transactions 
-    }  
+    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Layout & UI Definition
@@ -148,9 +130,4 @@ export class EntryInteractionComponent2 extends InteractionComponent {
             },                
         } 
     }
-    
-
 }
-
-
-

@@ -2,8 +2,11 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class ArchitecturePillar extends InteractionComponent {
     static declaration = {
-
-        layer: "ArchitecturePillar",
+        identity: {
+            id: "ArchitecturePillar",
+            name: "Architecture Pillar",
+            type: "InteractionComponent"
+        },
 
         semantics: {
             "purpose": "Present an architectural principle with a sketch and annotation",
@@ -13,34 +16,39 @@ export class ArchitecturePillar extends InteractionComponent {
             ]
         },
 
-        dataContract: {
-            input: {
-                value: {},
-                binding: {
-                    title: {dataType: "string"},
-                    illustration: {dataType: "string"},
-                    annotation: {dataType: "string"},
-                    clickRecipient: {dataType: "object"}
-                }, 
-                callback: {}
-            }},
+        layer: {
+            dataContract: {
+                input: {
+                    value: {},
+                    binding: {
+                        title: {dataType: "string"},
+                        illustration: {dataType: "string"},
+                        annotation: {dataType: "string"},
+                        clickRecipient: {dataType: "object"}
+                    },
+                    callback: {}
+                }},
 
-        intentContract: {
-            inbound: {}, 
-            outbound: {
-                clicked: {semantics: "Report selection of the illustrated architecture principle."}
-            }
+            intentContract: {
+                inbound: {},
+                outbound: {
+                    clicked: {semantics: "Report selection of the illustrated architecture principle."}
+                }
+            },
+
+            stateMachine: ({
+                defaultState: "Default",
+
+                rules: {
+                    Default: {definition: {id: 0, priority: 0}, actions: {}}
+                }
+            })
         }
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: ArchitecturePillar.declaration.layer,
-        dataModel: () => Object.fromEntries(Object.entries({
-            title: "string", illustration: "string", annotation: "string", clickRecipient: "object"
-        }).map(([name, dataType]) => [name, {dataType, resolve: [{method: "binding", source: name}]}])),
-        stateMachine: () => ({defaultState: "Default", rules: {
-            Default: {definition: {id: 0, priority: 0}, actions: {}}
-        }}),
+        layer: ArchitecturePillar.declaration.identity.id,
+
         UIdefinition: () => ({default: {
             innerShell: {parent: this, className: "BasicInteractionComponent",
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
@@ -52,7 +60,7 @@ export class ArchitecturePillar extends InteractionComponent {
                 })}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "block", width: "100%", height: breakpoint === "mobile" ? "100px" : "120px",
-                    backgroundColor: "#fafaf5", backgroundImage: async () => 'url("' + await this.#interactionComponent.data("illustration") + '")',
+                    backgroundColor: "#fafaf5", backgroundImage: async () => 'url("' + (await this.#interactionComponent.data("illustration")) + '")',
                     backgroundSize: "auto 80%", backgroundPosition: "center", backgroundRepeat: "no-repeat",
                     border: "2px solid #252923", borderRadius: "12px 20px 14px 18px / 18px 12px 20px 14px",
                     boxShadow: "3px 4px 0 #C7F000", cursor: "pointer"

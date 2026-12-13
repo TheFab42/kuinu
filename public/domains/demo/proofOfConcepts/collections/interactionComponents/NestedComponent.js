@@ -2,9 +2,13 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 
 export class NestedComponent extends InteractionComponent {
-
     static declaration = {
-        layer: 'NestedComponent',
+        identity: {
+            id: "NestedComponent",
+            name: "Nested Component",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             "purpose": "Demonstrate base-layer contract fulfillment",
             "description": "Displays resolved values, bindings and callbacks for the base inheritance layer.",
@@ -12,54 +16,64 @@ export class NestedComponent extends InteractionComponent {
                 "kuinu.demo.proofOfConcepts.collections:layerContracts"
             ]
         },
-        dataContract: {
-            input: {
-            value: {
-                heightNested: {dataType: 'number', defaultValue: null},
-                width: {dataType: 'number', defaultValue: null}
+
+        layer: {
+            dataContract: {
+                input: {
+                value: {
+                    heightNested: {dataType: 'number', defaultValue: null},
+                    width: {dataType: 'number', defaultValue: null}
+                },
+                binding: {
+                    labelNested: {dataType: 'function', defaultValue: null},
+                    value: {dataType: 'function', defaultValue: null}
+                },
+                callback: {
+                    callbackNested: {dataType: 'function', defaultValue: null},
+                    calculate: {dataType: 'function', defaultValue: null}
+                }
+            }
             },
-            binding: {
-                labelNested: {dataType: 'function', defaultValue: null},
-                value: {dataType: 'function', defaultValue: null}
+
+            intentContract: {inbound: {}, outbound: {}},
+
+            intentMapping: ({
+                inbound: {}
+            }),
+
+            dataModel: {
+                heightNested: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'heightNested'}]},
+                width: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'width'}]},
+                labelNested: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'labelNested'}]},
+                value: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'value'}]},
+                callbackNested: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'callbackNested'}]},
+                calculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'calculate'}]}
             },
-            callback: {
-                callbackNested: {dataType: 'function', defaultValue: null},
-                calculate: {dataType: 'function', defaultValue: null}
+
+            stateMachine: {
+                defaultState: "Default", initialAction: "activate",
+                rules: {
+                    Default: {definition: {id: 0, priority: -1},
+                        actions: {
+                            activate: {interState: "Activating", target: "Activated", action: "Default_activate"},
+                        },
+                    },
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Activated: {definition: {id: 2, priority: -1}, actions: {}},
+                }
             }
         }
-        },
-        intentContract: {inbound: {}, outbound: {}}
     }
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: NestedComponent.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
+        layer: NestedComponent.declaration.identity.id,
         muhNested: ()=>{return 'mieh'},
+
         outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
         }))},
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },   
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},
-            }     
-        }},
-        // NADIRA — LAYER MIGRATION: explicit ancestor aliases; no contract merging.
-        dataModel: ()=>{return {
-            heightNested: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'heightNested'}]},
-            width: {dataType: 'number', defaultValue: null, resolve: [{method: 'value', source: 'width'}]},
-            labelNested: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'labelNested'}]},
-            value: {dataType: 'string', defaultValue: null, resolve: [{method: 'binding', source: 'value'}]},
-            callbackNested: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'callbackNested'}]},
-            calculate: {dataType: 'function', defaultValue: null, resolve: [{method: 'callback', source: 'calculate'}]}
-        }},
+
         UIdefinition: ()=>{return {default: {
             pocHeadingNested: {
                 parent: this, className: 'TextElement',
@@ -131,7 +145,10 @@ export class NestedComponent extends InteractionComponent {
             }
         }}},
 
-    });     
+        actions: {
+            Default_activate: async ()=>{}
+        }
+    });
 
 
     #outerShellStyle = []
@@ -140,9 +157,6 @@ export class NestedComponent extends InteractionComponent {
     #UIdefinition = { // no subcomponents
         default: {}
     }
-
-    #dataModel = {
-    }   
 }
 
 // 

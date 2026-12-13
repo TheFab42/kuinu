@@ -2,28 +2,51 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class AgentDemoPage extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.PizzaSelector","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.agent.ResultComponent"]},
-        layer: "AgentDemoPage",
+        identity: {
+            id: "AgentDemoPage",
+            name: "Agent Demo Page",
+            type: "InteractionComponent"
+        },
+
         semantics: {description: "Coordinates manual pizza selection and natural-language interpretation and displays resulting responses.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent","kuinu.pizza.pizzaRestaurant:menu","kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Compose the prompt, pizza selector and result panels"},
-        intentContract: {
-            inbound: {promptSubmitted: {}, pizzaRequested: {}, faubiTimeRequested: {}},
-            outbound: {
-                getPizzaOptions: {result: {dataType: "array", format: "object"}},
-                getSelectedPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
-                selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
-                toggleFaubiTime: {}, showResult: {}, showAgentResponse: {}
-            }
+
+        layer: {
+            ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.PizzaSelector","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.agent.ResultComponent"]},
+
+            intentContract: {
+                inbound: {promptSubmitted: {}, pizzaRequested: {}, faubiTimeRequested: {}},
+                outbound: {
+                    getPizzaOptions: {result: {dataType: "array", format: "object"}},
+                    getSelectedPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
+                    selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
+                    toggleFaubiTime: {}, showResult: {}, showAgentResponse: {}
+                }
+            },
+
+            intentMapping: ({
+                inbound: {
+                    promptSubmitted: [{action: "promptSubmitted"}],
+                    pizzaRequested: [{action: "pizzaRequested"}],
+                    faubiTimeRequested: [{action: "faubiTimeRequested"}]
+                }
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+                    promptSubmitted: {interState: "Default", target: "Default", action: "Default_promptSubmitted"},
+                    pizzaRequested: {interState: "Default", target: "Default", action: "Default_pizzaRequested"},
+                    faubiTimeRequested: {interState: "Default", target: "Default", action: "Default_faubiTimeRequested"}
+                }}}
+            })
         }
     }
     #interactionComponent = this.defineInteractionComponent({
-        layer: AgentDemoPage.declaration.layer,
-        intentMapping: () => ({inbound: Object.fromEntries(["promptSubmitted", "pizzaRequested", "faubiTimeRequested"].map(action => [action, [{action}]]))}),
-        dataModel: () => ({}),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
-            promptSubmitted: {interState: "Default", target: "Default", action: async ({prompt}) => await this.#interpret(prompt)},
-            pizzaRequested: {interState: "Default", target: "Default", action: async ({pizza}) => await this.#show("manual", await this.#call("selectPizza", {pizza}))},
-            faubiTimeRequested: {interState: "Default", target: "Default", action: async () => await this.#show("manual", await this.#call("toggleFaubiTime"))}
-        }}}}),
+        layer: AgentDemoPage.declaration.identity.id,
+
         UIdefinition: () => ({
             default: {
                 shell: {
@@ -66,7 +89,13 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "result", minWidth: "0"}})), subscriptions: {outbound: ["showResult"]}
                 }
             }
-        })
+        }),
+
+        actions: {
+            Default_promptSubmitted: async ({prompt}) => await this.#interpret(prompt),
+            Default_pizzaRequested: async ({pizza}) => await this.#show("manual", await this.#call("selectPizza", {pizza})),
+            Default_faubiTimeRequested: async () => await this.#show("manual", await this.#call("toggleFaubiTime"))
+        }
     })
     async #call(intentType, intent = {}) {
         return await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("selector"), intentType, intent})

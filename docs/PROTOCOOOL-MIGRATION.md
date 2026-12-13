@@ -1,0 +1,296 @@
+# Protocoool application migration report
+
+Baseline: `feature/nadira-domain-migration` at `4de29b0`.
+
+## Scope
+
+This report inventories every registered application component and concept from
+`public/config/domainModel.json` and records the migration extent supported by
+the current framework. Framework core was not modified.
+
+## Executive summary
+
+- 62 component registration rows, representing 61 unique source files.
+- 60 unique component files use the target common entity declaration.
+- 47 target-static component files are fully migrated.
+- 13 target-static component files are partially migrated because ownership is
+  retained for unsupported InteractionComponent composition or mixed
+  Workspace/API composition.
+- 1 component file remains blocked: `TestAPI` is an API, and the current target
+  executable resolver supports only InteractionComponent and Orchestrator.
+- 67 concepts remain blocked because current knowledge resolution expects
+  legacy `relations` arrays while target concept validation accepts relation
+  objects.
+
+## Component inventory
+
+| Domain | Registration type | Entity | Migration status | Evidence / remaining reason |
+|---|---|---|---|---|
+| kuinu.test | orchestrators | AuthOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage | orchestrators | EntryOrchestrator | Partial | Operational composition cannot coexist with explicit Workspace/API instantiation. Static + registry verified; runtime unverified. |
+| kuinu.webPage | interactionComponents | EntryInteractionComponent2 | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage | interactionComponents | LoadingOverlay | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.landingPage | orchestrators | LandingPageOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
+| kuinu.webPage.landingPage | interactionComponents | ArchitecturePillar | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.landingPage | interactionComponents | LandingPage | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | ComponentsPageIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | OrchestratorExampleIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | BakeryWorkflowIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | OrderProcessingIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | OrdersAPIIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Runtime smoke + static + registry. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | OrdersIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Runtime smoke + static + registry. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | PizzaProductionIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Runtime smoke + static + registry. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | PizzaConsumerIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Runtime smoke + static + registry. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | InteractionComponentExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | WorkspaceExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | APIExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | AIAgentExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | CollectionExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | FabElementExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | WidgetsExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | DomainModelExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | KuinuProtocolExampleIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | DocumentationPageIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | SidebarIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | BigPicturePage | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.webPage.frameworkDocumentation | interactionComponents | ProtocolPage | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | orchestrators | PizzaFactoryOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
+| kuinu.demo.pizzaFactory | orchestrators | SupplierOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | orchestrators | ConsumerOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | PizzaFactoryPage | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | Bakery | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | HungryKuinu | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | ResponseInspector | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | ComponentVisualization | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | WorkflowIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | MainWorkflowIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | InteractionCompIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.pizzaFactory | interactionComponents | ActiveInactiveItem2 | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.agent | orchestrators | AgentDemoOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
+| kuinu.demo.agent | interactionComponents | AgentDemoPage | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | PromptComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | PizzaSelector | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | ResultComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | AgentResponseComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | IconButton | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.agent | interactionComponents | ActiveInactiveItem | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.collections | interactionComponents | NestedComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.collections | interactionComponents | NestedCollection | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.collections | interactionComponents | DerivedComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.collections | interactionComponents | CollectionComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.collections | interactionComponents | DoubleDerivedComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.authentication | orchestrators | AuthOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.authentication | apis | TestAPI | Blocked | API target static declarations are unsupported by the current target executable resolver. Legacy mechanism preserved. |
+| kuinu.demo.proofOfConcepts.layouts | interactionComponents | LayoutComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.demo.proofOfConcepts.settings | interactionComponents | SettingsDemo | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.runtimeExplorer | orchestrators | ExplorerOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
+| kuinu.runtimeExplorer | interactionComponents | ExplorerPageIC | Partial | InteractionComponent composition is unsupported; explicit UI child composition remains. Static + registry verified; runtime unverified. |
+| kuinu.runtimeExplorer | interactionComponents | RuntimeGraphIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.runtimeExplorer | interactionComponents | GraphControlsIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+| kuinu.runtimeExplorer | interactionComponents | NodeInspectorIC | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
+
+## Concept inventory
+
+| Domain | Concept | Migration status | Remaining reason |
+|---|---|---|---|
+| kuinu.characters | kuinu | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | nadira | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | fau | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | whiteKuinu | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | blackKuinu | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | faubi | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters | fauGPT | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters.culture | holyOven | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters.culture | pizzaFirst | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.characters.language | fauAlgebra | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | pizza | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | pizzaVariety | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | margherita | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | diavola | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | prosciutto | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | hawaii | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | veganCompatible | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | animalDerived | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | veganDiet | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza | marinara | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaBakery | pizzaBakery | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaBakery | pizzaOven | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaBakery | dough | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaBakery | baking | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaBakery | baker | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.pizzaRestaurant | menu | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | tomato | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | flour | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | water | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | yeast | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | salt | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | oliveOil | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | basil | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | mozzarella | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | ham | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | salami | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | pineapple | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.pizza.ingredients | chili | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage | navigation | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage | website | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.landingPage | frameworkIntroduction | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.landingPage | architecturePrinciple | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | frameworkDocumentation | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | orchestration | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | orderProcessing | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | apiBoundary | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | interaction | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | workspace | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | aiAgent | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | collection | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | fabElement | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | widget | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | domainAuthorization | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | kuinuProtocol | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.webPage.frameworkDocumentation | kuinuFramework | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo | demonstrations | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo.pizzaFactory | pizzaFactory | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo.proofOfConcepts.collections | layerContracts | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo.proofOfConcepts.authentication | accessDeniedHandling | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo.proofOfConcepts.layouts | responsiveLayout | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.demo.proofOfConcepts.settings | runtimeConfiguration | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.runtimeExplorer | runtimeExploration | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.runtimeExplorer | semanticNetwork | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.runtimeExplorer | ownershipTree | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.runtimeExplorer | evidenceInspection | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.collaborators | fabian | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+| kuinu.collaborators | chatGPT | Blocked | Current SemanticGraph consumes legacy relations arrays; target concept relations objects and stable identity replacement are not operational. |
+
+## Remaining legacy declaration sections
+
+- `TestAPI` retains the existing static `layer` string, `serviceContract`,
+  `intentContract`, and instance `serviceDefinition`. The current target
+  resolver rejects target-static API declarations.
+- 13 target-static components retain legacy `ownership.children`:
+  `EntryOrchestrator`, `ComponentsPageIC`, `OrchestratorExampleIC`,
+  `BakeryWorkflowIC`, `OrderProcessingIC`, `DocumentationPageIC`,
+  `PizzaFactoryPage`, `Bakery`, `WorkflowIC`, `MainWorkflowIC`,
+  `AgentDemoPage`, `PizzaSelector`, and `ExplorerPageIC`.
+- `EntryOrchestrator` cannot use operational composition because it also
+  instantiates a Workspace and API. The current composition boundary requires
+  a composition reservation for every owned child and has no Workspace/API
+  named composition path.
+- IC ownership remains explicit because the current `InteractionComponent`
+  definition has no named composition instantiation or composition reservation.
+- All 67 concepts retain legacy `relations` arrays and qualified references.
+  Stable target identities are not operational in `SemanticGraph`.
+
+## Application-level migration defects corrected
+
+- Replaced dynamic private state-machine calls in
+  `ActiveInactiveItem`, `ActiveInactiveItem2`, and `PizzaSelector` with
+  plain static state-machine data and named action fulfillment.
+- Replaced `Object.fromEntries` intent mappings in `AgentDemoPage` and
+  `PizzaSelector` with plain declarative mappings.
+- Migrated private `#stateMachine` behavior in `AuthOrchestrator` and
+  `EntryOrchestrator` to static state-machine structure and named actions.
+- Removed the unmapped `AuthOrchestrator.start` intent mapping.
+- Added the missing `Activating` and `Activated` states in
+  `NestedCollection` and `CollectionComponent`.
+- Replaced generated numeric action names in `PizzaFactoryOrchestrator` with
+  state/action names.
+- Migrated operational composition in `LandingPageOrchestrator`,
+  `AgentDemoOrchestrator`, and `ExplorerOrchestrator`.
+- Refreshed executable example source snapshots and updated the runtime smoke
+  harness to fulfill target static declarations.
+
+## Framework defects and missing capabilities
+
+1. `LayerDeclaration.validate` requires a state machine even when the target
+   declaration omits it. This contradicts the optional target layer sections.
+   Default state machines were added to components that had no behavioral
+   state machine.
+2. `ModuleRegistry.#resolveDeclarations` accepts target-static
+   InteractionComponent and Orchestrator declarations, but rejects target-static
+   API declarations. API target migration is therefore blocked.
+3. `InteractionComponent` has no named composition instantiation or composition
+   reservation. IC UI child composition remains explicit class/domain
+   instantiation.
+4. `Orchestrator.instantiate` supports only named Orchestrator/InteractionComponent
+   composition. Workspace and API composition are unavailable. Owner-level
+   composition enforcement also prevents mixing named composition with explicit
+   Workspace/API ownership.
+5. `EntityDeclaration.validate` accepts target concept identity and relation
+   objects, but `SemanticGraph` still iterates legacy `relations` arrays and
+   parses qualified references. Target concept declarations are not operational.
+6. `LayerDeclaration` requires plain static behavior data. Private method calls,
+   `Object.fromEntries`, and private-field state-machine factories cannot be
+   represented directly in static declarations.
+
+## Verification
+
+### Passed
+
+- Syntax: all 61 unique registered component source files passed
+  `node --check`.
+- Registry load: framework and application domain models loaded all registered
+  components through `ModuleRegistry`.
+- Static declarations: 60 target-static component declarations passed
+  `EntityDeclaration.validate` and `LayerDeclaration.validate`.
+- Fulfillment correspondence: all 60 target-static declarations passed
+  `LayerDeclaration.fulfill` with their instance action, guard, and modifier
+  tables.
+- Composition: `PizzaFactoryOrchestrator`, `LandingPageOrchestrator`,
+  `AgentDemoOrchestrator`, and `ExplorerOrchestrator` passed composition
+  validation.
+- Runtime smoke:
+  `NODE_OPTIONS=--experimental-vm-modules node --test tests/OrchestratorDemoRuntime.test.mjs`
+  passed 1 test.
+- Orchestrator demo:
+  `node --test tests/OrchestratorDemo.test.mjs` passed 12 tests.
+
+### Full suite
+
+`NODE_OPTIONS=--experimental-vm-modules node --test tests/*.test.mjs`
+completed with 112 passing and 6 failing tests.
+
+Reproducible failures:
+
+- `tests/ComponentDocumentation.test.mjs`: `CompositionDeclaration.js`
+  lacks component documentation.
+- `tests/DomainModelProjection.test.mjs`: imports the removed
+  `public/domains/demo/runtimeExplorer/authorizedProjection.js` path.
+- `tests/RuntimeExplorerLayout.test.mjs`: two stale source-regex assertions
+  for centered parent layout and semantic selection.
+- `tests/RuntimeExplorerWiring.test.mjs`: reads the removed
+  `public/domains/frameworkComponents/interactionComponents/componentAppearance.js`
+  path.
+- `tests/SemanticResolver.test.mjs`: candidate resolution exposes
+  `classId` and `componentType: undefined` where the test expects only identity
+  fields.
+
+The full-suite failures are independent of the application migration and are
+recorded rather than bypassed.
+
+## Recommended framework corrections
+
+Without implementing them here:
+
+- Make target layer state machines optional or provide a deterministic
+  framework default.
+- Add target-static API declaration support and named service fulfillment.
+- Add InteractionComponent composition reservations and named UI child
+  instantiation.
+- Support Workspace/API composition or permit explicit non-composed ownership
+  alongside named composition.
+- Update `SemanticGraph` to consume target concept identity and relation
+  objects, with deterministic stable-reference resolution and qualified-reference
+  compatibility.
+- Normalize target concept relation objects and preserve reverse navigation
+  subject to authorization.
+- Add static data validation for dynamic private-method and private-field
+  references, or reject them explicitly before registration.
+
+## Conclusion
+
+The application migration is complete to the extent supported by the current
+framework. All 60 supported target-static component declarations are
+operationally validated. The remaining API, IC ownership, mixed
+Workspace/API composition, and concept migrations are precisely blocked by
+the listed framework capabilities and are preserved on their existing working
+mechanisms.

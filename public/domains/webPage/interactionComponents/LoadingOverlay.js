@@ -2,16 +2,30 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class LoadingOverlay extends InteractionComponent {
     static declaration = {
-        layer: "LoadingOverlay",
+        identity: {
+            id: "LoadingOverlay",
+            name: "Loading Overlay",
+            type: "InteractionComponent"
+        },
+
         semantics: {
             purpose: "Visualize a pending operation",
             description: "Displays a centered loading indicator while its owner completes an operation."
+        },
+
+        layer: {
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Default",
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+            })
         }
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: LoadingOverlay.declaration.layer,
-        dataModel: () => ({}),
+        layer: LoadingOverlay.declaration.identity.id,
+
         UIdefinition: () => ({
             default: {
                 indicator: {

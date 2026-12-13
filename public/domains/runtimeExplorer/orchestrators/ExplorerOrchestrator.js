@@ -7,8 +7,12 @@ import {buildAuthorizedProjection, buildStructuralProjection, buildDomainModelPr
  */
 export class ExplorerOrchestrator extends Orchestrator {
     static declaration = {
-        ownership: {children: ["kuinu.runtimeExplorer.ExplorerPageIC"]},
-        layer: "ExplorerOrchestrator",
+        identity: {
+            id: "ExplorerOrchestrator",
+            name: "Explorer Orchestrator",
+            type: "Orchestrator"
+        },
+
         semantics: {
             "purpose": "Coordinate authorized, read-only runtime semantic exploration",
             "description": "Obtains independent authorized semantic, structural and domain projections, coordinates refresh and inspection, and returns read-only query matches.",
@@ -19,9 +23,50 @@ export class ExplorerOrchestrator extends Orchestrator {
                 "kuinu.runtimeExplorer:evidenceInspection"
             ]
         },
-        intentContract: {
-            inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
-            outbound: {applyView: {}, applyDetails: {}, applyAgentResult: {}}
+
+        layer: {
+            composition: {
+                page: {entity: "ExplorerPageIC", cardinality: "1"}
+            },
+            subscriptions: {
+                page: {
+                    target: {composition: "page"},
+                    outbound: ["applyView", "applyDetails", "applyAgentResult"]
+                }
+            },
+
+            intentContract: {
+                inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
+                outbound: {applyView: {}, applyDetails: {}, applyAgentResult: {}}
+            },
+
+            intentMapping: ({
+                inbound: {
+                    activate: [{action: "activate"}],
+                    refreshRequested: [{action: "refresh"}],
+                    inspectRequested: [{action: "inspect"}],
+                    promptSubmitted: [{action: "prompt"}]
+                }
+            }),
+
+            dataModel: ({}),
+
+            stateMachine: ({
+                defaultState: "Instantiated",
+
+                rules: {
+                    Instantiated: {definition: {id: 0, priority: -1}, actions: {
+                        activate: {interState: "Activating", target: "Active", action: "Instantiated_activate"}
+                    }},
+                    Activating: {definition: {id: 1, priority: -1}, actions: {}},
+                    Active: {definition: {id: 2, priority: -1}, actions: {
+                        activate: {interState: "Active", target: "Active", action: "Active_activate"},
+                        refresh: {interState: "Active", target: "Active", action: "Active_refresh"},
+                        inspect: {interState: "Active", target: "Active", action: "Active_inspect"},
+                        prompt: {interState: "Active", target: "Active", action: "Active_prompt"}
+                    }}
+                }
+            })
         }
     }
 
@@ -32,36 +77,28 @@ export class ExplorerOrchestrator extends Orchestrator {
     #domainModelSnapshot = null
     #generation = 0
     #orchestrator = this.defineOrchestrator({
-        layer: ExplorerOrchestrator.declaration.layer,
-        dataModel: () => ({}),
-        intentMapping: () => ({inbound: {
-            activate: [{action: "activate"}],
-            refreshRequested: [{action: "refresh"}],
-            inspectRequested: [{action: "inspect"}],
-            promptSubmitted: [{action: "prompt"}]
-        }}),
-        stateMachine: () => ({defaultState: "Instantiated", rules: {
-            Instantiated: {definition: {id: 0, priority: -1}, actions: {
-                activate: {interState: "Activating", target: "Active", action: async () => {
-                    this.#page = await this.#orchestrator.instantiateInteractionComponent({
-                        id: "ExplorerPageIC", className: "ExplorerPageIC", domain: "kuinu.runtimeExplorer", contract: {},
-                        subscriptions: {outbound: ["applyView", "applyDetails", "applyAgentResult"]}
-                    })
-                    await this.#present()
-                    await this.#refresh()
-                }}
-            }},
-            Activating: {definition: {id: 1, priority: -1}, actions: {}},
-            Active: {definition: {id: 2, priority: -1}, actions: {
-                activate: {interState: "Active", target: "Active", action: async () => {
-                    await this.#present()
-                    await this.#refresh()
-                }},
-                refresh: {interState: "Active", target: "Active", action: async () => await this.#refresh()},
-                inspect: {interState: "Active", target: "Active", action: async args => await this.#inspect(args)},
-                prompt: {interState: "Active", target: "Active", action: async args => await this.#prompt(args)}
-            }}
-        }})
+        layer: ExplorerOrchestrator.declaration.identity.id,
+
+        actions: {
+            Instantiated_activate: async () => {
+                this.#page = await this.#orchestrator.instantiate({
+                    component: "page",
+                    id: "ExplorerPageIC",
+                    contract: {}
+                })
+                await this.#present()
+                await this.#refresh()
+            },
+
+            Active_activate: async () => {
+                await this.#present()
+                await this.#refresh()
+            },
+
+            Active_refresh: async () => await this.#refresh(),
+            Active_inspect: async args => await this.#inspect(args),
+            Active_prompt: async args => await this.#prompt(args)
+        }
     })
 
     async #present() {
@@ -83,8 +120,8 @@ export class ExplorerOrchestrator extends Orchestrator {
                 const nodes = batches.flat()
                 const descriptions = []
                 // Bound concurrent resolver work while retaining all discovered kinds.
-                for (let i=0;i<nodes.length;i+=20) descriptions.push(...await Promise.all(nodes.slice(i,i+20).map(node =>
-                    this.describeSemantics({semanticId:node.id}))))
+                for (let i=0;i<nodes.length;i+=20) descriptions.push(...(await Promise.all(nodes.slice(i,i+20).map(node =>
+                    this.describeSemantics({semanticId:node.id})))))
                 const result = buildAuthorizedProjection(nodes, descriptions, {limit:700})
                 return {...result,truncated:result.truncated || batches.some(batch=>batch.length===100)}
             })(),
