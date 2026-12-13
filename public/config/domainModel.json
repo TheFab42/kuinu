@@ -73,6 +73,16 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "holyOven": {
+                            "path": "../domains/characters/culture/concepts/holyOven.json"
+                        },
+                        "pizzaFirst": {
+                            "path": "../domains/characters/culture/concepts/pizzaFirst.json"
+                        }
+                    }
                 }
             },
             "language": {
@@ -96,6 +106,13 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "fauAlgebra": {
+                            "path": "../domains/characters/language/concepts/fauAlgebra.json"
+                        }
+                    }
                 }
             }
         },
@@ -113,6 +130,19 @@
                     "kuinu.characters",
                     "kuinu.runtimeExplorer"
                 ]
+            }
+        },
+        "knowledge": {
+            "concepts": {
+                "kuinu": {
+                    "path": "../domains/characters/concepts/kuinu.json"
+                },
+                "nadira": {
+                    "path": "../domains/characters/concepts/nadira.json"
+                },
+                "fau": {
+                    "path": "../domains/characters/concepts/fau.json"
+                }
             }
         }
     },
@@ -143,6 +173,19 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "pizzaBakery": {
+                            "path": "../domains/pizza/pizzaBakery/concepts/pizzaBakery.json"
+                        },
+                        "pizzaOven": {
+                            "path": "../domains/pizza/pizzaBakery/concepts/pizzaOven.json"
+                        },
+                        "dough": {
+                            "path": "../domains/pizza/pizzaBakery/concepts/dough.json"
+                        }
+                    }
                 }
             },
             "pizzaRestaurant": {
@@ -165,6 +208,13 @@
                             "kuinu.pizza.pizzaRestaurant",
                             "kuinu.runtimeExplorer"
                         ]
+                    }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "menu": {
+                            "path": "../domains/pizza/pizzaRestaurant/concepts/menu.json"
+                        }
                     }
                 }
             },
@@ -206,6 +256,16 @@
                     "kuinu.pizza",
                     "kuinu.runtimeExplorer"
                 ]
+            }
+        },
+        "knowledge": {
+            "concepts": {
+                "pizza": {
+                    "path": "../domains/pizza/concepts/pizza.json"
+                },
+                "pizzaVariety": {
+                    "path": "../domains/pizza/concepts/pizzaVariety.json"
+                }
             }
         }
     },

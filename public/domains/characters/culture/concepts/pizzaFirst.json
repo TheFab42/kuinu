@@ -1,0 +1,9 @@
+{
+    "description": "The playful convention of prioritizing pizza.",
+    "relations": [
+        {
+            "type": "prioritizes",
+            "target": "kuinu.pizza:pizza"
+        }
+    ]
+}

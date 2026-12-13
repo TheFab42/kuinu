@@ -41,8 +41,14 @@ export class SemanticGraph {
         for (const domain of snapshot.domains) {
             const id = identity.domain(domain.id)
             if (domain.parent) link(identity.domain(domain.parent), "contains", id)
-            for (const name of Object.keys(domain.metadata?.knowledge?.concepts ?? {})) {
-                link(id, "contains", identity.concept(domain.id, name))
+            for (const [name, concept] of Object.entries(domain.metadata?.knowledge?.concepts ?? {})) {
+                const conceptId = identity.concept(domain.id, name)
+                link(id, "contains", conceptId)
+                for (const relation of concept.relations ?? []) {
+                    if (typeof relation.type !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(relation.type)) throw new Error("Invalid concept relation type")
+                    const target = identity.conceptReference(relation.target)
+                    link(conceptId, relation.type, identity.concept(target.domain, target.name))
+                }
             }
             for (const imported of domain.metadata?.semantics?.knowledgeImports ?? []) {
                 link(id, "importsKnowledge", identity.domain(imported))

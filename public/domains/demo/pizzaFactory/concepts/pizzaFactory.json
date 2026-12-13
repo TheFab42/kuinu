@@ -1,3 +1,17 @@
 {
-    "description": "A workflow coordinating pizza supply and consumer demand"
+    "description": "A workflow coordinating pizza supply and consumer demand.",
+    "relations": [
+        {
+            "type": "uses",
+            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
+        },
+        {
+            "type": "delivers",
+            "target": "kuinu.pizza:pizza"
+        },
+        {
+            "type": "feeds",
+            "target": "kuinu.characters:kuinu"
+        }
+    ]
 }

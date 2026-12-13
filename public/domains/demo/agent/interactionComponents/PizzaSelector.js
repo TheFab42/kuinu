@@ -4,7 +4,7 @@ export class PizzaSelector extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.Collection"]},
         layer: "PizzaSelector",
-        semantics: {purpose: "Select pizza and expose available options"},
+        semantics: {concepts: ["kuinu.pizza.pizzaRestaurant:menu","kuinu.pizza:pizzaVariety"], purpose: "Select pizza and expose available options"},
         dataContract: {input: {value: {compact: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}}, output: {value: {}, binding: {selectedPizza: {dataType: "string"}}, callback: {}}},
         intentContract: {inbound: {
             getPizzaOptions: {result: {dataType: "array", format: "object"}},

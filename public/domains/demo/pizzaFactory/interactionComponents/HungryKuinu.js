@@ -3,7 +3,7 @@ import { InteractionCompIC } from "./InteractionCompIC.js"
 export class HungryKuinu extends InteractionCompIC {
     static declaration = {
         layer: "HungryKuinu",
-        semantics: {purpose: "Visualize the hungry Kuinu and its eating animation"},
+        semantics: {concepts: ["kuinu.characters:kuinu"], purpose: "Visualize the hungry Kuinu and its eating animation"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {deliveryAnchor: {dataType: "object"}}, callback: {}}},
         intentContract: {inbound: {startEating: {}, showIdle: {}}, outbound: {}}
     }

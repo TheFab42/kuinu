@@ -1,0 +1,9 @@
+{
+    "description": "The source of pizza by playful convention.",
+    "relations": [
+        {
+            "type": "refersTo",
+            "target": "kuinu.pizza.pizzaBakery:pizzaOven"
+        }
+    ]
+}

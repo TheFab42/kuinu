@@ -20,3 +20,9 @@ test("projects declarations and distinct live incarnations without executing com
     assert.ok(Object.isFrozen(graph.nodes))
     assert.ok(Object.isFrozen(graph.edges))
 })
+
+ test("projects directed cross-domain concept relations", () => {
+    const graph = new SemanticGraph({domains:[{id:"kuinu.pizza",metadata:{knowledge:{concepts:{pizza:{description:"Pizza"}}}}},{id:"kuinu.demo",metadata:{knowledge:{concepts:{factory:{relations:[{type:"produces",target:"kuinu.pizza:pizza"}]}}}}}],classes:[],instances:[]}).snapshot()
+    assert.ok(graph.edges.some(edge => edge.from === id.concept("kuinu.demo","factory") && edge.type === "produces" && edge.to === id.concept("kuinu.pizza","pizza")))
+    assert.ok(!graph.edges.some(edge => edge.from === id.concept("kuinu.pizza","pizza") && edge.type === "produces"))
+})

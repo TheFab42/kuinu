@@ -1,0 +1,9 @@
+{
+    "description": "A fictional pizza-loving character in the Kuinu demonstrations.",
+    "relations": [
+        {
+            "type": "likes",
+            "target": "kuinu.pizza:pizza"
+        }
+    ]
+}

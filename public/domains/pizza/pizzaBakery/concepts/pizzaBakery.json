@@ -1,0 +1,13 @@
+{
+    "description": "A place or operation preparing and baking pizza.",
+    "relations": [
+        {
+            "type": "produces",
+            "target": "kuinu.pizza:pizza"
+        },
+        {
+            "type": "uses",
+            "target": "kuinu.pizza.pizzaBakery:pizzaOven"
+        }
+    ]
+}

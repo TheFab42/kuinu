@@ -1,0 +1,9 @@
+{
+    "description": "The prepared base of a pizza.",
+    "relations": [
+        {
+            "type": "ingredientOf",
+            "target": "kuinu.pizza:pizza"
+        }
+    ]
+}

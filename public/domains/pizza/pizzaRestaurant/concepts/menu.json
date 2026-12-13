@@ -1,0 +1,9 @@
+{
+    "description": "A selection of available pizza varieties.",
+    "relations": [
+        {
+            "type": "lists",
+            "target": "kuinu.pizza:pizzaVariety"
+        }
+    ]
+}

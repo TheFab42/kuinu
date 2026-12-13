@@ -1,0 +1,9 @@
+{
+    "description": "A named variation of pizza.",
+    "relations": [
+        {
+            "type": "varietyOf",
+            "target": "kuinu.pizza:pizza"
+        }
+    ]
+}

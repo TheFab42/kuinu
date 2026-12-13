@@ -4,7 +4,7 @@ export class Bakery extends InteractionCompIC {
     static declaration = {
         ownership: {children: ["kuinu.demo.agent.PizzaSelector"]},
         layer: "Bakery",
-        semantics: {purpose: "Visualize the preparation and flight of a pizza"},
+        semantics: {concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.pizza.pizzaBakery:pizzaOven"], purpose: "Visualize the preparation and flight of a pizza"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {departureAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
         intentContract: {inbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, pizzaRequested: {}}, outbound: {selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}}}}
     }

@@ -1,0 +1,9 @@
+{
+    "description": "An oven used to bake pizza.",
+    "relations": [
+        {
+            "type": "bakes",
+            "target": "kuinu.pizza:pizza"
+        }
+    ]
+}

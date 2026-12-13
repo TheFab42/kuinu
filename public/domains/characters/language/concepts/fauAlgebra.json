@@ -1,0 +1,9 @@
+{
+    "description": "A playful exploration of minimizing effort.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.characters:fau"
+        }
+    ]
+}
