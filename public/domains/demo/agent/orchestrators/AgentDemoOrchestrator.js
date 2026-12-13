@@ -3,7 +3,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 export class AgentDemoOrchestrator extends Orchestrator {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.AgentDemoPage"]},
+        ownership: {children: ["kuinu.demo.agent.AgentDemoPage"]},
 
         layer: "AgentDemoOrchestrator",
 
@@ -34,7 +34,7 @@ export class AgentDemoOrchestrator extends Orchestrator {
                         await this.#orchestrator.instantiateInteractionComponent({
                             id: "AgentDemoPage", 
                             className: "AgentDemoPage", 
-                            domain: "kuinu.demo", 
+                            domain: "kuinu.demo.agent", 
                             contract: {}})
                         await this.#present()
                     }}

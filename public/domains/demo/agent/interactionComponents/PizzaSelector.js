@@ -26,8 +26,8 @@ export class PizzaSelector extends InteractionComponent {
         dataModel: () => ({compact: {dataType: "boolean", resolve: [{method: "value", source: "compact"}]}}),
         outputFulfillment: () => ({value: {}, binding: {selectedPizza: () => this.#options[this.#selected].value}, callback: {}}),
         onInitialize: async () => {
-            const selector = {className: "PizzaSelector", domain: "kuinu.demo"}
-            const item = {className: "ActiveInactiveItem", domain: "kuinu.demo"}
+            const selector = {className: "PizzaSelector", domain: "kuinu.demo.agent"}
+            const item = {className: "ActiveInactiveItem", domain: "kuinu.demo.agent"}
             await this.#interactionComponent.subscribe({sender: selector, recipient: item, intents: ["activate", "inactivate"]})
             await this.#interactionComponent.subscribe({sender: item, recipient: selector, intents: ["clicked"]})
         },
@@ -87,7 +87,7 @@ export class PizzaSelector extends InteractionComponent {
                             backgroundColorActive: () => "#C7F000",
                             backgroundColorInactive: () => "#FFFFFF",
                             initiallyActive: id => id === this.#options[this.#selected].value,
-                            clickRecipient: () => ({className: "PizzaSelector", domain: "kuinu.demo"})
+                            clickRecipient: () => ({className: "PizzaSelector", domain: "kuinu.demo.agent"})
                         }, callback: {}})
                     }, callback: {}
                 },

@@ -2,7 +2,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export class AgentDemoPage extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.PromptComponent","kuinu.demo.PizzaSelector","kuinu.demo.AgentResponseComponent","kuinu.demo.ResultComponent"]},
+        ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.PizzaSelector","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.agent.ResultComponent"]},
         layer: "AgentDemoPage",
         semantics: {purpose: "Compose the prompt, pizza selector and result panels"},
         intentContract: {
@@ -48,21 +48,21 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
                 },
                 prompt: {
-                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo", contractFulfillment: {value: {heading: "Use Prompt to choose a Pizza"}, binding: {}, callback: {}}, 
+                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Use Prompt to choose a Pizza"}, binding: {}, callback: {}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "prompt", minWidth: "0"}}))
                 },
                 selector: {
-                    parent: "shell", className: "PizzaSelector", domain: "kuinu.demo",
+                    parent: "shell", className: "PizzaSelector", domain: "kuinu.demo.agent",
                     contractFulfillment: {value: {compact: false}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "selector", height: "100%", minWidth: "0"}})), subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}
                 },
                 agentResponse: {
-                    parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo", 
+                    parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "response", minWidth: "0"}})), subscriptions: {outbound: ["showAgentResponse"]}
                 },
                 result: {
                     parent: "shell", 
-                    className: "ResultComponent", domain: "kuinu.demo", 
+                    className: "ResultComponent", domain: "kuinu.demo.agent", 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "result", minWidth: "0"}})), subscriptions: {outbound: ["showResult"]}
                 }
             }
