@@ -90,7 +90,13 @@ export function buildStructuralProjection(response) {
             !["class", "instance"].includes(node.kind) ||
             !["orchestrator", "interactionComponent", "workspace", "api"].includes(node.componentType) ||
             typeof node.classId !== "string" || typeof node.domain !== "string" ||
-            (node.kind === "instance" && (typeof node.name !== "string" || !node.name))) {
+            (node.kind === "instance" && (typeof node.name !== "string" || !node.name)) ||
+            (node.kind === "class" && (!Array.isArray(node.composition) ||
+                node.composition.some(entry => !entry || typeof entry.name !== "string" ||
+                    typeof entry.entity !== "string" || typeof entry.cardinality !== "string" ||
+                    typeof entry.layer !== "string" || typeof entry.targetClassId !== "string"))) ||
+            (node.kind === "instance" && (node.compositionMember !== undefined &&
+                (typeof node.compositionMember !== "string" || typeof node.compositionLayer !== "string")))) {
             throw new Error("Invalid structural discovery node")
         }
         const expected = node.kind === "class" ? ["class", node.classId] : null
@@ -106,7 +112,18 @@ export function buildStructuralProjection(response) {
         return Object.freeze({
             id: node.id, kind: node.kind, classId: node.classId.slice(0, 160),
             componentType: node.componentType, domain: node.domain.slice(0, 160),
-            ...(node.kind === "instance" ? {name: node.name.slice(0, 120)} : {}),
+            ...(node.kind === "instance" ? {
+                name: node.name.slice(0, 120),
+                ...(node.compositionMember !== undefined ? {
+                    compositionMember: node.compositionMember,
+                    compositionLayer: node.compositionLayer
+                } : {})
+            } : {
+                composition: Object.freeze(node.composition.map(entry => Object.freeze({
+                    name: entry.name, entity: entry.entity, cardinality: entry.cardinality,
+                    layer: entry.layer, targetClassId: entry.targetClassId
+                })))
+            }),
             provenance: "authorized structure"
         })
     })
@@ -119,9 +136,22 @@ export function buildStructuralProjection(response) {
             (edge.kind === "subscribes" && (classes.has(edge.from) || classes.has(edge.to)))) {
             throw new Error("Invalid structural relationship")
         }
+        if (edge.compositionMember !== undefined &&
+            (typeof edge.compositionMember !== "string" || typeof edge.compositionLayer !== "string")) {
+            throw new Error("Invalid structural composition provenance")
+        }
+        const id = edge.compositionMember !== undefined ?
+            JSON.stringify([edge.from, edge.kind, edge.to, edge.compositionLayer, edge.compositionMember]) :
+            JSON.stringify([edge.from, edge.kind, edge.to])
         return Object.freeze({
-            id: JSON.stringify([edge.from, edge.kind, edge.to]),
+            id,
             from: edge.from, to: edge.to, kind: edge.kind,
+            ...(edge.compositionMember !== undefined ? {
+                compositionMember: edge.compositionMember,
+                compositionLayer: edge.compositionLayer,
+                ...(typeof edge.cardinality === "string" ? {cardinality: edge.cardinality} : {}),
+                ...(typeof edge.entity === "string" ? {entity: edge.entity} : {})
+            } : {}),
             provenance: "authorized structure"
         })
     })
