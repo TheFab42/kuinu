@@ -814,6 +814,29 @@ export class RuntimeGraphIC extends InteractionComponent {
         for (const [slot, workspace] of workspaceSlotParents) {
             if (components.has(slot) && components.has(workspace)) parent.set(slot, workspace)
         }
+        // Bootstrap context is a presentation-only node, not a registered component.
+        const bootstrapId = JSON.stringify(["bootstrap", "kuinu"])
+        if (this.#mode === "Live") {
+            const shell = [...components.values()].find(item =>
+                item.name === "kuinuRootShell" && item.className === "Workspace" && !parent.has(item.id))
+            const entry = [...components.values()].find(item =>
+                item.name === "entryOrchestrator" && item.className === "EntryOrchestrator" &&
+                item.domain === "kuinu.webPage" && !parent.has(item.id))
+            if (shell || entry) {
+                components.set(bootstrapId, {id:bootstrapId, name:"kuinu", className:"Bootstrap", domain:"kuinu", type:"bootstrap"})
+                if (shell) {
+                    parent.set(shell.id, bootstrapId)
+                    // Kuinu itself is not a registered owner, so root slots have no owns edge.
+                    for (const edge of sourceEdges) {
+                        if (edge.kind !== "parentOf" || edge.from !== shell.id ||
+                            components.get(edge.to)?.type !== "workspace" || parent.has(edge.to)) continue
+                        parent.set(edge.to, shell.id)
+                        workspaceSlotParents.set(edge.to, shell.id)
+                    }
+                }
+                if (entry) parent.set(entry.id, bootstrapId)
+            }
+        }
         const included = new Set()
         for (const [occurrenceId, item] of components) {
             if (search && !(item.name + " " + item.className + " " + item.domain).toLocaleLowerCase().includes(search)) continue
@@ -823,8 +846,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                 id = parent.get(id)
             }
         }
-        const componentCount = included.size
-        const relationshipCount = [...included].filter(id => included.has(parent.get(id))).length
+        const componentCount = included.size - Number(included.has(bootstrapId))
+        const relationshipCount = [...included].filter(id => parent.get(id) !== bootstrapId && included.has(parent.get(id))).length
         const groups = new Map()
         const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces"}
         for (const id of [...included]) {
@@ -919,7 +942,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         // A hidden endpoint resolves to its nearest visible presentation ancestor.
         const occurrences = new Map()
         for (const [id,item] of components) {
-            if (groups.has(id)) continue
+            if (groups.has(id) || id === bootstrapId) continue
             if (!occurrences.has(item.id)) occurrences.set(item.id,[])
             occurrences.get(item.id).push(id)
         }
@@ -962,6 +985,12 @@ export class RuntimeGraphIC extends InteractionComponent {
                     '"/><text x="9" y="16" font-size="12" fill="#172020">' + this.#escape(item.name + " (" + item.count + ")") +
                     '</text><circle cx="179" cy="12" r="9" fill="#454545"/><text x="179" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">' +
                     (expanded ? "−" : "+") + '</text></g>'
+            }
+            if (id === bootstrapId) {
+                return '<g transform="translate(' + point.x + ',' + point.y +
+                    ')"><rect width="' + width + '" height="' + height +
+                    '" rx="7" fill="#C7F000"/><text x="12" y="20" font-size="14" font-weight="700" fill="#172020">kuinu</text>' +
+                    '<text x="12" y="36" font-size="10" fill="#27343B">Bootstrap context</text></g>'
             }
             const title = clip(item.name + (item.recursive ? " ↺" : ""), 19), klass = clip(item.className || "Class unavailable")
             const domain = clip(item.domain || "Domain unavailable")
