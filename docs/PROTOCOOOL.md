@@ -383,3 +383,7 @@ SupplierOrchestrator now declares stable identity, state structure, intent mappi
 ## Implementation checkpoint — consumer and page behavioral migration
 
 ConsumerOrchestrator and PizzaFactoryPage use static behavior declarations. Consumer guard-only requestFood remains guard-only; page retains transitional legacy ownership inside its normalized layer until UI composition is supported. Existing identifiers and UI are retained. Runtime and syntax verification remain outstanding.
+
+## Implementation checkpoint — main factory composition pilot
+
+PizzaFactoryOrchestrator declares its supplier, consumer and page as named composition members, with cardinality 1 each. Existing outbound subscriptions move to static declarations; activation uses named instantiation with existing instance IDs. State-specific action implementations remain distinct. Legacy duplicate ownership is removed for this owner. This pilot is committed but not syntax or runtime verified; minimum cardinality enforcement and UI composition remain pending.
