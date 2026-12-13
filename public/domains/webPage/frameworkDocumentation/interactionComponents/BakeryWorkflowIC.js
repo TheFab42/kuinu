@@ -17,9 +17,9 @@ export class BakeryWorkflowIC extends InteractionComponent {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
 
             intentContract: {
-                inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},
+                inbound: {exampleObserved: {parameters: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}},
                 outbound: {
-                    exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}},
+                    exampleObserved: {parameters: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},
                     openWorkflow: {}, closeWorkflow: {}, resetWorkflow: {}
                 }
             },
