@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class APIExampleIC extends InteractionComponent {
     static declaration = {
         layer: "APIExampleIC",
-        semantics: {purpose: "Educational visualization of API"},
+        semantics: {description: "Simulates request preparation and response without an external API call.", concepts: ["kuinu.webPage.frameworkDocumentation:apiBoundary"], purpose: "Educational visualization of API"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

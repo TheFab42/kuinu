@@ -11,7 +11,7 @@ function picture(filename, description) {
 export class BigPicturePage extends InteractionComponent {
     static declaration = {
         layer: "BigPicturePage",
-        semantics: {purpose: "Present the Kuinu framework architecture overview"},
+        semantics: {description: "Presents an illustrated overview of framework architecture and layers.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation","kuinu.webPage.frameworkDocumentation:orchestration","kuinu.webPage.frameworkDocumentation:interaction","kuinu.webPage.frameworkDocumentation:workspace"], purpose: "Present the Kuinu framework architecture overview"},
         intentContract: {inbound: {}, outbound: {}}
     }
 

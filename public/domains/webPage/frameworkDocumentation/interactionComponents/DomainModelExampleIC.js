@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class DomainModelExampleIC extends InteractionComponent {
     static declaration = {
         layer: "DomainModelExampleIC",
-        semantics: {purpose: "Educational visualization of Domain Model"},
+        semantics: {description: "Simulates granted and denied authorization outcomes; does not evaluate actual registry permissions.", concepts: ["kuinu.webPage.frameworkDocumentation:domainAuthorization"], purpose: "Educational visualization of Domain Model"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

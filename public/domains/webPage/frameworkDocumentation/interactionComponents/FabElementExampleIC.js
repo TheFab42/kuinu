@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class FabElementExampleIC extends InteractionComponent {
     static declaration = {
         layer: "FabElementExampleIC",
-        semantics: {purpose: "Educational visualization of FabElement"},
+        semantics: {description: "Illustrates default and highlighted presentation states.", concepts: ["kuinu.webPage.frameworkDocumentation:fabElement"], purpose: "Educational visualization of FabElement"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

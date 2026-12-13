@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class InteractionComponentExampleIC extends InteractionComponent {
     static declaration = {
         layer: "InteractionComponentExampleIC",
-        semantics: {purpose: "Educational visualization of InteractionComponent"},
+        semantics: {description: "Cycles through View, Edit and Saved states and reports observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:interaction"], purpose: "Educational visualization of InteractionComponent"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

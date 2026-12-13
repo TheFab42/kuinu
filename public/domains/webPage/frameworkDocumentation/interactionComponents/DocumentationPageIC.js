@@ -22,7 +22,7 @@ export class DocumentationPageIC extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrchestratorExampleIC"]},
         layer: "DocumentationPageIC",
-        semantics: {purpose: "Provide the shared structure for interactive framework documentation"},
+        semantics: {description: "Displays contract-supplied topic content, examples, source and observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], purpose: "Provide the shared structure for interactive framework documentation"},
         dataContract: {
             input: {value: {topic: {dataType: "string"}, title: {dataType: "string"}, description: {dataType: "string"}, responsibilities: {dataType: "array"}}, binding: {}, callback: {}},
             output: {value: {}, binding: {}, callback: {}}

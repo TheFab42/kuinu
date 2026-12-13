@@ -910,6 +910,30 @@
                         },
                         "apiBoundary": {
                             "path": "../domains/webPage/frameworkDocumentation/concepts/apiBoundary.json"
+                        },
+                        "interaction": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/interaction.json"
+                        },
+                        "workspace": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/workspace.json"
+                        },
+                        "aiAgent": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/aiAgent.json"
+                        },
+                        "collection": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/collection.json"
+                        },
+                        "fabElement": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/fabElement.json"
+                        },
+                        "widget": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/widget.json"
+                        },
+                        "domainAuthorization": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/domainAuthorization.json"
+                        },
+                        "kuinuProtocol": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/kuinuProtocol.json"
                         }
                     }
                 }

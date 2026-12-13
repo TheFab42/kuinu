@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class WorkspaceExampleIC extends InteractionComponent {
     static declaration = {
         layer: "WorkspaceExampleIC",
-        semantics: {purpose: "Educational visualization of Workspace"},
+        semantics: {description: "Simulates presenting, replacing and clearing a main slot without creating a real workspace.", concepts: ["kuinu.webPage.frameworkDocumentation:workspace"], purpose: "Educational visualization of Workspace"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class CollectionExampleIC extends InteractionComponent {
     static declaration = {
         layer: "CollectionExampleIC",
-        semantics: {purpose: "Educational visualization of Collection"},
+        semantics: {description: "Illustrates adding and clearing items through a simulated collection state.", concepts: ["kuinu.webPage.frameworkDocumentation:collection"], purpose: "Educational visualization of Collection"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class AIAgentExampleIC extends InteractionComponent {
     static declaration = {
         layer: "AIAgentExampleIC",
-        semantics: {purpose: "Educational visualization of AI Agent"},
+        semantics: {description: "Simulates goal interpretation and intent proposal without invoking an AI model.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Educational visualization of AI Agent"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}
     }

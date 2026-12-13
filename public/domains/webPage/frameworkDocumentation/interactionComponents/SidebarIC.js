@@ -6,7 +6,7 @@ export class SidebarIC extends InteractionComponent {
     static declaration = {
         layer: "SidebarIC",
 
-        semantics: {
+        semantics: {description: "Displays grouped contract-supplied navigation items and relays valid selections to its owner.", concepts: ["kuinu.webPage:navigation"], 
             purpose: "Display grouped navigation items and communicate selection intents"
         },
 
