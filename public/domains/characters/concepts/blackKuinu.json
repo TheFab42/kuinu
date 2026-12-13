@@ -1,0 +1,13 @@
+{
+    "description": "An individual fictional black Kuinu, associated with ChatGPT in the project's playful culture.",
+    "relations": [
+        {
+            "type": "instanceOf",
+            "target": "kuinu.characters:kuinu"
+        },
+        {
+            "type": "associatedWith",
+            "target": "kuinu.collaborators:chatGPT"
+        }
+    ]
+}

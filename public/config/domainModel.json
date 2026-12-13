@@ -142,6 +142,18 @@
                 },
                 "fau": {
                     "path": "../domains/characters/concepts/fau.json"
+                },
+                "whiteKuinu": {
+                    "path": "../domains/characters/concepts/whiteKuinu.json"
+                },
+                "blackKuinu": {
+                    "path": "../domains/characters/concepts/blackKuinu.json"
+                },
+                "faubi": {
+                    "path": "../domains/characters/concepts/faubi.json"
+                },
+                "fauGPT": {
+                    "path": "../domains/characters/concepts/fauGPT.json"
                 }
             }
         }
@@ -953,6 +965,9 @@
                         },
                         "kuinuProtocol": {
                             "path": "../domains/webPage/frameworkDocumentation/concepts/kuinuProtocol.json"
+                        },
+                        "kuinuFramework": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/kuinuFramework.json"
                         }
                     }
                 }
@@ -2093,6 +2108,39 @@
                 },
                 "evidenceInspection": {
                     "path": "../domains/runtimeExplorer/concepts/evidenceInspection.json"
+                }
+            }
+        }
+    },
+    "collaborators": {
+        "infrastructure": {},
+        "orchestrators": {},
+        "interactionComponents": {},
+        "apis": {},
+        "domains": {},
+        "discovery": {
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.collaborators",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.collaborators",
+                    "kuinu.runtimeExplorer"
+                ]
+            }
+        },
+        "knowledge": {
+            "concepts": {
+                "fabian": {
+                    "path": "../domains/collaborators/concepts/fabian.json"
+                },
+                "chatGPT": {
+                    "path": "../domains/collaborators/concepts/chatGPT.json"
                 }
             }
         }

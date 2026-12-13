@@ -1,0 +1,9 @@
+{
+    "description": "Fabian's playful manifestation of Fau.",
+    "relations": [
+        {
+            "type": "manifestationOf",
+            "target": "kuinu.characters:fau"
+        }
+    ]
+}

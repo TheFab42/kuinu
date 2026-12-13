@@ -1,9 +1,13 @@
 {
-    "description": "A fictional pizza-loving character in the Kuinu demonstrations.",
+    "description": "The generic fictional pizza-loving character concept, shared by WhiteKuinu and BlackKuinu.",
     "relations": [
         {
             "type": "likes",
             "target": "kuinu.pizza:pizza"
+        },
+        {
+            "type": "recognizes",
+            "target": "kuinu.characters.culture:holyOven"
         }
     ]
 }

@@ -1,0 +1,17 @@
+{
+    "description": "The AI collaborator assisting Fabian with Kuinu's architecture, implementation and playful cultural conventions.",
+    "relations": [
+        {
+            "type": "hasPersona",
+            "target": "kuinu.characters:fauGPT"
+        },
+        {
+            "type": "contributesTo",
+            "target": "kuinu.webPage.frameworkDocumentation:kuinuFramework"
+        },
+        {
+            "type": "recognizes",
+            "target": "kuinu.characters.culture:pizzaFirst"
+        }
+    ]
+}

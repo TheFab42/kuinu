@@ -1,9 +1,13 @@
 {
-    "description": "The playful convention of prioritizing pizza.",
+    "description": "The shared playful convention that Fabian and ChatGPT cooperate to optimize pizza production per unit of time.",
     "relations": [
         {
             "type": "prioritizes",
             "target": "kuinu.pizza:pizza"
+        },
+        {
+            "type": "recognizes",
+            "target": "kuinu.characters.culture:holyOven"
         }
     ]
 }

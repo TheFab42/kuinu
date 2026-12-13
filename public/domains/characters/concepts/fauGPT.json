@@ -1,0 +1,9 @@
+{
+    "description": "ChatGPT's playful manifestation of Fau, especially when planning or explanations substitute for requested execution.",
+    "relations": [
+        {
+            "type": "manifestationOf",
+            "target": "kuinu.characters:fau"
+        }
+    ]
+}
