@@ -12,7 +12,7 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
         layer: {
             composition: {page: {entity: "AIContentPageIC", cardinality: "1"}},
             presentation: {page: {component: "AIContentPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}},
-            intentContract: {inbound: {activate: {}, documentationNavigate: {id: {dataType: "string"}}}, outbound: {documentationNavigate: {id: {dataType: "string"}}}},
+            intentContract: {inbound: {activate: {}, documentationNavigate: {parameters: {id: {dataType: "string"}}}}, outbound: {documentationNavigate: {parameters: {id: {dataType: "string"}}}}},
             intentMapping: {inbound: {activate: [{action: "activate"}], documentationNavigate: [{action: "documentationNavigate"}]}},
             dataModel: {},
             stateMachine: {
