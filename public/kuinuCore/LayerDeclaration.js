@@ -456,8 +456,18 @@ export class LayerDeclaration {
             if (typeof value.dataType !== "string" || !value.dataType.trim()) fail(section, "invalid dataType")
             if (value.optional !== undefined && typeof value.optional !== "boolean") fail(section, "optional must be boolean")
             if (value.nullable !== undefined && typeof value.nullable !== "boolean") fail(section, "nullable must be boolean")
-            if (value.enum !== undefined && !Array.isArray(value.enum)) fail(section, "enum must be an array")
-            if (value.defaultValue !== undefined && !ValueDeclaration.validateValue(value.defaultValue, value)) {
+            if (value.enum !== undefined && !Array.isArray(value.enum)) {
+                record(value.enum, section + ".enum")
+                if (Object.keys(value.enum).length !== 1 ||
+                    typeof value.enum.resolve !== "string" || !value.enum.resolve.trim()) {
+                    fail(section, "enum must be an array or a named resolver")
+                }
+            }
+            // Dynamic membership is resolved at runtime, not during declaration validation.
+            const defaultDefinition = value.enum !== undefined && !Array.isArray(value.enum)
+                ? {...value, enum: undefined}
+                : value
+            if (value.defaultValue !== undefined && !ValueDeclaration.validateValue(value.defaultValue, defaultDefinition)) {
                 fail(section, "invalid defaultValue")
             }
             if (value.properties !== undefined) {
