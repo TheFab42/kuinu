@@ -76,7 +76,7 @@ export class NavItem extends InteractionComponent {
 
     #isHovered = false
     #isActive = false
-    #isPending = false
+
 
 
 
@@ -88,8 +88,7 @@ export class NavItem extends InteractionComponent {
                 definition: {id: 0, priority: -1},
                 actions: {
                     pending: {target: "Pending", action: async ()=>{
-                        this.#isPending = true
-                        await this.#interactionComponent.refreshInteractionComponent('navText')
+
                     }},
                     activate: {interState: "Activating", target: "Active", action: async ()=>{
                         this.#isActive = true
@@ -109,8 +108,7 @@ export class NavItem extends InteractionComponent {
                 definition: {id: 0, priority: -1},
                 actions: {
                     pending: {target: "Pending", action: async ()=>{
-                        this.#isPending = true
-                        await this.#interactionComponent.refreshInteractionComponent('navText')
+
                     }},
                     inactivate: {interState: "Inactivating", target: "Inactive", action: async ()=>{
                         this.#isActive = false
@@ -127,15 +125,15 @@ export class NavItem extends InteractionComponent {
                 definition: {id: 2, priority: -1},
                 actions: {
                     activate: {target: "Active", action: async ()=>{
-                        this.#isPending = false
+
                         this.#isActive = true
-                        await this.#interactionComponent.refreshInteractionComponent('navText')
+
                         await this.#interactionComponent.refreshInteractionComponent('navBar')
                     }},
                     cancelPending: {target: "Inactive", action: async ()=>{
-                        this.#isPending = false
+
                         this.#isActive = false
-                        await this.#interactionComponent.refreshInteractionComponent('navText')
+
                         await this.#interactionComponent.refreshInteractionComponent('navBar')
                     }}
                 }
@@ -183,11 +181,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", paddingRight: "20px", backgroundRepeat: "no-repeat", backgroundPosition: "right center", backgroundSize: "16px 16px", backgroundImage: ()=> this.#isPending ? `url("${new URL("../../resources/spinner.gif", import.meta.url).href}")` : "none", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", marginTop: "15px"}
+                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", marginTop: "15px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", paddingRight: "20px", backgroundRepeat: "no-repeat", backgroundPosition: "right center", backgroundSize: "16px 16px", backgroundImage: ()=> this.#isPending ? `url("${new URL("../../resources/spinner.gif", import.meta.url).href}")` : "none", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px"}
+                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px"}
                     },
                 ],    
                 contractFulfillment: {
