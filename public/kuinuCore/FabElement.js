@@ -40,15 +40,6 @@ import { Gate } from "./Gate.js";
 
 
 export class FabElement {
-    static declaration = {layer: "FabElement", semantics: {
-            "purpose": "Manage visual representation",
-            "description": "Materializes and preserves DOM shells, resolves responsive styles and manages structural parentage and resource release.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:fabElement"
-            ],
-            "guidance": "Visual parentage is distinct from ownership."
-        }}
-
     static #executionTrackers = new WeakMap()
 
     static bindLifecycle(entity, beginExecution) {
