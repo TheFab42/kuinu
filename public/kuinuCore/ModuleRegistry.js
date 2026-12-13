@@ -760,15 +760,26 @@ export class ModuleRegistry {
         return allowed.has(targetType)
     }
 
-    #reserveComposition({owner, member}) {
+    #reserveComposition({owner, member, layer}) {
         this.#instanceLifecycle.assertAlive(owner)
         const metadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
-        const composition = metadata?.entityDeclaration?.layer?.composition
+        let composition
+        let subscriptions
+        if (layer !== undefined) {
+            const declaration = metadata?.declarations?.[layer]
+            composition = declaration?.targetBehavior?.composition
+            subscriptions = declaration?.targetBehavior?.subscriptions
+        } else {
+            const declaration = Object.values(metadata?.declarations ?? {}).find(candidate =>
+                candidate?.targetBehavior?.composition)
+            composition = metadata?.entityDeclaration?.layer?.composition ?? declaration?.targetBehavior?.composition
+            subscriptions = metadata?.entityDeclaration?.layer?.subscriptions ?? declaration?.targetBehavior?.subscriptions
+        }
         if (!composition) throw new Error("Registry | owner has no declared composition")
         const reservations = this.#compositionReservations.get(owner) ?? new Map()
         const plan = CompositionDeclaration.plan({
             composition, member,
-            subscriptions: metadata.entityDeclaration.layer.subscriptions ?? {},
+            subscriptions: subscriptions ?? {},
             registrations: [...this.#moduleRegistry.values()].flatMap(entry => entry.entityDeclaration ?
                 [{entity: entry.entityDeclaration.identity.id, id: entry.id}] : []),
             liveCount: [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
@@ -800,10 +811,17 @@ export class ModuleRegistry {
         // Enforce explicit composition at the authoritative ownership boundary.
         // Legacy owners without a composition declaration retain their existing behavior.
         const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
-        const composition = ownerMetadata?.entityDeclaration?.layer?.composition
+        let composition = ownerMetadata?.entityDeclaration?.layer?.composition
+        let subscriptions = ownerMetadata?.entityDeclaration?.layer?.subscriptions ?? {}
+        if (layer !== undefined) {
+            composition = ownerMetadata?.declarations?.[layer]?.targetBehavior?.composition
+            subscriptions = ownerMetadata?.declarations?.[layer]?.targetBehavior?.subscriptions ?? {}
+        }
+        const targetMetadata = this.#moduleRegistry.get(id)
+        const targetType = targetMetadata?.module[targetMetadata.className]?.type
+        const isFabElement = targetType === "FabElement"
         let compositionMember
-        if (composition !== undefined) {
-            const subscriptions = ownerMetadata.entityDeclaration.layer.subscriptions ?? {}
+        if (composition !== undefined && !isFabElement) {
             CompositionDeclaration.validate(composition, subscriptions)
             const reservations = this.#compositionReservations.get(owner)
             const reservation = reservations?.get(compositionToken)
@@ -856,6 +874,17 @@ export class ModuleRegistry {
             throw new Error("Registry | owned instances remain during destruction")
         }
         const owner = identity.owner.deref()
+        if (owner && identity.compositionMember !== undefined) {
+            const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+            const composition = ownerMetadata?.declarations?.[identity.layer]?.targetBehavior?.composition ??
+                ownerMetadata?.entityDeclaration?.layer?.composition
+            const cardinality = composition?.[identity.compositionMember]?.cardinality
+            if (typeof cardinality !== "string") throw new Error("Registry | missing composition cardinality")
+            const bounds = CompositionDeclaration.bounds(cardinality)
+            const remaining = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                child !== entity && this.#identities.get(child)?.compositionMember === identity.compositionMember).length
+            if (bounds && remaining < bounds.min) throw new Error("Registry | minimum cardinality violated: " + identity.compositionMember)
+        }
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
         if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)

@@ -310,6 +310,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 contractFulfillment: {
                     value: {
                         className: 'NavItem',
+                        compositionMember: '',
                         idField: 'id',         
                     },
                     binding: {

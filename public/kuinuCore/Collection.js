@@ -53,6 +53,7 @@ export class Collection extends InteractionComponent {
             input: {
                 value: {
                     className: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
+                    compositionMember: {dataType: 'string', optional: true, defaultValue: ""},
                     idField: {dataType: 'string', defaultValue: {value: {}, binding: {}}}
                 },
                 binding: {
@@ -155,6 +156,10 @@ export class Collection extends InteractionComponent {
             dataType: 'string',
             resolve: [{method: 'value', source: 'className'}]
         },
+        compositionMember: {
+            dataType: 'string',
+            resolve: [{method: 'value', source: 'compositionMember'}]
+        },
         idField: {
             dataType: 'string',
             resolve: [{method: 'value', source: 'idField'}]
@@ -189,6 +194,7 @@ export class Collection extends InteractionComponent {
         const items = await this.#interactionComponent.data('items')
         const idField = await this.#interactionComponent.data('idField')
         const className = await this.#interactionComponent.data('className')
+        const compositionMember = await this.#interactionComponent.data('compositionMember')
         const fulfillment = await this.#interactionComponent.data('contractFulfillment')
         if (!Array.isArray(items) || typeof idField !== "string" || !idField.trim()) throw new Error("Collection | invalid items or idField")
         const desired = new Map()
@@ -215,18 +221,35 @@ export class Collection extends InteractionComponent {
         }
         for (const [id, rawId] of desired) {
             if (this.#itemsById.has(id)) continue
-            const entity = await this.#interactionComponent.registerUIcomponent({
-                version: "default", id,
-                definition: {
-                    parent: "innerShell", className,
-                    style: [
+            const style = [
                         {when: {breakpoint: "screen"}, style: {display: "inline", width: "100%", height: "100%"}},
                         {when: {breakpoint: "laptop"}, style: {display: "inline", width: "100%", height: "100%"}},
                         {when: {breakpoint: "mobile"}, style: {display: "inline-block", width: "100%", height: "100%"}}
-                    ],
-                    contractFulfillment: this.#scopeContractFulfillment(fulfillment, rawId)
-                }
-            })
+                    ]
+            const scopedFulfillment = this.#scopeContractFulfillment(fulfillment, rawId)
+            let entity
+            if (typeof compositionMember === "string" && compositionMember.trim() && typeof this.#interactionComponent.instantiate === "function") {
+                entity = await this.#interactionComponent.instantiate({
+                    component: compositionMember,
+                    id,
+                    parent: "innerShell",
+                    contract: {
+                        style,
+                        value: scopedFulfillment.value,
+                        binding: scopedFulfillment.binding,
+                        callback: scopedFulfillment.callback
+                    }
+                })
+            } else {
+                entity = await this.#interactionComponent.registerUIcomponent({
+                    version: "default", id,
+                    definition: {
+                        parent: "innerShell", className,
+                        style,
+                        contractFulfillment: scopedFulfillment
+                    }
+                })
+            }
             this.#itemsById.set(id, entity)
             this.#collectionItems = [...this.#itemsById.values()]
         }

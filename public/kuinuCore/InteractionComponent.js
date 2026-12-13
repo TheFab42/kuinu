@@ -147,6 +147,7 @@ export class InteractionComponent extends FabElement {
         },
 
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
+        instantiate: async (args)=> {return await this.#instantiateDeclared({...args, layer})},
         reorderOwnedChildren: ({parent, children}) => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "reorderOwnedChildren", args: {parent: typeof parent === "string" ? this.#requireOwnedInstance(parent, layer) : parent, children}}),
         removeUIcomponent: async ({version = "default", id}) => {
             const entity = this.#requireOwnedInstance(id, layer)
@@ -710,6 +711,63 @@ export class InteractionComponent extends FabElement {
     }
 
 
+
+    async #instantiateDeclared({component, id = component, contract = {}, subscriptions, parent, layer = this.#layer}) {
+        if (typeof component !== "string" || !component.trim()) throw new Error(`[${this.id}] invalid composition member`)
+        const reserve = await this.#gate.invoke({
+            entity: this.#kuinu,
+            service: "connectKuinu",
+            functionname: "reserveComposition",
+            args: {member: component, layer}
+        })
+        try {
+            if (reserve.type !== "interactionComponent") throw new Error(`[${this.id}] interaction composition permits only InteractionComponents`)
+            const {className, domain, token: compositionToken, outbound} = reserve
+            let explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
+            if (outbound.length) explicit = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
+            let structuralParent = parent ?? this
+            if (typeof structuralParent === "string") {
+                structuralParent = this.#requireOwnedInstance(structuralParent, layer)
+            }
+            if (!structuralParent) throw new Error(`[${this.id}] missing structural parent`)
+            const {style: contractStyle, ...contractFulfillment} = contract
+            const entity = await this.#gate.invoke({
+                entity: this.#kuinu,
+                service: "connectKuinu",
+                functionname: "createElement",
+                args: {
+                    requestor: this,
+                    owner: this,
+                    layer,
+                    className,
+                    domain,
+                    subscriptions: explicit,
+                    id,
+                    parent: structuralParent,
+                    parameters: {},
+                    style: contractStyle ?? [],
+                    contractHandler: this.#ownerContractHandler,
+                    registerInputContract: consumer => this.#ownerContractHandler.registerContract({
+                        fulfiller: this,
+                        consumer,
+                        className,
+                        contract: contractFulfillment,
+                        token: this.#contractToken
+                    }),
+                    compositionToken
+                }
+            })
+            if (entity) await this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "materializeElement", args: entity})
+            return entity
+        } finally {
+            await this.#gate.invoke({
+                entity: this.#kuinu,
+                service: "connectKuinu",
+                functionname: "releaseComposition",
+                args: {token: reserve.token}
+            })
+        }
+    }
 
     async #createFabElement({className, domain, subscriptions, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
 

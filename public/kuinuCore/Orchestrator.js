@@ -145,7 +145,7 @@ export class Orchestrator {
             executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
             destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "requestDestruction", args: {entity}}),
             destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "destructionStatus", args: {entity}}),
-            instantiate: async (args) => this.#instantiateDeclared(args),
+            instantiate: async (args) => this.#instantiateDeclared({...args, layer}),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
@@ -668,9 +668,9 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions}) {
+    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions, layer}) {
         const invoke = (functionname, args) => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname, args})
-        const reservation = await invoke("reserveComposition", {member: component})
+        const reservation = await invoke("reserveComposition", {member: component, layer})
         try {
             const {className, domain, type, token: compositionToken, outbound} = reservation
             if (outbound.length) {

@@ -97,7 +97,7 @@ export class PizzaSelector extends InteractionComponent {
             },
             pizzaItems: {parent: "innerShell", className: "Collection",
                 contractFulfillment: {
-                    value: {className: "ActiveInactiveItem", idField: "value"},
+                    value: {className: "ActiveInactiveItem", compositionMember: "", idField: "value"},
                     binding: {
                         items: () => this.#options,
                         contractFulfillment: () => ({value: {}, binding: {

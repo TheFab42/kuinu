@@ -339,7 +339,7 @@ export class ComponentVisualization extends InteractionComponent {
             },                  
             actionItems: {parent: "actions", className: "Collection",
                 contractFulfillment: {
-                    value: {className: "ActiveInactiveItem2", idField: "value"},
+                    value: {className: "ActiveInactiveItem2", compositionMember: "", idField: "value"},
                     binding: {
                         items: async () => await this.#interactionComponent.data("actions"),
                         contractFulfillment: () => ({value: {}, binding: {
