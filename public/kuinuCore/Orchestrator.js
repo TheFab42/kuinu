@@ -1085,7 +1085,10 @@ export class Orchestrator {
         }
         targetWorkspace ??= this.#workspace
         if (typeof targetWorkspace === "string") {
-            targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+            // The assigned workspace is an existing presentation context, not an owned child.
+            targetWorkspace = targetWorkspace === this.#workspace?.id
+                ? this.#workspace
+                : this.#registryGetByType({id: targetWorkspace, type: "workspace"})
         }
         if (!targetWorkspace) throw new Error(`[${this.id}] unknown presentation workspace`)
         if (!Array.isArray(claims)) throw new Error(`[${this.id}] presentation claims must be an array`)
