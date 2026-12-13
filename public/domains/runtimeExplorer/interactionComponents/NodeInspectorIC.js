@@ -15,7 +15,7 @@ export class NodeInspectorIC extends InteractionComponent {
             "userGoal": "Understand a selected entity and navigate its authorized relationships.",
             "guidance": "Treat missing evidence as unknown; no raw runtime instances are exposed."
         },
-        relations: {represents: ["kuinu.runtimeExplorer:evidenceInspection","kuinu.runtimeExplorer:semanticNetwork"],}
+        relations: {represents: ["kuinu.runtimeExplorer:evidenceInspection","kuinu.runtimeExplorer:semanticNetwork"],},
 
         layer: {
             intentContract: {inbound: {showDetails: {}}, outbound: {inspectNeighbor: {}}},
