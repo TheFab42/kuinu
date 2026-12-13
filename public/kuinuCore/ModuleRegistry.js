@@ -145,12 +145,18 @@ export class ModuleRegistry {
                     releaseComposition: ({owner, token}) => this.#compositionReservations.get(owner)?.delete(token),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
                     resolveRuntimeEntity: args => this.#resolveRuntimeEntity(args),
+                    resolveAgenticCapabilities: args => this.#resolveAgenticCapabilities(args),
+                    resolveAgenticCapability: args => this.#resolveAgenticCapability(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
                     ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
                     resolveTargets: args => this.#resolveTargets(args),
                     resolveSubscriptionDeclarations: args => this.#resolveSubscriptionDeclarations(args),
                     resolveSubscriptionTargets: args => this.#resolveSubscriptionTargets(args),
+                    resolveRuntimeIdentity: ({entity}) => {
+                        const entry = [...this.#live].find(record => record.entity.deref() === entity)
+                        return entry ? SemanticIdentity.instance(entry.runtimeId) : null
+                    },
                     authorizeIntent: args => this.#authorizeIntent(args),
                     resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
                     resolveClassSubscription: args => this.#resolveClassSubscription(args),
@@ -374,10 +380,20 @@ export class ModuleRegistry {
         // resolve uniquely; unresolved references fail closed.
         for (const [entityId, entry] of entities) {
             for (const [relation, targets] of Object.entries(entry.declaration.relations ?? {})) {
-                const relationEntry = entities.get(relation)
-                if (!relationEntry || relationEntry.declaration.identity.type !== "Concept") {
+                const foundationalRelations = new Set([
+                    "contains","represents","produces","requires","hasIngredient","uses","refersTo",
+                    "associatedWith","instanceOf","inverseOf","bakes","bakedBy","consumes","fedBy","feeds"
+                ])
+                const relationEntry = entities.get(relation) ??
+                    [...entities.values()].find(candidate =>
+                        candidate.declaration.identity.type === "Concept" &&
+                        (candidate.declaration.identity.id === relation ||
+                            candidate.registrations.some(registration => registration.endsWith(":" + relation))))
+                if ((!relationEntry || relationEntry.declaration.identity.type !== "Concept") &&
+                    !foundationalRelations.has(relation)) {
                     throw new Error("Registry | unknown relationship entity: " + entityId + "." + relation)
                 }
+                if (!relationEntry) continue
                 for (const target of targets) {
                     const qualified = target.includes(":")
                     const matches = qualified ?
@@ -452,10 +468,10 @@ export class ModuleRegistry {
     #validateDeclaration(declaration, type, moduleId) {
         const common = ["layer", "semantics", "ownership"]
         const sectionsByType = {
-            interactionComponent: ["dataContract", "intentContract", "presentationContract", "presentation", "settingsContract"],
-            orchestrator: ["dataContract", "intentContract", "presentation", "settingsContract"],
+            interactionComponent: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "stateMachine"],
+            orchestrator: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentation", "settingsContract", "stateMachine"],
             api: ["serviceContract", "intentContract"],
-            workspace: ["presentationContract", "presentation", "settingsContract", "serviceContract"]
+            workspace: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "serviceContract", "stateMachine"]
         }
         const sections = sectionsByType[type]
         const fail = message => {throw new Error("Registry | declaration [" + moduleId + "/" + declaration.layer + "]: " + message)}
@@ -534,9 +550,9 @@ export class ModuleRegistry {
         if (declaration.presentationContract) {
             assertKeys(declaration.presentationContract, ["modalities"], "presentationContract")
             const modalities = declaration.presentationContract.modalities
-            if (!Array.isArray(modalities) || !modalities.length ||
+            if (modalities !== undefined && (!Array.isArray(modalities) || !modalities.length ||
                 modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
-                new Set(modalities).size !== modalities.length) fail("invalid presentation modalities")
+                new Set(modalities).size !== modalities.length)) fail("invalid presentation modalities")
         }
         if (declaration.presentation) {
             assertRecord(declaration.presentation, "presentation")
@@ -544,6 +560,7 @@ export class ModuleRegistry {
                 assertKeys(presentation, ["component", "workspace", "target", "intent", "policy", "priority", "reveal"], "presentation." + name)
                 if (typeof presentation.component !== "string" || typeof presentation.workspace !== "string" ||
                     typeof presentation.target !== "string" || typeof presentation.intent !== "string") fail("invalid presentation." + name)
+                if (presentation.component === presentation.workspace) fail("cyclic presentation workspace relationship")
                 if (!["present", "withdraw", "show", "hide"].includes(presentation.intent)) fail("invalid presentation intent")
                 if (presentation.policy !== undefined && !["coexist", "replace", "stay"].includes(String(presentation.policy).toLowerCase())) fail("invalid presentation policy")
             }
@@ -964,6 +981,77 @@ export class ModuleRegistry {
         throw new Error("Registry | runtime target unavailable")
     }
 
+    #runtimeEntry({runtimeId, requester}) {
+        if (typeof runtimeId !== "string" || !requester) throw new Error("Registry | invalid runtime target")
+        let parsed
+        try { parsed = JSON.parse(runtimeId) } catch { throw new Error("Registry | invalid runtime identity") }
+        if (!Array.isArray(parsed) || parsed.length !== 2 || parsed[0] !== "instance") {
+            throw new Error("Registry | invalid runtime identity")
+        }
+        if (!this.#instanceLifecycle?.isAlive(requester)) throw new Error("Registry | runtime target denied")
+        const caller = this.#identities.get(requester)
+        if (!caller) throw new Error("Registry | runtime target denied")
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity || SemanticIdentity.instance(entry.runtimeId) !== runtimeId ||
+                !this.#instanceLifecycle?.isAlive(entity)) continue
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata || !this.#allowsDomainAccess({
+                sourceDomain: caller.domain,
+                targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            })) throw new Error("Registry | runtime target denied")
+            return {entry, entity, metadata}
+        }
+        throw new Error("Registry | runtime target unavailable")
+    }
+
+    #resolveAgenticCapabilities({runtimeId, requester} = {}) {
+        const {entity, metadata} = this.#runtimeEntry({runtimeId, requester})
+        const declaration = metadata.entityDeclaration?.layer
+        if (!declaration) throw new Error("Registry | target has no behavioral layer")
+        const inbound = declaration.intentContract?.inbound ?? {}
+        const capabilities = Object.freeze(Object.entries(declaration.exposure ?? {})
+            .filter(([, exposure]) => exposure.agentic === true)
+            .filter(([name, exposure]) => {
+                const intent = exposure.intent ?? name
+                return Object.hasOwn(inbound, intent)
+            })
+            .map(([name, exposure]) => {
+                const intent = exposure.intent ?? name
+                const parameters = inbound[intent]?.parameters ?? {}
+                const fixed = exposure.arguments ?? {}
+                const suppliedParameters = Object.fromEntries(Object.entries(parameters)
+                    .filter(([key]) => !Object.hasOwn(fixed, key)))
+                return Object.freeze({
+                    name,
+                    intent,
+                    semantics: exposure.semantics ?? {},
+                    suppliedParameters,
+                    fixedArgumentNames: Object.freeze(Object.keys(fixed))
+                })
+            }))
+        return Object.freeze({targetId: runtimeId, targetName: entity.constructor?.declaration?.identity?.name ?? entity.id, capabilities})
+    }
+
+    #resolveAgenticCapability({runtimeId, requester, capability} = {}) {
+        if (typeof capability !== "string") throw new Error("Registry | invalid capability")
+        const {metadata} = this.#runtimeEntry({runtimeId, requester})
+        const declaration = metadata.entityDeclaration?.layer
+        const exposure = declaration?.exposure?.[capability]
+        if (!exposure?.agentic) throw new Error("Registry | capability is not agentically exposed")
+        const intent = exposure.intent ?? capability
+        if (!Object.hasOwn(declaration.intentContract?.inbound ?? {}, intent)) {
+            throw new Error("Registry | capability intent unavailable")
+        }
+        return Object.freeze({
+            name: capability,
+            intent,
+            fixedArguments: Object.freeze({...exposure.arguments ?? {}}),
+            parameterContract: Object.freeze({...declaration.intentContract.inbound[intent].parameters ?? {}})
+        })
+    }
+
     // Structural authorization inherits from the nearest enclosing domain,
     // unless the registered component explicitly overrides that policy.
     #structuralPolicy(metadata) {
@@ -1333,8 +1421,9 @@ export class ModuleRegistry {
             if (scope === "instance" &&
                 entry.instanceId !== target.instance && entry.runtimeId !== target.instance) continue
             if (scope === "context") {
-                const declarerContext = context ?? this.#identities.get(declarer)?.context
+                const declarerContext = this.#identities.get(declarer)?.context
                 const participantContext = this.#identities.get(entity)?.context
+                if (context !== undefined && context !== declarerContext) continue
                 if (!declarerContext || !participantContext || declarerContext !== participantContext) continue
             }
             matches.push(entity)

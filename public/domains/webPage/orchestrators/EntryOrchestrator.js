@@ -38,7 +38,7 @@ export class EntryOrchestrator extends Orchestrator {
                 LanguageContent: {entity: "LanguageContent", cardinality: "1"}
             },
             presentation: {
-                entryWorkspace: {component: "EntryWorkspace", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                entryWorkspace: {component: "EntryWorkspace", workspace: "kuinuRootShell", target: "main", intent: "present", policy: "replace"},
                 navigation: {component: "NavigationInteractionComponent", workspace: "EntryWorkspace", target: "header", intent: "present", policy: "replace"},
                 loading: {component: "LoadingOverlay", workspace: "EntryWorkspace", target: "modal", intent: "present", policy: "replace"},
                 loadingWithdrawal: {component: "LoadingOverlay", workspace: "EntryWorkspace", target: "modal", intent: "withdraw"},

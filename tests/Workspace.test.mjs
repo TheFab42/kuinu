@@ -12,7 +12,9 @@ const resolverUrl = moduleUrl(await source("PresentationResolver.js"));
 const constraintsUrl = moduleUrl(await source("RuntimeConstraints.js"));
 const workspaceSource = (await source("Workspace.js"))
     .replace("./FabElement.js", baseUrl).replace("./Gate.js", gateUrl)
-    .replace("./PresentationResolver.js", resolverUrl).replace("./RuntimeConstraints.js", constraintsUrl);
+    .replace("./PresentationResolver.js", resolverUrl).replace("./RuntimeConstraints.js", constraintsUrl)
+    .replace("./ValueDeclaration.js", "data:text/javascript," + encodeURIComponent("export class ValueDeclaration { static validateValue(){return true} }"))
+    .replace("./LayerDeclaration.js", "data:text/javascript," + encodeURIComponent("export class LayerDeclaration { static normalize(layer){return {...layer, stateMachine(){return {defaultState:\"Default\",rules:{}}}, intentMapping(){return {inbound:{}}}, dataModel(){return {}}, composition:{}, subscriptions:{}}} static fulfill(declaration, definition){return definition.services && typeof definition.services !== \"function\" ? {...definition, services:()=>definition.services} : definition} }"));
 const {Workspace} = await import(moduleUrl(workspaceSource));
 
 async function setup(slots = {main: {gridArea: "main"}}) {

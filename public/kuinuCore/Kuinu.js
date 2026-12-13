@@ -649,8 +649,21 @@ export class Kuinu {
                         functionname: "resolveRuntimeEntity",
                         args: {runtimeId: args?.runtimeId, requester: caller ?? args?.requester}
                     }),
+                    resolveAgenticCapabilities: (args, caller) => this.#gate.invoke({
+                        entity: this.#registry,
+                        service: "connectRegistry",
+                        functionname: "resolveAgenticCapabilities",
+                        args: {runtimeId: args?.runtimeId, requester: caller ?? args?.requester}
+                    }),
+                    resolveAgenticCapability: (args, caller) => this.#gate.invoke({
+                        entity: this.#registry,
+                        service: "connectRegistry",
+                        functionname: "resolveAgenticCapability",
+                        args: {runtimeId: args?.runtimeId, capability: args?.capability, requester: caller ?? args?.requester}
+                    }),
                     subscriptionKnowledge: (args, caller) => this.#messengerAPIprivate.subscriptionKnowledge({
-                        masterToken: this.#messengerToken
+                        masterToken: this.#messengerToken,
+                        requester: caller
                     }),
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
@@ -739,6 +752,7 @@ export class Kuinu {
             resolveTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveTargets', args}), 
             resolveSubscriptionDeclarations: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveSubscriptionDeclarations', args}),
             resolveSubscriptionTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveSubscriptionTargets', args}),
+            resolveRuntimeIdentity: async entity => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveRuntimeIdentity', args: {entity}}),
             intentContract: {outbound: {
                 start: {}
             }, inbound: {}}, 

@@ -19,8 +19,7 @@ export class ExplorerOrchestrator extends Orchestrator {
             "userGoal": "Discover and inspect permitted architecture evidence.",
             "guidance": "Use caller-bound discovery; a semantic query does not grant execution authority."
         },
-        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:evidenceInspection"],}
-
+        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:evidenceInspection"]},
         layer: {
             composition: {
                 page: {entity: "ExplorerPageIC", cardinality: "1"}
@@ -35,11 +34,7 @@ export class ExplorerOrchestrator extends Orchestrator {
             intentContract: {
                 inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
                 outbound: {
-                    applyView: {}, applyDetails: {}, applyAgentResult: {},
-                    start: {}, pause: {}, resume: {}, getFactoryState: {},
-                    workflowAction: {parameters: {workflow: {dataType: "string"}, action: {dataType: "string"}, args: {dataType: "object", optional: true}}},
-                    activate: {}, createPizza: {parameters: {variety: {dataType: "string"}}},
-                    bakePizza: {}, requestFood: {}, getCurrentPizza: {}, eatingCompleted: {}, initializeDelivery: {}
+                    applyView: {}, applyDetails: {}, applyAgentResult: {}
                 }
             },
 
@@ -271,23 +266,9 @@ export class ExplorerOrchestrator extends Orchestrator {
                             continue
                         }
                         try {
-                            const target = await this.resolveRuntimeEntity({runtimeId})
-                            const declaration = target.constructor?.declaration?.layer ?? {}
-                            const exposure = Object.entries(declaration.exposure ?? {}).filter(([, entry]) => entry.agentic === true)
-                                .map(([name, entry]) => ({
-                                    name,
-                                    intent: entry.intent ?? name,
-                                    arguments: entry.arguments ?? {},
-                                    semantics: entry.semantics ?? {},
-                                    declared: {agentic: true, visual: entry.visual === true}
-                                }))
+                            const result = await this.discoverAgenticCapabilities({runtimeId})
                             input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({
-                                status:"resolved",
-                                targetId:runtimeId,
-                                targetName:target.constructor?.declaration?.identity?.name ?? target.id,
-                                capabilities:exposure,
-                                intents:Object.freeze(declaration.intentContract?.inbound ?? {}),
-                                stateMachine:declaration.stateMachine ?? null
+                                status:"resolved", ...result
                             })})
                         } catch (error) {
                             input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({status:"failed",reason:error.message})})
@@ -305,29 +286,18 @@ export class ExplorerOrchestrator extends Orchestrator {
                             continue
                         }
                         try {
-                            const target = await this.resolveRuntimeEntity({runtimeId})
-                            const declaration = target.constructor?.declaration?.layer ?? {}
-                            const exposure = declaration.exposure?.[capability]
-                            if (!exposure?.agentic) {
-                                input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"capabilityNotAgentic",capability,targetId:runtimeId})})
-                                continue
-                            }
-                            const intentType = exposure.intent ?? capability
-                            if (!Object.hasOwn(declaration.intentContract?.inbound ?? {}, intentType)) {
-                                input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"capabilityIntentUnavailable",capability,intentType})})
-                                continue
-                            }
-                            const intent = {...(exposure.arguments ?? {}), ...supplied}
-                            await this.#orchestrator.subscribe({target, intents:[intentType], direction:"outbound"})
-                            const response = await this.#orchestrator.sendIntent({recipient:target, intentType, intent, async:true})
+                            const response = await this.executeAgenticCapability({
+                                runtimeId,
+                                capability,
+                                arguments: supplied
+                            })
                             input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({
                                 outcome:response?.outcome ?? "failed",
                                 result:response?.result,
                                 context:response?.context,
                                 capability,
                                 targetId:runtimeId,
-                                intentType,
-                                arguments:intent
+                                intentType:response?.intentType ?? capability
                             })})
                         } catch (error) {
                             input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"executionRejected",message:error.message,capability,targetId:runtimeId})})

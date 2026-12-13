@@ -62,7 +62,8 @@ export class Workspace extends FabElement{
                         claims: {dataType: "array"},
                         ownerOrchestrator: {dataType: "object"},
                         id: {dataType: "string", optional: true},
-                        targetWorkspace: {dataType: "string", optional: true}
+                        targetWorkspace: {dataType: "string", optional: true},
+                        resolvePriority: {dataType: "function", optional: true}
                     },
                     result: {dataType: "object"}
                 },
@@ -111,6 +112,7 @@ export class Workspace extends FabElement{
     #kuinu
     #owner
     #debug
+    #settingsModifiers = new Set()
 
     #gate 
     #gateToken = {} 
@@ -255,6 +257,7 @@ export class Workspace extends FabElement{
     }
 
     #connectOrchestrator(orchestrator) {
+        this.#settingsModifiers.add(orchestrator)
         this.#gate.expose({entity: orchestrator, service: 'connectOrchestrator2Workspace', accessToken: this.#gateToken})     
     }
 
@@ -352,7 +355,7 @@ export class Workspace extends FabElement{
     }
     get underlyingWorkspace() { return this.#underlyingWorkspace }
     #updateSettings(settings, caller) {
-        if (!caller) throw new Error("Workspace | authorized settings caller required")
+        if (!caller || !this.#settingsModifiers.has(caller)) throw new Error("Workspace | authorized settings caller required")
         if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("Settings | invalid update")
         const next = Object.create(null)
         for (const [key, value] of Object.entries(this.#localSettings)) next[key] = value
@@ -366,7 +369,7 @@ export class Workspace extends FabElement{
         return this.#settingsContext()
     }
     #removeSettings(names, caller) {
-        if (!caller) throw new Error("Workspace | authorized settings caller required")
+        if (!caller || !this.#settingsModifiers.has(caller)) throw new Error("Workspace | authorized settings caller required")
         if (!Array.isArray(names) || names.some(name => typeof name !== "string")) throw new Error("Settings | invalid removal")
         if (Object.keys(this.#settingsContract).length) {
             for (const name of names) if (!Object.hasOwn(this.#settingsContract, name)) throw new Error("Settings | undeclared setting: " + name)

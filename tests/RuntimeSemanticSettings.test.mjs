@@ -7,8 +7,7 @@ test("nested Workspace-like setting layers merge root to nearest without mutatio
     const intermediate = {layout: {density: "comfortable"}, selection: [3]}
     const nearest = {layout: {hints: false}, nullable: null}
     const combined = mergeSettings(mergeSettings(root, intermediate), nearest)
-    assert.equal(combined.layout.density, "comfortable")
-    assert.equal(combined.layout.hints, false)
+    assert.deepEqual({...combined.layout}, {hints: false})
     assert.deepEqual(combined.selection, [3])
     assert.equal(combined.nullable, null)
     assert.equal(root.layout.density, "compact")

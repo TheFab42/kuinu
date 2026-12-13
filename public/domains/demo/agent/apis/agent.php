@@ -63,7 +63,33 @@ if ($explorer) {
     $tools[] = ['type'=>'function','name'=>'readKnowledge','description'=>'Read a bounded page of authorized nodes and incident relationships from one projection. Query by name or ID; empty query lists nodes. Offset starts at zero.','strict'=>true,'parameters'=>['type'=>'object','properties'=>['projection'=>['type'=>'string','enum'=>['ownership','semantics','domains']],'query'=>['type'=>'string'],'offset'=>['type'=>'integer']],'required'=>['projection','query','offset'],'additionalProperties'=>false]];
     $tools[] = ['type'=>'function','name'=>'citeKnowledge','description'=>'Identify the exact node and edge IDs returned by readKnowledge that support your final answer. Call once before answering.','strict'=>true,'parameters'=>['type'=>'object','properties'=>['ids'=>['type'=>'array','items'=>['type'=>'string']]],'required'=>['ids'],'additionalProperties'=>false]];
     $tools[] = ['type'=>'function','name'=>'discoverCapabilities','description'=>'Discover agentic capabilities exposed by an authorized live runtime target. Pass an exact instance node ID from readKnowledge.','strict'=>true,'parameters'=>['type'=>'object','properties'=>['runtimeId'=>['type'=>'string']],'required'=>['runtimeId'],'additionalProperties'=>false]];
-    $tools[] = ['type'=>'function','name'=>'executeCapability','description'=>'Execute one exposed capability on an exact live runtime target through Kuinu behavioral governance. Arguments are contract-compatible capability arguments.','strict'=>true,'parameters'=>['type'=>'object','properties'=>['runtimeId'=>['type'=>'string'],'capability'=>['type'=>'string'],'arguments'=>['type'=>'object','properties'=>new stdClass(),'required'=>[],'additionalProperties'=>true]],'required'=>['runtimeId','capability','arguments'],'additionalProperties'=>false];
+    $tools[] = [
+        'type'=>'function',
+        'name'=>'executeCapability',
+        'description'=>'Execute one exposed capability on an exact live runtime target through Kuinu behavioral governance. Supply only capability-specific argument entries; fixed arguments are framework-controlled and cannot be overridden.',
+        'strict'=>true,
+        'parameters'=>[
+            'type'=>'object',
+            'properties'=>[
+                'runtimeId'=>['type'=>'string'],
+                'capability'=>['type'=>'string'],
+                'arguments'=>[
+                    'type'=>'array',
+                    'items'=>[
+                        'type'=>'object',
+                        'properties'=>[
+                            'name'=>['type'=>'string'],
+                            'value'=>['description'=>'The supplied argument value.']
+                        ],
+                        'required'=>['name','value'],
+                        'additionalProperties'=>false
+                    ]
+                ]
+            ],
+            'required'=>['runtimeId','capability','arguments'],
+            'additionalProperties'=>false
+        ]
+    ];
 } elseif ($factory) {
     $tools = $body['tools'] ?? null;
     if (!is_array($tools) || count($tools) > 30 || count($tools) === 0) fail(400, 'Invalid protocol tools');

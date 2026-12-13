@@ -5,6 +5,34 @@ Original application migration baseline: `4de29b0`.
 
 ## Scope
 
+## Package 8 — final consolidation inventory
+
+Package 8 reconciles the implementation baseline rather than adding a parallel
+architecture. The following corrections are source-implemented:
+
+- Messenger subscription declarations use authoritative live runtime identities.
+  Withdrawal refreshes the remaining declaration contributions instead of
+  clearing the unified subscription map.
+- Context subscriptions require an explicitly assigned runtime context and reject
+  declaration-only context claims.
+- Subscription discovery receives the actual requesting participant and filters
+  declarations and established relationships accordingly.
+- Interaction Components consume the Workspace settings-context property through
+  the protected interface. Workspace settings updates require an explicitly
+  registered Orchestrator modifier; presentation authorization is independent.
+- The named Entry Workspace presentation targets `kuinuRootShell`, not itself.
+- Presentation `stay` preserves the oldest existing presentation deterministically.
+- The Runtime Explorer has no Pizza Factory-specific outbound intents or
+  capability fulfillment. It uses generic registry/Orchestrator capability
+  resolution and ordinary Messenger execution.
+- Fixed exposure arguments are merged by the framework and conflicting or
+  unsupported agent-supplied arguments are rejected.
+- ModuleRegistry accepts normalized behavioral layer sections and resolves
+  common relationship identities without inventing live components.
+
+Remaining verification limitations are recorded in `RUNTIME.md` and
+`CURRENT_STATE.md`. No final version increment or integration merge is performed.
+
 This report inventories every registered application component and concept from
 `public/config/domainModel.json` and records the migration extent supported by
 the current framework. Package 3 source integration is implemented; runtime

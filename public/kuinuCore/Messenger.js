@@ -49,6 +49,7 @@ export class Messenger {
     #resolveTargets
     #resolveSubscriptionDeclarations
     #resolveSubscriptionTargets
+    #resolveRuntimeIdentity
     #declaredSubscriptions = new Map()
     #unifiedSubscriptions = new Map()
     #assertAlive
@@ -57,7 +58,8 @@ export class Messenger {
     #gateToken = {}
 
     constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription,
-        resolveSubscriptionDeclarations = () => [], resolveSubscriptionTargets = () => [], assertAlive = () => {}, beginExecution = () => () => {}}) {
+        resolveSubscriptionDeclarations = () => [], resolveSubscriptionTargets = () => [], resolveRuntimeIdentity = async () => null,
+        assertAlive = () => {}, beginExecution = () => () => {}}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
@@ -71,6 +73,7 @@ export class Messenger {
         this.#resolveClassSubscription = resolveClassSubscription
         this.#resolveSubscriptionDeclarations = resolveSubscriptionDeclarations
         this.#resolveSubscriptionTargets = resolveSubscriptionTargets
+        this.#resolveRuntimeIdentity = resolveRuntimeIdentity
         this.#register({entity: kuinu, token: masterToken, intentContract, receiveIntent})
         this.#gate = new Gate({
             parent: this, parentClass: "Messenger", accessToken: this.#gateToken,
@@ -88,7 +91,9 @@ export class Messenger {
         if (typeof name !== "string" || !name.trim()) throw new Error("Messenger | invalid subscription name")
         if (masterToken !== this.#masterToken) this.#verifyIdentity(subscriber, token)
         const normalized = SubscriptionDeclaration.normalize({[name]: declaration})[name]
-        const source = "runtime:" + subscriber.id + ":" + name
+        const runtimeId = await this.#resolveRuntimeIdentity?.(subscriber)
+        if (!runtimeId) throw new Error("Messenger | runtime subscription identity unavailable")
+        const source = "runtime:" + runtimeId + ":" + name
         this.#declaredSubscriptions.set(source, {
             source, declarer: subscriber, layer: null, name,
             declaration: normalized, provenance: "runtime-explicit"
@@ -96,12 +101,14 @@ export class Messenger {
         return await this.#refreshSubscriptions({masterToken: this.#masterToken})
     }
 
-    #unsubscribeDeclaration({subscriber, token, masterToken, name}) {
+    async #unsubscribeDeclaration({subscriber, token, masterToken, name}) {
         if (masterToken !== this.#masterToken) this.#verifyIdentity(subscriber, token)
         if (typeof name !== "string" || !name.trim()) throw new Error("Messenger | invalid subscription name")
-        const source = "runtime:" + subscriber.id + ":" + name
+        const runtimeId = await this.#resolveRuntimeIdentity?.(subscriber)
+        if (!runtimeId) throw new Error("Messenger | runtime subscription identity unavailable")
+        const source = "runtime:" + runtimeId + ":" + name
         this.#declaredSubscriptions.delete(source)
-        this.#reconcileUnifiedSubscriptions(new Map())
+        await this.#refreshSubscriptions({masterToken: this.#masterToken})
         return true
     }
 
@@ -117,10 +124,12 @@ export class Messenger {
         if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
         this.#entry(declarer)
         const resolved = subscriptions ?? await this.#resolveSubscriptionDeclarations({declarer})
+        const runtimeId = await this.#resolveRuntimeIdentity(declarer)
+        if (!runtimeId) throw new Error("Messenger | runtime subscription identity unavailable")
         for (const [index, declarationGroup] of Object.entries(resolved)) {
             const group = declarationGroup?.subscriptions ? declarationGroup : {layer: undefined, subscriptions: declarationGroup}
             for (const [name, raw] of Object.entries(group.subscriptions ?? {})) {
-                const source = "application:" + name + ":" + index + ":" + (group.layer ?? "default")
+                const source = "application:" + runtimeId + ":" + name + ":" + index + ":" + (group.layer ?? "default")
                 this.#declaredSubscriptions.set(source, {
                     source, declarer, layer: group.layer, name,
                     declaration: raw, provenance: "application-declared"
@@ -215,10 +224,11 @@ export class Messenger {
         return true
     }
 
-    #subscriptionKnowledge({masterToken}) {
+    #subscriptionKnowledge({masterToken, requester}) {
         if (masterToken !== undefined && masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
         const declarations = []
         for (const record of this.#declaredSubscriptions.values()) {
+            if (requester && record.declarer !== requester) continue
             declarations.push(Object.freeze({
                 id: record.name,
                 layer: record.layer ?? null,
@@ -232,6 +242,7 @@ export class Messenger {
         const established = []
         for (const [sender, recipients] of this.#unifiedSubscriptions) {
             for (const [recipient, sources] of recipients) {
+                if (requester && sender !== requester && recipient !== requester) continue
                 for (const data of sources.values()) {
                     established.push(Object.freeze({
                         senderId: sender.id,

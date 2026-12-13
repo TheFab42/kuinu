@@ -93,7 +93,7 @@ export class InteractionComponent extends FabElement {
         settingsContext: () => {
             let workspace = this.parent
             while (workspace && workspace.constructor.type !== 'Workspace') workspace = workspace.parent
-            return workspace?.settingsContext?.() ?? Object.freeze({effective: Object.freeze({}), provenance: Object.freeze({}), local: Object.freeze({}), declared: Object.freeze({})})
+            return workspace?.settingsContext ?? Object.freeze({effective: Object.freeze({}), provenance: Object.freeze({}), local: Object.freeze({}), declared: Object.freeze({})})
         },
         setting: name => {
             let workspace = this.parent

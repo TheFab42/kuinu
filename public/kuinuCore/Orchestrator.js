@@ -265,6 +265,61 @@ export class Orchestrator {
             functionname: "resolveRuntimeEntity", args: {runtimeId, requester: this}})
     }
 
+    async discoverAgenticCapabilities({runtimeId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveAgenticCapabilities", args: {runtimeId, requester: this}})
+    }
+
+    async executeAgenticCapability({runtimeId, capability, arguments: suppliedArguments} = {}) {
+        const resolution = await this.#gate.invoke({
+            entity: this.#kuinu,
+            service: "accessKuinu",
+            functionname: "resolveAgenticCapability",
+            args: {runtimeId, capability, requester: this}
+        })
+        const supplied = {}
+        if (Array.isArray(suppliedArguments)) {
+            for (const item of suppliedArguments) {
+                if (!item || typeof item !== "object" || typeof item.name !== "string" ||
+                    Object.hasOwn(supplied, item.name)) throw new Error("Orchestrator | invalid supplied capability arguments")
+                supplied[item.name] = item.value
+            }
+        } else if (suppliedArguments && typeof suppliedArguments === "object") {
+            Object.assign(supplied, suppliedArguments)
+        } else if (suppliedArguments !== undefined) {
+            throw new Error("Orchestrator | invalid supplied capability arguments")
+        }
+        for (const [name, value] of Object.entries(resolution.fixedArguments)) {
+            if (Object.hasOwn(supplied, name) && supplied[name] !== value) {
+                throw new Error("Orchestrator | conflicting fixed capability argument: " + name)
+            }
+        }
+        const intent = {...supplied, ...resolution.fixedArguments}
+        for (const name of Object.keys(intent)) {
+            if (!Object.hasOwn(resolution.parameterContract, name)) {
+                throw new Error("Orchestrator | unsupported capability argument: " + name)
+            }
+        }
+        const target = await this.resolveRuntimeEntity({runtimeId})
+        await this.#messenger.subscribeDeclaration({
+            subscriber: this,
+            token: this.#messengerToken,
+            name: "agentCapability_" + capability,
+            declaration: {
+                target: {instance: runtimeId},
+                scope: "instance",
+                direction: "outbound",
+                intents: [resolution.intent]
+            }
+        })
+        return await this.#sendIntent({
+            recipient: target,
+            intentType: resolution.intent,
+            intent,
+            sourceLayer: this.#defaultLayer
+        })
+    }
+
     async describeKnowledge({semanticId} = {}) {
         return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
             functionname: "describeKnowledge", args: {semanticId}})
