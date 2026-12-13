@@ -715,9 +715,7 @@ export class ModuleRegistry {
                 return [Object.freeze({
                     id: entry.runtimeId, name: entry.instanceId, classId: entry.id, layer: entry.layer ?? null,
                     domain: entry.domain, ownerId: this.#identities.get(owner)?.runtimeId ?? null,
-                    lifecycle: this.#instanceLifecycle?.state(entity) ?? null,
-                    compositionMember: entry.compositionMember ?? null,
-                    compositionLayer: entry.compositionLayer ?? null
+                    lifecycle: this.#instanceLifecycle?.state(entity) ?? null
                 })]
             }))
         })
@@ -828,7 +826,7 @@ export class ModuleRegistry {
         const reservation = reservations?.get(compositionToken)
         const ownerCompositions = Object.values(ownerMetadata?.declarations ?? {})
             .map(declaration => declaration.targetBehavior?.composition)
-            .filter(composition => composition && Object.keys(composition).length)
+            .filter(composition => composition !== undefined)
         if (compositionToken !== undefined || ownerCompositions.length) {
             if (!reservation || reservation.registration !== id) {
                 throw new Error("Registry | valid composition reservation required")
@@ -1027,23 +1025,8 @@ export class ModuleRegistry {
         for (const metadata of registered) {
             const from = SemanticIdentity.class(metadata.id)
             if (!selectedIds.has(from)) continue
-            for (const entries of Object.values(metadata.compositionDeclarations ?? {})) {
-                for (const entry of entries) {
-                    const to = SemanticIdentity.class(entry.targetId)
-                    const id = JSON.stringify([from, "declaredOwns", to, entry.layer, entry.name])
-                    if (!selectedIds.has(to) || declaredEdges.has(id)) continue
-                    declaredEdges.add(id)
-                    edges.push(Object.freeze({
-                        id, from, to, kind: "declaredOwns",
-                        compositionMember: entry.name,
-                        compositionLayer: entry.layer,
-                        cardinality: entry.cardinality,
-                        entity: entry.entity
-                    }))
-                }
-            }
             for (const declaration of Object.values(metadata.declarations)) {
-                for (const targetId of declaration.ownership?.children ?? []) {
+                for (const targetId of metadata.compositionChildren ?? declaration.ownership?.children ?? []) {
                     const to = SemanticIdentity.class(targetId)
                     const id = JSON.stringify([from, "declaredOwns", to])
                     if (!selectedIds.has(to) || declaredEdges.has(id)) continue
@@ -1062,14 +1045,8 @@ export class ModuleRegistry {
             if (node.ownerId) {
                 const ownerId = SemanticIdentity.instance(node.ownerId)
                 if (selectedIds.has(ownerId)) edges.push(Object.freeze({
-                    id: node.compositionMember !== undefined ?
-                        JSON.stringify([ownerId, "owns", node.id, node.compositionLayer, node.compositionMember]) :
-                        JSON.stringify([ownerId, "owns", node.id]),
-                    from: ownerId, to: node.id, kind: "owns",
-                    ...(node.compositionMember !== undefined ? {
-                        compositionMember: node.compositionMember,
-                        compositionLayer: node.compositionLayer
-                    } : {})
+                    id: JSON.stringify([ownerId, "owns", node.id]),
+                    from: ownerId, to: node.id, kind: "owns"
                 }))
             }
             if (node.parentId) {
