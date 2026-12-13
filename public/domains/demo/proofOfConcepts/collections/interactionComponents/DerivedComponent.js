@@ -23,8 +23,8 @@ export class DerivedComponent extends NestedComponent {
                     width: {dataType: 'number', defaultValue: null}
                 },
                 binding: {
-                    labelDerived: {dataType: 'function', defaultValue: null},
-                    value: {dataType: 'function', defaultValue: null}
+                    labelDerived: {dataType: 'string', defaultValue: null},
+                    value: {dataType: 'string', defaultValue: null}
                 },
                 callback: {
                     callbackDerived: {dataType: 'function', defaultValue: null},
