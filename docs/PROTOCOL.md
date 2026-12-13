@@ -1,5 +1,7 @@
 # Kuinu Protocol — Nadira
 
+**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-13 and illustrative target declarations. This does not supersede current runtime guarantees until explicit migration and verification.
+
 Status: agreed normative specification, with current JavaScript implementation notes. This document is not a completed runtime conformance audit. ARCHITECTURE.md defines the architectural foundations; REQUIREMENTS.md tracks extensions; RUNTIME.md will describe implementation mechanics.
 
 MUST and MUST NOT express normative rules; SHOULD expresses recommended practice. JavaScript examples illustrate the current implementation, not a restriction on future implementations.

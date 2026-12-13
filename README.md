@@ -6,7 +6,8 @@ Authoritative documentation is in [docs/](docs/).
 - [CODING_GUIDELINES](docs/CODING_GUIDELINES.md)
 - [CURRENT_STATE](docs/CURRENT_STATE.md)
 - [IMPLEMENTATION_PATTERNS](docs/IMPLEMENTATION_PATTERNS.md)
-- [PROTOCOL](docs/PROTOCOL.md)
+- [PROTOCOL — current runtime baseline](docs/PROTOCOL.md)
+- [PROTOCOOOL — approved target architecture and reference examples](docs/PROTOCOOOL.md)
 - [REQUIREMENTS](docs/REQUIREMENTS.md)
 - [RUNTIME](docs/RUNTIME.md)
 

@@ -1,5 +1,7 @@
 # Kuinu Architecture
 
+**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-13 and illustrative target declarations. This does not supersede current runtime guarantees until explicit migration and verification.
+
 ## 1. Purpose and scope
 
 Kuinu is a technology-independent application architecture for explicit, declarative, deterministic and transparent application construction. It enables developers to accelerate development while retaining control of application semantics. Applications may adopt its capabilities selectively.

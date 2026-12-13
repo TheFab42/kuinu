@@ -1,0 +1,337 @@
+# Kuinu Protocoool — Nadira target protocol
+
+Status: architectural decisions AD-01–AD-13 approved by the maintainer on 2026-12-13. Reference syntax is illustrative, not yet normative or implemented. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). No runtime migration is implied.
+
+## Approved architectural decisions
+
+| ID | Decision |
+|---|---|
+| AD-01 | Everything knowable before instantiation is discoverable without executing application behavior. Derive knowledge deterministically from authoritative sources rather than duplicating it. |
+| AD-02 | Entity is the common knowledge abstraction; Concept is non-executable, Component executable. This is not a required implementation inheritance hierarchy. |
+| AD-03 | Stable entity identity is independent of domain membership. Registration and instance identities are distinct; identity never bypasses governance. |
+| AD-04 | Knowledge and data share deterministic resolution principles, explicit sources, dependencies and provenance. Unknown is not false. AI interpretation is not deterministic resolution. |
+| AD-05 | Declarative knowledge is t0; authorized contextual evolution and runtime observations form tn. Multiple contexts may evolve independently. Learning cannot silently redefine contracts or identity. |
+| AD-06 | Capabilities are discoverable from authoritative contracts and behavioral declarations, not a duplicate semantic catalog. Distinguish declared, authorized and currently available capabilities. Discovery is not execution authority. |
+| AD-07 | State machine structure and intent mappings are declarative; action and guard functions fulfill them at instance level. Preserve recipient sovereignty and existing execution guarantees. |
+| AD-08 | Data models, constraints and resolution dependencies are declarative. External contracts and internal data remain distinct. Standardize value semantics and derive types where unambiguous. |
+| AD-09 | Operational composition declarations establish possible ownership and constrain instantiation. Actual ownership is runtime evidence. Presentation, communication and authorization remain independent. |
+| AD-10 | Intended subscriptions are declarative where possible. Composition-based, class-based and explicit runtime-specific subscriptions (including collections) are first-class, subject to authorization and compatibility. |
+| AD-11 | Entity declarations do not imply functional layers. Layers are explicit, independently fulfilled and resolved; inheritance does not implicitly merge or overwrite declarations. |
+| AD-12 | Context and settings are explicitly consumed and deterministically resolved. Context cannot implicitly change identity, contracts, authorization or behavioral boundaries. Knowledge context remains distinct from settings and application data. |
+| AD-13 | Protocol version, framework version and knowledge revision evolve independently. Breaking changes require explicit migration; unsupported declarations must not be silently interpreted. |
+
+These identifiers are local to this target redesign, not replacements for historical decision identifiers.
+
+## Reference declaration
+
+```js
+static declaration = {
+    identity: {},
+    semantics: {},
+    properties: {},
+    relations: {},
+    layer: {
+        dataContract: {
+            input: {value: {}, binding: {}, callback: {}},
+            output: {value: {}, binding: {}, callback: {}}
+        },
+        settingsContract: {},
+        intentContract: {inbound: {}, outbound: {}},
+        serviceContract: {},
+        dataModel: {},
+        intentMapping: {},
+        stateMachine: {},
+        composition: {},
+        subscriptions: {},
+        presentation: {}
+    }
+}
+```
+
+Unused sections may be omitted with deterministic normalization. The optional layer establishes executable fulfillment obligations. Concepts have no executable layer, lifecycle or Messenger requirement. Infrastructure classes may carry semantic identity without contributing a layer. Service contracts apply to APIs; presentation and other sections apply according to component role, with exact Workspace/API applicability pending technical verification.
+
+## Concept reference: HolyOven.json
+
+```json
+{
+    "identity": {
+        "id": "holyOven",
+        "name": "Holy Oven",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The source of pizza by playful convention."
+    },
+    "relations": {
+        "refersTo": ["pizzaOven"]
+    }
+}
+```
+
+Identity is intrinsic. Semantics express meaning, not authority. Properties express structured facts, for example `culturalSignificance: {dataType: "string", value: "Sacred"}`. Relations are directed stable entity references, declared once by their authoritative source; reverse navigation is derived subject to authorization.
+
+## Unified value declaration
+
+```js
+{
+    dataType: "string",
+    optional: true,
+    nullable: false,
+    defaultValue: "Margherita",
+    constraints: {},
+    semantics: {},
+    resolve: []
+}
+```
+
+Use the same vocabulary for concept properties, data models, data contracts, intent parameters/results, service contracts and settings. Not all fields apply everywhere. Optional permits omission; nullable permits explicit null; defaultValue supplies a fallback upon omission. Value is a directly declared value where applicable. Preserve value (direct), binding (read-only on demand), callback (parameterized value-producing functionality) and intent (behavioral request) distinctions.
+
+```js
+dataModel: {
+    pizzaName: {resolve: [{method: "value", source: "pizzaName"}]},
+    temperature: {resolve: [{method: "binding", source: "temperature"}]},
+    caption: {
+        dataType: "string",
+        resolve: [{method: "derive", source: "pizzaName", modifier: "formatCaption"}]
+    }
+}
+```
+
+The implementation fulfills formatCaption. Types may be inferred from unambiguous authoritative sources. Knowledge rules may derive properties from relations, e.g. vegan compatibility from hasIngredient; incomplete evidence must remain unresolved where appropriate. Rule language and exact resolution/defaulting semantics remain open.
+
+## Behavior and fulfillment
+
+```js
+intentContract: {
+    inbound: {
+        bakePizza: {
+            semantics: {purpose: "Bake the prepared pizza"},
+            parameters: {},
+            result: {dataType: "boolean"}
+        }
+    },
+    outbound: {pizzaAvailable: {}}
+},
+intentMapping: {
+    inbound: {bakePizza: [{action: "bake"}]}
+},
+stateMachine: {
+    defaultState: "Prepared",
+    rules: {
+        Prepared: {
+            actions: {
+                bake: {guard: "ovenReady", interState: "Baking", target: "Ready"}
+            }
+        },
+        Baking: {},
+        Ready: {}
+    }
+}
+```
+
+Instance fulfillment:
+
+```js
+guards: {ovenReady: () => this.#oven.isReady()},
+actions: {
+    bake: async () => {
+        await this.#oven.bake()
+        return true
+    }
+}
+```
+
+Validate declaration references and fulfillment correspondence. Preserve existing response semantics, failure handling, recipient sovereignty and transition guarantees unless explicitly revised. State-specific implementations may use named fulfillment references.
+
+## Composition and subscriptions
+
+```js
+composition: {
+    bakery: {entity: "bakery", cardinality: "1"},
+    consumers: {entity: "hungryKuinu", cardinality: "0..n"}
+},
+subscriptions: {
+    bakery: {
+        target: {composition: "bakery"},
+        outbound: ["createPizza", "bakePizza"],
+        inbound: ["pizzaAvailable"]
+    }
+}
+```
+
+```js
+this.#bakery = await this.#orchestrator.instantiate({
+    component: "bakery",
+    contract: {value: {ovenName: "Holy Oven"}}
+})
+```
+
+Resolve registration, authorize, validate composition, establish ownership and applicable subscriptions. Cardinality is a structural constraint, not an immediate creation requirement. Runtime-specific subscriptions remain supported, including collection members and cross-ownership communication. Dynamic type selection, registration ambiguity and cardinality enforcement timing remain open.
+
+## Presentation
+
+Workspace reference:
+
+```js
+presentation: {
+    modality: "visual",
+    slots: {
+        header: {}, main: {}, left: {}, right: {}, footer: {},
+        modal: {capacity: 1}
+    },
+    policies: ["Replace", "Coexist"]
+}
+```
+
+Orchestrator reference:
+
+```js
+presentation: {
+    showFactory: {
+        workspace: "entryWorkspace",
+        claims: [{component: "factoryPage", slot: "main", policy: "Replace"}]
+    }
+}
+```
+
+```js
+await this.#orchestrator.requestPresentation({presentation: "showFactory"})
+```
+
+Named and explicit runtime presentation requests operate within declared constraints. Preserve Workspace resolution, modality independence and ownership separation. IC structural composition is declarative; rendering, styling and event handling fulfill declarations.
+
+## Domain model reference
+
+```json
+{
+    "protocolVersion": "2.0",
+    "domains": {
+        "characters": {
+            "domains": {
+                "culture": {
+                    "entities": {
+                        "holyOven": {
+                            "path": "./characters/culture/holyOven.json",
+                            "discovery": {"read": "global"}
+                        }
+                    }
+                }
+            }
+        },
+        "demo": {
+            "domains": {
+                "pizzaFactory": {
+                    "entities": {
+                        "bakery": {
+                            "path": "./demo/pizzaFactory/Bakery.js",
+                            "access": {"instantiate": "self", "receiveIntents": "self"},
+                            "discovery": {"read": "global", "structure": "self"}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+Version number, paths and permissions are illustrative, not changes to application authorization. Registration keys reference declared identities and are validated against them. Domain model governs organization, resource location, registration, access and discovery, not entity meaning. Discovery and execution authorization remain independent.
+
+## Complete illustrative Bakery
+
+```js
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+export class Bakery extends InteractionComponent {
+    static declaration = {
+        identity: {id: "bakery", name: "Bakery", type: "InteractionComponent"},
+        semantics: {purpose: "Produce pizza", description: "Prepares and bakes pizzas."},
+        relations: {represents: ["pizzaBakery"], produces: ["pizza"]},
+        layer: {
+            dataContract: {
+                input: {
+                    value: {
+                        pizzaType: {dataType: "string", defaultValue: "Margherita", optional: true}
+                    }
+                },
+                output: {
+                    binding: {currentPizza: {dataType: "object", nullable: true}}
+                }
+            },
+            dataModel: {
+                pizzaType: {resolve: [{method: "value", source: "pizzaType"}]}
+            },
+            intentContract: {
+                inbound: {
+                    createPizza: {semantics: {purpose: "Prepare a pizza"}, parameters: {}},
+                    bakePizza: {semantics: {purpose: "Bake the prepared pizza"}, parameters: {}}
+                },
+                outbound: {pizzaAvailable: {parameters: {pizza: {dataType: "object"}}}}
+            },
+            intentMapping: {
+                inbound: {
+                    createPizza: [{action: "create"}],
+                    bakePizza: [{action: "bake"}]
+                }
+            },
+            stateMachine: {
+                defaultState: "Idle",
+                rules: {
+                    Idle: {actions: {create: {target: "Prepared"}}},
+                    Prepared: {actions: {bake: {interState: "Baking", target: "Ready"}}},
+                    Baking: {},
+                    Ready: {}
+                }
+            }
+        }
+    }
+
+    #pizza = null
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: Bakery.declaration.identity.id,
+        actions: {
+            create: async () => {
+                this.#pizza = {
+                    type: await this.#interactionComponent.data("pizzaType"),
+                    baked: false
+                }
+            },
+            bake: async () => {
+                this.#pizza.baked = true
+                await this.#interactionComponent.intent2Owner({
+                    type: "pizzaAvailable",
+                    intent: {pizza: {...this.#pizza}}
+                })
+            }
+        },
+        outputFulfillment: () => ({
+            binding: {
+                currentPizza: () => this.#pizza ? {...this.#pizza} : null
+            }
+        })
+    })
+}
+```
+
+This is a simplified reference, not executable against the current runtime, not a complete production Bakery workflow, and not a migration of the existing class.
+
+## Knowledge resolution and runtime
+
+Declarative baseline t0 and authorized contextual/runtime evolution tn feed one authoritative knowledge resolution architecture. Human Explorer, AI and software consumers receive independently authorized projections. DataResolver retains instance data responsibility; KnowledgeResolver generalizes entity, declaration and runtime discovery. Provenance, completeness and unknown values must remain explicit. No separate AI truth or Explorer truth. Retain Messenger, Gate, state machine and Workspace enforcement wherever feasible.
+
+## Implementation impact and open design
+
+Preliminary high-impact areas: ModuleRegistry, InteractionComponent, Orchestrator, SemanticResolver/KnowledgeResolver and Runtime Explorer. Medium to high: DataResolver. Medium: ContractHandler, StateMachine, Messenger, Workspace and API. Lower: Gate and FabElement. Verify against actual source before implementation.
+
+Before freezing normative syntax, settle:
+1. Identity namespacing and multiple registrations.
+2. Layer identification and inheritance resolution.
+3. Exact value validation, defaulting and resolution semantics.
+4. Dynamic composition types, cardinality and UI composition.
+5. Knowledge rules, provenance, mutation and context precedence.
+6. Migration strategy and conformance tests.
+
+Complete representative Orchestrator, Workspace and API examples remain outstanding. No full learning infrastructure is required merely to release Nadira. Migrate components, adapt Explorer and add execution view after protocol design and implementation. Preserve existing security and behavioral guarantees.
+
+Quality criteria: deterministic, discoverable, non-redundant, enforceable and readable. Prefer less developer effort, not additional descriptive duplication.
