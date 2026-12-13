@@ -100,7 +100,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "grid", gap: "0px", boxSizing: "border-box",
                     padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto auto minmax(0, 1fr)", gridTemplateColumns: "minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
             top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "8px", alignItems: "end", paddingBottom: "10px", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
-            introduction: {parent: "top", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexDirection: "column", minWidth: "0", alignSelf: "start", paddingBottom: "0"}}, {when: {breakpoint: "screen"}, style: {paddingBottom: "60px"}}]},
+            introduction: {parent: "top", className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "flex", flexDirection: "column", minWidth: "0", alignSelf: "start", paddingBottom: breakpoint === "screen" ? "60px" : "0"}}))},
             title: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
                 style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
