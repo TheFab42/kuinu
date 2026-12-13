@@ -388,35 +388,19 @@ export class ModuleRegistry {
                 }
             }
         }
-        // Resolve each functional layer's composition only after all explicit
-        // entity identities are known. Layers remain independently declared.
+        // Resolve composition only after all explicit entity identities are known.
         for (const metadata of moduleRegistry.values()) {
-            const ownerType = metadata.module[metadata.className]?.type
-            const compositionDeclarations = {}
+            const composition = metadata.entityDeclaration?.layer?.composition
+            if (composition === undefined) continue
             const children = new Set()
-            for (const [layer, declaration] of Object.entries(metadata.declarations)) {
-                const composition = declaration.targetBehavior?.composition
-                if (composition === undefined) continue
-                const entries = []
-                for (const [name, member] of Object.entries(composition)) {
-                    const registrations = entities.get(member.entity)?.registrations ?? []
-                    if (registrations.length !== 1) {
-                        throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
-                    }
-                    const target = moduleRegistry.get(registrations[0])
-                    const targetType = target?.module[target.className]?.type
-                    if (!target || !this.#compositionAllowed(ownerType, targetType)) {
-                        throw new Error("Registry | unsupported composition target: " + member.entity)
-                    }
-                    entries.push(Object.freeze({
-                        name, entity: member.entity, cardinality: member.cardinality,
-                        layer, targetId: target.id
-                    }))
-                    children.add(target.id)
-                }
-                compositionDeclarations[layer] = Object.freeze(entries)
+            for (const member of Object.values(composition)) {
+                const registrations = entities.get(member.entity)?.registrations ?? []
+                if (registrations.length !== 1) throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
+                const target = moduleRegistry.get(registrations[0])
+                if (!target || !["Orchestrator", "interactionComponent"].includes(target.module[target.className].type))
+                    throw new Error("Registry | unsupported composition target: " + member.entity)
+                children.add(target.id)
             }
-            metadata.compositionDeclarations = Object.freeze(compositionDeclarations)
             metadata.compositionChildren = Object.freeze([...children])
         }
         this.#entityCatalog = entities
@@ -766,44 +750,29 @@ export class ModuleRegistry {
         };
     }    
 
-    #compositionAllowed(ownerType, targetType) {
-        const allowed = {
-            Orchestrator: new Set(["Orchestrator", "interactionComponent", "API", "Workspace"]),
-            interactionComponent: new Set(["interactionComponent"]),
-            API: new Set(),
-            Workspace: new Set()
-        }
-        return allowed[ownerType]?.has(targetType) ?? false
-    }
-
-    #reserveComposition({owner, member, layer}) {
+    #reserveComposition({owner, member}) {
         this.#instanceLifecycle.assertAlive(owner)
         const metadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
-        const declaration = metadata?.declarations?.[layer]
-        const composition = declaration?.targetBehavior?.composition
-        if (!composition) throw new Error("Registry | owner has no declared composition layer: " + layer)
+        const composition = metadata?.entityDeclaration?.layer?.composition
+        if (!composition) throw new Error("Registry | owner has no declared composition")
         const reservations = this.#compositionReservations.get(owner) ?? new Map()
         const plan = CompositionDeclaration.plan({
             composition, member,
-            subscriptions: declaration.targetBehavior.subscriptions ?? {},
+            subscriptions: metadata.entityDeclaration.layer.subscriptions ?? {},
             registrations: [...this.#moduleRegistry.values()].flatMap(entry => entry.entityDeclaration ?
                 [{entity: entry.entityDeclaration.identity.id, id: entry.id}] : []),
             liveCount: [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
-                this.#identities.get(child)?.compositionMember === member &&
-                this.#identities.get(child)?.compositionLayer === layer).length,
-            pendingCount: [...reservations.values()].filter(value =>
-                value.member === member && value.layer === layer).length
+                this.#identities.get(child)?.compositionMember === member).length,
+            pendingCount: [...reservations.values()].filter(value => value.member === member).length
         })
         const target = this.#moduleRegistry.get(plan.registration.id)
         if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
         const type = target.module[target.className].type
-        const ownerType = metadata.module[metadata.className]?.type
-        if (!this.#compositionAllowed(ownerType, type)) throw new Error("Registry | unsupported named factory type")
+        if (!["Orchestrator", "interactionComponent", "API", "Workspace"].includes(type)) throw new Error("Registry | unsupported named factory type")
         const token = crypto.randomUUID()
-        reservations.set(token, {member, registration: target.id, layer})
+        reservations.set(token, {member, registration: target.id})
         this.#compositionReservations.set(owner, reservations)
-        return {token, className: target.className, domain: target.domain, type, layer,
-            outbound: [...new Set(plan.subscriptions.flatMap(entry => entry.outbound ?? []))]}
+        return {token, className: target.className, domain: target.domain, type, outbound: [...new Set(plan.subscriptions.flatMap(entry => entry.outbound ?? []))]}
     }
 
     #registerLive({entity, owner, moduleId, layer, compositionToken}) {
@@ -818,48 +787,25 @@ export class ModuleRegistry {
             ancestor = this.#identities.get(ancestor)?.owner.deref()
         }
         // Enforce explicit composition at the authoritative ownership boundary.
-        // Each reservation retains its declaring layer and member provenance.
+        // Legacy owners without a composition declaration retain their existing behavior.
         const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+        const composition = ownerMetadata?.entityDeclaration?.layer?.composition
         let compositionMember
-        let compositionLayer
-        const reservations = this.#compositionReservations.get(owner)
-        const reservation = reservations?.get(compositionToken)
-        const ownerCompositions = Object.values(ownerMetadata?.declarations ?? {})
-            .map(declaration => declaration.targetBehavior?.composition)
-            .filter(composition => composition !== undefined)
-        if (compositionToken !== undefined || ownerCompositions.length) {
-            if (!reservation || reservation.registration !== id) {
-                throw new Error("Registry | valid composition reservation required")
-            }
-            compositionLayer = reservation.layer
-            const declaration = ownerMetadata?.declarations?.[compositionLayer]
-            const composition = declaration?.targetBehavior?.composition
-            if (!composition) throw new Error("Registry | invalid composition reservation layer")
-            const subscriptions = declaration.targetBehavior.subscriptions ?? {}
+        if (composition !== undefined) {
+            const subscriptions = ownerMetadata.entityDeclaration.layer.subscriptions ?? {}
             CompositionDeclaration.validate(composition, subscriptions)
+            const reservations = this.#compositionReservations.get(owner)
+            const reservation = reservations?.get(compositionToken)
+            if (!reservation || reservation.registration !== id) throw new Error("Registry | valid composition reservation required")
             compositionMember = reservation.member
             const liveCount = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
-                this.#identities.get(child)?.compositionMember === compositionMember &&
-                this.#identities.get(child)?.compositionLayer === compositionLayer).length
+                this.#identities.get(child)?.compositionMember === compositionMember).length
             CompositionDeclaration.plan({
                 composition, subscriptions, member: compositionMember, liveCount,
-                pendingCount: [...reservations.entries()].filter(([token, value]) =>
-                    token !== compositionToken && value.member === compositionMember &&
-                    value.layer === compositionLayer).length,
+                pendingCount: [...reservations.entries()].filter(([token, value]) => token !== compositionToken && value.member === compositionMember).length,
                 registrations: [...this.#moduleRegistry.values()].flatMap(metadata =>
                     metadata.entityDeclaration ? [{entity: metadata.entityDeclaration.identity.id, id: metadata.id}] : [])
             })
-        }
-        /*
-         * A composition declaration is an explicit ownership boundary. Legacy
-         * construction remains available only for owners that declare no
-         * composition at all.
-         */
-        if (compositionToken === undefined && ownerCompositions.length) {
-            throw new Error("Registry | undeclared legacy composition")
-        }
-        if (compositionToken !== undefined && !ownerCompositions.length) {
-            throw new Error("Registry | composition reservation has no declaration")
         }
         const instanceId = entity.id
         if (typeof instanceId !== "string" || !instanceId.trim()) throw new Error("Registry | instance id required")
@@ -873,10 +819,7 @@ export class ModuleRegistry {
                 throw new Error(`Registry | duplicate scoped instance id: ${domain}/${layer ?? "(default)"}/${instanceId}`)
             }
         }
-        const entry = Object.freeze({
-            id, domain, instanceId, layer, compositionMember, compositionLayer,
-            runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)
-        })
+        const entry = Object.freeze({id, domain, instanceId, layer, compositionMember, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#instanceLifecycle?.register(entity, owner)
         if (this.#instanceLifecycle) {
             const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
@@ -902,19 +845,6 @@ export class ModuleRegistry {
             throw new Error("Registry | owned instances remain during destruction")
         }
         const owner = identity.owner.deref()
-        if (owner && identity.compositionMember !== undefined) {
-            const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
-            const declaration = ownerMetadata?.declarations?.[identity.compositionLayer]
-            const composition = declaration?.targetBehavior?.composition
-            const definition = composition?.[identity.compositionMember]
-            if (definition) {
-                const remaining = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
-                    child !== entity &&
-                    this.#identities.get(child)?.compositionMember === identity.compositionMember &&
-                    this.#identities.get(child)?.compositionLayer === identity.compositionLayer).length
-                CompositionDeclaration.validateCount(definition.cardinality, remaining)
-            }
-        }
         if (owner) this.#ownedInstances.get(owner)?.delete(entity)
         if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
@@ -943,7 +873,6 @@ export class ModuleRegistry {
         for (const entry of this.#live) {
             const entity = entry.entity.deref()
             if (!entity) continue
-            if (this.#instanceLifecycle?.state(entity) !== "Alive") continue
             if (entry.owner.deref() !== owner || entry.instanceId !== id) continue
             if (domain !== undefined && entry.domain !== domain) continue
             if (layer !== undefined && entry.layer !== layer) continue
@@ -991,12 +920,7 @@ export class ModuleRegistry {
         const allowed = new Map(registered.map(metadata => [metadata.id, role(metadata)]))
         const classes = registered.map(metadata => Object.freeze({
             id: SemanticIdentity.class(metadata.id), kind: "class",
-            classId: metadata.id, domain: metadata.domain, componentType: role(metadata),
-            composition: Object.freeze(Object.values(metadata.compositionDeclarations ?? {})
-                .flatMap(entries => entries).map(entry => Object.freeze({
-                    name: entry.name, entity: entry.entity, cardinality: entry.cardinality,
-                    layer: entry.layer, targetClassId: entry.targetId
-                })))
+            classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
         })).sort((a, b) => a.id.localeCompare(b.id))
         const instances = [...this.#live].flatMap(entry => {
             const componentType = allowed.get(entry.id)
@@ -1010,11 +934,7 @@ export class ModuleRegistry {
                 id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
                 name: entry.instanceId, classId: entry.id, domain: entry.domain, componentType,
                 ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null,
-                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {}),
-                ...(entry.compositionMember !== undefined ? {
-                    compositionMember: entry.compositionMember,
-                    compositionLayer: entry.compositionLayer
-                } : {})
+                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {})
             })]
         }).sort((a, b) => a.id.localeCompare(b.id))
         const all = [...classes, ...instances]

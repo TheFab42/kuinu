@@ -180,7 +180,6 @@ export class InteractionComponent extends FabElement {
         getStateMachine: (targetLayer = layer) => this.#layerDefinition(targetLayer).stateMachine(),
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
         getInteractionComponent: (id, {domain, targetLayer = layer} = {}) => {return this.#getInteractionComponent(id, targetLayer, domain)},
-        instantiate: async (args) => this.#instantiateDeclared({...args, layer}),
         getGeometry: async (id, targetLayer = layer) => {
             return await this.#gate.invoke({
                 entity: this.#requireOwnedInstance(id, targetLayer),
@@ -196,48 +195,6 @@ export class InteractionComponent extends FabElement {
 
     #getInteractionComponent(id, layer = this.#layer, domain) {
         return this.#requireOwnedInstance(id, layer, domain)
-    }
-
-    async #instantiateDeclared({component, id = component, contract = {}, subscriptions, layer}) {
-        const invoke = (functionname, args) => this.#gate.invoke({
-            entity: this.#kuinu,
-            service: "connectKuinu",
-            functionname,
-            args
-        })
-        const reservation = await invoke("reserveComposition", {member: component, layer})
-        try {
-            const {className, domain, type, token: compositionToken, outbound} = reservation
-            if (type !== "interactionComponent") {
-                throw new Error(`[${this.id}] composition '${component}' does not resolve to an InteractionComponent`)
-            }
-            if (outbound.length) {
-                const explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
-                subscriptions = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
-            }
-            const newInteractionComponent = await invoke("createElement", {
-                subscriptions,
-                compositionToken,
-                requestor: this,
-                className,
-                domain,
-                id,
-                owner: this,
-                layer,
-                contractHandler: this.#ownerContractHandler,
-                registerInputContract: consumer => this.#ownerContractHandler.registerContract({
-                    fulfiller: this, consumer, className, contract, token: this.#contractToken
-                }),
-                parent: this.parent,
-                parameters: {}
-            })
-            if (newInteractionComponent?.constructor?.type !== "interactionComponent") {
-                throw new Error(`[${this.id}] invalid composed InteractionComponent '${component}'`)
-            }
-            return newInteractionComponent
-        } finally {
-            await invoke("releaseComposition", {token: reservation.token})
-        }
     }
 
     async #refreshInteractionComponent(id, layer = this.#layer) {
