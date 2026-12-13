@@ -18,7 +18,7 @@ export class ExplorerPageIC extends InteractionComponent {
             "userGoal": "Explore architecture through a coordinated interface.",
             "guidance": "The owner obtains authorized evidence; external AI tools are not enabled here."
         },
-        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration"],}
+        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration"],},
 
         layer: {
             ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent"]},
