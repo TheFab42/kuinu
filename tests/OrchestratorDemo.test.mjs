@@ -3,11 +3,11 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {fileURLToPath} from "node:url"
 import {dirname, join, resolve} from "node:path"
-import {escapeDemo, demoButton, demoShell, requireExecuted} from "../public/domains/demo/frameworkComponents/interactionComponents/OrchestratorDemoUI.js"
-import {orchestratorDemoSources} from "../public/domains/demo/frameworkComponents/interactionComponents/exampleSources.js"
+import {escapeDemo, demoButton, demoShell, requireExecuted} from "../public/domains/webPage/frameworkDocumentation/interactionComponents/OrchestratorDemoUI.js"
+import {orchestratorDemoSources} from "../public/domains/webPage/frameworkDocumentation/interactionComponents/exampleSources.js"
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const folder = join(repositoryRoot, "public/domains/demo/frameworkComponents/interactionComponents")
+const folder = join(repositoryRoot, "public/domains/webPage/frameworkDocumentation/interactionComponents")
 const classes = ["OrchestratorExampleIC", "BakeryWorkflowIC", "OrderProcessingIC", "OrdersAPIIC", "OrdersIC", "PizzaProductionIC", "PizzaConsumerIC"]
 
 test("escape and disable educational UI controls without injecting markup", () => {
@@ -42,7 +42,7 @@ test("all six new ICs are registered for real instantiation without broadening d
     for (const name of classes.slice(1)) {
         const entry = registry.demo.interactionComponents[name]
         assert.ok(entry, "Unregistered component: " + name)
-        assert.equal(entry.path, "../domains/demo/frameworkComponents/interactionComponents/" + name + ".js")
+        assert.equal(entry.path, "../domains/webPage/frameworkDocumentation/interactionComponents/" + name + ".js")
         assert.equal(entry.access, undefined)
     }
 })

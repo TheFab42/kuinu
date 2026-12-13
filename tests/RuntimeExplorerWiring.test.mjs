@@ -7,7 +7,7 @@ import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
 
 // Exercises the real layer definitions with a deliberately small transport mock.
 // This is NOT an end-to-end browser or Kuinu Gate integration test.
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/demo/runtimeExplorer/interactionComponents")
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/runtimeExplorer/interactionComponents")
 
 test("composed explorer ICs exchange only declared intents and render sanitized authorized data", async () => {
     const traffic = []

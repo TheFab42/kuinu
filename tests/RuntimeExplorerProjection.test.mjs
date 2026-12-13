@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import {buildAuthorizedProjection, findAuthorizedSemanticMatches} from "../public/domains/demo/runtimeExplorer/authorizedProjection.js"
+import {buildAuthorizedProjection, findAuthorizedSemanticMatches} from "../public/domains/runtimeExplorer/authorizedProjection.js"
 
 const declared = [{id:"domain:visible",kind:"domain"}, {id:"class:visible",kind:"class"}]
 const described = [

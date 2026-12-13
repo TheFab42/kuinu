@@ -17,7 +17,7 @@ data.AIAgent = {reference: select(/Agentic interaction is a modality|ARCH-04[1-4
 data.DomainModel = {reference: select(/ARCH-021|ARCH-022|ARCH-005|ARCH-006/), file: 'docs/ARCHITECTURE.md', components: [catalog.ModuleRegistry]}
 data.KuinuProtocol = {reference: await read('docs/PROTOCOL.md'), file: 'docs/PROTOCOL.md', components: []}
 for (const [topic, entry] of Object.entries(data)) if (entry.components.some(component => !component) || (entry.file && !entry.reference)) throw new Error('Missing documentation: ' + topic)
-const output = new URL('public/domains/demo/frameworkComponents/interactionComponents/componentDetails.js', root)
+const output = new URL('public/domains/webPage/frameworkDocumentation/interactionComponents/componentDetails.js', root)
 const content = '// Generated from repository component documentation and normative references. Regenerate with scripts/generate-component-details.mjs.\nexport const componentDetails = ' + JSON.stringify(data,null,2) + '\n'
 if (process.argv.includes('--check')) {
     if (await readFile(output,'utf8') !== content) throw new Error('Component details are stale; run node scripts/generate-component-details.mjs')

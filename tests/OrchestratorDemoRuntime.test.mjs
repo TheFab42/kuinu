@@ -7,7 +7,7 @@ import {createContext, SourceTextModule, SyntheticModule} from "node:vm"
 
 // This harness executes the real IC action definitions with mocked Kuinu transport
 // and a deterministic timer. It does not claim browser rendering or runtime parity.
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/demo/frameworkComponents/interactionComponents")
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../public/domains/webPage/frameworkDocumentation/interactionComponents")
 const classNames = ["OrchestratorExampleIC", "BakeryWorkflowIC", "OrderProcessingIC", "OrdersAPIIC", "OrdersIC", "PizzaProductionIC", "PizzaConsumerIC"]
 
 class FakeClock {

@@ -3,8 +3,8 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {resolve} from "node:path"
 
-const source = readFileSync(resolve("public/domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js"), "utf8")
-const expansion = readFileSync(resolve("public/domains/demo/runtimeExplorer/declaredOwnershipLayout.js"), "utf8")
+const source = readFileSync(resolve("public/domains/runtimeExplorer/interactionComponents/RuntimeGraphIC.js"), "utf8")
+const expansion = readFileSync(resolve("public/domains/runtimeExplorer/declaredOwnershipLayout.js"), "utf8")
 
 test("Ownership Tree retains compact 48px cards and accessible authorized identities", () => {
     assert.match(source, /const width = 192, height = 48/)
@@ -44,7 +44,7 @@ test("read-only UI never queries private runtime authority and preserves selecti
 })
 
 test("temporary full-width Explorer layout preserves hidden side-panel components", () => {
-    const page = readFileSync(resolve("public/domains/demo/runtimeExplorer/interactionComponents/ExplorerPageIC.js"), "utf8")
+    const page = readFileSync(resolve("public/domains/runtimeExplorer/interactionComponents/ExplorerPageIC.js"), "utf8")
     assert.match(page, /gridTemplateColumns: "minmax\(0, 1fr\)"/)
     assert.match(page, /sidePanel: \{parent: "content"/)
     assert.match(page, /display: "none"/)
