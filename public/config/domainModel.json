@@ -2054,6 +2054,12 @@
                             },
                             "LanguageContent": {
                                 "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/LanguageContent.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
+                                    }
+                                },
                                 "discovery": {
                                     "read": {
                                         "scope": "explicit",
