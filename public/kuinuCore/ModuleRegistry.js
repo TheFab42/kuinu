@@ -61,6 +61,7 @@ import { Gate } from "./Gate.js"
 import { SemanticIdentity } from "./SemanticIdentity.js"
 import { EntityDeclaration } from "./EntityDeclaration.js"
 import { LayerDeclaration } from "./LayerDeclaration.js"
+import { CompositionDeclaration } from "./CompositionDeclaration.js"
 
 export class ModuleRegistry {
 
@@ -706,6 +707,26 @@ export class ModuleRegistry {
             visited.add(ancestor)
             ancestor = this.#identities.get(ancestor)?.owner.deref()
         }
+        // Enforce explicit composition at the authoritative ownership boundary.
+        // Legacy owners without a composition declaration retain their existing behavior.
+        const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+        const composition = ownerMetadata?.entityDeclaration?.layer?.composition
+        let compositionMember
+        if (composition !== undefined) {
+            const subscriptions = ownerMetadata.entityDeclaration.layer.subscriptions ?? {}
+            CompositionDeclaration.validate(composition, subscriptions)
+            const target = this.#moduleRegistry.get(id)?.entityDeclaration?.identity.id
+            const matches = Object.entries(composition).filter(([, member]) => member.entity === target)
+            if (matches.length !== 1) throw new Error("Registry | undeclared or ambiguous composition member: " + id)
+            compositionMember = matches[0][0]
+            const liveCount = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                this.#identities.get(child)?.compositionMember === compositionMember).length
+            CompositionDeclaration.plan({
+                composition, subscriptions, member: compositionMember, liveCount,
+                registrations: [...this.#moduleRegistry.values()].flatMap(metadata =>
+                    metadata.entityDeclaration ? [{entity: metadata.entityDeclaration.identity.id, id: metadata.id}] : [])
+            })
+        }
         const instanceId = entity.id
         if (typeof instanceId !== "string" || !instanceId.trim()) throw new Error("Registry | instance id required")
         if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
@@ -718,7 +739,7 @@ export class ModuleRegistry {
                 throw new Error(`Registry | duplicate scoped instance id: ${domain}/${layer ?? "(default)"}/${instanceId}`)
             }
         }
-        const entry = Object.freeze({id, domain, instanceId, layer, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
+        const entry = Object.freeze({id, domain, instanceId, layer, compositionMember, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#instanceLifecycle?.register(entity, owner)
         if (this.#instanceLifecycle) {
             const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
