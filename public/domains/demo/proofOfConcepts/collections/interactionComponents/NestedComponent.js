@@ -23,8 +23,8 @@ export class NestedComponent extends InteractionComponent {
                     width: {dataType: 'number', defaultValue: null}
                 },
                 binding: {
-                    labelNested: {dataType: 'function', defaultValue: null},
-                    value: {dataType: 'function', defaultValue: null}
+                    labelNested: {dataType: 'string', defaultValue: null},
+                    value: {dataType: 'string', defaultValue: null}
                 },
                 callback: {
                     callbackNested: {dataType: 'function', defaultValue: null},
