@@ -375,3 +375,7 @@ Named factory calls carry the owner-scoped reservation token through Kuinu to li
 ## Implementation checkpoint — composition-derived structural discovery
 
 Target executable declarations accept composition and subscription metadata separately from legacy contract sections. After catalog construction, the registry resolves composition entity references to unique supported executable registrations. Declared structural discovery derives ownership edges from these resolved members, using the existing authorized selected-endpoint filter; legacy ownership remains a fallback for unmigrated classes. No application composition is migrated in this checkpoint: lifecycle and factory integration must be verified first. Tests have not been executed. Semantic graph projection beyond structural discovery remains pending.
+
+## Implementation checkpoint — Pizza Factory supplier migration
+
+SupplierOrchestrator now declares stable identity, state structure, intent mappings and named action/guard fulfillment. Existing contracts, layer identifier and business behavior are retained. Source inspection established that the supplier does not own Bakery; the main PizzaFactoryOrchestrator owns supplier, consumer and page. This is a prerequisite migration, not a completed operational composition migration. Consumer, page and main owner migration and runtime verification remain pending.
