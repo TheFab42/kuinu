@@ -1,0 +1,9 @@
+{
+    "description": "Coordination of order selection, production and delivery.",
+    "relations": [
+        {
+            "type": "uses",
+            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
+        }
+    ]
+}

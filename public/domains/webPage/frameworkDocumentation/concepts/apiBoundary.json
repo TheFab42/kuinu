@@ -1,0 +1,4 @@
+{
+    "description": "A service boundary through which application logic requests data or operations.",
+    "relations": []
+}

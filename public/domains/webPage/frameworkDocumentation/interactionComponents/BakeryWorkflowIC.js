@@ -5,7 +5,7 @@ export class BakeryWorkflowIC extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrderProcessingIC"]},
         layer: "BakeryWorkflowIC",
-        semantics: {purpose: "Simulate bakery lifecycle and own the order processing workflow IC"},
+        semantics: {description: "Simulates opening, closing and resetting the bakery workflow through intents.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Simulate bakery lifecycle and own the order processing workflow IC"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},

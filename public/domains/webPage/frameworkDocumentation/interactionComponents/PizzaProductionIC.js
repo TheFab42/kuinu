@@ -5,7 +5,7 @@ import {demoPanelStyle, demoShell, escapeDemo, requireExecuted} from "./Orchestr
 export class PizzaProductionIC extends InteractionComponent {
     static declaration = {
         layer: "PizzaProductionIC",
-        semantics: {purpose: "Run the autonomous Create → Bake → QA check simulation and emit pizzaProduced"},
+        semantics: {description: "Simulates timed creation, baking and quality checks before reporting production completion.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Run the autonomous Create → Bake → QA check simulation and emit pizzaProduced"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {}},

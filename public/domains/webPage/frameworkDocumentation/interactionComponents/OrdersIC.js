@@ -4,7 +4,7 @@ import {demoButton, demoPanelStyle, demoShell, requireExecuted} from "./Orchestr
 export class OrdersIC extends InteractionComponent {
     static declaration = {
         layer: "OrdersIC",
-        semantics: {purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
+        semantics: {description: "Displays contract-supplied orders, controls selection and marks completed orders.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
         dataContract: {
             input: {value: {orders: {dataType: "array"}}, binding: {}, callback: {}},
             output: {value: {}, binding: {}, callback: {}}

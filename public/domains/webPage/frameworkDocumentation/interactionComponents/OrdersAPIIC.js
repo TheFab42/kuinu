@@ -5,7 +5,7 @@ import {demoShell, demoPanelStyle, escapeDemo} from "./OrchestratorDemoUI.js"
 export class OrdersAPIIC extends InteractionComponent {
     static declaration = {
         layer: "OrdersAPIIC",
-        semantics: {purpose: "Generate random pizza order batches with unique IDs through simulated protocol responses"},
+        semantics: {description: "Generates local random order batches and displays the latest response; makes no HTTP calls.", concepts: ["kuinu.webPage.frameworkDocumentation:apiBoundary","kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Generate random pizza order batches with unique IDs through simulated protocol responses"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {getOrders: {result: {dataType: "array"}}, resetOrdersAPI: {}}, outbound: {}}
     }

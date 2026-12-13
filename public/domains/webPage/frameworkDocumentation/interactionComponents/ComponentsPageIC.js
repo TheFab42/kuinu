@@ -5,7 +5,7 @@ export class ComponentsPageIC extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC","kuinu.webPage.frameworkDocumentation.DocumentationPageIC"]},
         layer: "ComponentsPageIC",
-        semantics: {
+        semantics: {description: "Coordinates sidebar selection and refreshes the selected documentation content.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], 
             purpose: "Explain the components and configuration concepts of the Kuinu framework",
             userGoal: "Explore the Kuinu framework and understand its architectural principles"
         },

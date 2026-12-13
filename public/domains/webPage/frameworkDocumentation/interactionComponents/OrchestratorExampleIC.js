@@ -6,7 +6,7 @@ export class OrchestratorExampleIC extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.webPage.frameworkDocumentation.BakeryWorkflowIC"]},
         layer: "OrchestratorExampleIC",
-        semantics: {purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
+        semantics: {description: "Hosts registered interaction components that simulate orchestration roles and relay observations; does not instantiate real orchestrators.", concepts: ["kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}},

@@ -896,6 +896,22 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "frameworkDocumentation": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/frameworkDocumentation.json"
+                        },
+                        "orchestration": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/orchestration.json"
+                        },
+                        "orderProcessing": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/orderProcessing.json"
+                        },
+                        "apiBoundary": {
+                            "path": "../domains/webPage/frameworkDocumentation/concepts/apiBoundary.json"
+                        }
+                    }
                 }
             }
         },

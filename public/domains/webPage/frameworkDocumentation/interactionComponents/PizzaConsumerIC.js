@@ -5,7 +5,7 @@ import {demoPanelStyle, demoShell, escapeDemo} from "./OrchestratorDemoUI.js"
 export class PizzaConsumerIC extends InteractionComponent {
     static declaration = {
         layer: "PizzaConsumerIC",
-        semantics: {purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
+        semantics: {description: "Simulates independent FIFO consumption and reports each completed pizza.", concepts: ["kuinu.pizza:pizza","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {}},
