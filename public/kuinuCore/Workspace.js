@@ -39,6 +39,15 @@ import { mergeSettings } from "./RuntimeConstraints.js";
 
 
 export class Workspace extends FabElement{
+    static declaration = {layer: "Workspace", semantics: {
+            "purpose": "Resolve component presentation",
+            "description": "Materializes slots, processes authorized presentation claims and resolves priority, capacity and visibility.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:workspace"
+            ],
+            "guidance": "Presentation withdrawal does not destroy an instance."
+        }}
+
 
     // ------------------------------------------------------------------------------------------
     //            Protected API 

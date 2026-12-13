@@ -36,7 +36,14 @@ export class NavItem extends InteractionComponent {
 
     static declaration = {
         layer: 'NavItem',
-        semantics: {},
+        semantics: {
+            "purpose": "Represent a selectable navigation destination",
+            "description": "Displays a label and active marker and reports selection to the navigation ancestor.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:widget",
+                "kuinu.webPage:navigation"
+            ]
+        },
         dataContract: {
             input: {
                 value: {

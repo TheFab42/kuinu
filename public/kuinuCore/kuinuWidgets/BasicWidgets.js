@@ -34,7 +34,14 @@ export class PicElement extends InteractionComponent {
 
     static declaration = {
         layer: 'PicElement',
-        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        semantics: {
+            "purpose": "Display a supplied picture",
+            "description": "Resolves a bound picture path into a CSS background URL.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:widget"
+            ],
+            "guidance": "Current mobile styles omit the background image."
+        },
         dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
         intentContract: {inbound: {}, outbound: {}}
     }
@@ -134,7 +141,14 @@ export class TextElement extends InteractionComponent {
 
     static declaration = {
         layer: 'TextElement',
-        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        semantics: {
+            "purpose": "Display supplied text content",
+            "description": "Resolves a bound value and renders it in a span.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:widget"
+            ],
+            "guidance": "Supply trusted content because rendering uses innerHTML."
+        },
         dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
         intentContract: {inbound: {}, outbound: {}}
     }

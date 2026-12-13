@@ -41,7 +41,14 @@ export class Collection extends InteractionComponent {
 
     static declaration = {
         layer: 'Collection',
-        semantics: {description: "muh"},
+        semantics: {
+            "purpose": "Reconcile repeated child instances",
+            "description": "Reconciles child identities against supplied items and scopes bindings and callbacks to each item identifier.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:collection"
+            ],
+            "guidance": "Does not own application data or automatically refresh retained children."
+        },
         dataContract: {
             input: {
                 value: {

@@ -30,7 +30,14 @@ export class NavFafa extends InteractionComponent {
 
     static declaration = {
         layer: 'NavFafa',
-        semantics: {},
+        semantics: {
+            "purpose": "Provide an experimental bound-content widget",
+            "description": "Displays a bound test string in a span; does not implement navigation routing.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:widget"
+            ],
+            "guidance": "Supply trusted content because rendering uses innerHTML."
+        },
         dataContract: {
             input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}}
         },

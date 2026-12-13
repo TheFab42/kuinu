@@ -33,7 +33,13 @@ export class BasicInteractionComponent extends InteractionComponent {
 
     static declaration = {
         layer: 'BasicInteractionComponent',
-        semantics: {purpose: ' ', userGoal: ' ', guidance: ' '},
+        semantics: {
+            "purpose": "Provide a minimal concrete interaction layer",
+            "description": "Supplies empty contracts, data and UI definitions with a basic activation sequence.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:interaction"
+            ]
+        },
         dataContract: {input: {value: {}, binding: {}, callback: {}}},
         intentContract: {inbound: {}, outbound: {}}
     }

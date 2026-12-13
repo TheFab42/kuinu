@@ -42,10 +42,14 @@ export class NavigationInteractionComponent extends InteractionComponent {
         ownership: {children: ["kuinu.Collection"]},
         layer: 'NavigationInteractionComponent',
         semantics: {
-    purpose: "Provides navigation between the primary destinations of the current application context.",
-    userGoal: "Allows the user to discover available destinations, select one, or return to the home context.",
-    guidance: "Use this capability when the user wants to move to another area rather than perform an operation within the current area."
-    },
+            "purpose": "Present navigation destinations",
+            "description": "Composes home and navigation items, manages selection markers and forwards selection to the owner.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:widget",
+                "kuinu.webPage:navigation"
+            ],
+            "guidance": "The owner decides destination routing."
+        },
         dataContract: {
             input: {
                 value: {
