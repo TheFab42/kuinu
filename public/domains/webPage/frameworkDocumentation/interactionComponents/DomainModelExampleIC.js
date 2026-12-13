@@ -13,7 +13,7 @@ export class DomainModelExampleIC extends InteractionComponent {
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},
-            intentContract: {inbound: {}, outbound: {exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}},
+            intentContract: {inbound: {}, outbound: {exampleObserved: {parameters: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}}},
 
             stateMachine: ({
                 defaultState: "S0",
