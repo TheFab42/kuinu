@@ -19,7 +19,7 @@ Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026
 | AD-11 | Entity declarations do not imply functional layers. Layers are explicit, independently fulfilled and resolved; inheritance does not implicitly merge or overwrite declarations. |
 | AD-12 | Context and settings are explicitly consumed and deterministically resolved. Context cannot implicitly change identity, contracts, authorization or behavioral boundaries. Knowledge context remains distinct from settings and application data. |
 | AD-13 | Protocol version, framework version and knowledge revision evolve independently. Breaking changes require explicit migration; unsupported declarations must not be silently interpreted. |
-| AD-14 | Every functional layer explicitly declares a state machine with a valid default state. All behavioral actions belong to that machine. No implicit machines, states or actions. |
+| AD-14 | Every behavioral layer explicitly declares a state machine with a valid default state. All behavioral actions belong to that machine. No implicit machines, states or actions. |
 
 These identifiers are local to this target redesign, not replacements for historical decision identifiers.
 
@@ -67,7 +67,7 @@ static declaration = {
 }
 ```
 
-Every explicitly declared functional layer must declare a state machine with a valid default state. All other unused layer sections may be omitted with deterministic normalization. The optional layer establishes executable fulfillment obligations. Concepts have no executable layer, lifecycle or Messenger requirement. Infrastructure classes may carry semantic identity without contributing a layer. Service contracts apply to APIs; presentation and other sections apply according to component role, with exact Workspace/API applicability pending technical verification.
+Every behavioral layer must declare a state machine with a valid default state. All other unused layer sections may be omitted with deterministic normalization. The optional layer establishes executable fulfillment obligations. Concepts have no executable layer, lifecycle or Messenger requirement. Infrastructure classes may carry semantic identity without contributing a layer. Orchestrators and InteractionComponents require behavioral layers and may provide services. APIs require service fulfillment and prohibit behavioral state machines. Workspaces require service fulfillment and may declare behavioral layers. Concepts have neither.
 
 ## Concept reference: HolyOven.json
 
@@ -161,9 +161,9 @@ The implementation fulfills formatCaption. Types may be inferred from unambiguou
 
 ## Behavior and fulfillment
 
-### AD-14 — Explicit mandatory state machine per functional layer
+### AD-14 — Explicit mandatory state machine per behavioral layer
 
-Approved by the maintainer on 2026-12-13. Entities may exist without functional layers. Every functional layer explicitly declares its own state machine and valid default state. A single actionless state is valid. All behavioral actions belong to a declared state machine; actions need not cause transitions. The framework never synthesizes implicit states, actions or state machines. Internal implementation functions, lifecycle hooks, data modifiers and service fulfillment are not behavioral actions. Intent mappings to behavioral actions must resolve within the corresponding declared state machine. This decision complements AD-07 and AD-11 and supersedes any earlier interpretation permitting omission of a state machine within a functional layer.
+Approved by the maintainer on 2026-12-13. Entities may exist without functional layers. Every behavioral layer explicitly declares its own state machine and valid default state. A single actionless state is valid. All behavioral actions belong to a declared state machine; actions need not cause transitions. The framework never synthesizes implicit states, actions or state machines. Internal implementation functions, lifecycle hooks, data modifiers and service fulfillment are not behavioral actions. Intent mappings to behavioral actions must resolve within the corresponding declared state machine. This decision complements AD-07 and AD-11 and supersedes any earlier interpretation permitting omission of a state machine within a functional layer.
 
 
 ```js
@@ -487,3 +487,7 @@ ConsumerOrchestrator and PizzaFactoryPage use static behavior declarations. Cons
 ## Implementation checkpoint — main factory composition pilot
 
 PizzaFactoryOrchestrator declares its supplier, consumer and page as named composition members, with cardinality 1 each. Existing outbound subscriptions move to static declarations; activation uses named instantiation with existing instance IDs. State-specific action implementations remain distinct. Legacy duplicate ownership is removed for this owner. This pilot is committed but not syntax or runtime verified; minimum cardinality enforcement and UI composition remain pending.
+
+### Package 3 — API and Workspace service boundaries
+
+Named composition declares permitted children and cardinality; explicit instantiation establishes ownership. API instances are private to their owning Orchestrator. Named services declare parameters and results, fulfilled by named functions. Validation surrounds invocation independently of transport. Workspaces provide modality-specific presentation services; the root Workspace is explicit framework bootstrap infrastructure. Presentation ownership and authorization remain independent of service declaration. Runtime verification remains deferred.
