@@ -9,7 +9,18 @@
                 "read": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 }
             }
@@ -23,7 +34,18 @@
                 "read": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 }
             }
@@ -37,7 +59,18 @@
                 "read": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 }
             }
@@ -55,7 +88,18 @@
                 "read": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 }
             }
@@ -76,7 +120,18 @@
                         "read": {
                             "scope": "explicit",
                             "domains": [
-                                "kuinu.demo"
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
                             ]
                         }
                     }
@@ -90,7 +145,18 @@
                         "read": {
                             "scope": "explicit",
                             "domains": [
-                                "kuinu.demo"
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
                             ]
                         }
                     }
@@ -112,7 +178,18 @@
                                 "read": {
                                     "scope": "explicit",
                                     "domains": [
-                                        "kuinu.demo"
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
                                     ]
                                 }
                             }
@@ -127,7 +204,18 @@
                                 "read": {
                                     "scope": "explicit",
                                     "domains": [
-                                        "kuinu.demo"
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
                                     ]
                                 }
                             }
@@ -142,7 +230,18 @@
                                 "read": {
                                     "scope": "explicit",
                                     "domains": [
-                                        "kuinu.demo"
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
                                     ]
                                 }
                             }
@@ -154,7 +253,18 @@
                         "read": {
                             "scope": "explicit",
                             "domains": [
-                                "kuinu.demo"
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
                             ]
                         }
                     }
@@ -164,13 +274,35 @@
                 "structure": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 },
                 "read": {
                     "scope": "explicit",
                     "domains": [
-                        "kuinu.demo"
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
                     ]
                 }
             }
@@ -180,13 +312,35 @@
         "structure": {
             "scope": "explicit",
             "domains": [
-                "kuinu.demo"
+                "kuinu.demo",
+                "kuinu.webPage",
+                "kuinu.webPage.landingPage",
+                "kuinu.webPage.frameworkDocumentation",
+                "kuinu.demo.pizzaFactory",
+                "kuinu.demo.agent",
+                "kuinu.demo.proofOfConcepts",
+                "kuinu.demo.proofOfConcepts.collections",
+                "kuinu.demo.proofOfConcepts.authentication",
+                "kuinu.demo.proofOfConcepts.layouts",
+                "kuinu.demo.proofOfConcepts.settings",
+                "kuinu.runtimeExplorer"
             ]
         },
         "read": {
             "scope": "explicit",
             "domains": [
-                "kuinu.demo"
+                "kuinu.demo",
+                "kuinu.webPage",
+                "kuinu.webPage.landingPage",
+                "kuinu.webPage.frameworkDocumentation",
+                "kuinu.demo.pizzaFactory",
+                "kuinu.demo.agent",
+                "kuinu.demo.proofOfConcepts",
+                "kuinu.demo.proofOfConcepts.collections",
+                "kuinu.demo.proofOfConcepts.authentication",
+                "kuinu.demo.proofOfConcepts.layouts",
+                "kuinu.demo.proofOfConcepts.settings",
+                "kuinu.runtimeExplorer"
             ]
         }
     }
