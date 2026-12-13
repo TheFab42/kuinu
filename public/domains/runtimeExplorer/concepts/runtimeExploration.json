@@ -1,0 +1,17 @@
+{
+    "description": "Read-only exploration of authorized declared architecture and live runtime evidence.",
+    "relations": [
+        {
+            "type": "uses",
+            "target": "kuinu.runtimeExplorer:semanticNetwork"
+        },
+        {
+            "type": "uses",
+            "target": "kuinu.runtimeExplorer:ownershipTree"
+        },
+        {
+            "type": "uses",
+            "target": "kuinu.webPage.frameworkDocumentation:domainAuthorization"
+        }
+    ]
+}

@@ -9,7 +9,16 @@ export class ExplorerOrchestrator extends Orchestrator {
     static declaration = {
         ownership: {children: ["kuinu.runtimeExplorer.ExplorerPageIC"]},
         layer: "ExplorerOrchestrator",
-        semantics: {purpose: "Coordinate authorized, read-only runtime semantic exploration", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        semantics: {
+            "purpose": "Coordinate authorized, read-only runtime semantic exploration",
+            "description": "Obtains independent authorized semantic, structural and domain projections, coordinates refresh and inspection, and returns read-only query matches.",
+            "userGoal": "Discover and inspect permitted architecture evidence.",
+            "guidance": "Use caller-bound discovery; a semantic query does not grant execution authority.",
+            "concepts": [
+                "kuinu.runtimeExplorer:runtimeExploration",
+                "kuinu.runtimeExplorer:evidenceInspection"
+            ]
+        },
         intentContract: {
             inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
             outbound: {applyView: {}, applyDetails: {}, applyAgentResult: {}}

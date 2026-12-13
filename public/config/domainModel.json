@@ -2058,6 +2058,22 @@
                     "kuinu.runtimeExplorer"
                 ]
             }
+        },
+        "knowledge": {
+            "concepts": {
+                "runtimeExploration": {
+                    "path": "../domains/runtimeExplorer/concepts/runtimeExploration.json"
+                },
+                "semanticNetwork": {
+                    "path": "../domains/runtimeExplorer/concepts/semanticNetwork.json"
+                },
+                "ownershipTree": {
+                    "path": "../domains/runtimeExplorer/concepts/ownershipTree.json"
+                },
+                "evidenceInspection": {
+                    "path": "../domains/runtimeExplorer/concepts/evidenceInspection.json"
+                }
+            }
         }
     }
 }

@@ -8,7 +8,16 @@ import { buildDomainTreeLayout } from "../domainModelLayout.js"
 export class RuntimeGraphIC extends InteractionComponent {
     static declaration = {
         layer: "RuntimeGraphIC",
-        semantics: {purpose: "Display authorized semantic nodes and typed relationships without runtime access", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        semantics: {
+            "purpose": "Display authorized semantic nodes and typed relationships without runtime access",
+            "description": "Renders supplied graph projections, including semantic constellation, ownership and domain layouts, and manages local focus and camera state.",
+            "userGoal": "Understand relationships and structural context visually.",
+            "guidance": "The graph displays supplied evidence and does not independently authorize or access runtime objects.",
+            "concepts": [
+                "kuinu.runtimeExplorer:semanticNetwork",
+                "kuinu.runtimeExplorer:ownershipTree"
+            ]
+        },
         intentContract: {
             inbound: {applyProjection: {}, setView: {}, highlightReferences: {}},
             outbound: {selectionChanged: {}}

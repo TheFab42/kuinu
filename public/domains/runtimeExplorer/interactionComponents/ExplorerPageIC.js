@@ -8,7 +8,15 @@ export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
         ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent"]},
         layer: "ExplorerPageIC",
-        semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        semantics: {
+            "purpose": "Compose authorized runtime graph, controls, inspector and semantic query interface",
+            "description": "Composes controls, graph, inspector and prompt; distributes projections and relays selection and query requests.",
+            "userGoal": "Explore architecture through a coordinated interface.",
+            "guidance": "The owner obtains authorized evidence; external AI tools are not enabled here.",
+            "concepts": [
+                "kuinu.runtimeExplorer:runtimeExploration"
+            ]
+        },
         intentContract: {
             inbound: {
                 applyView: {}, applyDetails: {}, applyAgentResult: {},

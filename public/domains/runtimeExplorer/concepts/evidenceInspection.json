@@ -1,0 +1,9 @@
+{
+    "description": "Inspection of authorized metadata, relationships, provenance and known limitations.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.runtimeExplorer:semanticNetwork"
+        }
+    ]
+}

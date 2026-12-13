@@ -4,7 +4,16 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class NodeInspectorIC extends InteractionComponent {
     static declaration = {
         layer: "NodeInspectorIC",
-        semantics: {purpose: "Show authorized selected-node metadata with evidence provenance", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        semantics: {
+            "purpose": "Show authorized selected-node metadata with evidence provenance",
+            "description": "Displays supplied selected-node metadata, relations, provenance and limitations, and requests inspection of related nodes.",
+            "userGoal": "Understand a selected entity and navigate its authorized relationships.",
+            "guidance": "Treat missing evidence as unknown; no raw runtime instances are exposed.",
+            "concepts": [
+                "kuinu.runtimeExplorer:evidenceInspection",
+                "kuinu.runtimeExplorer:semanticNetwork"
+            ]
+        },
         intentContract: {inbound: {showDetails: {}}, outbound: {inspectNeighbor: {}}}
     }
     #details = {status: "Select an authorized node"}

@@ -4,7 +4,16 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class GraphControlsIC extends InteractionComponent {
     static declaration = {
         layer: "GraphControlsIC",
-        semantics: {purpose: "Choose a runtime-graph perspective, filter, zoom, and request refresh", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
+        semantics: {
+            "purpose": "Choose a runtime-graph perspective, filter, zoom, and request refresh",
+            "description": "Maintains local perspective, declared/live mode, filter, zoom, authorization display and semantic reach controls.",
+            "userGoal": "Adjust the graph to focus on relevant architecture.",
+            "guidance": "Changing a view does not change domain permissions.",
+            "concepts": [
+                "kuinu.runtimeExplorer:runtimeExploration",
+                "kuinu.runtimeExplorer:semanticNetwork"
+            ]
+        },
         intentContract: {
             inbound: {},
             outbound: {changeView: {}, refreshRequested: {}}

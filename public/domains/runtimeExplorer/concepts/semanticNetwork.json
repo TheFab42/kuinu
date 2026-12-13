@@ -1,0 +1,9 @@
+{
+    "description": "A graph of visible knowledge entities, component identities and typed semantic relationships.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        }
+    ]
+}
