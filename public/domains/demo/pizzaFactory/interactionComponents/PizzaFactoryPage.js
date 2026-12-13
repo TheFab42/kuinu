@@ -162,11 +162,11 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             prompt: {
-                parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}},
+                parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, fillHeight: false, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}},
                 style: [{when: {}, style: {gridArea: "prompt", minWidth: "0"}}]
             },
             agentResponse: {
-                parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, heading: "Factory agent response", initialMessage: "Ask me about the factory state or how to produce a pizza."}},
+                parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, fillHeight: false, heading: "Factory agent response", initialMessage: "Ask me about the factory state or how to produce a pizza."}},
                 subscriptions: {outbound: ["showAgentResponse"]},
                 style: [{when: {}, style: {gridArea: "response", minWidth: "0"}}]
             },
@@ -286,8 +286,8 @@ export class PizzaFactoryPage extends InteractionComponent {
         return {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "16px", borderRadius: "18px", backgroundColor: "#F4EFE4", minWidth: "0"}}]},
             sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "02 / AGENTIC WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
-            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}}},
-            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, heading: "Factory agent response", initialMessage: "Ask me about the factory state or how to produce a pizza."}}, subscriptions: {outbound: ["showAgentResponse"]}},
+            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, fillHeight: false, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}}},
+            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, fillHeight: false, heading: "Factory agent response", initialMessage: "Ask me about the factory state or how to produce a pizza."}}, subscriptions: {outbound: ["showAgentResponse"]}},
         }
     }
     #preview() {

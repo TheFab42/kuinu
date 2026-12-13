@@ -48,7 +48,7 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
                 },
                 prompt: {
-                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the pizza agent", compact: true, guidance: "Ask about available pizzas or request a selection."}, binding: {}, callback: {}}, 
+                    parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the pizza agent", compact: true, fillHeight: false, guidance: "Ask about available pizzas or request a selection."}, binding: {}, callback: {}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "prompt", minWidth: "0"}}))
                 },
                 selector: {
@@ -57,7 +57,7 @@ export class AgentDemoPage extends InteractionComponent {
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "selector", height: "100%", minWidth: "0"}})), subscriptions: {outbound: ["getPizzaOptions", "getSelectedPizza", "selectPizza", "toggleFaubiTime"]}
                 },
                 agentResponse: {
-                    parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, heading: "Pizza agent response", initialMessage: "Ask me which pizzas are available, or choose one."}}, 
+                    parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {compact: true, fillHeight: false, heading: "Pizza agent response", initialMessage: "Ask me which pizzas are available, or choose one."}}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "response", minWidth: "0"}})), subscriptions: {outbound: ["showAgentResponse"]}
                 },
                 result: {

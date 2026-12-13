@@ -123,9 +123,9 @@ export class ExplorerPageIC extends InteractionComponent {
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "top", className: "PromptComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {heading: "Ask the Explorer", compact: true, fillHeight: true}}, style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0"}}]},
+                contractFulfillment: {value: {heading: "Ask the Explorer", guidance: "", compact: true, fillHeight: true}}, style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0"}}]},
             response: {parent: "top", className: "AgentResponseComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {compact: true, fillHeight: true, initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
+                contractFulfillment: {value: {compact: true, fillHeight: true, heading: "Agent response", initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
                 subscriptions: {outbound: ["showAgentResponse"]},
                 style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0", overflow: "hidden"}}]}
         }})
