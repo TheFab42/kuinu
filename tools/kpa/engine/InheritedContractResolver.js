@@ -1,3 +1,5 @@
+import { LayerDeclaration } from "../../../public/kuinuCore/LayerDeclaration.js"
+
 // Preserve autonomous layers in base-to-derived order.
 export class InheritedContractResolver {
     resolve({graph, diagnostics}) {
@@ -55,8 +57,23 @@ export class InheritedContractResolver {
                     if (names.has(name)) throw new Error("Duplicate declaration layer: " + name)
                     names.add(name)
                     layers.push({name, classId: node.id, location: fields[0].location, declaration: declaration.layer})
+                    try {
+                        LayerDeclaration.normalize(declaration.layer, {component: module.className, layer: name})
+                    } catch (error) {
+                        diagnostics.add({code: "KPA-DECLARATION", status: "incompatible", message: error.message, evidence: {...fields[0].location, moduleId: module.id}})
+                    }
                 } catch (error) {
                     issues.push(node.declaration.name + ": " + error.message)
+                }
+            }
+            if (!issues.length) {
+                try {
+                    const declarations = new Map(layers.map(layer => [layer.name, {
+                        targetBehavior: LayerDeclaration.normalize(layer.declaration, {component: module.className, layer: layer.name})
+                    }]))
+                    LayerDeclaration.resolveReferences(declarations, {component: module.className})
+                } catch (error) {
+                    diagnostics.add({code: "KPA-REFERENCES", status: "incompatible", message: error.message, evidence: {moduleId: module.id, file: module.file}})
                 }
             }
             const status = issues.length ? "indeterminate" : "resolved"
