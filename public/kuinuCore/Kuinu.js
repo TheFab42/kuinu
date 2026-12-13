@@ -83,7 +83,7 @@ export class Kuinu {
         this.#responsiveLayoutRegister(args)     
     }
 
-    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer, registerInputContract}) {
+    async #createFabElement({requestor, className, domain, id, owner, parent, contractHandler, events, parameters, style, subscriptions, layer, registerInputContract, compositionToken}) {
 
         this.#instanceLifecycle.assertAlive(requestor)
         this.#instanceLifecycle.assertAlive(owner)
@@ -118,7 +118,7 @@ export class Kuinu {
                     style: style,
                 });  
                 
-                await this.#registerInstance(newElement, owner, undefined, layer)
+                await this.#registerInstance(newElement, owner, undefined, layer, compositionToken)
                 try {
                 // initialize post-constructor activities for InteractionComponents
                 if (newElement.constructor.type != 'FabElement') {
@@ -170,7 +170,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, contractHandler = this.#contractHandler}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, compositionToken, contractHandler = this.#contractHandler}) {
         this.#instanceLifecycle.assertAlive(requestor)
         this.#instanceLifecycle.assertAlive(owner)
         this.#instanceLifecycle.assertAlive(workspace)
@@ -202,7 +202,7 @@ export class Kuinu {
             })
 
 
-            await this.#registerInstance(myOrchestrator, owner)
+            await this.#registerInstance(myOrchestrator, owner, undefined, undefined, compositionToken)
             try {
             const initialized = await this.#gate.invoke({
                 entity: myOrchestrator,
@@ -287,8 +287,8 @@ export class Kuinu {
     }
 
 
-    async #registerInstance(entity, owner, moduleId, layer) {
-        await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId, layer}})
+    async #registerInstance(entity, owner, moduleId, layer, compositionToken) {
+        await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId, layer, compositionToken}})
     }
 
     async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions}, requestor) {

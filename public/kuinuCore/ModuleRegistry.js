@@ -712,19 +712,19 @@ export class ModuleRegistry {
                 [{entity: entry.entityDeclaration.identity.id, id: entry.id}] : []),
             liveCount: [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
                 this.#identities.get(child)?.compositionMember === member).length,
-            pendingCount: [...reservations.values()].filter(value => value === member).length
+            pendingCount: [...reservations.values()].filter(value => value.member === member).length
         })
         const target = this.#moduleRegistry.get(plan.registration.id)
         if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
         const type = target.module[target.className].type
         if (!["Orchestrator", "interactionComponent"].includes(type)) throw new Error("Registry | unsupported named factory type")
         const token = crypto.randomUUID()
-        reservations.set(token, member)
+        reservations.set(token, {member, registration: target.id})
         this.#compositionReservations.set(owner, reservations)
-        return {token, className: target.className, domain: target.domain, type}
+        return {token, className: target.className, domain: target.domain, type, outbound: [...new Set(plan.subscriptions.flatMap(entry => entry.outbound ?? []))]}
     }
 
-    #registerLive({entity, owner, moduleId, layer}) {
+    #registerLive({entity, owner, moduleId, layer, compositionToken}) {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
         const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
         if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
@@ -743,14 +743,15 @@ export class ModuleRegistry {
         if (composition !== undefined) {
             const subscriptions = ownerMetadata.entityDeclaration.layer.subscriptions ?? {}
             CompositionDeclaration.validate(composition, subscriptions)
-            const target = this.#moduleRegistry.get(id)?.entityDeclaration?.identity.id
-            const matches = Object.entries(composition).filter(([, member]) => member.entity === target)
-            if (matches.length !== 1) throw new Error("Registry | undeclared or ambiguous composition member: " + id)
-            compositionMember = matches[0][0]
+            const reservations = this.#compositionReservations.get(owner)
+            const reservation = reservations?.get(compositionToken)
+            if (!reservation || reservation.registration !== id) throw new Error("Registry | valid composition reservation required")
+            compositionMember = reservation.member
             const liveCount = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
                 this.#identities.get(child)?.compositionMember === compositionMember).length
             CompositionDeclaration.plan({
                 composition, subscriptions, member: compositionMember, liveCount,
+                pendingCount: [...reservations.entries()].filter(([token, value]) => token !== compositionToken && value.member === compositionMember).length,
                 registrations: [...this.#moduleRegistry.values()].flatMap(metadata =>
                     metadata.entityDeclaration ? [{entity: metadata.entityDeclaration.identity.id, id: metadata.id}] : [])
             })
@@ -781,6 +782,7 @@ export class ModuleRegistry {
         this.#semanticRevision++
         if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
         this.#ownedInstances.get(owner).add(entity)
+        if (compositionMember !== undefined) this.#compositionReservations.get(owner).delete(compositionToken)
     }
 
     #unregisterDestroyedInstance(entity) {

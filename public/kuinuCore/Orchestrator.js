@@ -655,15 +655,19 @@ export class Orchestrator {
         const invoke = (functionname, args) => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname, args})
         const reservation = await invoke("reserveComposition", {member: component})
         try {
-            const {className, domain, type} = reservation
-            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions})
-            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions})
+            const {className, domain, type, token: compositionToken, outbound} = reservation
+            if (outbound.length) {
+                const explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
+                subscriptions = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
+            }
+            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions, compositionToken})
+            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken})
         } finally {
             await invoke("releaseComposition", {token: reservation.token})
         }
     }
 
-    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace}) {
+    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace, compositionToken}) {
         const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGetByType({id: targetWorkspace, type: 'workspace'})
         if (!workspace) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
@@ -673,6 +677,7 @@ export class Orchestrator {
             functionname: 'createOrchestrator',
             args: {
                 subscriptions,
+                compositionToken,
                 requestor: this,
                 className: className,
                 domain,
@@ -692,7 +697,7 @@ export class Orchestrator {
 
 
 
-    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions}) {
+    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken}) {
 
         if (!className || !contract) throw new Error(`[${this.id}] InteractionComponent className and contract required`)
 
@@ -702,6 +707,7 @@ export class Orchestrator {
             functionname: 'createElement',
             args: {
                 subscriptions,
+                compositionToken,
                 requestor: this,
                 className: className,
                 domain,
