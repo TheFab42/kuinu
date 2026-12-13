@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import {LayerDeclaration} from "../public/kuinuCore/LayerDeclaration.js"
 import {Gate} from "../public/kuinuCore/Gate.js"
 import {ModuleRegistry} from "../public/kuinuCore/ModuleRegistry.js"
 import {InstanceLifecycle} from "../public/kuinuCore/InstanceLifecycle.js"
@@ -53,4 +54,12 @@ test("registered APIs omit normalized non-API contracts", async () => {
     } finally {
         globalThis.fetch = previousFetch
     }
+})
+
+test("API declarations reject unsupported contracts before normalization", () => {
+    const serviceContract = {getMenu: {parameters: {}, result: {dataType: "array"}}}
+    const context = {entityType: "API", component: "PizzaMenuAPI", layer: "PizzaMenuAPI"}
+    assert.doesNotThrow(() => LayerDeclaration.normalize({serviceContract, intentContract: {outbound: {}}}, context))
+    assert.throws(() => LayerDeclaration.normalize({serviceContract, intentContract: {inbound: {receive: {}}}}, context), /unsupported property: inbound/)
+    assert.throws(() => LayerDeclaration.normalize({serviceContract, settingsContract: {language: {dataType: "string"}}}, context), /unsupported property: settingsContract/)
 })
