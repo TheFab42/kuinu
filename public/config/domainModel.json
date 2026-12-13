@@ -39,11 +39,11 @@
             "concepts": {
                 "pizzaFactory": {
                     "path": "../domains/demo/pizzaFactory/concepts/pizzaFactory.json"
+                },
+                "demonstrations": {
+                    "path": "../domains/demo/concepts/demonstrations.json"
                 }
             }
-        },
-        "semantics": {
-            "purpose": "Interactive Kuinu demonstrations"
         },
         "infrastructure": {},
         "orchestrators": {
