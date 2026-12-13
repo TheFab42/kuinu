@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class IconButton extends InteractionComponent {
     static declaration = {
         layer: "IconButton",
-        semantics: {purpose: "Trigger an action through a picture button"},
+        semantics: {description: "Renders a bound picture and background as a button and emits a click intent.", concepts: ["kuinu.webPage.frameworkDocumentation:widget"], purpose: "Trigger an action through a picture button"},
         dataContract: {input: {value: {}, binding: {
             picture: {dataType: "function"},
             backgroundColor: {dataType: "function"}

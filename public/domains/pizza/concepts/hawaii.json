@@ -1,5 +1,5 @@
 {
-    "description": "Pizza variety with pineapple; the agent demonstration uses a vegan variant.",
+    "description": "Pizza variety with pineapple, typically paired with ham; the current pizza selector describes it as ham, pineapple and sweet.",
     "relations": [
         {
             "type": "varietyOf",

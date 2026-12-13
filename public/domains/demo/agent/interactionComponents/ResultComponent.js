@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ResultComponent extends InteractionComponent {
     static declaration = {
         layer: "ResultComponent",
-        semantics: {purpose: "Display actual intent responses"},
+        semantics: {description: "Displays the actual response payload as formatted JSON.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Display actual intent responses"},
         intentContract: {inbound: {showResult: {}}, outbound: {}}
     }
     #result = "Waiting for interaction"

@@ -4,7 +4,7 @@ export class PromptComponent extends InteractionComponent {
 
     static declaration = {
         layer: "PromptComponent",
-        semantics: {purpose: "Collect natural language input"},
+        semantics: {description: "Collects typed text and submits it to the owner through an intent.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Collect natural language input"},
         dataContract: {input: {value: {heading: {dataType: "string"}}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {

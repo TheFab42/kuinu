@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ActiveInactiveItem extends InteractionComponent {
     static declaration = {
         layer: "ActiveInactiveItem",
-        semantics: {purpose: "Display an item whose activation is controlled by its consumer"},
+        semantics: {description: "Displays a bound label and activation colors and sends selection events to its configured ancestor.", concepts: ["kuinu.webPage.frameworkDocumentation:widget"], purpose: "Display an item whose activation is controlled by its consumer"},
         dataContract: {input: {value: {}, binding: {
             label: {dataType: "string"},
             backgroundColorActive: {dataType: "string"},

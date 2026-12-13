@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class AgentResponseComponent extends InteractionComponent {
     static declaration = {
         layer: "AgentResponseComponent",
-        semantics: {purpose: "Display the agent's human-readable response"},
+        semantics: {description: "Displays the human-readable message supplied by its owner.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Display the agent's human-readable response"},
         intentContract: {inbound: {showAgentResponse: {}}, outbound: {}}
     }
     #message = "Ask me about our pizzas!"
