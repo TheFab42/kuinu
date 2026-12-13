@@ -11,9 +11,14 @@ export class DataModelTypeResolver {
             if (object?.kind !== "object" || object.entries.some(entry=>entry.kind!=="property") || new Set(object.entries.map(entry=>entry.name)).size!==object.entries.length) return undefined
             return object.entries.find(entry=>entry.name===name)?.value
         }
-        const models = layers[0].properties.filter(item=>item.name==="dataModel" && item.status==="resolved")
-        if (models.length!==1) return unknown("Data model unresolved")
-        const attribute = property(models[0].value,match[3])
+        const layerSelector = layers[0].properties.find(item => item.name === "layer" && item.status === "resolved")?.value
+        const declarations = sourceClass?.declaration?.declarations ?? []
+        if (declarations.length !== 1) return unknown("Static declaration unresolved")
+        const declaration = declarations[0].value
+        const identity = property(property(declaration, "identity"), "id")
+        if (layerSelector?.kind !== "literal" || identity?.kind !== "literal" || layerSelector.value !== identity.value) return unknown("Functional layer identity unresolved")
+        const model = property(property(declaration, "layer"), "dataModel")
+        const attribute = property(model, match[3])
         const dataType = property(attribute,"dataType")
         const defaultValue = property(attribute,"defaultValue")
         if (dataType?.kind!=="literal" || typeof dataType.value!=="string") return unknown("Attribute type unresolved")
