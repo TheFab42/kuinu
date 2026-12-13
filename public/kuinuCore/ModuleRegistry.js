@@ -841,7 +841,7 @@ export class ModuleRegistry {
         }
         edges.sort((a, b) => a.id.localeCompare(b.id))
         const nodes = selected.map(node => {
-            const {ownerId, ...publicNode} = node
+            const {ownerId, parentId, ...publicNode} = node
             return Object.freeze(publicNode)
         })
         return Object.freeze({

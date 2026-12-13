@@ -105,3 +105,20 @@ test("structural authorization does not expand semantic discovery", async () => 
     assert.ok(structural.nodes.some(node => node.kind === "class" && node.classId === "kuinu.Workspace"))
     assert.deepEqual(await resolver.discover({requester:viewer},{kind:"class"}),[])
 })
+
+test("structural discovery never exposes hidden parent identities", async () => {
+    const {host,invoke} = await setup()
+    const viewer = {id:"viewer"}
+    const hiddenParent = {id:"hidden-parent"}
+    const child = {id:"visible-child",parent:hiddenParent}
+    await invoke("registerInstance",{entity:viewer,owner:host,moduleId:"kuinu.Workspace"})
+    await invoke("registerInstance",{entity:hiddenParent,owner:viewer,moduleId:"kuinu.demo.private.Workspace"})
+    await invoke("registerInstance",{entity:child,owner:viewer,moduleId:"kuinu.demo.Workspace"})
+    const response = await invoke("discoverStructure",{requester:viewer,limit:500})
+    const visibleChild = response.nodes.find(node => node.name === "visible-child")
+    assert.ok(visibleChild)
+    assert.ok(!response.nodes.some(node => node.name === "hidden-parent"))
+    assert.ok(response.nodes.every(node => !Object.hasOwn(node,"parentId") && !Object.hasOwn(node,"ownerId")))
+    assert.ok(!response.edges.some(edge => edge.kind === "parentOf" && edge.to === visibleChild.id))
+    assert.ok(response.edges.some(edge => edge.kind === "owns" && edge.to === visibleChild.id))
+})
