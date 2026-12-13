@@ -89,7 +89,7 @@ export class AgentDemoPage extends InteractionComponent {
         await showMessage("Thinking...")
         try {
             for (let round = 0; round < 6; round++) {
-                const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
+                const http = await fetch(new URL("../apis/agent.php", import.meta.url), {
                     method: "POST", headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({input})
                 })

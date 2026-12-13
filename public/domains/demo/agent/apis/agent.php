@@ -8,7 +8,7 @@ function fail(int $status, string $message): never {
     exit;
 }
 // Public demo with bounded upstream usage. Keep configuration outside the document root.
-$configDirectory = dirname(__DIR__, 4).'/backend/config';
+$configDirectory = dirname(__DIR__, 5).'/backend/config';
 $localConfig = $configDirectory.'/environment.local.php';
 if (is_file($localConfig)) require $localConfig;
 function positiveLimit(string $name, int $default): int {
