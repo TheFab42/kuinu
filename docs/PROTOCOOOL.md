@@ -1,6 +1,6 @@
 # Kuinu Protocoool — Nadira target protocol
 
-Status: architectural decisions AD-01–AD-13 approved by the maintainer on 2026-12-13. Reference syntax is illustrative, not yet normative or implemented. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). No runtime migration is implied.
+Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026-12-13. Reference syntax is illustrative, not yet normative or implemented. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). No runtime migration is implied.
 
 ## Approved architectural decisions
 
@@ -19,6 +19,7 @@ Status: architectural decisions AD-01–AD-13 approved by the maintainer on 2026
 | AD-11 | Entity declarations do not imply functional layers. Layers are explicit, independently fulfilled and resolved; inheritance does not implicitly merge or overwrite declarations. |
 | AD-12 | Context and settings are explicitly consumed and deterministically resolved. Context cannot implicitly change identity, contracts, authorization or behavioral boundaries. Knowledge context remains distinct from settings and application data. |
 | AD-13 | Protocol version, framework version and knowledge revision evolve independently. Breaking changes require explicit migration; unsupported declarations must not be silently interpreted. |
+| AD-14 | Every functional layer explicitly declares a state machine with a valid default state. All behavioral actions belong to that machine. No implicit machines, states or actions. |
 
 These identifiers are local to this target redesign, not replacements for historical decision identifiers.
 
@@ -40,7 +41,7 @@ static declaration = {
         serviceContract: {},
         dataModel: {},
         intentMapping: {},
-        stateMachine: {},
+        stateMachine: {defaultState: "Default", rules: {Default: {}}},
         composition: {},
         subscriptions: {},
         presentation: {}
@@ -48,7 +49,7 @@ static declaration = {
 }
 ```
 
-Unused sections may be omitted with deterministic normalization. The optional layer establishes executable fulfillment obligations. Concepts have no executable layer, lifecycle or Messenger requirement. Infrastructure classes may carry semantic identity without contributing a layer. Service contracts apply to APIs; presentation and other sections apply according to component role, with exact Workspace/API applicability pending technical verification.
+Every explicitly declared functional layer must declare a state machine with a valid default state. All other unused layer sections may be omitted with deterministic normalization. The optional layer establishes executable fulfillment obligations. Concepts have no executable layer, lifecycle or Messenger requirement. Infrastructure classes may carry semantic identity without contributing a layer. Service contracts apply to APIs; presentation and other sections apply according to component role, with exact Workspace/API applicability pending technical verification.
 
 ## Concept reference: HolyOven.json
 
@@ -100,6 +101,11 @@ dataModel: {
 The implementation fulfills formatCaption. Types may be inferred from unambiguous authoritative sources. Knowledge rules may derive properties from relations, e.g. vegan compatibility from hasIngredient; incomplete evidence must remain unresolved where appropriate. Rule language and exact resolution/defaulting semantics remain open.
 
 ## Behavior and fulfillment
+
+### AD-14 — Explicit mandatory state machine per functional layer
+
+Approved by the maintainer on 2026-12-13. Entities may exist without functional layers. Every functional layer explicitly declares its own state machine and valid default state. A single actionless state is valid. All behavioral actions belong to a declared state machine; actions need not cause transitions. The framework never synthesizes implicit states, actions or state machines. Internal implementation functions, lifecycle hooks, data modifiers and service fulfillment are not behavioral actions. Intent mappings to behavioral actions must resolve within the corresponding declared state machine. This decision complements AD-07 and AD-11 and supersedes any earlier interpretation permitting omission of a state machine within a functional layer.
+
 
 ```js
 intentContract: {
