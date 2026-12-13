@@ -1477,14 +1477,16 @@
                                 "scope": "explicit",
                                 "domains": [
                                     "kuinu.demo.agent",
-                                    "kuinu.demo.pizzaFactory"
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
                                 ]
                             },
                             "receiveIntents": {
                                 "scope": "explicit",
                                 "domains": [
                                     "kuinu.demo.agent",
-                                    "kuinu.demo.pizzaFactory"
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
                                 ]
                             }
                         }

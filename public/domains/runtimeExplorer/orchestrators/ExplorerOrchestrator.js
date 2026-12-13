@@ -1,5 +1,5 @@
 import { Orchestrator } from "kuinu/Orchestrator.js"
-import {buildAuthorizedProjection, buildStructuralProjection, buildDomainModelProjection, findAuthorizedSemanticMatches} from "../authorizedProjection.js"
+import {buildAuthorizedProjection, buildStructuralProjection, buildDomainModelProjection} from "../authorizedProjection.js"
 
 /**
  * Runtime Explorer controller. Only the existing caller-bound semantic adapter is used;
@@ -184,24 +184,62 @@ export class ExplorerOrchestrator extends Orchestrator {
         }
     }
 
-    async #prompt({prompt} = {}) {
-        // No unscoped agent API: bounded, local read-only discovery is deliberately
-        // explicit until an authenticated backend tool boundary exists.
-        const question = typeof prompt === "string" ? prompt.trim() : ""
-        if (!question) return
-        const trace = [{operation: "discoverSemantics", outcome: "requested"}]
+    #agentPending = false
+
+    async #prompt({prompt, mode} = {}) {
+        const question = typeof prompt === "string" ? prompt.trim().slice(0, 2000) : ""
+        if (!question || this.#agentPending) return
+        this.#agentPending = true
+        const deliver = message => this.#deliver("applyAgentResult", {message})
         try {
-            const nodes = await this.discoverSemantics({limit: 100})
-            const matches = findAuthorizedSemanticMatches(question, nodes).filter(node =>
-                this.#semanticSnapshot?.nodes.some(visible => visible.id === node.id))
-            trace[0].outcome = "resolved"
-            await this.#deliver("applyAgentResult", {message: matches.length ?
-                "Authorized semantic matches (not an AI inference):\n" + matches.map(node => node.id).join("\n") :
-                "No authorized match. Live instance/state questions are not supported by the current discovery adapter.",
-                references: matches.map(node => ({nodeId: node.id})), trace, revision: null})
-        } catch {
-            trace[0].outcome = "unavailable"
-            await this.#deliver("applyAgentResult", {message: "Authorized semantic discovery unavailable.", references: [], trace, revision: null})
+            await deliver("Thinking…")
+            const snapshot = this.#snapshot
+            if (!snapshot) throw new Error("No authorized snapshot available")
+            const generation = this.#generation
+            const projections = {ownership: this.#structuralSnapshot, semantics: this.#semanticSnapshot, domains: this.#domainModelSnapshot}
+            const input = [{role: "user", content: JSON.stringify({question, mode: mode ?? "live", limitations: snapshot.limitations})}]
+            for (let round = 0; round < 8; round++) {
+                if (generation !== this.#generation) throw new Error("Knowledge refreshed; please ask again")
+                const http = await fetch(new URL("../../demo/agent/apis/agent.php", import.meta.url), {
+                    method: "POST", headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({demo: "explorer", input})
+                })
+                const response = await http.json()
+                if (!http.ok || response.status !== "completed" || !Array.isArray(response.output)) throw new Error(response.error ?? "Incomplete agent response")
+                input.push(...response.output)
+                const calls = response.output.filter(item => item.type === "function_call")
+                if (!calls.length) {
+                    await deliver(response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n") || "No answer received.")
+                    return
+                }
+                for (const call of calls) {
+                    if (call.name !== "readKnowledge") throw new Error("Unknown read-only tool")
+                    const {projection, query, offset} = JSON.parse(call.arguments)
+                    const view = Object.hasOwn(projections, projection) ? projections[projection] : null
+                    if (typeof query !== "string" || !Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid query")
+                    const terms = query.toLowerCase().split(/\\s+/).filter(Boolean)
+                    const matches = (view?.nodes ?? []).filter(node => terms.every(term => JSON.stringify(node).toLowerCase().includes(term)))
+                    const nodes = matches.slice(offset, offset + 12)
+                    const ids = new Set(nodes.map(node => node.id))
+                    const edges = [...(view?.edges ?? []), ...(view?.authorization ?? [])].filter(edge => ids.has(edge.from) || ids.has(edge.to))
+                    const details = []
+                    if (projection === "semantics") for (const node of nodes.slice(0, 4)) {
+                        const result = await this.describeSemantics({semanticId: node.id})
+                        if (result?.status === "resolved" && result.node?.id === node.id) {
+                            const {purpose, description, guidance, userGoal} = result.node
+                            details.push({id: node.id, purpose, description, guidance, userGoal})
+                        }
+                    }
+                    const output = {available: Boolean(view), nodes, edges: edges.slice(0, 35), details, total: matches.length, offset, edgesTruncated: edges.length > 35, limitations: view?.limitations, truncated: view?.truncated}
+                    input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(output)})
+                }
+                if (JSON.stringify(input).length > 45000) throw new Error("Knowledge query reached its context limit; ask a narrower question")
+            }
+            throw new Error("Knowledge query reached its tool-call limit")
+        } catch (error) {
+            await deliver("Agent error: " + error.message)
+        } finally {
+            this.#agentPending = false
         }
     }
 }

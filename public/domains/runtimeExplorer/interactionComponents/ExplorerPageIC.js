@@ -6,7 +6,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
  */
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent"]},
+        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent"]},
         layer: "ExplorerPageIC",
         semantics: {
             "purpose": "Compose authorized runtime graph, controls, inspector and semantic query interface",
@@ -23,14 +23,14 @@ export class ExplorerPageIC extends InteractionComponent {
                 changeView: {}, inspectNeighbor: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
             },
             outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
-                applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}}
+                applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}, showAgentResponse: {}}
         }
     }
 
     #snapshot = {nodes: [], edges: [], limitations: []}
     #status = "loading"
     #selected = null
-    #message = "Read-only semantic query. External AI tools are not enabled."
+    #mode = "live"
     #trace = []
     #interactionComponent = this.defineInteractionComponent({
         layer: ExplorerPageIC.declaration.layer,
@@ -72,12 +72,10 @@ export class ExplorerPageIC extends InteractionComponent {
                         details: details ?? {status: "unavailable"}, limitations: this.#snapshot.limitations
                     })},
                 applyAgentResult: {action: async ({message, trace, references}) => {
-                    this.#message = String(message ?? "")
-                    this.#trace = Array.isArray(trace) ? trace : []
-                    await this.#send("RuntimeGraphIC", "highlightReferences", {references})
-                    await this.#interactionComponent.refreshInteractionComponent("response")
+                    await this.#send("response", "showAgentResponse", {message: String(message ?? "")})
                 }},
                 changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
+                    if (mode) this.#mode = mode
                     return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay})
                 }},
                 inspectNeighbor: {action: async ({nodeId}) => {
@@ -93,22 +91,24 @@ export class ExplorerPageIC extends InteractionComponent {
                 refreshRequested: {action: async () =>
                     this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}, async: true})},
                 promptSubmitted: {action: async ({prompt}) =>
-                    this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt}, async: true})}
+                    this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt, mode: this.#mode}, async: true})}
             }
         }}}),
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "0px", boxSizing: "border-box",
-                    padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto auto auto minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
-            title: {parent: "shell", className: "FabElement",
+                    padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto minmax(0, 1fr)", gridTemplateColumns: "minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
+            top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "8px", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
+            introduction: {parent: "top", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexDirection: "column", minWidth: "0"}}]},
+            title: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
                 style: [{when: {}, style: {display: "block", fontWeight: "bold", fontSize: "32px", margin: "0", color: "#242424"}}]},
-            description: {parent: "shell", className: "FabElement",
+            description: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
                 style: [{when: {}, style: {fontSize: "14px", color: "#485046", marginBottom: "16px"}}]},
-            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
-            status: {parent: "shell", className: "FabElement",
+            controls: {parent: "introduction", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
+            status: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
                     " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
@@ -121,12 +121,12 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "flex", flexDirection: "column", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
-            prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}, style: [{when: {}, style: {display: "none"}}]},
-            response: {parent: "sidePanel", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#resultMarkup()},
-                style: [{when: {}, style: {display: "none", backgroundColor: "#F4EFE4", borderRadius: "10px",
-                    padding: "12px", fontSize: "13px", overflowWrap: "anywhere"}}]}
+            prompt: {parent: "top", className: "PromptComponent", domain: "kuinu.demo.agent",
+                contractFulfillment: {value: {heading: "Ask the Explorer"}}, style: [{when: {}, style: {minWidth: "0"}}]},
+            response: {parent: "top", className: "AgentResponseComponent", domain: "kuinu.demo.agent",
+                contractFulfillment: {value: {initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
+                subscriptions: {outbound: ["showAgentResponse"]},
+                style: [{when: {}, style: {minWidth: "0", maxHeight: "240px", overflowY: "auto"}}]}
         }})
     })
 
@@ -141,10 +141,4 @@ export class ExplorerPageIC extends InteractionComponent {
             .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
 
-    #resultMarkup() {
-        return '<strong>Semantic lookup (not an AI answer)</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
-            this.#escape(this.#message) + '</pre><small>Observed queries: ' +
-            this.#escape(this.#trace.map(step => step.operation + ": " + step.outcome).join(", ") || "none") +
-            '</small>'
-    }
 }
