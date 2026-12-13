@@ -40,7 +40,9 @@ export class SidebarIC extends InteractionComponent {
                 },
                 outbound: {
                     itemClick: {
-                        id: {dataType: "string"}
+                        parameters: {
+                            id: {dataType: "string"}
+                        }
                     }
                 }
             },
