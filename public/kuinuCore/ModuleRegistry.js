@@ -469,7 +469,7 @@ export class ModuleRegistry {
         const common = ["layer", "semantics", "ownership"]
         const sectionsByType = {
             interactionComponent: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "stateMachine"],
-            orchestrator: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentation", "settingsContract", "stateMachine"],
+            orchestrator: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "stateMachine"],
             api: ["serviceContract", "intentContract"],
             workspace: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "serviceContract", "stateMachine"]
         }
