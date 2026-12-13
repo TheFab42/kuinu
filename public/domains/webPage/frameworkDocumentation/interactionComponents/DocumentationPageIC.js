@@ -20,7 +20,7 @@ import { exampleSources, orchestratorDemoSources } from './exampleSources.js'
 
 export class DocumentationPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.OrchestratorExampleIC"]},
+        ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrchestratorExampleIC"]},
         layer: "DocumentationPageIC",
         semantics: {purpose: "Provide the shared structure for interactive framework documentation"},
         dataContract: {
