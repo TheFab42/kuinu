@@ -38,7 +38,7 @@
         "knowledge": {
             "concepts": {
                 "pizzaFactory": {
-                    "description": "A workflow coordinating pizza supply and consumer demand"
+                    "path": "../domains/demo/pizzaFactory/concepts/pizzaFactory.json"
                 }
             }
         },

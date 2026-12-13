@@ -499,7 +499,26 @@ export class ModuleRegistry {
                     if (capability && Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
                 }
             }
-            semanticMetadata[section] = this.#snapshotDeclaration(domain[section], domainId + "." + section)
+            let metadata = domain[section]
+            if (section === "knowledge" && Object.hasOwn(metadata, "concepts")) {
+                this.#assertObject(metadata.concepts, "knowledge concepts")
+                const concepts = await Promise.all(Object.entries(metadata.concepts).map(async ([name, concept]) => {
+                    this.#assertObject(concept, "knowledge concept")
+                    if (!Object.hasOwn(concept, "path")) return [name, concept]
+                    if (Object.keys(concept).length !== 1 || typeof concept.path !== "string" || !concept.path.trim()) {
+                        throw new Error("Registry | invalid concept file reference: " + domainId + ":" + name)
+                    }
+                    const url = new URL(concept.path, domainModelUrl)
+                    const response = await fetch(url.href)
+                    if (!response.ok) throw new Error("Registry | unable to load concept: " + domainId + ":" + name)
+                    const declaration = await response.json()
+                    this.#assertObject(declaration, "knowledge concept file")
+                    if (Object.hasOwn(declaration, "path")) throw new Error("Registry | nested concept file reference")
+                    return [name, declaration]
+                }))
+                metadata = {...metadata, concepts: Object.fromEntries(concepts)}
+            }
+            semanticMetadata[section] = this.#snapshotDeclaration(metadata, domainId + "." + section)
         }
         const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
             semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl}
