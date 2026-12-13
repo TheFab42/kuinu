@@ -3,38 +3,44 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class PromptComponent extends InteractionComponent {
 
     static declaration = {
-        layer: "PromptComponent",
+        identity: {id: "PromptComponent", name: "Prompt Component", type: "InteractionComponent"},
         semantics: {description: "Collects typed text and submits it to the owner through an intent.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Collect natural language input"},
-        dataContract: {input: {value: {heading: {dataType: "string"}, guidance: {dataType: "string", optional: true}, compact: {dataType: "boolean", optional: true}, fillHeight: {dataType: "boolean", optional: true}}, binding: {}, callback: {}}},
-        intentContract: {
-            inbound: {
-                click: {}
-            }, 
-            outbound: {
-                promptSubmitted: {}
-            }}
+        layer: {
+            dataContract: {input: {value: {
+                heading: {dataType: "string"},
+                guidance: {dataType: "string", optional: true, defaultValue: ""},
+                compact: {dataType: "boolean", optional: true, defaultValue: false},
+                fillHeight: {dataType: "boolean", optional: true, defaultValue: false}
+            }, binding: {}, callback: {}}},
+            intentContract: {inbound: {click: {}}, outbound: {promptSubmitted: {}}},
+            intentMapping: {inbound: {click: [{action: "submit"}]}},
+            dataModel: {
+                fillHeight: {resolve: [{method: "value", source: "fillHeight"}]},
+                compact: {resolve: [{method: "value", source: "compact"}]},
+                guidance: {resolve: [{method: "value", source: "guidance"}]},
+                heading: {resolve: [{method: "value", source: "heading"}]}
+            },
+            stateMachine: {
+                defaultState: "Default",
+                rules: {
+                    Default: {
+                        definition: {id: 0, priority: 0},
+                        actions: {submit: {interState: "Default", target: "Default"}}
+                    }
+                }
+            }
+        }
     }
 
     #prompt = ""
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: PromptComponent.declaration.layer,
-        intentMapping: () => ({
-            inbound: {
-                click: [{action: "submit"}]
-            }}),
-        dataModel: () => ({fillHeight: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "fillHeight"}]}, compact: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "compact"}]}, guidance: {dataType: "string", defaultValue: "", resolve: [{method: "value", source: "guidance"}]}, heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
-        stateMachine: () => ({
-            defaultState: "Default", 
-            rules: {
-                Default: {
-                    definition: {id: 0, priority: 0}, 
-                    actions: {
-                        submit: {interState: "Default", target: "Default", action: async () => {if (this.#prompt.trim()) return await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})}}
-                    }
-                }
+        layer: PromptComponent.declaration.identity.id,
+        actions: {
+            submit: async () => {
+                if (this.#prompt.trim()) return await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})
             }
-        }),
+        },
 
         UIdefinition: () => ({
             default: {

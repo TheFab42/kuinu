@@ -351,3 +351,7 @@ ContractHandler now resolves omitted optional direct values using ValueDeclarati
 ## Implementation checkpoint — declarative behavioral layers
 
 Initial IC/Orchestrator adapter maps static state machines, intent mappings and data models to existing runtime definition functions, resolves named actions/guards/modifiers and infers direct input types. Registry normalizes target layers using stable entity IDs. Legacy definitions remain supported. Composition/presentation sections are not yet supported by this adapter. Full schema validation, mapping shape verification, API/Workspace support, component migration and runtime testing remain pending. Regression test added, not executed.
+
+## Implementation checkpoint — first migrated component
+
+PromptComponent now uses the target entity declaration, static state machine, intent mapping and inferred data model. Optional defaults reside in its input contract. The existing layer name is retained as stable ID for compatibility; UI definition and submit behavior are unchanged. Existing callers are unchanged. Browser and integration verification remain pending.
