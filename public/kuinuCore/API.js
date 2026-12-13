@@ -196,10 +196,23 @@ export class API {
     async #fetch({service, inputArgs = {}}) {
         const fulfillment = this.#definition.services()[service]
         if (typeof fulfillment !== "function") throw new Error("API | unknown service: " + service)
-        return await fulfillment({
+        if (!inputArgs || typeof inputArgs !== "object" || Array.isArray(inputArgs)) {
+            throw new Error("API | inputArgs must be an object")
+        }
+        const contract = this.#classDeclaration().serviceContract[service].parameters ?? {}
+        for (const key of Object.keys(inputArgs)) {
+            if (!Object.hasOwn(contract, key)) throw new Error("API | unexpected argument: " + key)
+        }
+        for (const [key, declaration] of Object.entries(contract)) {
+            if (!this.#validateServiceValue(Object.hasOwn(inputArgs, key) ? inputArgs[key] : undefined, declaration)) {
+                throw new Error("API | invalid argument: " + key)
+            }
+        }
+        const result = await fulfillment({
             inputArgs,
             execute: async ({definition}) => await this.#executeService({service, inputArgs, definition})
         })
+        return this.#validateServiceResult(service, result)
     }
 
     async #executeService({service, inputArgs = {}, definition}) {
