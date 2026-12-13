@@ -12,7 +12,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
     const supported = new Set(["domain", "concept", "domainCapability", "class", "layer", "layerCapability", "instance"])
     const permittedEdges = new Set(["contains", "owns", "instanceOf", "represents", "importsKnowledge",
         "exposesCapability", "providesCapability", "delegatesCapability"])
-    const nodes = [], ids = new Set()
+    const nodes = [], ids = new Set(), kinds = new Map()
     for (let index = 0; index < discovered.length; index++) {
         const node = discovered[index], description = descriptions[index]
         if (!node || typeof node.id !== "string" || !supported.has(node.kind) ||
@@ -20,6 +20,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
             description.node?.id !== node.id || description.node?.kind !== node.kind ||
             ids.has(node.id)) continue
         ids.add(node.id)
+        kinds.set(node.id, node.kind)
         const label = typeof description.node.label === "string" ?
             description.node.label : typeof description.node.purpose === "string" ?
             description.node.purpose : node.id
@@ -38,7 +39,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         if (description?.status !== "resolved" || !ids.has(description.node?.id)) continue
         if (!Array.isArray(description.edges)) continue
         for (const edge of description.edges) {
-            if (!edge || !ids.has(edge.from) || !ids.has(edge.to) || !permittedEdges.has(edge.type)) continue
+            if (!edge || !ids.has(edge.from) || !ids.has(edge.to) || !(permittedEdges.has(edge.type) || (kinds.get(edge.from) === "concept" && kinds.get(edge.to) === "concept" && typeof edge.type === "string" && /^[a-z][a-zA-Z0-9]{0,63}$/.test(edge.type)))) continue
             const id = JSON.stringify([edge.from, edge.type, edge.to])
             if (edgesById.size >= 3500 && !edgesById.has(id)) break
             edgesById.set(id, Object.freeze({

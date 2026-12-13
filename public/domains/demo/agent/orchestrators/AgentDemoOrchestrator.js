@@ -7,7 +7,7 @@ export class AgentDemoOrchestrator extends Orchestrator {
 
         layer: "AgentDemoOrchestrator",
 
-        semantics: {purpose: "Coordinate the agent and pizza selection demonstration"},
+        semantics: {concepts: ["kuinu.pizza.pizzaRestaurant:menu"], purpose: "Coordinate the agent and pizza selection demonstration"},
 
         intentContract: {
             inbound: {

@@ -20,14 +20,14 @@ export function buildSemanticConstellation(nodes, edges, domainOf) {
         }
         for(const e of links){
             const a=positions.get(e.from),b=positions.get(e.to),dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
-            const f=(d-85)*(e.kind==="contains"?.008:.025)
+            const f=(d-85)*(e.kind==="contains"?.004:.065)
             const u=forces.get(e.from),v=forces.get(e.to)
             u.x+=dx/d*f;u.y+=dy/d*f;v.x-=dx/d*f;v.y-=dy/d*f
         }
         for(const n of ordered){
             const p=positions.get(n.id),c=centers.get(domainOf(n)),f=forces.get(n.id),cool=1-step/110
-            p.x=Math.max(40,Math.min(size-40,p.x+Math.max(-18,Math.min(18,f.x+(c.x-p.x)*.012))*cool))
-            p.y=Math.max(40,Math.min(size-40,p.y+Math.max(-18,Math.min(18,f.y+(c.y-p.y)*.012))*cool))
+            p.x=Math.max(40,Math.min(size-40,p.x+Math.max(-18,Math.min(18,f.x+(c.x-p.x)*.004))*cool))
+            p.y=Math.max(40,Math.min(size-40,p.y+Math.max(-18,Math.min(18,f.y+(c.y-p.y)*.004))*cool))
         }
     }
     return {positions,size}

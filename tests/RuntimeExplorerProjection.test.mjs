@@ -67,3 +67,10 @@ test("authorized class roles, qualified identities and instance names are bounde
     assert.ok(projection.nodes.every(node => !Object.hasOwn(node,"metadata") &&
         !Object.hasOwn(node,"lifecycle")))
 })
+
+ test("preserves authorized named concept relationships without admitting unknown class edges", () => {
+    const nodes = [{id:"a",kind:"concept"},{id:"b",kind:"concept"},{id:"c",kind:"class"}]
+    const descriptions = nodes.map(node => ({status:"resolved",node,edges:[{from:"a",to:"b",type:"produces"},{from:"a",to:"c",type:"unknownRelation"},{from:"a",to:"hidden",type:"uses"}]}))
+    const projection = buildAuthorizedProjection(nodes,descriptions)
+    assert.deepEqual(projection.edges.map(edge=>edge.kind),["produces"])
+})
