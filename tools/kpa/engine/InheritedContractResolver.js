@@ -50,10 +50,11 @@ export class InheritedContractResolver {
                 try {
                     if (fields.length !== 1) throw new Error("Ambiguous static declaration")
                     const declaration = decode(fields[0].value)
-                    if (!declaration || typeof declaration.layer !== "string" || !declaration.layer.trim()) throw new Error("Missing declaration layer")
-                    if (names.has(declaration.layer)) throw new Error("Duplicate declaration layer: " + declaration.layer)
-                    names.add(declaration.layer)
-                    layers.push({name: declaration.layer, classId: node.id, location: fields[0].location, declaration})
+                    const name = declaration?.identity?.id
+                    if (typeof name !== "string" || !name.trim() || !declaration.layer || typeof declaration.layer !== "object" || Array.isArray(declaration.layer)) throw new Error("Missing entity identity or functional layer")
+                    if (names.has(name)) throw new Error("Duplicate declaration layer: " + name)
+                    names.add(name)
+                    layers.push({name, classId: node.id, location: fields[0].location, declaration: declaration.layer})
                 } catch (error) {
                     issues.push(node.declaration.name + ": " + error.message)
                 }
