@@ -60,6 +60,7 @@ explicit	    Specifically declared domains
 import { Gate } from "./Gate.js"
 import { SemanticIdentity } from "./SemanticIdentity.js"
 import { EntityDeclaration } from "./EntityDeclaration.js"
+import { LayerDeclaration } from "./LayerDeclaration.js"
 
 export class ModuleRegistry {
 
@@ -429,7 +430,7 @@ export class ModuleRegistry {
             }
         }
         for (const [key, value] of Object.entries(declaration)) {
-            if (key === "layer") continue
+            if (key === "layer" || key === "targetBehavior") continue
             if (sections && ![...common, ...sections].includes(key)) fail("unsupported section: " + key)
             if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
             assertRecord(value, key)
@@ -508,7 +509,12 @@ export class ModuleRegistry {
             if (declaration && Object.hasOwn(declaration, "identity")) {
                 EntityDeclaration.validate(declaration)
                 if (Object.hasOwn(declaration, "layer")) {
-                    throw new Error("Registry | target executable layers are not yet supported: " + declaringClass.name)
+                    const {stateMachine, intentMapping, dataModel, ...contracts} = declaration.layer
+                    if (!["InteractionComponent", "Orchestrator"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
+                    LayerDeclaration.validate(declaration.layer)
+                    const layer = declaration.identity.id
+                    if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
+                    layers.set(layer, Object.freeze({...contracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel})}))
                 }
                 continue
             }

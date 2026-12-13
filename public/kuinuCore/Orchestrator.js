@@ -1,3 +1,4 @@
+import { LayerDeclaration } from "./LayerDeclaration.js"
 /**
  * @kuinuComponent
  * @name Orchestrator
@@ -77,6 +78,7 @@ export class Orchestrator {
                 if (Object.hasOwn(definition, property)) throw new Error(`[${this.id}] '${property}' belongs to class declaration '${layer}'`)
             }
         }
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition)
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 

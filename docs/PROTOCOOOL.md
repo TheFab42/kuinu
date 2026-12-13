@@ -347,3 +347,7 @@ ContractHandler delegates existing value checks to ValueDeclaration, preserving 
 ## Implementation checkpoint — optional input fulfillment
 
 ContractHandler now resolves omitted optional direct values using ValueDeclaration, stores validated defaults in copied fulfillment records, and preserves absence without logging a missing fulfillment. Explicit undefined is rejected; required values and callable fulfillment requirements remain unchanged. DataResolver accepts defaultValue alongside legacy default, preferring the explicit new field, and preserves explicit null subject to attribute validation. Callable optionality, inferred data types, static models, output/intent/service omission alignment and integration verification remain open. Regression test added, not executed.
+
+## Implementation checkpoint — declarative behavioral layers
+
+Initial IC/Orchestrator adapter maps static state machines, intent mappings and data models to existing runtime definition functions, resolves named actions/guards/modifiers and infers direct input types. Registry normalizes target layers using stable entity IDs. Legacy definitions remain supported. Composition/presentation sections are not yet supported by this adapter. Full schema validation, mapping shape verification, API/Workspace support, component migration and runtime testing remain pending. Regression test added, not executed.

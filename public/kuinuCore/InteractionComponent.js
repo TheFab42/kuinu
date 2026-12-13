@@ -1,3 +1,4 @@
+import { LayerDeclaration } from "./LayerDeclaration.js"
 /**
  * @kuinuComponent
  * @name InteractionComponent
@@ -81,6 +82,7 @@ export class InteractionComponent extends FabElement {
                 }
             }
         }
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition)
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 
