@@ -27,6 +27,15 @@ export class CompositionDeclaration {
         return {min, max}
     }
 
+    static validateCount(cardinality, count) {
+        if (!Number.isSafeInteger(count) || count < 0) throw new Error("CompositionDeclaration | invalid count")
+        const bounds = this.bounds(cardinality)
+        if (count < bounds.min || count > bounds.max) {
+            throw new Error("CompositionDeclaration | cardinality exceeded")
+        }
+        return bounds
+    }
+
     static plan({composition, subscriptions = {}, member, registrations, liveCount = 0, pendingCount = 0}) {
         this.validate(composition, subscriptions)
         if (!Object.hasOwn(composition, member)) throw new Error("CompositionDeclaration | unknown member: " + member)

@@ -170,7 +170,7 @@ export class Kuinu {
     
     }    
 
-    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, compositionToken, contractHandler = this.#contractHandler}) {
+    async #createOrchestrator({requestor, className, id, owner, workspace, domain, subscriptions, compositionToken, layer, contractHandler = this.#contractHandler}) {
         this.#instanceLifecycle.assertAlive(requestor)
         this.#instanceLifecycle.assertAlive(owner)
         this.#instanceLifecycle.assertAlive(workspace)
@@ -202,7 +202,7 @@ export class Kuinu {
             })
 
 
-            await this.#registerInstance(myOrchestrator, owner, undefined, undefined, compositionToken)
+            await this.#registerInstance(myOrchestrator, owner, undefined, layer, compositionToken)
             try {
             const initialized = await this.#gate.invoke({
                 entity: myOrchestrator,
@@ -673,6 +673,14 @@ export class Kuinu {
                     createElement: async (args, caller)=>{
                         return await this.#createFabElement({...args, requestor: caller})
                     },
+                    reserveComposition: ({member, layer}, caller) => this.#gate.invoke({
+                        entity: this.#registry, service: 'connectRegistry',
+                        functionname: 'reserveComposition', args: {owner: caller, member, layer}
+                    }),
+                    releaseComposition: ({token}, caller) => this.#gate.invoke({
+                        entity: this.#registry, service: 'connectRegistry',
+                        functionname: 'releaseComposition', args: {owner: caller, token}
+                    }),
                     materializeElement: async (args)=>{return await this.#materializeFabElement(args)},
                     setBGPic: async (args)=>{return await this.#setBGPic(args)},
                 },

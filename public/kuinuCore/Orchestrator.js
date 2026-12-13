@@ -145,7 +145,7 @@ export class Orchestrator {
             executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
             destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "requestDestruction", args: {entity}}),
             destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "destructionStatus", args: {entity}}),
-            instantiate: async (args) => this.#instantiateDeclared(args),
+            instantiate: async (args) => this.#instantiateDeclared({...args, layer}),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
@@ -668,16 +668,16 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions}) {
+    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions, layer}) {
         const invoke = (functionname, args) => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname, args})
-        const reservation = await invoke("reserveComposition", {member: component})
+        const reservation = await invoke("reserveComposition", {member: component, layer})
         try {
             const {className, domain, type, token: compositionToken, outbound} = reservation
             if (outbound.length) {
                 const explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
                 subscriptions = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
             }
-            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions, compositionToken})
+            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions, compositionToken, layer})
             if (type === "API") return await this.#instantiateAPI({
                 id, className, domain, subscriptions, compositionToken,
                 orchestrator: contract.orchestrator,
@@ -689,13 +689,13 @@ export class Orchestrator {
                 slots: contract.slots,
                 settings: contract.settings
             })
-            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken})
+            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken, layer})
         } finally {
             await invoke("releaseComposition", {token: reservation.token})
         }
     }
 
-    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace, compositionToken}) {
+    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace, compositionToken, layer}) {
         const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGetByType({id: targetWorkspace, type: 'workspace'})
         if (!workspace) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
@@ -711,6 +711,7 @@ export class Orchestrator {
                 domain,
                 id: id, 
                 owner: this,
+                layer,
                 workspace: workspace, 
                 orchestrator: this,
                 parent: this,
@@ -725,7 +726,7 @@ export class Orchestrator {
 
 
 
-    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken}) {
+    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken, layer}) {
 
         if (!className || !contract) throw new Error(`[${this.id}] InteractionComponent className and contract required`)
 
@@ -739,6 +740,7 @@ export class Orchestrator {
                 requestor: this,
                 className: className,
                 domain,
+                layer,
                 id: id, 
                 owner: this,
                 contractHandler: this.#contractHandler,
