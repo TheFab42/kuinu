@@ -60,3 +60,23 @@ test("candidate resolution never selects between equally visible live incarnatio
     const hidden = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.kind!=="instance"})
     assert.deepEqual(await hidden.resolve({}, {capabilityId}),{status:"unavailable"})
 })
+
+test("class capabilities remain discoverable without domain aliases", async () => {
+    const classId = "kuinu.demo.PizzaFactoryOrchestrator", layer = "PizzaFactoryOrchestrator"
+    const names = ["getFactoryState", "getCurrentPizza"]
+    const data = {domains:[{id:"kuinu.demo",metadata:{knowledge:{concepts:{pizzaFactory:{description:"Factory"}}}}}],
+        classes:[{id:classId,domain:"kuinu.demo",declarations:{[layer]:{
+            semantics:{concepts:["kuinu.demo:pizzaFactory"],capabilities:Object.fromEntries(names.map(name=>[name,{intent:name,purpose:name,discovery:{read:"self"}}]))},
+            intentContract:{inbound:Object.fromEntries(names.map(name=>[name,{result:{dataType:"object"}}]))}
+        }}}],instances:[{id:"factory",classId,lifecycle:"Alive"}]}
+    const resolver = new SemanticResolver({readSnapshot:()=>data,canRead:()=>true})
+    assert.deepEqual(await resolver.discover({}, {kind:"domainCapability"}), [])
+    assert.equal((await resolver.discover({}, {kind:"layerCapability"})).length, 2)
+    for (const name of names) {
+        const capabilityId = id.layerCapability(classId,layer,name)
+        assert.deepEqual((await resolver.describe({}, {semanticId:capabilityId})).contract,{parameters:{},result:{dataType:"object"}})
+        assert.equal((await resolver.resolve({}, {capabilityId})).status,"incomplete")
+    }
+    const restricted = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.kind!=="layerCapability"})
+    assert.deepEqual(await restricted.discover({}, {kind:"layerCapability"}), [])
+})
