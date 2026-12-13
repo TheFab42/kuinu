@@ -120,7 +120,6 @@ export class NavigationInteractionComponent extends InteractionComponent {
     },
             stateMachine: {
                 defaultState: "Default",
-                initialAction: null,
                 rules: {
                     Default: {definition: {id: 0, priority: -1}, actions: {
                         itemClick: {interState: "Default", target: "Default", action: "navigate"}
