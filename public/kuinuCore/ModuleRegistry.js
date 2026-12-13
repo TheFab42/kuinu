@@ -594,6 +594,11 @@ export class ModuleRegistry {
                         ? Object.fromEntries(Object.entries(contracts).filter(([key]) =>
                             ["intentContract", "serviceContract", "ownership"].includes(key)))
                         : contracts
+                    if (declaration.identity.type === "API" && entityContracts.intentContract) {
+                        entityContracts.intentContract = {
+                            outbound: entityContracts.intentContract.outbound ?? {}
+                        }
+                    }
                     try {
                         CompositionDeclaration.validate(composition, subscriptions)
                     } catch (error) {
