@@ -23,8 +23,8 @@ export class DoubleDerivedComponent extends DerivedComponent {
                     width: {dataType: 'number', defaultValue: null}
                 },
                 binding: {
-                    labelDoubleDerived: {dataType: 'function', defaultValue: null},
-                    value: {dataType: 'function', defaultValue: null}
+                    labelDoubleDerived: {dataType: 'string', defaultValue: null},
+                    value: {dataType: 'string', defaultValue: null}
                 },
                 callback: {
                     callbackDoubleDerived: {dataType: 'function', defaultValue: null},
