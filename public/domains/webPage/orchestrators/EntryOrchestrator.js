@@ -23,7 +23,18 @@ export class EntryOrchestrator extends Orchestrator {
             ownership: {children: ["kuinu.webPage.LoadingOverlay","kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
             composition: {
                 entryWorkspace: {entity: "Workspace", cardinality: "1"},
-                testAPI: {entity: "TestAPI", cardinality: "1"}
+                testAPI: {entity: "TestAPI", cardinality: "1"},
+                AuthOrchestrator: {entity: "AuthOrchestrator", cardinality: "1"},
+                LoadingOverlay: {entity: "LoadingOverlay", cardinality: "1"},
+                EntryInteractionComponent2: {entity: "EntryInteractionComponent2", cardinality: "1"},
+                BigPicturePage: {entity: "BigPicturePage", cardinality: "1"},
+                ProtocolPage: {entity: "ProtocolPage", cardinality: "1"},
+                ComponentsPageIC: {entity: "ComponentsPageIC", cardinality: "1"},
+                NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
+                LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
+                PizzaFactoryOrchestrator: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
+                ExplorerOrchestrator: {entity: "ExplorerOrchestrator", cardinality: "1"},
+                AgentDemoOrchestrator: {entity: "AgentDemoOrchestrator", cardinality: "1"}
             },
 
             dataContract: {
@@ -92,9 +103,7 @@ export class EntryOrchestrator extends Orchestrator {
         actions: {
             Instantiated_activate: async ()=>{
 
-                await this.#orchestrator.instantiateOrchestrator({
-                    className: 'AuthOrchestrator',
-                    domain: 'kuinu.demo.proofOfConcepts.authentication',
+                await this.#orchestrator.instantiate({component: "AuthOrchestrator", 
                     id: 'AuthOrchestrator',
                      subscriptions: {outbound: ['activate']}
                 })
@@ -136,16 +145,16 @@ export class EntryOrchestrator extends Orchestrator {
                     }
                 })
 
-                await this.#orchestrator.instantiateInteractionComponent({id: "LoadingOverlay", className: "LoadingOverlay", contract: {}})
+                await this.#orchestrator.instantiate({component: "LoadingOverlay", id: "LoadingOverlay", contract: {}})
 
-                await this.#orchestrator.instantiateInteractionComponent({id: "EntryInteractionComponent2", className: "EntryInteractionComponent2", contract: {
+                await this.#orchestrator.instantiate({component: "EntryInteractionComponent2", id: "EntryInteractionComponent2", contract: {
                     value: {version: 'default'},
                     binding: {}
                 }})
 
-                await this.#orchestrator.instantiateInteractionComponent({id: "BigPicturePage", className: "BigPicturePage", domain: "kuinu.webPage.frameworkDocumentation", contract: {}})
-                await this.#orchestrator.instantiateInteractionComponent({id: "ProtocolPage", className: "ProtocolPage", domain: "kuinu.webPage.frameworkDocumentation", contract: {}})
-                await this.#orchestrator.instantiateInteractionComponent({id: "ComponentsPageIC", className: "ComponentsPageIC", domain: "kuinu.webPage.frameworkDocumentation", contract: {}})
+                await this.#orchestrator.instantiate({component: "BigPicturePage", id: "BigPicturePage", contract: {}})
+                await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
+                await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
@@ -180,7 +189,7 @@ export class EntryOrchestrator extends Orchestrator {
                     console.warn("[Demo API] Request failed:", error)
                 }
 
-                await this.#orchestrator.instantiateInteractionComponent({id: "NavigationInteractionComponent", className: "NavigationInteractionComponent", contract: {
+                await this.#orchestrator.instantiate({component: "NavigationInteractionComponent", id: "NavigationInteractionComponent", contract: {
                     value: {
                         height: 65,
                         hasBar: true,
@@ -245,10 +254,8 @@ export class EntryOrchestrator extends Orchestrator {
 
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
-            this.#landingPageOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+            this.#landingPageOrchestrator = await this.#orchestrator.instantiate({component: "LandingPageOrchestrator", 
                 id: "LandingPageOrchestrator", 
-                className: "LandingPageOrchestrator", 
-                domain: "kuinu.webPage.landingPage", 
                 targetWorkspace: "EntryWorkspace", 
                 subscriptions: {outbound: ["activate"]}
             })
@@ -290,10 +297,8 @@ export class EntryOrchestrator extends Orchestrator {
         }
         if (id === "pizzaFactory") {
             if (!this.#pizzaFactoryOrchestrator) {
-                this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                this.#pizzaFactoryOrchestrator = await this.#orchestrator.instantiate({component: "PizzaFactoryOrchestrator", 
                     id: "PizzaFactoryOrchestrator", 
-                    className: "PizzaFactoryOrchestrator", 
-                    domain: "kuinu.demo.pizzaFactory", 
                     targetWorkspace: "EntryWorkspace", 
                     subscriptions: {outbound: ["activate"]}
                 })
@@ -302,19 +307,16 @@ export class EntryOrchestrator extends Orchestrator {
         }
         if (id === "runtimeExplorer") {
             if (!this.#explorerOrchestrator) {
-                this.#explorerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
-                    id: "ExplorerOrchestrator", className: "ExplorerOrchestrator", domain: "kuinu.runtimeExplorer",
-                    targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}
+                this.#explorerOrchestrator = await this.#orchestrator.instantiate({component: "ExplorerOrchestrator", 
+                    id: "ExplorerOrchestrator", targetWorkspace: "EntryWorkspace", subscriptions: {outbound: ["activate"]}
                 })
             }
             return await this.#orchestrator.sendIntent({recipient: this.#explorerOrchestrator, intentType: "activate", intent: {}, async: true})
         }
         if (id === "agent") {
             if (!this.#agentDemoOrchestrator) {
-                this.#agentDemoOrchestrator = await this.#orchestrator.instantiateOrchestrator({
+                this.#agentDemoOrchestrator = await this.#orchestrator.instantiate({component: "AgentDemoOrchestrator", 
                     id: "AgentDemoOrchestrator", 
-                    className: "AgentDemoOrchestrator", 
-                    domain: "kuinu.demo.agent",
                     targetWorkspace: "EntryWorkspace",
                     subscriptions: {outbound: ["activate"]}
                 })
