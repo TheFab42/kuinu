@@ -8,7 +8,7 @@ import { formatIntentFeedback } from "../formatIntentFeedback.js"
 export class PizzaFactoryPage extends InteractionComponent {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.PromptComponent","kuinu.demo.AgentResponseComponent","kuinu.demo.pizzaFactory.MainWorkflowIC"]},
+        ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.pizzaFactory.MainWorkflowIC"]},
         
         layer: "PizzaFactoryPage",
         
@@ -162,11 +162,11 @@ export class PizzaFactoryPage extends InteractionComponent {
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
             },      
             prompt: {
-                parent: "shell", className: "PromptComponent", domain: "kuinu.demo.pizzaFactory", contractFulfillment: {value: {heading: "Use Prompt to control the Pizza Factory"}, binding: {}, callback: {}},
+                parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Use Prompt to control the Pizza Factory"}, binding: {}, callback: {}},
                 style: [{when: {}, style: {gridArea: "prompt", minWidth: "0"}}]
             },
             agentResponse: {
-                parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.pizzaFactory",
+                parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent",
                 subscriptions: {outbound: ["showAgentResponse"]},
                 style: [{when: {}, style: {gridArea: "response", minWidth: "0"}}]
             },
@@ -286,8 +286,8 @@ export class PizzaFactoryPage extends InteractionComponent {
         return {
             shell: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", padding: "16px", borderRadius: "18px", backgroundColor: "#F4EFE4", minWidth: "0"}}]},
             sectionLabel: {parent: "shell", className: "FabElement", parameters: {tag: "span", innerHTML: "02 / AGENTIC WORKFLOW CONTROL"}, style: [{when: {}, style: {fontSize: "12px", letterSpacing: "1.5px", color: "#68724c"}}]},
-            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo.pizzaFactory", contractFulfillment: {value: {heading: "Use Prompt to control the Pizza Factory"}, binding: {}, callback: {}}},
-            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.pizzaFactory", subscriptions: {outbound: ["showAgentResponse"]}},
+            prompt: {parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Use Prompt to control the Pizza Factory"}, binding: {}, callback: {}}},
+            agentResponse: {parent: "shell", className: "AgentResponseComponent", domain: "kuinu.demo.agent", subscriptions: {outbound: ["showAgentResponse"]}},
         }
     }
     #preview() {
@@ -339,7 +339,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             await showMessage("Thinking...")
             const toolHistory = []
             for (let round = 0; round < 20; round++) {
-                const http = await fetch(new URL("../../apis/agent.php", import.meta.url), {
+                const http = await fetch(new URL("../../agent/apis/agent.php", import.meta.url), {
                     method: "POST", headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({demo: "pizzaFactory", input, tools})
                 })

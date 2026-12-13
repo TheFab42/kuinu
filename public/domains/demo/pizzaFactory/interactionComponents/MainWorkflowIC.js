@@ -3,7 +3,7 @@ import { WorkflowIC } from "./WorkflowIC.js"
 export class MainWorkflowIC extends WorkflowIC {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.WorkflowIC"]},
+        ownership: {children: ["kuinu.demo.pizzaFactory.WorkflowIC"]},
         layer: "MainWorkflowIC",
         semantics: {purpose: "Represent the main workflow and its supplier and consumer workflows"},
         dataContract: {
