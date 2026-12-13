@@ -1,0 +1,9 @@
+{
+    "description": "Handling a denied service response through a declared response rule and orchestrator action.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.webPage.frameworkDocumentation:apiBoundary"
+        }
+    ]
+}

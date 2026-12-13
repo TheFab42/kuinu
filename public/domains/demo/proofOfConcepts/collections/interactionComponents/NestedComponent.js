@@ -6,9 +6,11 @@ export class NestedComponent extends InteractionComponent {
     static declaration = {
         layer: 'NestedComponent',
         semantics: {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
+            "purpose": "Demonstrate base-layer contract fulfillment",
+            "description": "Displays resolved values, bindings and callbacks for the base inheritance layer.",
+            "concepts": [
+                "kuinu.demo.proofOfConcepts.collections:layerContracts"
+            ]
         },
         dataContract: {
             input: {

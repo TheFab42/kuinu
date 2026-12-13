@@ -1681,6 +1681,13 @@
                                     "kuinu.runtimeExplorer"
                                 ]
                             }
+                        },
+                        "knowledge": {
+                            "concepts": {
+                                "layerContracts": {
+                                    "path": "../domains/demo/proofOfConcepts/collections/concepts/layerContracts.json"
+                                }
+                            }
                         }
                     },
                     "authentication": {
@@ -1766,6 +1773,13 @@
                                     "kuinu.runtimeExplorer"
                                 ]
                             }
+                        },
+                        "knowledge": {
+                            "concepts": {
+                                "accessDeniedHandling": {
+                                    "path": "../domains/demo/proofOfConcepts/authentication/concepts/accessDeniedHandling.json"
+                                }
+                            }
                         }
                     },
                     "layouts": {
@@ -1809,6 +1823,13 @@
                                     "kuinu.runtimeExplorer"
                                 ]
                             }
+                        },
+                        "knowledge": {
+                            "concepts": {
+                                "responsiveLayout": {
+                                    "path": "../domains/demo/proofOfConcepts/layouts/concepts/responsiveLayout.json"
+                                }
+                            }
                         }
                     },
                     "settings": {
@@ -1851,6 +1872,13 @@
                                     "kuinu.demo.proofOfConcepts.settings",
                                     "kuinu.runtimeExplorer"
                                 ]
+                            }
+                        },
+                        "knowledge": {
+                            "concepts": {
+                                "runtimeConfiguration": {
+                                    "path": "../domains/demo/proofOfConcepts/settings/concepts/runtimeConfiguration.json"
+                                }
                             }
                         }
                     }

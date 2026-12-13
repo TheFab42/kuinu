@@ -6,9 +6,11 @@ export class CollectionComponent extends InteractionComponent {
     static declaration = {
         layer: 'CollectionComponent',
         semantics: {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
+            "purpose": "Provide a minimal component for collection experiments",
+            "description": "Declares empty input and intent contracts and an empty UI; not a collection implementation.",
+            "concepts": [
+                "kuinu.webPage.frameworkDocumentation:collection"
+            ]
         },
         dataContract: {
             input: {value: {}, binding: {}, callback: {}}

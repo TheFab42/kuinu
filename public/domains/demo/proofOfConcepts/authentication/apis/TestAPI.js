@@ -3,6 +3,14 @@ import { API } from "kuinu/API.js"
 export class TestAPI extends API {
 
     static declaration = {
+        semantics: {
+            "purpose": "Exercise service calls and access-denied response rules",
+            "description": "Defines POST services for pizza and test endpoints and routes a matching HTTP 401 response to AuthOrchestrator.",
+            "concepts": [
+                "kuinu.demo.proofOfConcepts.authentication:accessDeniedHandling",
+                "kuinu.webPage.frameworkDocumentation:apiBoundary"
+            ]
+        },
         layer: "TestAPI",
         serviceContract: {
             getPizzaDenied: {parameters: {}},

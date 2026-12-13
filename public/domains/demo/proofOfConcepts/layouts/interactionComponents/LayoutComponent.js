@@ -6,9 +6,12 @@ export class LayoutComponent extends InteractionComponent {
     static declaration = {
         layer: 'LayoutComponent',
         semantics: {
-            purpose: ' ',
-            userGoal: ' ',
-            guidance: ' '
+            "purpose": "Demonstrate responsive composition and layer-specific fulfillment",
+            "description": "Arranges base and derived components across breakpoints and supplies separate contracts for their inheritance layers.",
+            "concepts": [
+                "kuinu.demo.proofOfConcepts.layouts:responsiveLayout",
+                "kuinu.demo.proofOfConcepts.collections:layerContracts"
+            ]
         },
         dataContract: {
             input: {value: {}, binding: {}, callback: {}}

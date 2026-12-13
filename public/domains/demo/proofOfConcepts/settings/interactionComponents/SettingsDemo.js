@@ -3,7 +3,13 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class SettingsDemo extends InteractionComponent {
     static declaration = {
         layer: "SettingsDemo",
-        semantics: {purpose: "Demonstrate inherited settings and runtime enum constraints"},
+        semantics: {
+            "purpose": "Demonstrate inherited settings and runtime enum constraints",
+            "description": "Reads color and font size settings, resolves available bond types and validates the supplied output value.",
+            "concepts": [
+                "kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"
+            ]
+        },
         settingsContract: {
             color: {dataType: "string"},
             fontSize: {dataType: "number"}

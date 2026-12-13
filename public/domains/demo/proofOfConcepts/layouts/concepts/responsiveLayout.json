@@ -1,0 +1,9 @@
+{
+    "description": "Presentation rules that adapt component arrangement to screen, laptop and mobile breakpoints.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.webPage.frameworkDocumentation:interaction"
+        }
+    ]
+}

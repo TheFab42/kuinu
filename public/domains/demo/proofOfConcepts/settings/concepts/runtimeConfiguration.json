@@ -1,0 +1,9 @@
+{
+    "description": "Inherited settings and dynamically resolved enumeration constraints.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        }
+    ]
+}

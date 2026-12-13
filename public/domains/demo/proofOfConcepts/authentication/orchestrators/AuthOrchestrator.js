@@ -5,9 +5,12 @@ export class AuthOrchestrator extends Orchestrator {
     static declaration = {
         layer: 'AuthOrchestrator',
         semantics: {
-            purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-            userGoal: "...",
-            guidance: "..."
+            "purpose": "Demonstrate access-denied workflow handling",
+            "description": "Transitions from instantiated to activated and then to AccessDenied on the corresponding intent; does not implement credential recovery.",
+            "concepts": [
+                "kuinu.demo.proofOfConcepts.authentication:accessDeniedHandling",
+                "kuinu.webPage.frameworkDocumentation:orchestration"
+            ]
         },
         dataContract: {
             input: {

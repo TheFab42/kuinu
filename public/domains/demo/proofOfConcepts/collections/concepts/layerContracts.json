@@ -1,0 +1,9 @@
+{
+    "description": "Independent contracts for each inheritance layer, with explicit derivation from ancestor layers.",
+    "relations": [
+        {
+            "type": "associatedWith",
+            "target": "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        }
+    ]
+}
