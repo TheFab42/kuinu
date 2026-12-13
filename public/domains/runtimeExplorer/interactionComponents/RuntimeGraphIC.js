@@ -23,7 +23,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipFit = false
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
-    #semanticDecay = 1.4
+    #semanticDecay = 0.15 + 2.05 * (1 - 0.77)
     #semanticLayoutCache = null
     #selected = null
     #collapsed = new Set()

@@ -14,7 +14,7 @@ export class GraphControlsIC extends InteractionComponent {
     #filter = ""
     #mode = "Live"
     #zoom = 1
-    #semanticDecay = 1.4
+    #semanticDecay = 0.15 + 2.05 * (1 - 0.77)
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
     #interactionComponent = this.defineInteractionComponent({
