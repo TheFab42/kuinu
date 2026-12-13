@@ -539,7 +539,37 @@
             },
             "frameworkDocumentation": {
                 "infrastructure": {},
-                "orchestrators": {},
+                "orchestrators": {
+                    "AIAndKuinuOrchestrator": {
+                        "path": "../domains/webPage/frameworkDocumentation/orchestrators/AIAndKuinuOrchestrator.js",
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            },
+                            "receiveIntents": "global"
+                        }
+                    }
+                },
                 "interactionComponents": {
                     "ComponentsPageIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ComponentsPageIC.js",
@@ -913,6 +943,34 @@
                     },
                     "BigPicturePage": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BigPicturePage.js",
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            }
+                        }
+                    },
+                    "AIContentPageIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/AIContentPageIC.js",
                         "discovery": {
                             "read": {
                                 "scope": "explicit",

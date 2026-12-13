@@ -29,6 +29,7 @@ export class EntryOrchestrator extends Orchestrator {
                 BigPicturePage: {entity: "BigPicturePage", cardinality: "1"},
                 ProtocolPage: {entity: "ProtocolPage", cardinality: "1"},
                 ComponentsPageIC: {entity: "ComponentsPageIC", cardinality: "1"},
+                AIAndKuinuOrchestrator: {entity: "AIAndKuinuOrchestrator", cardinality: "1"},
                 NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
                 PizzaFactoryOrchestrator: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
@@ -46,6 +47,7 @@ export class EntryOrchestrator extends Orchestrator {
                 bigPicture: {component: "BigPicturePage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 protocol: {component: "ProtocolPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 components: {component: "ComponentsPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                aiAndKuinu: {component: "AIAndKuinuOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 languageSelector: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "present", policy: "replace"},
                 languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"}
@@ -64,6 +66,7 @@ export class EntryOrchestrator extends Orchestrator {
                     start: {},
                     activate: {},
                     event: {},
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}},
                     languageSelected: {parameters: {language: {dataType: "string"}}},
                 },
                 outbound: {
@@ -76,6 +79,7 @@ export class EntryOrchestrator extends Orchestrator {
                     start: [{action: "start"}],
                     activate: [{action: "activate"}],
                     event: [{action: "navigate"}],
+                    documentationNavigate: [{action: "navigate"}],
                     languageSelected: [{action: "languageSelected"}]
                 }
             }),
@@ -234,6 +238,7 @@ export class EntryOrchestrator extends Orchestrator {
                             {id: 'bigPicture', type: "item", label: "Big Picture"},
                             {id: 'protocol', type: "item", label: "Kuinu Protocol"},
                             {id: 'components', type: "item", label: "Components"},
+                            {id: 'aiAndKuinu', type: "item", label: "AI & Kuinu"},
                             {id: 'agent', type: "item", label: "Agent/Component PoC"},
                             {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
                             {id: 'classic', type: "item", label: "Derived Components PoC"},
@@ -280,6 +285,7 @@ export class EntryOrchestrator extends Orchestrator {
     #pizzaFactoryOrchestrator
     #landingPageOrchestrator
     #explorerOrchestrator
+    #aiAndKuinuOrchestrator
 
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
@@ -305,6 +311,23 @@ export class EntryOrchestrator extends Orchestrator {
     }
 
     async #navigateDestination({id, element}) {
+        if (id === "agentPrompt") id = "agent"
+        if (id === "aiAndKuinu") {
+            if (!this.#aiAndKuinuOrchestrator) {
+                this.#aiAndKuinuOrchestrator = await this.#orchestrator.instantiate({
+                    component: "AIAndKuinuOrchestrator",
+                    id: "AIAndKuinuOrchestrator",
+                    targetWorkspace: "EntryWorkspace",
+                    subscriptions: {outbound: ["documentationNavigate"]}
+                })
+            }
+            return await this.#orchestrator.sendIntent({
+                recipient: this.#aiAndKuinuOrchestrator,
+                intentType: "activate",
+                intent: {},
+                async: true
+            })
+        }
         if (id === "bigPicture") {
             return await this.#orchestrator.requestPresentation({presentation: "bigPicture"})
         }

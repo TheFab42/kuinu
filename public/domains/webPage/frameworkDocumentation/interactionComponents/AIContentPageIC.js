@@ -1,0 +1,264 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+const resources = new URL("../resources/", import.meta.url)
+
+const illustrations = {
+    "AI-01": ["Two Perspectives of Architecture-2.png", "Two dimensions of AI integration on a shared architectural foundation"],
+    "AI-01B": ["Kuinu Architecture Sketch Diagram-1.png", "A shared architectural foundation for Kuinu"],
+    "AI-02": ["Agent Interaction with Kuinu-3.png", "Human and agentic interaction converging on shared application capabilities"],
+    "KM-01": ["Hand-Drawn Pizza Semantic Graph-3.png", "Pizza domain semantic graph"],
+    "KM-02a": ["Hand-Drawn Margherita Pizza Knowledge Map-4.png", "Pizza Margherita with the dairy mozzarella recipe"],
+    "KM-02b": ["Pizza Margherita Knowledge Evolution-5.png", "Pizza Margherita with the vegan recipe"],
+    "KM-03": ["Knowledge Evolution Timeline Diagram-6.png", "Knowledge evolving from declared architecture to runtime context"],
+    "KM-04": ["Living Enterprise Knowledge Landscape-1.png", "Federated enterprise knowledge across human-maintained domains"],
+    "KM-05": ["Two Perspectives of Architecture-2.png", "The knowledge and executable perspectives of the same architecture"],
+    "KM-06a": ["AI Agent Ecosystem Diagram-2.png", "An AI agent discovering and accessing application data"],
+    "KM-06b": ["AI Agent Meets Kuinu Protocol-5.png", "An AI agent interacting with application components"],
+    "AI-04": ["AI Agent Ecosystem Diagram-2.png", "Provider-independent AI integration architecture"],
+    "AI-05": ["Hand-Drawn AI Agent Protocol Diagram-4.png", "Trust boundaries and deterministic execution"],
+    "AI-06": ["Kuinu Protocol Concept Map-6.png", "Kuinu architectural principles and the Kuinu Protocol"],
+    "AI-06B": ["Kuinu Protocol Knowledge Flow-1.png", "Knowledge flow through Kuinu Protocol declarations and implementation"],
+    "AI-07": ["Iterative Engineering Lifecycle Sketch-2.png", "Collaborative engineering knowledge lifecycle"],
+    "AI-08": ["Hand-Drawn KPA Verification Flowchart-3.png", "Independent architectural verification by KPA"]
+}
+
+export class AIContentPageIC extends InteractionComponent {
+    static declaration = {
+        identity: {id: "AIContentPageIC", name: "AI Content Page IC", type: "InteractionComponent"},
+        semantics: {
+            description: "Presents the AI and Kuinu documentation portfolio using one declarative content model.",
+            purpose: "Explain AI interaction and AI-assisted engineering within the Kuinu architecture",
+            userGoal: "Understand the architectural value of Kuinu for human and AI collaboration"
+        },
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
+        layer: {
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
+            intentContract: {inbound: {itemClick: {id: {dataType: "string"}}}, outbound: {}},
+            intentMapping: {inbound: {itemClick: [{action: "selectPage"}]}},
+            dataModel: {},
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {selectPage: {action: "Available_selectPage"}}}}}
+        }
+    }
+
+    #selectedItemId = "overview"
+    #margheritaSituation = "t0"
+    #accessSituation = "data"
+
+    #headers = [
+        {id: "main", label: "AI & Kuinu"},
+        {id: "interaction", label: "AI Interaction"},
+        {id: "engineering", label: "AI Engineering"}
+    ]
+    #items = [
+        {id: "overview", headerId: "main", label: "Overview"},
+        {id: "agenticInteraction", headerId: "interaction", label: "Agentic Interaction"},
+        {id: "knowledgeModel", headerId: "interaction", label: "Knowledge Model"},
+        {id: "backendImplementation", headerId: "interaction", label: "Backend Implementation"},
+        {id: "trustBoundaries", headerId: "interaction", label: "Trust & Boundaries"},
+        {id: "principlesProtocol", headerId: "engineering", label: "Principles & Kuinu Protocol"},
+        {id: "engineeringApproach", headerId: "engineering", label: "Engineering Approach"},
+        {id: "kpa", headerId: "engineering", label: "KPA"}
+    ]
+
+    #pages = {
+        overview: {
+            title: "AI & Kuinu", keyMessage: "Built for humans. Understood by AI.", subtitle: "One architecture. Two dimensions of AI integration.",
+            intro: "Kuinu brings humans, artificial intelligence and application architecture together through shared knowledge, explicit contracts and deterministic execution.",
+            summary: [["AI-ready by architecture", "establish a foundation for AI interaction without application-specific workarounds."], ["Shared understanding", "make architectural knowledge accessible to humans and AI."], ["Controlled autonomy", "enable intelligent reasoning within explicit architectural boundaries."], ["Sustainable engineering", "retain knowledge and architectural decisions with the application."]],
+            illustrations: ["AI-01", "AI-01B"], related: [["agenticInteraction", "Explore AI Interaction → Agentic Interaction"], ["principlesProtocol", "Explore AI Engineering → Principles & Kuinu Protocol"]],
+            sections: [
+                ["A common architectural foundation", "AI interaction and AI engineering are often addressed as separate challenges. Kuinu approaches them through the same fundamental principles. An application that explicitly describes its responsibilities, capabilities, relationships and constraints is easier for humans to understand, easier for AI to interact with and easier for both to evolve."],
+                ["Intelligence without architectural dependency", "AI technologies continue to evolve. Application architecture should not need to be reinvented every time a new model, provider or interaction mechanism becomes available. Kuinu separates intelligence from deterministic application behavior."],
+                ["Two complementary dimensions", "AI Interaction addresses how artificial intelligence discovers, understands and participates in application workflows. AI Engineering addresses how humans and AI collaborate to understand, develop and verify applications."]
+            ]
+        },
+        agenticInteraction: {
+            title: "Agentic Interaction", keyMessage: "Freedom of reasoning. Controlled execution.",
+            intro: "Kuinu enables AI to participate in application workflows without requiring a separate application architecture. Human and agentic interaction can operate on the same underlying capabilities, state and business logic.",
+            summary: [["Multiple interaction modalities", "visual and agentic interaction share the same architectural foundation."], ["Reusable business capabilities", "avoid duplicating application logic for AI."], ["Context-aware interaction", "reason about declared capabilities and application state."], ["Predictable execution", "application behavior remains deterministic and governed."]],
+            illustrations: ["AI-02"], related: [["agentPrompt", "Agent Prompt Demo"], ["pizzaFactory", "Pizza Factory"], ["knowledgeModel", "Knowledge Model"], ["trustBoundaries", "Trust & Boundaries"]],
+            sections: [
+                ["Beyond the chatbot", "Adding a chatbot does not necessarily make an application agentic. Meaningful agentic interaction requires AI to understand what an application can do, under which conditions and with which outcomes."],
+                ["Reasoning and execution are different responsibilities", "AI can interpret goals, evaluate options and determine which capabilities may help achieve an objective. The application remains responsible for authorization, validation, business logic and execution."],
+                ["One application, multiple experiences", "Visual interaction and agentic interaction complement each other. Existing capabilities can be exposed to additional interaction modalities without implementing separate business logic."]
+            ]
+        },
+        knowledgeModel: {
+            title: "Knowledge Model", keyMessage: "An application that can explain itself.",
+            intro: "Kuinu makes architectural knowledge an intrinsic part of the application. Knowledge emerges from cumulative semantics, declarations, relationships and runtime context rather than a parallel knowledge library.",
+            summary: [["Cumulative", "every architectural participant contributes to the knowledge landscape."], ["Intrinsic", "knowledge belongs to the architecture itself."], ["Dynamic", "declared knowledge is complemented by evolving runtime reality."], ["Federated", "knowledge is maintained locally and discovered across domain boundaries."], ["Executable", "knowledge relates directly to participants and capabilities that provide behavior."]],
+            illustrations: [],
+            related: [["overview", "Overview"], ["runtimeExplorer", "Runtime Explorer"], ["agenticInteraction", "Agentic Interaction"], ["trustBoundaries", "Trust & Boundaries"], ["principlesProtocol", "Kuinu Protocol main page"]],
+            sections: []
+        },
+        backendImplementation: {
+            title: "Backend Implementation", keyMessage: "Intelligence is pluggable. Architecture remains stable.",
+            intro: "Kuinu separates application architecture from the technologies used to provide artificial intelligence. Models and providers can evolve without defining the application architecture.",
+            summary: [["Provider independence", "avoid architectural dependency on a specific AI model."], ["Controlled integration", "integrate AI through explicit application boundaries."], ["Context provisioning", "provide relevant application knowledge to reasoning."], ["Technology flexibility", "use the Kuinu backend reference implementation or alternative integrations."]],
+            illustrations: ["AI-04"], related: [["agentPrompt", "Agent Prompt Demo"], ["trustBoundaries", "Trust & Boundaries"], ["knowledgeModel", "Knowledge Model"]],
+            sections: [
+                ["Separation of architectural responsibilities", "The application defines capabilities and business behavior. AI integration provides access to reasoning technologies and manages context and responses."],
+                ["A reference implementation, not a technology mandate", "The repository's AI demo uses the available backend integration as an interaction layer. The architectural principles are not tied to a particular provider, language or hosting environment."],
+                ["From AI responses to application interaction", "Generated responses are not automatically trusted application instructions. Intent is translated into authorized requests and processed through declared application boundaries."]
+            ]
+        },
+        trustBoundaries: {
+            title: "Trust & Boundaries", keyMessage: "Knowing what is possible does not grant permission to do it.",
+            intro: "Kuinu addresses controlled AI interaction through explicit architectural boundaries. Authorization, contracts, ownership and application state remain relevant whether interaction originates from a human or an AI agent.",
+            summary: [["Discovery is not authorization", "knowledge of a capability does not imply permission."], ["Explicit communication boundaries", "relationships and domain rules govern communication."], ["Contract-driven interaction", "requests and results follow declared expectations."], ["State-aware execution", "the current situation governs behavior."], ["Transparent outcomes", "success and failure are explicit."]],
+            illustrations: ["AI-05"], related: [["principlesProtocol", "Kuinu Protocol main page"], ["knowledgeModel", "Knowledge Model"], ["agenticInteraction", "Agentic Interaction"]],
+            sections: [
+                ["Trust the architecture, not the prediction", "AI can reason about appropriateness, but the application determines whether a request is permitted and valid."],
+                ["Declared communication", "Participants communicate within domain relationships. Instantiation, subscriptions and contracts provide complementary communication controls."],
+                ["Controlled autonomy", "AI may reason and select among capabilities while the application retains execution control. Conventional authentication and authorization remain necessary."],
+                ["Failure is part of the protocol", "Rejected and unsuccessful interactions are meaningful outcomes, not silent exceptions."]
+            ]
+        },
+        principlesProtocol: {
+            title: "Principles & Kuinu Protocol", keyMessage: "Architecture as a shared language.",
+            intro: "Effective collaboration between humans and AI requires a shared understanding of responsibilities, communication, behavior and constraints.",
+            summary: [["Explicit architecture", "responsibilities and relationships are declared."], ["Shared vocabulary", "humans and AI reason about the same concepts."], ["Contract-driven development", "expectations become explicit."], ["Local reasoning", "components can be understood without reconstructing the whole application."], ["Architectural consistency", "implementation freedom remains within shared principles."]],
+            illustrations: ["AI-06", "AI-06B"], related: [["protocol", "Explore the Kuinu Protocol →"]],
+            sections: [
+                ["Making the implicit explicit", "Kuinu declarations describe responsibilities, contracts, relationships and behavior through shared semantics."],
+                ["The protocol as a common reference", "The Kuinu Protocol connects conceptual architecture with implementation and provides a foundation for architectural analysis."],
+                ["Freedom within structure", "Participants remain free in their internal implementation while exposing their architectural responsibilities."]
+            ]
+        },
+        engineeringApproach: {
+            title: "Engineering Approach", keyMessage: "Build shared understanding. Then build software.",
+            intro: "Kuinu promotes repository-grounded engineering in which humans and AI collaborate through persistent knowledge, approved decisions and independently verifiable implementation.",
+            summary: [["Persistent engineering knowledge", "decisions survive individual AI sessions."], ["Reduced context reconstruction", "discover relevant knowledge from authoritative sources."], ["Controlled implementation autonomy", "delegate execution within approved boundaries."], ["Independent verification", "evaluate implementation against explicit expectations."], ["Sustainable collaboration", "humans and AI contribute complementary capabilities."]],
+            illustrations: ["AI-07"], related: [["principlesProtocol", "Principles & Kuinu Protocol"], ["kpa", "KPA"]],
+            sections: [
+                ["Beyond conversational development", "Requirements, architectural decisions and implementation knowledge remain in the repository instead of a transient conversation."],
+                ["Understanding before execution", "Establish conceptual requirements and an executable architecture before implementation. The repository defines phases from requirements and design through skeleton implementation and verification."],
+                ["Complementary engineering capabilities", "Humans contribute business understanding, judgment and acceptance; AI contributes reasoning, implementation and analysis."],
+                ["Speed without losing control", "Structured knowledge, explicit contracts and independent verification accelerate development without losing architectural control."]
+            ]
+        },
+        kpa: {
+            title: "KPA", keyMessage: "Architectural correctness should not depend on AI judgment alone.",
+            intro: "KPA — the Kuinu Protocol Analyzer — represents an initial operational, development-only static-analysis engine. It is deterministic and provides independently assessable evidence for declared architecture.",
+            summary: [["Deterministic analysis", "reproducible findings for the same source and configuration."], ["Protocol awareness", "analysis grounded in declarations and protocol concepts."], ["Independent verification", "separate implementation from architectural assessment."], ["Explicit uncertainty", "distinguish compatible, incompatible and indeterminate findings."], ["Actionable evidence", "support human and AI-driven correction."]],
+            illustrations: ["AI-08"], related: [["protocol", "Kuinu Protocol main page"], ["engineeringApproach", "Engineering Approach"]],
+            sections: [
+                ["From architectural intention to evidence", "Declarations enable analysis of contracts, communication relationships, ownership and fulfillment expectations."],
+                ["A complementary role to AI", "AI can propose solutions and implement changes. KPA can independently evaluate supported architectural aspects of those changes."],
+                ["Being explicit about uncertainty", "Static analysis cannot establish every property of a dynamic application. Compatible, incompatible and indeterminate findings are intentionally distinct."],
+                ["Current status", "KPA is implemented as a development-only headless analyzer. It complements functional testing, runtime verification and human judgment; it does not replace them."]
+            ]
+        }
+    }
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: AIContentPageIC.declaration.identity.id,
+        UIdefinition: () => ({default: {
+            shell: {
+                parent: this, className: "BasicInteractionComponent",
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
+                    display: "grid", gridTemplateColumns: breakpoint === "screen" ? "240px minmax(0, 1fr)" : breakpoint === "laptop" ? "200px minmax(0, 1fr)" : "minmax(0, 1fr)",
+                    alignItems: "start", gap: breakpoint === "mobile" ? "12px" : "24px", width: "100%", padding: breakpoint === "mobile" ? "8px" : "24px", boxSizing: "border-box"
+                }}))
+            },
+            sidebar: {
+                parent: "shell", className: "SidebarIC",
+                contractFulfillment: {layerContracts: {SidebarIC: {value: {headers: this.#headers, items: this.#items}, binding: {selectedItemId: () => this.#selectedItemId}, callback: {}}}},
+                style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
+            },
+            content: {parent: "shell", className: "FabElement", parameters: {tag: "article", innerHTML: async () => this.#contentMarkup()}, events: [
+                {event: "click", function: async event => {
+                    const target = event.target.closest("[data-ai-target]")
+                    if (target) await this.#select(target.dataset.aiTarget)
+                    if (event.target.closest("[data-margherita]")) {
+                        this.#margheritaSituation = event.target.closest("[data-margherita]").dataset.margherita
+                        await this.#interactionComponent.refreshInteractionComponent("content")
+                    }
+                    if (event.target.closest("[data-access]")) {
+                        this.#accessSituation = event.target.closest("[data-access]").dataset.access
+                        await this.#interactionComponent.refreshInteractionComponent("content")
+                    }
+                }}
+            ], style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1050px", boxSizing: "border-box"}}]}
+        }}),
+        actions: {
+            Available_selectPage: async ({id}) => await this.#select(id)
+        }
+    })
+
+    async #select(id) {
+        if (id === "agentPrompt" || id === "pizzaFactory" || id === "runtimeExplorer" || id === "protocol") {
+            await this.#interactionComponent.intent2Owner({type: "documentationNavigate", intent: {id}})
+            return
+        }
+        if (!this.#pages[id]) return {outcome: "ignored", context: {reason: "unknownAIPage", id}}
+        if (this.#selectedItemId === id) return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
+        this.#selectedItemId = id
+        await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("sidebar"), targetLayer: "SidebarIC", intentType: "refreshSelection", intent: {}})
+    }
+
+    #contentMarkup() {
+        const page = this.#pages[this.#selectedItemId]
+        let markup = '<h1 style="margin:0;font-size:' + (this.#selectedItemId === "overview" ? "32px" : "30px") + ';line-height:1.25;color:#252923">' + this.#escape(page.title) + '</h1>'
+        markup += '<p style="margin:0;font-size:24px;line-height:1.35;font-weight:700;color:#252923">' + this.#escape(page.keyMessage) + '</p>'
+        if (page.subtitle) markup += '<p style="margin:-12px 0 0;font-size:17px;color:#62675f">' + this.#escape(page.subtitle) + '</p>'
+        markup += '<p style="margin:0;max-width:820px;font-size:17px;line-height:1.7;color:#252923">' + this.#escape(page.intro) + '</p>'
+        if (page.summary.length) markup += '<ul style="margin:0;padding-left:22px;line-height:1.8;color:#252923">' + page.summary.map(([name, text]) => '<li><strong>' + this.#escape(name) + '</strong> — ' + this.#escape(text) + '</li>').join("") + '</ul>'
+        if (page.illustrations.length) markup += page.illustrations.map(id => this.#illustration(id)).join("")
+        if (this.#selectedItemId === "overview") markup += '<p style="font-size:17px;font-weight:700;color:#252923">Kuinu does not just integrate artificial intelligence. It creates an architectural foundation for collaboration between different forms of intelligence.</p>'
+
+        if (this.#selectedItemId === "knowledgeModel") markup += this.#knowledgeMarkup()
+        else markup += page.sections.map(([heading, text]) => '<section style="display:grid;gap:6px"><h2 style="margin:8px 0 0;font-size:20px;color:#252923">' + this.#escape(heading) + '</h2><p style="margin:0;font-size:16px;line-height:1.75;color:#252923">' + this.#escape(text) + '</p></section>').join("")
+
+        if (this.#selectedItemId === "principlesProtocol") markup += '<aside style="margin-top:8px;padding:20px;border-left:6px solid #C7F000;background:#F4EFE4"><strong style="display:block;font-size:18px;color:#252923">The Kuinu Protocol</strong><p style="margin:8px 0 14px;line-height:1.6">Explore the architectural concepts, declarations, communication mechanisms and technical contracts behind Kuinu.</p><button type="button" data-ai-target="protocol" style="border:0;border-radius:6px;padding:10px 14px;background:#C7F000;color:#252923;font-weight:700;cursor:pointer">Explore the Kuinu Protocol →</button></aside>'
+
+        if (page.related.length) markup += '<nav aria-label="Related navigation" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">' + page.related.map(([id, label]) => '<button type="button" data-ai-target="' + id + '" style="border:1px solid #d7dbd2;border-radius:6px;padding:9px 12px;background:#F4EFE4;color:#252923;cursor:pointer">' + this.#escape(label) + '</button>').join("") + '</nav>'
+        return markup
+    }
+
+    #knowledgeMarkup() {
+        let html = '<section><h2>1 — Semantic knowledge</h2><p><strong>From technical structures to meaningful knowledge.</strong></p>' + this.#illustration("KM-01") +
+            '<p>A traditional technical model describes entities and relationships primarily for execution. A semantic knowledge model additionally describes what entities mean and how they relate to the application domain. The Pizza domain graph is illustrative, not a claim that every depicted relationship exists in the current implementation.</p></section>'
+
+        html += '<section><h2>2 — Declarative and runtime knowledge</h2><p><strong>The application describes its world. The runtime describes its current reality.</strong></p>' +
+            '<div style="display:flex;gap:8px"><button type="button" data-margherita="t0" style="border:0;border-radius:5px;padding:8px 12px;background:' + (this.#margheritaSituation === "t0" ? "#C7F000" : "#F3F4EF") + '">t₀ — Dairy mozzarella</button><button type="button" data-margherita="t1" style="border:0;border-radius:5px;padding:8px 12px;background:' + (this.#margheritaSituation === "t1" ? "#C7F000" : "#F3F4EF") + '">t₁ — Vegan recipe</button></div>' +
+            this.#illustration(this.#margheritaSituation === "t0" ? "KM-02a" : "KM-02b") +
+            '<p><strong>Illustrative agent question:</strong> “Is the Pizza Margherita vegan?”</p><p><strong>Deterministic response:</strong> ' + (this.#margheritaSituation === "t0" ? "No. The current Margherita recipe contains dairy mozzarella. It is vegetarian, but not vegan." : "Yes. The current Margherita recipe uses exclusively vegan ingredients, including plant-based cheese.") + '</p>' +
+            '<p>Architectural declarations establish an initial understanding. Runtime context can evolve as applications change. AI interprets authoritative application knowledge; it does not decide or own the effective reality.</p></section>'
+
+        html += '<section><h2>3 — Knowledge evolution</h2><p><strong>From declared architecture to evolving runtime knowledge.</strong></p>' + this.#illustration("KM-03") +
+            '<p>Distinguish declared knowledge, initial runtime context, evolving runtime context and effective knowledge at a given time: <strong>K_effective(t) = resolve(K_declared, C_runtime(t))</strong>. This conceptual relationship describes resolution; it does not introduce a new API. Runtime context can enrich, refine, replace or invalidate individual pieces of information.</p></section>'
+
+        html += '<section><h2>4 — Federated enterprise knowledge</h2><p><strong>Knowledge is maintained where it belongs. Intelligence discovers it where it needs it.</strong></p>' + this.#illustration("KM-04") +
+            '<aside style="display:grid;gap:8px;padding:16px;background:#F4EFE4"><strong>Cumulative semantics:</strong> knowledge combines the semantics of individual architectural participants.<strong>Declarative and runtime knowledge:</strong> declarations describe what exists; runtime knowledge describes the current reality.<strong>No separate knowledge libraries:</strong> Kuinu knowledge originates in concepts and participants rather than a separately maintained AI model.</aside>' +
+            '<p>Illustrative scenario: Why is this payment on hold? An enterprise architect maintains shared financial concepts, a Payments domain specializes them, and a Risk engineer maintains risk classification and assessment capabilities. An AI agent discovers only the relevant inherited and cross-domain knowledge within its accessible scope. An illustrative consolidated understanding is: “The payment is awaiting a required review following an elevated risk assessment.” This is an enterprise scenario, not an existing payment application.</p>' +
+            '<p>Knowledge is maintained at its source. Humans evolve declarations and semantics alongside the application; individual domains remain specialized while sharing inherited concepts. Discovery remains subject to accessibility and authorization boundaries.</p></section>'
+
+        html += '<section><h2>5 — Knowledge and executables</h2><p><strong>The concepts that describe the application are also the concepts that make it work.</strong></p>' + this.#illustration("KM-05") +
+            '<p>Architectural participants provide identity, semantics, relationships, contracts and runtime context on the knowledge side; actions, services, state transitions and business behavior belong to the executable side of the same identity. A participant can discover knowledge and interact with appropriately exposed capabilities. Traditional integrations often maintain separate descriptions of functions and APIs; Kuinu keeps meaning and behavior within the same architectural identity.</p>' +
+            '<p>Knowledge discovery allows AI to understand available capabilities. The executable perspective allows it to participate through declared mechanisms. External knowledge sources can complement the architecture, but the architecture itself needs no parallel executable knowledge library.</p></section>'
+
+        html += '<section><h2>6 — Data access and application interaction</h2><p><strong>Discover knowledge. Access information. Participate in workflows.</strong></p>' +
+            '<div style="display:flex;gap:8px"><button type="button" data-access="data" style="border:0;border-radius:5px;padding:8px 12px;background:' + (this.#accessSituation === "data" ? "#C7F000" : "#F3F4EF") + '">A — Access data</button><button type="button" data-access="interaction" style="border:0;border-radius:5px;padding:8px 12px;background:' + (this.#accessSituation === "interaction" ? "#C7F000" : "#F3F4EF") + '">B — Interact with components</button></div>' +
+            this.#illustration(this.#accessSituation === "data" ? "KM-06a" : "KM-06b") +
+            (this.#accessSituation === "data"
+                ? '<p><strong>Objective:</strong> “Why is this payment on hold?”</p><pre style="margin:0;padding:14px;background:#111;color:#C7F000;white-space:pre-wrap">getPaymentStatus\npaymentId: "P-1042"\nResult: success\nstatus: "onHold"\nreason: "riskReviewRequired"</pre>'
+                : '<p><strong>Objective:</strong> “Request a review of this payment.”</p><pre style="margin:0;padding:14px;background:#111;color:#C7F000;white-space:pre-wrap">requestPaymentReview\npaymentId: "P-1042"\nResult: success\nreviewId: "R-2081"\nstatus: "reviewRequested"</pre>') +
+            '<p>These are illustrative business capabilities, not literal Kuinu API signatures. Exposure is governed by semantic declarations, structure and relationships, exposed data and runtime context, information requests, intents, named services and events. Not every mechanism is automatically accessible to an external AI agent.</p>' +
+            '<p>For data access, the application determines what information is accessible. For workflow interaction, AI participates through declared capabilities; authorization, contract validation, state and business logic remain application responsibilities. Knowledge connects understanding, information access and interaction.</p></section>'
+
+        html += '<p><strong>The application is its own knowledge foundation.</strong> Its architecture provides meaning, its runtime provides context, its contracts provide boundaries and its executables provide capabilities. Humans maintain and evolve it; AI discovers, understands and interacts with it.</p>'
+        return html
+    }
+
+    #illustration(id) {
+        const [filename, alt] = illustrations[id]
+        const url = new URL(filename, resources)
+        return '<figure style="margin:12px 0;display:grid;gap:8px"><img src="' + url.href + '" alt="' + this.#escape(alt) + '" style="display:block;width:100%;max-height:520px;height:auto;object-fit:contain"><figcaption style="font-size:13px;color:#62675f">' + this.#escape(alt) + '</figcaption></figure>'
+    }
+
+    #escape(value) {
+        return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    }
+}
