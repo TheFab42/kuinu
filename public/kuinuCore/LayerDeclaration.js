@@ -150,6 +150,12 @@ export class LayerDeclaration {
             "dataContract", "intentContract", "settingsContract", "presentationContract", "serviceContract",
             "presentation", "exposure", "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
         ], "layer")
+        if (context.entityType === "API") {
+            assertKeys(layer, ["serviceContract", "intentContract", "ownership"], "layer")
+            if (layer.intentContract !== undefined) {
+                assertKeys(layer.intentContract, ["outbound"], "intentContract")
+            }
+        }
         const normalizePresentationContract = value => {
             if (value === undefined) return Object.freeze({})
             const source = record(value, "presentationContract")
