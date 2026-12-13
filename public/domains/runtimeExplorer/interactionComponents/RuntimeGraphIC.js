@@ -491,7 +491,8 @@ export class RuntimeGraphIC extends InteractionComponent {
         const eligible = source.filter(node => this.#mode !== "Declared" || node.kind !== "instance")
         const search = this.#filter.trim().toLocaleLowerCase()
         const matches = new Set(eligible.filter(node => !search || (node.id + " " + node.label + " " + semanticLabel(node)).toLocaleLowerCase().includes(search)).map(node => node.id))
-        const relations = edges.filter(edge => kinds.has(edge.kind) || edge.kind === "instanceOf")
+        const relations = edges.filter(edge => kinds.has(edge.kind) || edge.kind === "instanceOf" ||
+            (byId.get(edge.from)?.kind === "concept" && byId.get(edge.to)?.kind === "concept"))
         const eligibleIds = new Set(eligible.map(node => node.id))
         if (search) for (const edge of relations) {
             if (matches.has(edge.from) || matches.has(edge.to)) {
@@ -540,7 +541,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             const reachable = Number.isFinite(hops)
             const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
             const ax=a.x+dx/d*8,ay=a.y+dy/d*8,bx=b.x-dx/d*10,by=b.y-dy/d*10
-            return '<g opacity="'+(focused?opacity(hops,.035):.035)+'"><path d="M'+ax+' '+ay+' L'+bx+' '+by+'" fill="none" stroke="'+(focused&&reachable?"#C7F000":"#81949D")+'" stroke-width="1.5" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
+            return '<g opacity="'+(focused?opacity(hops,.035):edge.kind==="contains"?.035:.28)+'"><path d="M'+ax+' '+ay+' L'+bx+' '+by+'" fill="none" stroke="'+(focused&&reachable?"#C7F000":"#81949D")+'" stroke-width="1.5" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
         }).join("")
         const cards = [...positions].map(([id,p]) => {
             const node=byId.get(id), selected=id===this.#selected

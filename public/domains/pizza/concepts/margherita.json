@@ -1,0 +1,9 @@
+{
+    "description": "Pizza variety traditionally topped with tomato, mozzarella and basil.",
+    "relations": [
+        {
+            "type": "varietyOf",
+            "target": "kuinu.pizza:pizzaVariety"
+        }
+    ]
+}

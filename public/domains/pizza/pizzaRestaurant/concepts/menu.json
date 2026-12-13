@@ -4,6 +4,22 @@
         {
             "type": "lists",
             "target": "kuinu.pizza:pizzaVariety"
+        },
+        {
+            "type": "lists",
+            "target": "kuinu.pizza:margherita"
+        },
+        {
+            "type": "lists",
+            "target": "kuinu.pizza:diavola"
+        },
+        {
+            "type": "lists",
+            "target": "kuinu.pizza:prosciutto"
+        },
+        {
+            "type": "lists",
+            "target": "kuinu.pizza:hawaii"
         }
     ]
 }

@@ -265,6 +265,18 @@
                 },
                 "pizzaVariety": {
                     "path": "../domains/pizza/concepts/pizzaVariety.json"
+                },
+                "margherita": {
+                    "path": "../domains/pizza/concepts/margherita.json"
+                },
+                "diavola": {
+                    "path": "../domains/pizza/concepts/diavola.json"
+                },
+                "prosciutto": {
+                    "path": "../domains/pizza/concepts/prosciutto.json"
+                },
+                "hawaii": {
+                    "path": "../domains/pizza/concepts/hawaii.json"
                 }
             }
         }

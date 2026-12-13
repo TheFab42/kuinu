@@ -1,0 +1,9 @@
+{
+    "description": "Pizza variety typically topped with ham.",
+    "relations": [
+        {
+            "type": "varietyOf",
+            "target": "kuinu.pizza:pizzaVariety"
+        }
+    ]
+}

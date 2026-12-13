@@ -1,0 +1,9 @@
+{
+    "description": "Pizza variety with pineapple; the agent demonstration uses a vegan variant.",
+    "relations": [
+        {
+            "type": "varietyOf",
+            "target": "kuinu.pizza:pizzaVariety"
+        }
+    ]
+}

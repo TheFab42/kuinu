@@ -1,0 +1,9 @@
+{
+    "description": "Pizza variety typically topped with spicy salami.",
+    "relations": [
+        {
+            "type": "varietyOf",
+            "target": "kuinu.pizza:pizzaVariety"
+        }
+    ]
+}
