@@ -3,29 +3,50 @@ import { API } from "kuinu/API.js"
 export class TestAPI extends API {
 
     static declaration = {
+        identity: {
+            id: "TestAPI",
+            name: "Test API",
+            type: "API"
+        },
         semantics: {
             "purpose": "Exercise service calls and access-denied response rules",
             "description": "Defines POST services for pizza and test endpoints and routes a matching HTTP 401 response to AuthOrchestrator.",
-            "concepts": [
+        },
+        relations: {
+            represents: [
                 "kuinu.demo.proofOfConcepts.authentication:accessDeniedHandling",
                 "kuinu.webPage.frameworkDocumentation:apiBoundary"
             ]
         },
-        layer: "TestAPI",
-        serviceContract: {
-            getPizzaDenied: {parameters: {}},
-            getPizza: {parameters: {}},
-            getEmpty: {parameters: {id: {dataType: "string"}}},
-            getApps: {parameters: {id: {dataType: "string"}}}
-        },
-        intentContract: {
-            outbound: {accessDenied: {}}
+        layer: {
+            serviceContract: {
+                getPizzaDenied: {parameters: {}, result: {dataType: "object"}},
+                getPizza: {parameters: {}, result: {dataType: "object"}},
+                getEmpty: {parameters: {id: {dataType: "string"}}, result: {dataType: "object"}},
+                getApps: {parameters: {id: {dataType: "string"}}, result: {dataType: "object"}}
+            },
+            intentContract: {
+                outbound: {accessDenied: {}}
+            }
         }
     }
 
     #api = this.defineAPI({
-        layer: TestAPI.declaration.layer,
-        serviceDefinition: () => this.#serviceDefinition
+        layer: TestAPI.declaration.identity.id,
+        services: {
+            getPizzaDenied: async ({inputArgs, execute}) => await execute({
+                definition: this.#serviceDefinition.getPizzaDenied
+            }),
+            getPizza: async ({inputArgs, execute}) => await execute({
+                definition: this.#serviceDefinition.getPizza
+            }),
+            getEmpty: async ({inputArgs, execute}) => await execute({
+                definition: this.#serviceDefinition.getEmpty
+            }),
+            getApps: async ({inputArgs, execute}) => await execute({
+                definition: this.#serviceDefinition.getApps
+            })
+        }
     })
 
     #serviceDefinition = {

@@ -88,7 +88,7 @@ export function buildStructuralProjection(response) {
     const nodes = response.nodes.map(node => {
         if (!node || typeof node.id !== "string" || ids.has(node.id) ||
             !["class", "instance"].includes(node.kind) ||
-            !["orchestrator", "interactionComponent", "workspace"].includes(node.componentType) ||
+            !["orchestrator", "interactionComponent", "workspace", "api"].includes(node.componentType) ||
             typeof node.classId !== "string" || typeof node.domain !== "string" ||
             (node.kind === "instance" && (typeof node.name !== "string" || !node.name))) {
             throw new Error("Invalid structural discovery node")

@@ -33,6 +33,7 @@
 
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
+import { LayerDeclaration } from "./LayerDeclaration.js"
 
 export class API {
 
@@ -62,6 +63,9 @@ export class API {
             for (const property of ["semantics", "serviceContract", "intentContract", "outboundContract"]) {
                 if (Object.hasOwn(definition, property)) throw new Error("API | class-level property in instance definition: " + property)
             }
+            definition = LayerDeclaration.fulfill(declaration, definition, {
+                component: this.id, layer: declaration.layer, entityType: "API"
+            })
         }
         this.#defined = true;
 
@@ -103,21 +107,14 @@ export class API {
     }
 
     #validateServices(declaration) {
-        const services = this.#definition.serviceDefinition()
+        const services = this.#definition.services()
         const contracts = declaration.serviceContract ?? {}
         for (const name of Object.keys(contracts)) {
             if (!Object.hasOwn(services, name)) throw new Error("API | missing service implementation: " + name)
         }
         for (const [name, service] of Object.entries(services)) {
             if (!Object.hasOwn(contracts, name)) throw new Error("API | undeclared service: " + name)
-            if (Object.hasOwn(service, "inputArgs")) throw new Error("API | inputArgs belongs to service contract: " + name)
-            for (const key of Object.keys(contracts[name].parameters ?? {})) {
-                if (Object.hasOwn(service.parameters ?? {}, key)) throw new Error("API | reserved service parameter: " + key)
-            }
-            for (const rule of [...(service.response?.rules ?? []), ...(service.response?.errors ?? [])]) {
-                const actions = Array.isArray(rule.actions) ? rule.actions : rule.actions?.actions
-                if (Array.isArray(actions)) this.#validateActions(actions, declaration)
-            }
+            if (typeof service !== "function") throw new Error("API | invalid service fulfillment: " + name)
         }
     }
 
@@ -127,10 +124,6 @@ export class API {
                 throw new Error("API | undeclared outbound intent: " + action.action)
             }
         }
-    }
-
-    #service(id) {
-        return this.#definition.serviceDefinition()[id]
     }
 
     constructor({id, parentOrchestrator, parentWorkspace, kuinu, orchestrator, triggerIntent, messenger}) {
@@ -201,10 +194,18 @@ export class API {
     }
 
     async #fetch({service, inputArgs = {}}) {
+        const fulfillment = this.#definition.services()[service]
+        if (typeof fulfillment !== "function") throw new Error("API | unknown service: " + service)
+        return await fulfillment({
+            inputArgs,
+            execute: async ({definition}) => await this.#executeService({service, inputArgs, definition})
+        })
+    }
+
+    async #executeService({service, inputArgs = {}, definition}) {
         if (!inputArgs || typeof inputArgs !== "object" || Array.isArray(inputArgs)) {
             throw new Error("API | inputArgs must be an object")
         }
-        const definition = this.#service(service)
         if (!definition) throw new Error("API | unknown service: " + service)
         const parameters = definition.parameters ?? {}
         const declaration = this.#classDeclaration()

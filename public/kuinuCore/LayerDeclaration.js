@@ -54,7 +54,25 @@ export class LayerDeclaration {
                 outbound: normalizeEntries(source.outbound, "intentContract.outbound")
             })
         }
+        const normalizeServiceContract = value => {
+            const source = value === undefined ? {} : record(value, "serviceContract")
+            return Object.freeze(Object.fromEntries(Object.entries(source).map(([name, service]) => {
+                if (!name.trim()) fail("serviceContract", "empty service name")
+                record(service, "serviceContract." + name)
+                assertKeys(service, ["parameters", "result", "semantics"], "serviceContract." + name)
+                const parameters = service.parameters === undefined ? {} : record(service.parameters, "serviceContract." + name + ".parameters")
+                return [name, Object.freeze({
+                    ...service,
+                    parameters: Object.freeze(Object.fromEntries(Object.entries(parameters).map(([parameter, entry]) => {
+                        record(entry, "serviceContract." + name + ".parameters." + parameter)
+                        return [parameter, Object.freeze({...entry})]
+                    }))),
+                    ...(service.result === undefined ? {} : {result: Object.freeze({...service.result})})
+                })]
+            })))
+        }
         const normalizeStateMachine = value => {
+            if (value === undefined) return null
             record(value, "stateMachine")
             assertKeys(value, ["defaultState", "initialAction", "rules"], "stateMachine")
             if (typeof value.defaultState !== "string" || !value.defaultState.trim()) {
@@ -142,7 +160,7 @@ export class LayerDeclaration {
             intentContract: normalizeIntentContract(layer.intentContract),
             settingsContract: normalizeEntries(layer.settingsContract, "settingsContract"),
             presentationContract: normalizePresentationContract(layer.presentationContract),
-            serviceContract: normalizeEntries(layer.serviceContract, "serviceContract"),
+            serviceContract: normalizeServiceContract(layer.serviceContract),
             stateMachine: normalizeStateMachine(layer.stateMachine),
             intentMapping: normalizeIntentMapping(layer.intentMapping),
             dataModel: normalizeDataModel(layer.dataModel),
@@ -253,7 +271,9 @@ export class LayerDeclaration {
             subscriptions: target.subscriptions
         }
         if (declaration.ownership !== undefined) source.ownership = declaration.ownership
-        const normalized = this.normalize(source, {component, layer: layerId})
+        const normalized = this.normalize(source, {
+            component, layer: layerId, entityType: context.entityType
+        })
         for (const key of ["stateMachine", "intentMapping", "dataModel", "composition", "subscriptions"]) {
             if (Object.hasOwn(implementation, key)) fail(key, "duplicate instance structure")
         }
@@ -272,7 +292,7 @@ export class LayerDeclaration {
             }
             return table[name]
         }
-        const rules = Object.fromEntries(Object.entries(normalized.stateMachine.rules).map(([state, rule]) => [
+        const rules = normalized.stateMachine ? Object.fromEntries(Object.entries(normalized.stateMachine.rules).map(([state, rule]) => [
             state,
             {
                 ...rule,
@@ -289,7 +309,7 @@ export class LayerDeclaration {
                     return [name, fulfilled]
                 }))
             }
-        ]))
+        ])) : null
         const model = Object.fromEntries(Object.entries(normalized.dataModel).map(([name, entry]) => {
             const resolve = (entry.resolve ?? []).map(method => {
                 if (method.method !== "derive") return {...method}
@@ -317,6 +337,18 @@ export class LayerDeclaration {
             if (!dataType) fail("dataModel." + name, "unresolved data type")
             return [name, {...entry, dataType, resolve}]
         }))
+        const services = implementation.services ?? {}
+        if (!services || typeof services !== "object" || Array.isArray(services)) {
+            fail("services", "expected a record")
+        }
+        const serviceReferences = new Set(Object.keys(normalized.serviceContract))
+        for (const name of Object.keys(services)) {
+            if (!serviceReferences.has(name)) fail("services", "undeclared service: " + name)
+            if (typeof services[name] !== "function") fail("services", "invalid fulfillment: " + name)
+        }
+        for (const name of serviceReferences) {
+            if (!Object.hasOwn(services, name)) fail("services", "missing fulfillment: " + name)
+        }
         for (const name of Object.keys(actions)) {
             if (!actionReferences.has(name)) fail("actions", "unused fulfillment: " + name)
         }
@@ -326,12 +358,14 @@ export class LayerDeclaration {
         for (const name of Object.keys(modifiers)) {
             if (!modifierReferences.has(name)) fail("modifiers", "unused fulfillment: " + name)
         }
-        return {
-            ...implementation,
-            stateMachine: () => ({...normalized.stateMachine, rules}),
-            intentMapping: () => normalized.intentMapping,
-            dataModel: () => model
+        const fulfilled = {...implementation}
+        if (normalized.stateMachine) {
+            fulfilled.stateMachine = () => ({...normalized.stateMachine, rules})
+            fulfilled.intentMapping = () => normalized.intentMapping
         }
+        if (normalized.dataModel) fulfilled.dataModel = () => model
+        if (Object.keys(normalized.serviceContract).length) fulfilled.services = () => services
+        return fulfilled
     }
 
     static #validateNormalized(layer, context) {
@@ -363,10 +397,23 @@ export class LayerDeclaration {
                 for (const [name, property] of Object.entries(value.properties)) valueDeclaration(property, section + ".properties." + name)
             }
         }
+        const entityType = context.entityType
         const machine = layer.stateMachine
-        if (!Object.hasOwn(machine.rules, machine.defaultState)) fail("stateMachine", "defaultState has no rule")
+        if (["Orchestrator", "InteractionComponent"].includes(entityType) && !machine) {
+            fail("stateMachine", "behavioral layer requires a state machine")
+        }
+        if (entityType === "API" && machine) {
+            fail("stateMachine", "API service layers do not declare behavioral state machines")
+        }
+        if (entityType === "API" && !Object.keys(layer.serviceContract).length) {
+            fail("serviceContract", "API requires a service layer")
+        }
+        if (entityType === "Workspace" && !Object.keys(layer.serviceContract).length) {
+            fail("serviceContract", "Workspace requires a service layer")
+        }
+        if (machine && !Object.hasOwn(machine.rules, machine.defaultState)) fail("stateMachine", "defaultState has no rule")
         const actions = new Set()
-        for (const [stateName, state] of Object.entries(machine.rules)) {
+        for (const [stateName, state] of Object.entries(machine?.rules ?? {})) {
             record(state, "stateMachine.rules." + stateName)
             if (state.definition !== undefined) {
                 record(state.definition, "stateMachine.rules." + stateName + ".definition")
@@ -404,7 +451,7 @@ export class LayerDeclaration {
                 }
             }
         }
-        if (machine.initialAction !== undefined) {
+        if (machine?.initialAction !== undefined) {
             if (typeof machine.initialAction !== "string" || !machine.initialAction.trim()) {
                 fail("stateMachine", "initialAction must be a named action")
             }
@@ -474,7 +521,18 @@ export class LayerDeclaration {
             }
         }
         for (const [name, entry] of Object.entries(layer.settingsContract)) valueDeclaration(entry, "settingsContract." + name)
-        for (const [name, entry] of Object.entries(layer.serviceContract)) valueDeclaration(entry, "serviceContract." + name)
+        for (const [name, service] of Object.entries(layer.serviceContract)) {
+            record(service, "serviceContract." + name)
+            for (const key of Object.keys(service)) {
+                if (!["parameters", "result", "semantics"].includes(key)) {
+                    fail("serviceContract." + name, "unsupported property: " + key)
+                }
+            }
+            for (const [parameter, entry] of Object.entries(service.parameters ?? {})) {
+                valueDeclaration(entry, "serviceContract." + name + ".parameters." + parameter)
+            }
+            if (service.result !== undefined) valueDeclaration(service.result, "serviceContract." + name + ".result")
+        }
         if (Object.hasOwn(layer.presentationContract, "modalities")) {
             const modalities = layer.presentationContract.modalities
             if (!Array.isArray(modalities) || !modalities.length ||

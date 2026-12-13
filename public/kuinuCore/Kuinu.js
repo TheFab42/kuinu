@@ -143,7 +143,7 @@ export class Kuinu {
         } 
     }    
 
-    async #createWorkspace({requestor, id, owner, parent, style, parameters}) {
+    async #createWorkspace({requestor, id, owner, parent, style, parameters, compositionToken}) {
         this.#instanceLifecycle.assertAlive(requestor)
         this.#instanceLifecycle.assertAlive(owner)
         this.#instanceLifecycle.assertAlive(parent)
@@ -165,7 +165,7 @@ export class Kuinu {
             parameters: parameters
         });       
 
-        await this.#registerInstance(myWorkspace, owner, 'kuinu.Workspace')
+        await this.#registerInstance(myWorkspace, owner, 'kuinu.Workspace', undefined, compositionToken)
         return myWorkspace
     
     }    
@@ -291,7 +291,7 @@ export class Kuinu {
         await this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "registerInstance", args: {entity, owner, moduleId, layer, compositionToken}})
     }
 
-    async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions}, requestor) {
+    async #createAPI({className, domain, id, parentWorkspace, orchestrator, triggerIntent, subscriptions, compositionToken}, requestor) {
         this.#instanceLifecycle.assertAlive(requestor)
         this.#instanceLifecycle.assertAlive(parentWorkspace)
         const module = await this.#getModule({className, domain, requestor, type: "api"})
@@ -300,7 +300,7 @@ export class Kuinu {
         this.#instanceLifecycle.assertAlive(parentWorkspace)
         const api = new module.classDefinition({id, parentOrchestrator: requestor, parentWorkspace, kuinu: this, orchestrator, triggerIntent,
             messenger: this.#messengerAPI})
-        await this.#registerInstance(api, requestor)
+        await this.#registerInstance(api, requestor, undefined, undefined, compositionToken)
         try {
             await api.initializeMessenger()
             await this.#applyInstantiationSubscriptions(api, requestor, subscriptions)

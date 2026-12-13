@@ -807,11 +807,11 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const eligible = [...sourceNodes].filter(node => {
             if (this.#mode === "Declared") {
-                return node.kind === "class" && ["orchestrator", "interactionComponent", "workspace"].includes(node.componentType)
+                return node.kind === "class" && ["orchestrator", "interactionComponent", "workspace", "api"].includes(node.componentType)
             }
             const component = instanceClasses.get(node.id)
             return node.kind === "instance" && (component ||
-                (node.classId && ["orchestrator", "interactionComponent", "workspace"].includes(node.componentType)))
+                (node.classId && ["orchestrator", "interactionComponent", "workspace", "api"].includes(node.componentType)))
         })
         for (const node of eligible) {
             const component = node.kind === "class" ? node : (instanceClasses.get(node.id) ?? node)
@@ -893,7 +893,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const relationshipCount = [...included].filter(id => parent.get(id) !== bootstrapId && included.has(parent.get(id))).length
         const architecturalParent = new Map(parent)
         const groups = new Map()
-        const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces"}
+        const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces", api:"APIs"}
         for (const id of [...included]) {
             if (workspaceSlotParents.has(id)) continue
             const owner = parent.get(id)
@@ -1030,7 +1030,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 (outgoing?'Outgoing':'Incoming')+' subscription'+(aggregated?' (collapsed endpoint)':'')+'</title></path>'+
                 this.#connectorLabel((ax+bx)/8+bend*.75,(ay+by)/2,aggregated?"subscriptions":"subscribes to",color)
         }).join("")
-        const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB"}
+        const ownershipColors = {orchestrator: "#F2D5A0", interactionComponent: "#BBDDF5", workspace: "#B9DDBB", api: "#D7B9DD"}
         const cards = [...included].map(id => {
             const item = components.get(id), point = coordinates.get(id), selected = item.id === this.#selected
             if (groups.has(id)) {
@@ -1077,7 +1077,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             this.#escape(this.#mode + " · Ownership Tree · " + componentCount + " components · " +
                 relationshipCount + " ownership relationships · " + subscriptions.size + " visible subscription links · " + sourceEdges.filter(edge => edge.kind === subscriptionKind).length + " discovered subscriptions") +
             '</div><div style="font-size:11px;color:#B1BCC0;margin-bottom:10px">' + this.#escape(info + (this.#mode === "Declared" ? " Subscription evidence currently covers registered class subscriptions only." : " Select a component to focus subscriptions; expand groups to reveal hidden links.")) + '</div>' +
-            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace]],[["Ownership relationship","#81949D",false],["Outgoing subscription","#31C979",true],["Incoming subscription","#67B6FF",true],["Dashed: collapsed endpoint","#81949D",true]]) +
+            this.#treeLegend([["Orchestrator",ownershipColors.orchestrator],["IC",ownershipColors.interactionComponent],["Workspace",ownershipColors.workspace],["API",ownershipColors.api]],[["Ownership relationship","#81949D",false],["Outgoing subscription","#31C979",true],["Incoming subscription","#67B6FF",true],["Dashed: collapsed endpoint","#81949D",true]]) +
             (included.size ? '<svg viewBox="0 0 ' + canvasWidth + " " + canvasHeight +
                 '" ' + svgSize + ' role="group" aria-label="Authorized component ownership tree"><defs><marker id="ownership-outgoing" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#31C979"/></marker><marker id="ownership-incoming" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#67B6FF"/></marker></defs><g transform="translate(' +
                 this.#offsetX + "," + this.#offsetY + ')">' + lines + subscriptionLines + cards + '</g></svg>' : empty)

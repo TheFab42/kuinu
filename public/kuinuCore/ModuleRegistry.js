@@ -550,11 +550,12 @@ export class ModuleRegistry {
             if (declaration && Object.hasOwn(declaration, "identity")) {
                 EntityDeclaration.validate(declaration)
                 if (Object.hasOwn(declaration, "layer")) {
-                    if (!["InteractionComponent", "Orchestrator"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
+                    if (!["InteractionComponent", "Orchestrator", "API", "Workspace"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
                     const layer = declaration.identity.id
                     if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
                     const normalized = LayerDeclaration.normalize(declaration.layer, {
-                        component: declaringClass.name, layer
+                        component: declaringClass.name, layer,
+                        entityType: declaration.identity.type
                     })
                     const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = normalized
                     try {
@@ -685,7 +686,8 @@ export class ModuleRegistry {
                 componentType: ({
                     Orchestrator: "orchestrator",
                     interactionComponent: "interactionComponent",
-                    Workspace: "workspace"
+                    Workspace: "workspace",
+                    API: "api"
                 })[metadata.module[metadata.className]?.type] ?? null,
                 declarations: metadata.declarations,
                 entityDeclaration: metadata.entityDeclaration ?? null
@@ -766,7 +768,7 @@ export class ModuleRegistry {
         const target = this.#moduleRegistry.get(plan.registration.id)
         if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
         const type = target.module[target.className].type
-        if (!["Orchestrator", "interactionComponent"].includes(type)) throw new Error("Registry | unsupported named factory type")
+        if (!["Orchestrator", "interactionComponent", "API", "Workspace"].includes(type)) throw new Error("Registry | unsupported named factory type")
         const token = crypto.randomUUID()
         reservations.set(token, {member, registration: target.id})
         this.#compositionReservations.set(owner, reservations)
@@ -907,7 +909,8 @@ export class ModuleRegistry {
             const type = metadata.module[metadata.className]?.type
             return type === "Workspace" ? "workspace" :
                 type === "Orchestrator" ? "orchestrator" :
-                type === "interactionComponent" ? "interactionComponent" : null
+                type === "interactionComponent" ? "interactionComponent" :
+                type === "API" ? "api" : null
         }
         const registered = [...this.#moduleRegistry.values()]
             .filter(metadata => role(metadata) && this.#allowsDomainAccess({

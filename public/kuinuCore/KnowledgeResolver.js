@@ -199,6 +199,9 @@ export class KnowledgeResolver {
         const declaration = node.kind === "entity" ? node.declaration?.layer : node.declaration
         if (!declaration) return undefined
         const declared = []
+        for (const name of Object.keys(declaration.serviceContract ?? {})) {
+            declared.push(Object.freeze({kind: "service", name}))
+        }
         for (const [direction, contract] of Object.entries(declaration.dataContract ?? {})) {
             for (const [category, entries] of Object.entries(contract ?? {})) {
                 for (const name of Object.keys(entries ?? {})) {
@@ -223,6 +226,7 @@ export class KnowledgeResolver {
             declared.push(Object.freeze({kind: "subscription", name}))
         }
         return Object.freeze({
+            layerKind: declaration.stateMachine ? "behavioral" : "service",
             declared: Object.freeze(declared),
             authorized: Object.freeze({status: "unresolved", reason: "execution authorization not established"}),
             available: Object.freeze({status: "unresolved", reason: "runtime availability not established"})

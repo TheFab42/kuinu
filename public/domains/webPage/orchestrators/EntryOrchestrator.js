@@ -21,6 +21,10 @@ export class EntryOrchestrator extends Orchestrator {
 
         layer: {
             ownership: {children: ["kuinu.webPage.LoadingOverlay","kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
+            composition: {
+                entryWorkspace: {entity: "Workspace", cardinality: "1"},
+                testAPI: {entity: "TestAPI", cardinality: "1"}
+            },
 
             dataContract: {
                 input: {
@@ -102,17 +106,20 @@ export class EntryOrchestrator extends Orchestrator {
                 })
 
 
-                await this.#orchestrator.instantiateWorkspace({id: "EntryWorkspace",
-                    settings: {fontSize: 24},
-                    slots: {
+                await this.#orchestrator.instantiate({
+                    component: "entryWorkspace",
+                    id: "EntryWorkspace",
+                    contract: {
+                        settings: {fontSize: 24},
+                        slots: {
                         header: { max: 1, gridArea: "header", policies: ["Invisible", "Replace", "Coexist"]},
                         main: { max: 1, gridArea: "main", policies: ["Invisible", "Replace", "Coexist"]},
                         sidebarLeft: { max: 1, gridArea: "sidebarLeft", policies: ["Invisible", "Replace", "Coexist"]},
                         sidebarRight: { max: 1, gridArea: "sidebarRight", policies: ["Invisible", "Replace", "Coexist"]},
                         footer: { max: 1, gridArea: "footer", policies: ["Invisible", "Replace", "Coexist"]},
                         modal: { max: 1, gridArea: "modal", policies: ["Invisible", "Replace", "Coexist"]},
-                    },
-                    style: [
+                        },
+                        style: [
                         {
                         when: {breakpoint: "screen"},
                         style: {display: "grid", width: "100%", gridTemplateAreas: '"header header header" "sidebarLeft main sidebarRight" "footer footer footer"', gridTemplateColumns: "max-content minmax(0, 1fr) max-content", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
@@ -125,7 +132,8 @@ export class EntryOrchestrator extends Orchestrator {
                         when: {breakpoint: "mobile"},
                         style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
                         },
-                    ]
+                        ]
+                    }
                 })
 
                 await this.#orchestrator.instantiateInteractionComponent({id: "LoadingOverlay", className: "LoadingOverlay", contract: {}})
@@ -141,10 +149,13 @@ export class EntryOrchestrator extends Orchestrator {
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
-                await this.#orchestrator.instantiateAPI({
+                await this.#orchestrator.instantiate({
+                    component: "testAPI",
                     id: 'TestAPI',
-                    className: 'TestAPI',
-                    domain: 'kuinu.demo.proofOfConcepts.authentication',
+                    contract: {
+                        orchestrator: this.#orchestrator.orchestrators('AuthOrchestrator'),
+                        triggerIntent: null
+                    },
                     subscriptions: [{
                         recipient: this.#orchestrator.orchestrators('AuthOrchestrator'),
                         intents: ['accessDenied']

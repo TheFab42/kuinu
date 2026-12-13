@@ -79,7 +79,7 @@ export class Orchestrator {
             }
         }
         definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition, {
-            component: this.id, layer
+            component: this.id, layer, entityType: "Orchestrator"
         })
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
@@ -678,6 +678,17 @@ export class Orchestrator {
                 subscriptions = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
             }
             if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions, compositionToken})
+            if (type === "API") return await this.#instantiateAPI({
+                id, className, domain, subscriptions, compositionToken,
+                orchestrator: contract.orchestrator,
+                triggerIntent: contract.triggerIntent
+            })
+            if (type === "Workspace") return await this.#instantiateWorkspace({
+                id, subscriptions, compositionToken,
+                style: contract.style,
+                slots: contract.slots,
+                settings: contract.settings
+            })
             return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken})
         } finally {
             await invoke("releaseComposition", {token: reservation.token})
@@ -749,13 +760,15 @@ export class Orchestrator {
             
     }    
 
-    async #instantiateWorkspace({id, style, slots, settings}) {
+    async #instantiateWorkspace({id, style, slots, settings, subscriptions, compositionToken}) {
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
             functionname: 'createWorkspace',
             args: {
                 requestor: this,
+                subscriptions,
+                compositionToken,
                 className: 'Workspace', 
                 id: id, 
                 style: style,
@@ -784,9 +797,9 @@ export class Orchestrator {
         return entityPromise          
     }    
 
-    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions}) {
+    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions, compositionToken}) {
 
-        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions}})
+        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions, compositionToken}})
         return myAPI
     }
 

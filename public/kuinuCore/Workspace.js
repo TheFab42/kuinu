@@ -36,17 +36,44 @@ import { FabElement } from "./FabElement.js";
 import { Gate } from "./Gate.js";
 import { resolvePresentations } from "./PresentationResolver.js";
 import { mergeSettings } from "./RuntimeConstraints.js";
+import { LayerDeclaration } from "./LayerDeclaration.js";
 
 
 export class Workspace extends FabElement{
-    static declaration = {layer: "Workspace", semantics: {
+    static declaration = {
+        identity: {
+            id: "Workspace",
+            name: "Workspace",
+            type: "Workspace"
+        },
+        semantics: {
             "purpose": "Resolve component presentation",
             "description": "Materializes slots, processes authorized presentation claims and resolves priority, capacity and visibility.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:workspace"
-            ],
             "guidance": "Presentation withdrawal does not destroy an instance."
-        }}
+        },
+        relations: {
+            represents: ["kuinu.webPage.frameworkDocumentation:workspace"]
+        },
+        layer: {
+            serviceContract: {
+                present: {
+                    parameters: {
+                        claims: {dataType: "array"},
+                        targetWorkspace: {dataType: "string", optional: true}
+                    },
+                    result: {dataType: "object"}
+                },
+                withdraw: {
+                    parameters: {entity: {dataType: "object"}},
+                    result: {dataType: "boolean"}
+                },
+                resolveTarget: {
+                    parameters: {slot: {dataType: "string"}},
+                    result: {dataType: "object"}
+                }
+            }
+        }
+    }
 
 
     // ------------------------------------------------------------------------------------------
@@ -72,6 +99,37 @@ export class Workspace extends FabElement{
 
     #gate 
     #gateToken = {} 
+    #definition
+
+    defineWorkspace(definition) {
+        if (this.#definition) throw new Error("Workspace | duplicate instance definition")
+        const declaration = this.#classDeclaration()
+        if (definition.layer !== declaration.layer) throw new Error("Workspace | instance layer does not match declaration")
+        definition = LayerDeclaration.fulfill(declaration, definition, {
+            component: this.id, layer: declaration.layer, entityType: "Workspace"
+        })
+        this.#definition = Object.freeze({...definition})
+        return Object.freeze({
+            services: () => this.#definition.services()
+        })
+    }
+
+    #classDeclaration() {
+        const declarations = Object.values(this.constructor.kuinuDeclarations ?? {})
+        if (declarations.length !== 1) throw new Error("Workspace | exactly one class declaration layer required")
+        return declarations[0]
+    }
+
+    #workspace = this.defineWorkspace({
+        layer: Workspace.declaration.identity.id,
+        services: {
+            present: async ({claims, targetWorkspace, caller}) => await this.#handleRequest({
+                claims, targetWorkspace
+            }, caller),
+            withdraw: async ({entity}) => await this.#releasePresentation(entity),
+            resolveTarget: async ({slot}) => this.#slots[slot]?.entity ?? null
+        }
+    })
 
     constructor({id, owner, parent, kuinu, style, events, parameters}) {
         super({id, owner, parent, kuinu, style, events, parameters});
@@ -103,7 +161,7 @@ export class Workspace extends FabElement{
                     }
                 },
                 'connectOrchestrator2Workspace': {
-                    requestPresentation: async (args, caller)=>{return await this.#handleRequest(args, caller)},
+                    requestPresentation: async (args, caller)=>{return await this.#workspace.services().present({...args, caller})},
                     refreshPresentations: async ()=>{return await this.#resolvePresentationSlots()},
                     testConnection: ()=>{
                         console.warn(`[${this.id}] Workspace | connection successful`)
