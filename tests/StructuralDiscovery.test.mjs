@@ -45,10 +45,11 @@ test("structural discovery is caller-bound, domain inheritance is validated and 
     const viewer = {id:"viewer"}, unauthorized = {id:"unauthorized"}
     await invoke("registerInstance",{entity:viewer,owner:host,moduleId:"kuinu.Workspace"})
     await invoke("registerInstance",{entity:unauthorized,owner:host,moduleId:"kuinu.Workspace"})
-    const child = {id:"demo-child"}
+    const child = {id:"demo-child",parent:null}
     const nested = {id:"nested-child"}
     const privateChild = {id:"private-child"}
     const overridden = {id:"overridden-child"}
+    child.parent = viewer
     await invoke("registerInstance",{entity:child,owner:viewer,moduleId:"kuinu.demo.Workspace"})
     await invoke("registerInstance",{entity:nested,owner:child,moduleId:"kuinu.demo.nested.Workspace"})
     await invoke("registerInstance",{entity:privateChild,owner:viewer,moduleId:"kuinu.demo.private.Workspace"})
@@ -67,6 +68,8 @@ test("structural discovery is caller-bound, domain inheritance is validated and 
     const visibleOwner = response.nodes.find(node => node.name === "viewer").id
     const visibleChild = response.nodes.find(node => node.name === "demo-child").id
     assert.ok(response.edges.some(edge => edge.kind === "owns" &&
+        edge.from === visibleOwner && edge.to === visibleChild))
+    assert.ok(response.edges.some(edge => edge.kind === "parentOf" &&
         edge.from === visibleOwner && edge.to === visibleChild))
     assert.ok(!response.edges.some(edge => edge.to === identity.instance("hidden-id")))
     assert.ok(response.nodes.every(node => !Object.hasOwn(node,"entity") &&

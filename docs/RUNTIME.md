@@ -183,6 +183,10 @@ authorized, and instance type/class/domain is shown only when its authorized
 class identity is also available. `contains` is domain/class containment and
 MUST NOT be substituted for ownership. Presentation, composition,
 subscription, authorization and semantic edges likewise never imply an owner.
+Live workspace slot shells are grouped beneath the actual workspace only when
+authorized `parentOf` structural parentage and matching `owns` identity show
+that they share the same owner. This does not infer workspace identities or
+ownership from instance IDs.
 Unknown or hidden owner endpoints do not become fabricated parents.
 
 **Known limitation:** the current declarative graph does not expose a

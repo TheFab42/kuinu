@@ -112,8 +112,9 @@ export function buildStructuralProjection(response) {
     })
     const edges = response.edges.map(edge => {
         if (!edge || !ids.has(edge.from) || !ids.has(edge.to) ||
-            !["owns", "instanceOf", "declaredOwns", "declaredSubscribes", "subscribes"].includes(edge.kind) ||
+            !["owns", "parentOf", "instanceOf", "declaredOwns", "declaredSubscribes", "subscribes"].includes(edge.kind) ||
             (edge.kind === "instanceOf" && !classes.has(edge.to)) ||
+            (edge.kind === "parentOf" && (classes.has(edge.from) || classes.has(edge.to))) ||
             (["declaredOwns","declaredSubscribes"].includes(edge.kind) && (!classes.has(edge.from) || !classes.has(edge.to))) ||
             (edge.kind === "subscribes" && (classes.has(edge.from) || classes.has(edge.to)))) {
             throw new Error("Invalid structural relationship")

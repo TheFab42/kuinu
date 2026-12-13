@@ -1,6 +1,7 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 import { componentAppearance } from "../../webPage/frameworkDocumentation/interactionComponents/componentAppearance.js"
 import { expandDeclaredOwnership } from "../declaredOwnershipLayout.js"
+import { buildWorkspaceSlotRelations } from "../ownershipTreeLayout.js"
 import { buildSemanticConstellation } from "../semanticConstellationLayout.js"
 import { buildDomainTreeLayout } from "../domainModelLayout.js"
 
@@ -785,6 +786,8 @@ export class RuntimeGraphIC extends InteractionComponent {
         // ownership kinds: class declarations versus actual live instances.
         let ownershipEdges = sourceEdges.filter(edge =>
             edge.kind === (this.#mode === "Declared" ? "declaredOwns" : "owns"))
+        const workspaceSlotParents = this.#mode === "Live" ?
+            buildWorkspaceSlotRelations(components, sourceEdges) : new Map()
         let declaredLimited = false, recursivePaths = 0
         if (this.#mode === "Declared") {
             const expanded = expandDeclaredOwnership(components, ownershipEdges)
@@ -808,6 +811,9 @@ export class RuntimeGraphIC extends InteractionComponent {
             if (visited.has(ancestor)) continue
             parent.set(edge.to, edge.from)
         }
+        for (const [slot, workspace] of workspaceSlotParents) {
+            if (components.has(slot) && components.has(workspace)) parent.set(slot, workspace)
+        }
         const included = new Set()
         for (const [occurrenceId, item] of components) {
             if (search && !(item.name + " " + item.className + " " + item.domain).toLocaleLowerCase().includes(search)) continue
@@ -822,6 +828,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const groups = new Map()
         const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces"}
         for (const id of [...included]) {
+            if (workspaceSlotParents.has(id)) continue
             const owner = parent.get(id)
             if (!included.has(owner)) continue
             const type = components.get(id).type

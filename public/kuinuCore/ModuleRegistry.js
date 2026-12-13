@@ -778,10 +778,13 @@ export class ModuleRegistry {
             const entity = entry.entity.deref()
             if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
             const owner = entry.owner.deref()
+            const parent = entity.parent
+            const parentIdentity = parent ? this.#identities.get(parent) : null
             return [Object.freeze({
                 id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
                 name: entry.instanceId, classId: entry.id, domain: entry.domain, componentType,
-                ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null
+                ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null,
+                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {})
             })]
         }).sort((a, b) => a.id.localeCompare(b.id))
         const all = [...classes, ...instances]
@@ -814,6 +817,13 @@ export class ModuleRegistry {
                 if (selectedIds.has(ownerId)) edges.push(Object.freeze({
                     id: JSON.stringify([ownerId, "owns", node.id]),
                     from: ownerId, to: node.id, kind: "owns"
+                }))
+            }
+            if (node.parentId) {
+                const parentId = SemanticIdentity.instance(node.parentId)
+                if (selectedIds.has(parentId)) edges.push(Object.freeze({
+                    id: JSON.stringify([parentId, "parentOf", node.id]),
+                    from: parentId, to: node.id, kind: "parentOf"
                 }))
             }
         }
