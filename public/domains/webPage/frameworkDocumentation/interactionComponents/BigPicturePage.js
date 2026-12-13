@@ -1,6 +1,6 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
-const landingResources = new URL("../resources/", import.meta.url)
+const landingResources = new URL("../../landingPage/resources/", import.meta.url)
 
 // Each source remains an independent, transparent image with its intrinsic aspect ratio.
 function picture(filename, description) {
