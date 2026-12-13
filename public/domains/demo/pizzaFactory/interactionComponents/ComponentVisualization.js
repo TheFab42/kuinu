@@ -4,7 +4,7 @@ import { inspectProtocol } from "../inspectProtocol.js"
 export class ComponentVisualization extends InteractionComponent {
     static declaration = {
         layer: "ComponentVisualization",
-        semantics: {purpose: "Visualize a component state machine and its protocol responses"},
+        semantics: {description: "Displays component states, available manual actions and protocol feedback.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Visualize a component state machine and its protocol responses"},
         dataContract: {
             input: {
                 value: {

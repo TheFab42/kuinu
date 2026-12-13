@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ResponseInspector extends InteractionComponent {
     static declaration = {
         layer: "ResponseInspector",
-        semantics: {purpose: "Inspect a protocol response"},
+        semantics: {description: "Displays the bound protocol response, outcome and expandable details.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Inspect a protocol response"},
         dataContract: {input: {value: {}, binding: {response: {dataType: "object"}}, callback: {}}},
         intentContract: {inbound: {refreshResponse: {}}, outbound: {}}
     }

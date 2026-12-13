@@ -4,7 +4,7 @@ export class WorkflowIC extends ComponentVisualization {
     static declaration = {
         ownership: {children: ["kuinu.demo.pizzaFactory.Bakery","kuinu.demo.pizzaFactory.HungryKuinu"]},
         layer: "WorkflowIC",
-        semantics: {purpose: "Visualize an Orchestrator workflow"},
+        semantics: {description: "Composes supplier or consumer visualizations and relays visual actions and geometry.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Visualize an Orchestrator workflow"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {flightAnchor: {dataType: "object"}, selectedPizza: {dataType: "string"}}, callback: {}}},
         intentContract: {inbound: {visualAction: {result: {dataType: "object"}}}, outbound: {showRawPizza: {}, showBakedPizza: {}, flyPizza: {}, flightCompleted: {}, startEating: {}, showIdle: {}, refreshWorkflow: {}}}
     }

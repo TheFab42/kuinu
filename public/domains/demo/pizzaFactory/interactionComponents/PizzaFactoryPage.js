@@ -12,7 +12,7 @@ export class PizzaFactoryPage extends InteractionComponent {
         
         layer: "PizzaFactoryPage",
         
-        semantics: {purpose: "Start independent pizza factory workflows"},
+        semantics: {description: "Presents manual and agentic workflow controls and relays workflow actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"], purpose: "Start independent pizza factory workflows"},
 
         dataContract: {
 

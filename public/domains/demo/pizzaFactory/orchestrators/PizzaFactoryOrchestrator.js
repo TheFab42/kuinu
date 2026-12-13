@@ -4,7 +4,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
     static declaration = {
         ownership: {children: ["kuinu.demo.pizzaFactory.SupplierOrchestrator","kuinu.demo.pizzaFactory.ConsumerOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryPage"]},
         layer: "PizzaFactoryOrchestrator",
-        semantics: {purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
+        semantics: {description: "Coordinates supplier and consumer workflows, mediates delivery and exposes factory state queries.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"], purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
             concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"],
             capabilities: {
                 getFactoryState: {purpose: "Read the current factory workflow states", intent: "getFactoryState", discovery: {read: "self"}},

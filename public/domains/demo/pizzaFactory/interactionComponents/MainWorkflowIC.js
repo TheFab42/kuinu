@@ -5,7 +5,7 @@ export class MainWorkflowIC extends WorkflowIC {
     static declaration = {
         ownership: {children: ["kuinu.demo.pizzaFactory.WorkflowIC"]},
         layer: "MainWorkflowIC",
-        semantics: {purpose: "Represent the main workflow and its supplier and consumer workflows"},
+        semantics: {description: "Composes the main, supplier and consumer workflow visualizations and forwards actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Represent the main workflow and its supplier and consumer workflows"},
         dataContract: {
             input: {
                 value: {

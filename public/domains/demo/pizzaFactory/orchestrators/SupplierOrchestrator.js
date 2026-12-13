@@ -3,7 +3,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 export class SupplierOrchestrator extends Orchestrator {
     static declaration = {
         layer: "SupplierOrchestrator",
-        semantics: {concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery"], purpose: "Produce pizza on request", userGoal: "Supply a baked pizza", guidance: "Retain pizza until delivery is accepted."},
+        semantics: {description: "Manages creation, baking and delivery acceptance of the requested pizza.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.pizza:pizza"],  purpose: "Produce pizza on request", userGoal: "Supply a baked pizza", guidance: "Retain pizza until delivery is accepted."},
         dataContract: {
             input: {value: {}, binding: {}, callback: {}},
             output: {
