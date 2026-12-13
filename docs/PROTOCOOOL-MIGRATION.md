@@ -401,6 +401,26 @@ checkpoint; runtime correctness and full migration completeness are unverified.
 
 The API and Workspace static declarations, named service fulfillment and named composition factories were introduced in `d58f9c7`. EntryOrchestrator children were migrated to named composition and its legacy ownership duplicate was removed. API invocation validates input and result independently of transport. Follow-up changes preserve mandatory behavioral state machines, service-only normalization and root Workspace bootstrap, and route presentation, cleanup and target resolution through named Workspace services. The authoritative structural projection exposes live Workspace slot shells as structural-only records, and the Runtime Explorer retains actual Workspace ownership independently of visual grouping. Runtime verification remains deferred. **Implementation Complete — Awaiting Verification.**
 
+## Package 7 — modality-independent capability exposure
+
+Functional layers now accept authoritative `exposure` declarations. The
+normalized syntax separates `visual` and `agentic` booleans and may map stable
+capability names to an inbound intent plus fixed arguments. Default agentic
+exposure is false. KnowledgeResolver exposes the declaration through the
+authoritative capability summary without granting execution authority.
+
+The Runtime Explorer agent has discovery and execution tools for exact live
+instance IDs. Execution resolves the target through caller-authorized registry
+identity, requires explicit agentic exposure, merges only declared/fixed and
+caller-supplied arguments, establishes an ordinary declared Messenger
+subscription, and sends the mapped intent through existing domain and contract
+governance. Structured Messenger outcomes are returned to the agent response.
+
+Pizza Factory Supplier, Consumer and Factory orchestrators declare explicit
+agentic capabilities for activation, creation, baking, state queries and
+food/delivery workflows. The agent does not contain Pizza-specific fulfillment
+or invoke private implementation methods.
+
 ## Package 6 — presentation and settings architecture
 
 Framework Workspaces now expose named settings update/removal/context services.

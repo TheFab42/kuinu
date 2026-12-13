@@ -49,6 +49,15 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 pizzaAvailable: [{action: "pizzaAvailable"}],
                 deliveryAttempt: [{action: "deliveryAttempt"}], deliveryCompleted: [{action: "deliveryCompleted"}], deliveryCancelled: [{action: "deliveryCancelled"}]
             }},
+            exposure: {
+                start: {visual: true, agentic: true, semantics: {purpose: "Start the factory workflow"}},
+                pause: {visual: true, agentic: true, semantics: {purpose: "Pause deliveries"}},
+                resume: {visual: true, agentic: true, semantics: {purpose: "Resume deliveries"}},
+                getFactoryState: {visual: true, agentic: true, semantics: {purpose: "Read factory workflow states"}},
+                createPizza: {visual: true, agentic: true, intent: "workflowAction", arguments: {workflow: "supplier", action: "createPizza"}, semantics: {purpose: "Create a pizza of a requested variety"}},
+                bakePizza: {visual: true, agentic: true, intent: "workflowAction", arguments: {workflow: "supplier", action: "bakePizza"}, semantics: {purpose: "Bake the created pizza"}},
+                requestFood: {visual: true, agentic: true, intent: "workflowAction", arguments: {workflow: "consumer", action: "requestFood"}, semantics: {purpose: "Request food for the consumer"}}
+            },
             dataModel: {},
             stateMachine: {
                 defaultState: "Instantiated",

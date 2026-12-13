@@ -54,6 +54,13 @@ export class ConsumerOrchestrator extends Orchestrator {
                 eatingCompleted: [{action: "eatingCompleted"}],
                 getCurrentPizza: [{action: "getCurrentPizza"}]
             }},
+            exposure: {
+                activate: {visual: true, agentic: true},
+                start: {visual: true, agentic: true},
+                requestFood: {visual: true, agentic: true},
+                eatingCompleted: {visual: true, agentic: true},
+                getCurrentPizza: {visual: true, agentic: true, semantics: {purpose: "Read current pizza consumption state"}}
+            },
             dataModel: {},
             stateMachine: {
                 defaultState: "Instantiated",

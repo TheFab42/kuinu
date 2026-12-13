@@ -144,6 +144,7 @@ export class ModuleRegistry {
                     reserveComposition: args => this.#reserveComposition(args),
                     releaseComposition: ({owner, token}) => this.#compositionReservations.get(owner)?.delete(token),
                     lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
+                    resolveRuntimeEntity: args => this.#resolveRuntimeEntity(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
                     unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
                     ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
@@ -936,6 +937,31 @@ export class ModuleRegistry {
         }
         if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
         return matches[0]
+    }
+
+    #resolveRuntimeEntity({runtimeId, requester} = {}) {
+        if (typeof runtimeId !== "string" || !requester) throw new Error("Registry | invalid runtime target")
+        let parsed
+        try { parsed = JSON.parse(runtimeId) } catch { throw new Error("Registry | invalid runtime identity") }
+        if (!Array.isArray(parsed) || parsed.length !== 2 || parsed[0] !== "instance") {
+            throw new Error("Registry | invalid runtime identity")
+        }
+        if (!this.#instanceLifecycle?.isAlive(requester)) throw new Error("Registry | runtime target denied")
+        const caller = this.#identities.get(requester)
+        if (!caller) throw new Error("Registry | runtime target denied")
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity || SemanticIdentity.instance(entry.runtimeId) !== runtimeId ||
+                !this.#instanceLifecycle?.isAlive(entity)) continue
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata || !this.#allowsDomainAccess({
+                sourceDomain: caller.domain,
+                targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            })) throw new Error("Registry | runtime target denied")
+            return entity
+        }
+        throw new Error("Registry | runtime target unavailable")
     }
 
     // Structural authorization inherits from the nearest enclosing domain,

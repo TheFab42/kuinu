@@ -232,9 +232,12 @@ export class KnowledgeResolver {
         for (const name of Object.keys(declaration.subscriptions ?? {})) {
             declared.push(Object.freeze({kind: "subscription", name}))
         }
+        const exposure = Object.freeze(Object.fromEntries(Object.entries(declaration.exposure ?? {}).map(([name, entry]) =>
+            [name, Object.freeze({...entry, provenance: "declared"})])))
         return Object.freeze({
             layerKind: declaration.stateMachine ? "behavioral" : "service",
             declared: Object.freeze(declared),
+            exposure,
             authorized: Object.freeze({status: "unresolved", reason: "execution authorization not established"}),
             available: Object.freeze({status: "unresolved", reason: "runtime availability not established"})
         })

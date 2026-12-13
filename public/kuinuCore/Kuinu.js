@@ -643,6 +643,12 @@ export class Kuinu {
                     resolveKnowledge: (args, caller) => this.#semanticResolver.resolveKnowledge({requester: caller}, {
                         entityId: args?.entityId, property: args?.property, context: args?.context
                     }),
+                    resolveRuntimeEntity: (args, caller) => this.#gate.invoke({
+                        entity: this.#registry,
+                        service: "connectRegistry",
+                        functionname: "resolveRuntimeEntity",
+                        args: {runtimeId: args?.runtimeId, requester: caller ?? args?.requester}
+                    }),
                     subscriptionKnowledge: (args, caller) => this.#messengerAPIprivate.subscriptionKnowledge({
                         masterToken: this.#messengerToken
                     }),

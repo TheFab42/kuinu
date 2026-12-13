@@ -20,6 +20,7 @@ Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026
 | AD-12 | Context and settings are explicitly consumed and deterministically resolved. Context cannot implicitly change identity, contracts, authorization or behavioral boundaries. Knowledge context remains distinct from settings and application data. |
 | AD-13 | Protocol version, framework version and knowledge revision evolve independently. Breaking changes require explicit migration; unsupported declarations must not be silently interpreted. |
 | AD-14 | Every behavioral layer explicitly declares a state machine with a valid default state. All behavioral actions belong to that machine. No implicit machines, states or actions. |
+| AD-15 | Behavioral capability exposure is independent of authorization, contracts, subscriptions and state availability. `exposure` declarations control visual and agentic discoverability and may never extend beyond the authoritative capability declaration. |
 
 These identifiers are local to this target redesign, not replacements for historical decision identifiers.
 
@@ -193,6 +194,35 @@ dataModel: {
 ```
 
 The implementation fulfills formatCaption. Types may be inferred from unambiguous authoritative sources. Knowledge rules may derive properties from relations, e.g. vegan compatibility from hasIngredient; incomplete evidence must remain unresolved where appropriate. Rule language and exact resolution/defaulting semantics remain open.
+
+## Capability exposure and modality-independent execution
+
+Behavioral layers may declare capability-level modality exposure:
+
+```js
+exposure: {
+    bakePizza: {
+        visual: true,
+        agentic: true,
+        intent: "bakePizza",
+        semantics: {purpose: "Bake the created pizza"}
+    },
+    resetFactory: {
+        visual: true,
+        agentic: false
+    }
+}
+```
+
+Exposure is declarative and independent of authorization, contract compatibility,
+subscription establishment and state-machine availability. Capabilities without
+an explicit `agentic: true` entry are not agentically discoverable. An `intent`
+and optional `arguments` mapping may expose a stable capability name without
+duplicating behavioral fulfillment. The Runtime Explorer agent resolves live
+targets, discovers only agentic exposure, and sends ordinary declared intents
+through Messenger. Structured execution outcomes preserve executed, ignored,
+failed and exception information; no provider text is converted into framework
+code.
 
 ## Behavior and fulfillment
 

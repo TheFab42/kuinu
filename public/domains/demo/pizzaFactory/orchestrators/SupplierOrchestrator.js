@@ -29,6 +29,13 @@ export class SupplierOrchestrator extends Orchestrator {
                 deliveryAccepted: [{action: "deliveryAccepted"}],
                 deliveryRejected: [{action: "deliveryRejected"}]
             }},
+            exposure: {
+                activate: {visual: true, agentic: true},
+                start: {visual: true, agentic: true},
+                createPizza: {visual: true, agentic: true, semantics: {purpose: "Create a pizza of a declared variety"}},
+                bakePizza: {visual: true, agentic: true, semantics: {purpose: "Bake the current pizza"}},
+                initializeDelivery: {visual: true, agentic: true, semantics: {purpose: "Initialize delivery of the baked pizza"}}
+            },
             dataModel: {},
             stateMachine: {
                 defaultState: "Instantiated",

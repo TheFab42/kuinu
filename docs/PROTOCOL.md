@@ -133,6 +133,28 @@ Current runtime response vocabulary: executed (with result and context), ignored
 - PROT-023 — Failure after entering an intermediate state MUST NOT implicitly restore the source state or enter the success target. Explicit failure transitions are a future extension (REQ-004). Independent permitted concurrent actions may change state.
 - PROT-024 — No implicit rollback of side effects. A valid negative business result does not trigger failure recovery.
 
+### Capability exposure
+
+Functional layers may declare `exposure`, keyed by stable capability name:
+
+```js
+exposure: {
+    createPizza: {
+        visual: true,
+        agentic: true,
+        intent: "workflowAction",
+        arguments: {workflow: "supplier", action: "createPizza"}
+    }
+}
+```
+
+The default for agentic exposure is false. Exposure intersects with, but does
+not replace, domain authorization, intent contract validation, subscriptions,
+guards and state-machine availability. Agentic discovery consumes the same
+authorized entity knowledge and exposes no arbitrary methods or private API
+instances. Execution uses named Messenger intents or the recipient's ordinary
+behavioral route and returns the established structured execution outcome.
+
 Current StateMachine.js uses defaultState, rules, actions, guard, interState, target and action; duplicate running actions are prevented and revision checks prevent an older transition from overwriting a newer transition. Target static declarations store the machine structure, while instance fulfillment supplies named action and guard functions. Example:
 
 ```js

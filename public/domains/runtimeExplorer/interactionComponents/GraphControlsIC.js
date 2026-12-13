@@ -94,7 +94,7 @@ export class GraphControlsIC extends InteractionComponent {
 
         actions: {
             Available_changeView: async args => {
-                const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model"]
+                const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model", "Presentation", "Behavior"]
                 if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
                 if (typeof args.filter === "string") this.#filter = args.filter.slice(0, 120)
                 if (["Declared", "Live"].includes(args.mode)) this.#mode = args.mode
@@ -124,7 +124,10 @@ export class GraphControlsIC extends InteractionComponent {
         const views = [
             ["Ownership Tree","Ownership Tree",'<path d="M12 5v5M5 14v-4h14v4"/><rect x="9" y="1" width="6" height="5" rx="1"/><rect x="2" y="14" width="6" height="6" rx="1"/><rect x="16" y="14" width="6" height="6" rx="1"/>'],
             ["Domain Model","Domain Model",'<rect x="2" y="2" width="20" height="20" rx="3"/><rect x="5" y="5" width="6" height="6" rx="1"/><rect x="13" y="13" width="6" height="6" rx="1"/><path d="M11 8h5v5"/>'],
-            ["Semantics","Semantic Network",'<path d="M5 5l7 7 7-7M12 12l-7 7m7-7 7 7"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>']
+            ["Semantics","Semantic Network",'<path d="M5 5l7 7 7-7M12 12l-7 7m7-7 7 7"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>'],
+            ["Communication","Communication",'<path d="M4 7h16v10H4z"/><path d="m8 12 3 3 5-6"/>'],
+            ["Behavior","Behavior",'<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="8" r="2"/><path d="M8 15h8M12 10v8"/>'],
+            ["Presentation","Presentation",'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>']
         ]
         return '<style>@media(min-width:1350px){.explorer-control-shell{position:relative}.explorer-perspectives{position:absolute;bottom:100%;left:0;width:40%;margin-bottom:10px!important}.explorer-perspectives button{padding:8px 10px!important;font-size:14px!important;gap:6px!important}.explorer-perspectives svg{width:20px;height:20px}}</style><style>.explorer-toolbar button,.explorer-toolbar input,.explorer-toolbar label{font-family:inherit;font-size:13px;line-height:18px;box-sizing:border-box}.explorer-toolbar button,.explorer-toolbar input:not([type=range]){height:28px}.explorer-toolbar button{background:#394245;color:#eef3f4;border:0;border-radius:5px;padding:4px 8px;cursor:pointer}.explorer-toolbar button[aria-pressed="true"]{background:#C7F000;color:#172020}.explorer-toolbar input[type=range]{accent-color:#C7F000;touch-action:auto;width:130px}.explorer-toolbar input[type=range]::-webkit-slider-runnable-track{height:4px;background:#81949D;border-radius:4px}.explorer-toolbar input[type=range]::-webkit-slider-thumb{margin-top:-6px}.explorer-toolbar input:not([type=range]){background:#202627;color:#eef3f4}</style>'+
             '<div class="explorer-control-shell"><nav class="explorer-perspectives" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+views.map(([id,label,shape])=>'<button type="button" data-explorer-perspective="'+id+'" aria-pressed="'+(id===this.#perspective)+'" style="display:flex;align-items:center;gap:10px;border:0;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:600;cursor:pointer;background:'+(id===this.#perspective?"#C7F000":"#e3e3df")+';color:#172020"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+shape+'</svg>'+label+'</button>').join("")+'</nav>'+

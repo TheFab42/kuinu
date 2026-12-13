@@ -34,7 +34,13 @@ export class ExplorerOrchestrator extends Orchestrator {
 
             intentContract: {
                 inbound: {activate: {}, refreshRequested: {}, inspectRequested: {}, promptSubmitted: {}},
-                outbound: {applyView: {}, applyDetails: {}, applyAgentResult: {}}
+                outbound: {
+                    applyView: {}, applyDetails: {}, applyAgentResult: {},
+                    start: {}, pause: {}, resume: {}, getFactoryState: {},
+                    workflowAction: {parameters: {workflow: {dataType: "string"}, action: {dataType: "string"}, args: {dataType: "object", optional: true}}},
+                    activate: {}, createPizza: {parameters: {variety: {dataType: "string"}}},
+                    bakePizza: {}, requestFood: {}, getCurrentPizza: {}, eatingCompleted: {}, initializeDelivery: {}
+                }
             },
 
             intentMapping: ({
@@ -254,6 +260,78 @@ export class ExplorerOrchestrator extends Orchestrator {
                         const {ids} = JSON.parse(call.arguments)
                         references = Array.isArray(ids) ? [...new Set(ids)].slice(0, 60).flatMap(id => seen.has(id) ? [seen.get(id)] : []) : []
                         input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify({accepted: references.length})})
+                        continue
+                    }
+                    if (call.name === "discoverCapabilities") {
+                        let args
+                        try { args = JSON.parse(call.arguments) } catch { args = {} }
+                        const runtimeId = typeof args.runtimeId === "string" ? args.runtimeId : null
+                        if (!runtimeId) {
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({status:"failed",reason:"invalidRuntimeTarget"})})
+                            continue
+                        }
+                        try {
+                            const target = await this.resolveRuntimeEntity({runtimeId})
+                            const declaration = target.constructor?.declaration?.layer ?? {}
+                            const exposure = Object.entries(declaration.exposure ?? {}).filter(([, entry]) => entry.agentic === true)
+                                .map(([name, entry]) => ({
+                                    name,
+                                    intent: entry.intent ?? name,
+                                    arguments: entry.arguments ?? {},
+                                    semantics: entry.semantics ?? {},
+                                    declared: {agentic: true, visual: entry.visual === true}
+                                }))
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({
+                                status:"resolved",
+                                targetId:runtimeId,
+                                targetName:target.constructor?.declaration?.identity?.name ?? target.id,
+                                capabilities:exposure,
+                                intents:Object.freeze(declaration.intentContract?.inbound ?? {}),
+                                stateMachine:declaration.stateMachine ?? null
+                            })})
+                        } catch (error) {
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({status:"failed",reason:error.message})})
+                        }
+                        continue
+                    }
+                    if (call.name === "executeCapability") {
+                        let args
+                        try { args = JSON.parse(call.arguments) } catch { args = {} }
+                        const runtimeId = typeof args.runtimeId === "string" ? args.runtimeId : null
+                        const capability = typeof args.capability === "string" ? args.capability : null
+                        const supplied = args.arguments && typeof args.arguments === "object" && !Array.isArray(args.arguments) ? args.arguments : {}
+                        if (!runtimeId || !capability) {
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"invalidCapabilityRequest"})})
+                            continue
+                        }
+                        try {
+                            const target = await this.resolveRuntimeEntity({runtimeId})
+                            const declaration = target.constructor?.declaration?.layer ?? {}
+                            const exposure = declaration.exposure?.[capability]
+                            if (!exposure?.agentic) {
+                                input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"capabilityNotAgentic",capability,targetId:runtimeId})})
+                                continue
+                            }
+                            const intentType = exposure.intent ?? capability
+                            if (!Object.hasOwn(declaration.intentContract?.inbound ?? {}, intentType)) {
+                                input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"capabilityIntentUnavailable",capability,intentType})})
+                                continue
+                            }
+                            const intent = {...(exposure.arguments ?? {}), ...supplied}
+                            await this.#orchestrator.subscribe({target, intents:[intentType], direction:"outbound"})
+                            const response = await this.#orchestrator.sendIntent({recipient:target, intentType, intent, async:true})
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({
+                                outcome:response?.outcome ?? "failed",
+                                result:response?.result,
+                                context:response?.context,
+                                capability,
+                                targetId:runtimeId,
+                                intentType,
+                                arguments:intent
+                            })})
+                        } catch (error) {
+                            input.push({type:"function_call_output", call_id:call.call_id, output:JSON.stringify({outcome:"failed",reason:"executionRejected",message:error.message,capability,targetId:runtimeId})})
+                        }
                         continue
                     }
                     if (call.name !== "readKnowledge") throw new Error("Unknown read-only tool")

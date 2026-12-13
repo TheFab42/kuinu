@@ -127,6 +127,16 @@ Collection remains an ordinary IC. Its repeated render action reconciles normali
 ## Backend consolidation
 Runtime and migrations share logical database declarations and environment connection settings, using separate accounts. The example TCP connection is 127.0.0.1; migration requires explicit local development enablement or a supported Unix socket connection. Journal names and utf8mb4 are currently fixed supported values. Authentication/session architecture is unchanged. All seven isolated backend dispatch checks and 49 JavaScript tests passed in the user-confirmed Review 09 checkpoint. Backend checks do not execute database procedures; end-to-end verification remains required.
 
+## Runtime Explorer — capability exposure and agentic execution
+
+The Explorer agent now consumes authorized entity knowledge and can discover
+capability exposure for exact live runtime identities. It has no direct
+registry, DOM or implementation-method route. Execution revalidates exposure,
+target availability and ordinary Messenger governance, and returns structured
+execution outcomes. Pizza Factory capabilities are declared on the actual
+Factory, Supplier and Consumer orchestrators and include `agentic: true`
+entries for the demonstrated workflows.
+
 ## Runtime Explorer — issue #13 Phase 3 executable architecture (2026-12-12)
 
 The opted-in public demo registers `kuinu.demo.ExplorerOrchestrator`,

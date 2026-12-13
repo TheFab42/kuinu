@@ -148,7 +148,7 @@ export class LayerDeclaration {
         record(layer, "layer")
         assertKeys(layer, [
             "dataContract", "intentContract", "settingsContract", "presentationContract", "serviceContract",
-            "presentation", "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
+            "presentation", "exposure", "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
         ], "layer")
         const normalizePresentationContract = value => {
             if (value === undefined) return Object.freeze({})
@@ -183,12 +183,41 @@ export class LayerDeclaration {
             }
             return Object.freeze(result)
         }
+        const normalizeExposure = value => {
+            if (value === undefined) return Object.freeze({})
+            const source = record(value, "exposure")
+            const result = {}
+            for (const [name, declaration] of Object.entries(source)) {
+                if (!name.trim()) fail("exposure", "empty capability name")
+                record(declaration, "exposure." + name)
+                assertKeys(declaration, ["visual", "agentic", "intent", "arguments", "semantics"], "exposure." + name)
+                for (const modality of ["visual", "agentic"]) {
+                    if (Object.hasOwn(declaration, modality) && typeof declaration[modality] !== "boolean") {
+                        fail("exposure." + name, modality + " must be boolean")
+                    }
+                }
+                if (declaration.intent !== undefined && (typeof declaration.intent !== "string" || !declaration.intent.trim())) {
+                    fail("exposure." + name, "intent must be a non-empty string")
+                }
+                if (declaration.arguments !== undefined) record(declaration.arguments, "exposure." + name + ".arguments")
+                if (declaration.semantics !== undefined) record(declaration.semantics, "exposure." + name + ".semantics")
+                result[name] = Object.freeze({
+                    visual: declaration.visual === true,
+                    agentic: declaration.agentic === true,
+                    ...(declaration.intent !== undefined ? {intent: declaration.intent} : {}),
+                    ...(declaration.arguments !== undefined ? {arguments: Object.freeze({...declaration.arguments})} : {}),
+                    ...(declaration.semantics !== undefined ? {semantics: Object.freeze({...declaration.semantics})} : {})
+                })
+            }
+            return Object.freeze(result)
+        }
         const normalized = Object.freeze({
             dataContract: normalizeDataContract(layer.dataContract),
             intentContract: normalizeIntentContract(layer.intentContract),
             settingsContract: normalizeEntries(layer.settingsContract, "settingsContract"),
             presentationContract: normalizePresentationContract(layer.presentationContract),
             presentation: normalizePresentationDeclarations(layer.presentation),
+            exposure: normalizeExposure(layer.exposure),
             serviceContract: normalizeServiceContract(layer.serviceContract),
             stateMachine: normalizeStateMachine(layer.stateMachine),
             intentMapping: normalizeIntentMapping(layer.intentMapping),
@@ -490,6 +519,18 @@ export class LayerDeclaration {
             }
             if (!Object.hasOwn(machine.rules[machine.defaultState].actions ?? {}, machine.initialAction)) {
                 fail("stateMachine", "initialAction is not defined in the default state")
+            }
+        }
+        for (const [name, declaration] of Object.entries(layer.exposure)) {
+            const intent = declaration.intent ?? name
+            if (!Object.hasOwn(layer.intentContract.inbound, intent) &&
+                !Object.hasOwn(layer.intentContract.outbound, intent) &&
+                !Object.hasOwn(layer.serviceContract, name) &&
+                !actions.has(name)) {
+                fail("exposure." + name, "unknown behavioral capability")
+            }
+            if (declaration.agentic && declaration.intent && !Object.hasOwn(layer.intentContract.inbound, declaration.intent)) {
+                fail("exposure." + name, "agentic intent is not inbound")
             }
         }
         for (const [intent, mappings] of Object.entries(layer.intentMapping.inbound)) {
