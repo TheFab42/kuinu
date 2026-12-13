@@ -35,6 +35,7 @@
 
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
+import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"
 
 export class Messenger {
     static type = "Messenger"
@@ -46,12 +47,17 @@ export class Messenger {
     #resolveClassSubscription
     #classSubscriptions = new Map()
     #resolveTargets
+    #resolveSubscriptionDeclarations
+    #resolveSubscriptionTargets
+    #declaredSubscriptions = new Map()
+    #unifiedSubscriptions = new Map()
     #assertAlive
     #beginExecution
     #gate
     #gateToken = {}
 
-    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription, assertAlive = () => {}, beginExecution = () => () => {}}) {
+    constructor({kuinu, masterToken, intentContract, receiveIntent, authorizeIntent, resolveTargets, resolveClassIdentity, resolveClassSubscription,
+        resolveSubscriptionDeclarations = () => [], resolveSubscriptionTargets = () => [], assertAlive = () => {}, beginExecution = () => () => {}}) {
         if (!kuinu || !masterToken || typeof authorizeIntent !== "function" || typeof resolveTargets !== "function") {
             throw new Error("Messenger | invalid initialization")
         }
@@ -63,6 +69,8 @@ export class Messenger {
         this.#resolveTargets = resolveTargets
         this.#resolveClassIdentity = resolveClassIdentity
         this.#resolveClassSubscription = resolveClassSubscription
+        this.#resolveSubscriptionDeclarations = resolveSubscriptionDeclarations
+        this.#resolveSubscriptionTargets = resolveSubscriptionTargets
         this.#register({entity: kuinu, token: masterToken, intentContract, receiveIntent})
         this.#gate = new Gate({
             parent: this, parentClass: "Messenger", accessToken: this.#gateToken,
@@ -74,6 +82,168 @@ export class Messenger {
 
     async accept(connector) {
         this.#gate.accept({accessToken: this.#gateToken, connection: connector})
+    }
+
+    async #subscribeDeclaration({subscriber, token, masterToken, name, declaration}) {
+        if (typeof name !== "string" || !name.trim()) throw new Error("Messenger | invalid subscription name")
+        if (masterToken !== this.#masterToken) this.#verifyIdentity(subscriber, token)
+        const normalized = SubscriptionDeclaration.normalize({[name]: declaration})[name]
+        const source = "runtime:" + subscriber.id + ":" + name
+        this.#declaredSubscriptions.set(source, {
+            source, declarer: subscriber, layer: null, name,
+            declaration: normalized, provenance: "runtime-explicit"
+        })
+        return await this.#refreshSubscriptions({masterToken: this.#masterToken})
+    }
+
+    #unsubscribeDeclaration({subscriber, token, masterToken, name}) {
+        if (masterToken !== this.#masterToken) this.#verifyIdentity(subscriber, token)
+        if (typeof name !== "string" || !name.trim()) throw new Error("Messenger | invalid subscription name")
+        const source = "runtime:" + subscriber.id + ":" + name
+        this.#declaredSubscriptions.delete(source)
+        this.#reconcileUnifiedSubscriptions(new Map())
+        return true
+    }
+
+    #subscriptionScopeAllowed(declarer, participant, scope) {
+        if (scope === "owned") return this.#entry(participant).owner === declarer
+        if (scope === "descendants") return this.#isAncestor(declarer, participant)
+        if (scope === "instance") return participant !== undefined
+        if (scope === "context") return participant !== undefined
+        return false
+    }
+
+    async #establishDeclaredSubscriptions({declarer, masterToken, subscriptions}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        this.#entry(declarer)
+        const resolved = subscriptions ?? await this.#resolveSubscriptionDeclarations({declarer})
+        for (const [index, declarationGroup] of Object.entries(resolved)) {
+            const group = declarationGroup?.subscriptions ? declarationGroup : {layer: undefined, subscriptions: declarationGroup}
+            for (const [name, raw] of Object.entries(group.subscriptions ?? {})) {
+                const source = "application:" + name + ":" + index + ":" + (group.layer ?? "default")
+                this.#declaredSubscriptions.set(source, {
+                    source, declarer, layer: group.layer, name,
+                    declaration: raw, provenance: "application-declared"
+                })
+            }
+        }
+        return await this.#refreshSubscriptions({masterToken})
+    }
+
+    async #refreshSubscriptions({masterToken}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        const retained = new Map()
+        for (const record of this.#declaredSubscriptions.values()) {
+            if (!this.#registry.has(record.declarer)) continue
+            const declaration = record.declaration
+            const direction = declaration.direction
+            const scope = declaration.scope
+            const targets = await this.#resolveSubscriptionTargets({
+                declarer: record.declarer,
+                target: declaration.target,
+                scope,
+                context: declaration.context
+            })
+            for (const target of targets) {
+                if (!this.#subscriptionScopeAllowed(record.declarer, target, scope)) continue
+                const sender = direction === "inbound" ? target : record.declarer
+                const recipient = direction === "inbound" ? record.declarer : target
+                try {
+                    const subscription = await this.#prepareSubscription(sender, recipient, declaration.intents)
+                    if (!subscription) continue
+                    const key = record.source + ":" + sender.id + ":" + recipient.id
+                    retained.set(key, {record, subscription})
+                    this.#storeUnifiedSubscription({subscription, source: record.source, provenance: record.provenance})
+                } catch (error) {
+                    if (!/domain access denied|incompatible subscription intent|no compatible subscription/i.test(error.message)) throw error
+                }
+            }
+        }
+        this.#reconcileUnifiedSubscriptions(retained)
+        return this.#subscriptionKnowledge({masterToken})
+    }
+
+    #reconcileUnifiedSubscriptions(retained) {
+        for (const [sender, recipients] of [...this.#unifiedSubscriptions]) {
+            for (const [recipient, sources] of [...recipients]) {
+                for (const [source, data] of [...sources]) {
+                    let found = false
+                    for (const item of retained.values()) {
+                        if (item.record.source === source &&
+                            item.subscription.sender === sender &&
+                            item.subscription.recipient === recipient) found = true
+                    }
+                    if (!found) sources.delete(source)
+                }
+                if (!sources.size) recipients.delete(recipient)
+            }
+            if (!recipients.size) this.#unifiedSubscriptions.delete(sender)
+        }
+    }
+
+    #storeUnifiedSubscription({subscription, source, provenance}) {
+        const recipients = this.#unifiedSubscriptions.get(subscription.sender) ?? new Map()
+        const sources = recipients.get(subscription.recipient) ?? new Map()
+        sources.set(source, Object.freeze({
+            sender: subscription.sender,
+            recipient: subscription.recipient,
+            senderEntry: subscription.senderEntry,
+            recipientEntry: subscription.recipientEntry,
+            intents: subscription.intents,
+            provenance,
+            source
+        }))
+        recipients.set(subscription.recipient, sources)
+        this.#unifiedSubscriptions.set(subscription.sender, recipients)
+    }
+
+    #releaseSubscriptions({declarer, masterToken}) {
+        if (masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        for (const [source, record] of [...this.#declaredSubscriptions]) {
+            if (record.declarer === declarer) this.#declaredSubscriptions.delete(source)
+        }
+        for (const [sender, recipients] of [...this.#unifiedSubscriptions]) {
+            for (const [recipient, sources] of [...recipients]) {
+                for (const [source, data] of [...sources]) {
+                    if (this.#declaredSubscriptions.has(source) === false &&
+                        (data.sender === declarer || data.recipient === declarer)) sources.delete(source)
+                }
+                if (!sources.size) recipients.delete(recipient)
+            }
+            if (!recipients.size) this.#unifiedSubscriptions.delete(sender)
+        }
+        return true
+    }
+
+    #subscriptionKnowledge({masterToken}) {
+        if (masterToken !== undefined && masterToken !== this.#masterToken) throw new Error("Messenger | invalid master token")
+        const declarations = []
+        for (const record of this.#declaredSubscriptions.values()) {
+            declarations.push(Object.freeze({
+                id: record.name,
+                layer: record.layer ?? null,
+                target: record.declaration.target,
+                scope: record.declaration.scope,
+                direction: record.declaration.direction,
+                intents: Object.freeze([...record.declaration.intents]),
+                provenance: "application-declared"
+            }))
+        }
+        const established = []
+        for (const [sender, recipients] of this.#unifiedSubscriptions) {
+            for (const [recipient, sources] of recipients) {
+                for (const data of sources.values()) {
+                    established.push(Object.freeze({
+                        senderId: sender.id,
+                        recipientId: recipient.id,
+                        intents: Object.freeze(data.intents.map(intent => intent.intentType)),
+                        provenance: data.provenance,
+                        source: data.source
+                    }))
+                }
+            }
+        }
+        return Object.freeze({declarations: Object.freeze(declarations), established: Object.freeze(established)})
     }
 
     #access() {
@@ -94,6 +264,12 @@ export class Messenger {
             subscribeClasses: args => this.#subscribeClasses(args),
             unsubscribe: args => this.#unsubscribe(args),
             setConnection: args => this.#setConnection(args),
+            establishDeclaredSubscriptions: args => this.#establishDeclaredSubscriptions(args),
+            subscribeDeclaration: args => this.#subscribeDeclaration(args),
+            unsubscribeDeclaration: args => this.#unsubscribeDeclaration(args),
+            refreshSubscriptions: args => this.#refreshSubscriptions(args),
+            releaseSubscriptions: args => this.#releaseSubscriptions(args),
+            subscriptionKnowledge: args => this.#subscriptionKnowledge(args),
             sendIntent: args => this.#sendIntent(args),
             executeActions: args => this.#executeActions(args),
             broadcast: async () => {throw new Error("Messenger | broadcast not implemented")}
@@ -141,6 +317,14 @@ export class Messenger {
         if (!this.#registry.has(entity)) return false
         if (entity === this.#kuinu) throw new Error("Messenger | cannot unregister Kuinu")
         if (masterToken !== this.#masterToken) this.#verifyIdentity(entity, token)
+        this.#releaseSubscriptions({declarer: entity, masterToken: this.#masterToken})
+        for (const [sender, recipients] of [...this.#unifiedSubscriptions]) {
+            if (sender === entity) this.#unifiedSubscriptions.delete(sender)
+            for (const [recipient, sources] of [...recipients]) {
+                if (recipient === entity) recipients.delete(recipient)
+            }
+            if (!recipients.size) this.#unifiedSubscriptions.delete(sender)
+        }
         return this.#registry.delete(entity)
     }
 
@@ -330,6 +514,13 @@ export class Messenger {
             throw new Error("Messenger | subscription entity unavailable")
         }
         this.#storeSubscription(subscription)
+        if (automatic) {
+            this.#storeUnifiedSubscription({
+                subscription,
+                source: "framework-policy:automatic-owner:" + (sender.id ?? "") + ":" + (recipient.id ?? ""),
+                provenance: "framework-policy"
+            })
+        }
         return true
     }
 
@@ -429,6 +620,13 @@ export class Messenger {
         const subscription = senderEntry.subscribers.get(recipient)
         const matches = intent => intent.intentType === intentType && intent.sourceLayer === sourceLayer && intent.targetLayer === targetLayer
         if (subscription?.recipientEntry === recipientEntry && subscription.intents.some(matches)) return
+        const unified = this.#unifiedSubscriptions.get(sender)?.get(recipient)
+        if (unified) {
+            for (const data of unified.values()) {
+                if (data.sender === sender && data.recipient === recipient &&
+                    data.intents.some(matches)) return
+            }
+        }
         if (classKey &&
             (this.#isAncestor(sender, recipient) || this.#isAncestor(recipient, sender)) &&
             this.#classSubscriptions.get(classKey)?.some(matches)) return

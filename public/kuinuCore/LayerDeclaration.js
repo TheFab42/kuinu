@@ -1,4 +1,5 @@
 import { ValueDeclaration } from "./ValueDeclaration.js"
+import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"
 
 // Central normalization and validation for target entity functional layers.
 export class LayerDeclaration {
@@ -165,7 +166,10 @@ export class LayerDeclaration {
             intentMapping: normalizeIntentMapping(layer.intentMapping),
             dataModel: normalizeDataModel(layer.dataModel),
             composition: copyRecord(layer.composition ?? {}, "composition"),
-            subscriptions: copyRecord(layer.subscriptions ?? {}, "subscriptions"),
+            subscriptions: SubscriptionDeclaration.validate(
+                layer.subscriptions ?? {},
+                layer.composition ?? {}
+            ),
             ...(Object.hasOwn(layer, "ownership") ? {ownership: normalizeOwnership(layer.ownership)} : {})
         })
         this.#validateNormalized(normalized, context)

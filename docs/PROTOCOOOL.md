@@ -23,6 +23,41 @@ Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026
 
 These identifiers are local to this target redesign, not replacements for historical decision identifiers.
 
+## Subscription consolidation
+
+Kuinu uses Messenger as the only intent subscription engine. A named
+subscription is a declaration of intended communication, independent from
+ownership, domain authorization and intent contract compatibility:
+
+```js
+subscriptions: {
+    pizzaSelection: {
+        target: {entity: "ActiveInactiveItem"},
+        scope: "descendants",
+        direction: "outbound",
+        intents: ["activate", "inactivate"]
+    },
+    pizzaSelectionResult: {
+        target: {entity: "ActiveInactiveItem"},
+        scope: "descendants",
+        direction: "inbound",
+        intents: ["clicked"]
+    }
+}
+```
+
+Target references may be `composition`, `entity` or `instance`. Scope is
+`owned`, `descendants`, `instance` or `context`; `direction` is independently
+`inbound` or `outbound`. Scope never grants authorization. The existing
+`inbound` and `outbound` arrays are accepted as legacy composition-declaration
+syntax and normalized to explicit directional declarations.
+
+Application-declared subscriptions, explicit runtime declarations and
+automatic owned-component subscriptions are resolved through Messenger and
+carry provenance. Automatic owner subscriptions are framework-policy
+subscriptions. Established relationships are removed on participant
+disposal and remain distinct from state-machine behavioral availability.
+
 ## Foundational t₀ → tₙ principle
 
 Kuinu knowledge evolves from an immutable declarative baseline to authorized

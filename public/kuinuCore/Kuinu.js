@@ -315,6 +315,10 @@ export class Kuinu {
         try {
             const connect = args => this.#messengerAPIprivate.connectInstantiation({owner, masterToken: this.#messengerToken, ...args})
             await connect({sender: entity, recipient: owner, automatic: true})
+            await this.#messengerAPIprivate.establishDeclaredSubscriptions({
+                declarer: entity,
+                masterToken: this.#messengerToken
+            })
             if (subscriptions === undefined) return
             if (!Array.isArray(subscriptions)) {
                 if (!subscriptions || typeof subscriptions !== "object" || Object.keys(subscriptions).some(key => !["outbound", "connections"].includes(key))) throw new Error("Kuinu | invalid subscriptions")
@@ -397,6 +401,7 @@ export class Kuinu {
                     entity: this.#registry, service: "connectRegistry",
                     functionname: "unregisterDestroyedInstance", args: {entity: target}
                 })
+                await this.#messengerAPIprivate.refreshSubscriptions({masterToken: this.#messengerToken})
                 this.#gate.releaseEntity({entity: target, accessToken: this.#gateToken})
             }
         })
@@ -638,6 +643,9 @@ export class Kuinu {
                     resolveKnowledge: (args, caller) => this.#semanticResolver.resolveKnowledge({requester: caller}, {
                         entityId: args?.entityId, property: args?.property, context: args?.context
                     }),
+                    subscriptionKnowledge: (args, caller) => this.#messengerAPIprivate.subscriptionKnowledge({
+                        masterToken: this.#messengerToken
+                    }),
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({
@@ -723,6 +731,8 @@ export class Kuinu {
             resolveClassIdentity: entity => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveClassIdentity', args: {entity}}),
             resolveClassSubscription: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveClassSubscription', args}),
             resolveTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveTargets', args}), 
+            resolveSubscriptionDeclarations: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveSubscriptionDeclarations', args}),
+            resolveSubscriptionTargets: args => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'resolveSubscriptionTargets', args}),
             intentContract: {outbound: {
                 start: {}
             }, inbound: {}}, 
@@ -743,6 +753,12 @@ export class Kuinu {
             connectOwned: this.#messengerAPIprivate.connectOwned,
             subscribeClasses: this.#messengerAPIprivate.subscribeClasses,
             unsubscribe: this.#messengerAPIprivate.unsubscribe,
+            establishDeclaredSubscriptions: this.#messengerAPIprivate.establishDeclaredSubscriptions,
+            subscribeDeclaration: this.#messengerAPIprivate.subscribeDeclaration,
+            unsubscribeDeclaration: this.#messengerAPIprivate.unsubscribeDeclaration,
+            refreshSubscriptions: this.#messengerAPIprivate.refreshSubscriptions,
+            releaseSubscriptions: this.#messengerAPIprivate.releaseSubscriptions,
+            subscriptionKnowledge: this.#messengerAPIprivate.subscriptionKnowledge,
             sendIntent: this.#messengerAPIprivate.sendIntent,
             executeActions: this.#messengerAPIprivate.executeActions,
             broadcast: this.#messengerAPIprivate.broadcast

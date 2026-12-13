@@ -12,6 +12,33 @@ verification remains deferred.
 
 ## Executive summary
 
+## Package 5 — subscription architecture
+
+Package 5 establishes Messenger as the authoritative subscription engine.
+Named declarative subscriptions support composition, entity and instance
+targets with owned, descendants, instance and context scopes. Communication
+direction is explicit and independent. Legacy composition, runtime and class
+subscription APIs remain compatibility paths during migration.
+
+Representative target declaration:
+
+```js
+subscriptions: {
+    activation: {
+        target: {entity: "ActiveInactiveItem"},
+        scope: "descendants",
+        direction: "outbound",
+        intents: ["activate", "inactivate"]
+    }
+}
+```
+
+Automatic owner subscriptions use the same Messenger lifecycle and carry
+framework-policy provenance. Established and declared relationships are
+discoverable through the runtime knowledge path. Collection and Layout
+components remain ordinary components; no collection-specific forwarding was
+added.
+
 - 62 component registration rows, representing 61 unique source files.
 - 60 unique component files use the target common entity declaration.
 - 48 target-static component files are fully migrated.

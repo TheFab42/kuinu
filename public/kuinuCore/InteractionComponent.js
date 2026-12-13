@@ -159,7 +159,11 @@ export class InteractionComponent extends FabElement {
         destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "destructionStatus", args: {entity}}),
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
-        subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
+        subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient, name, declaration}) => {
+                if (name !== undefined || declaration !== undefined) {
+                    if (typeof name !== "string" || declaration === undefined) throw new Error("Invalid declarative subscription")
+                    return await this.#messenger.subscribeDeclaration({subscriber: this, token: this.#messengerToken, name, declaration})
+                }
                 if (sender !== undefined || recipient !== undefined) {
                     const isClass = endpoint => endpoint && Object.hasOwn(endpoint, "className") && Object.hasOwn(endpoint, "domain")
                     if (isClass(sender) || isClass(recipient)) {
@@ -172,9 +176,14 @@ export class InteractionComponent extends FabElement {
                 if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
             return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
         },
-        unsubscribe: async ({target}) => {
+        unsubscribe: async ({target, name}) => {
+            if (name !== undefined) return await this.#messenger.unsubscribeDeclaration({subscriber: this, token: this.#messengerToken, name})
             return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
         },
+        discoverSubscriptions: async () => this.#gate.invoke({
+            entity: this.#kuinu, service: "accessKuinu",
+            functionname: "subscriptionKnowledge", args: {}
+        }),
         intent2Owner: async (args) => {return await this.#intent2Owner({...args, sourceLayer: layer})},
         setBGPic: (args) => {return this.#setBGPic(args)},
         getCurrentState: (targetLayer = layer) => this.#externalStatemachines.get(targetLayer).current,

@@ -96,6 +96,34 @@ dataModel: () => ({
 
 Current mapping example: intentMapping: {inbound: {bakingStarted: [{action: "bakingStarted"}]}}.
 
+### Subscription declarations
+
+Subscription declarations are named Messenger declarations, independent of
+domain authorization and behavioral state availability. Their target may
+reference a named composition entry, an entity or an instance:
+
+```js
+subscriptions: {
+    activateItems: {
+        target: {entity: "ActiveInactiveItem"},
+        scope: "descendants",
+        direction: "outbound",
+        intents: ["activate", "inactivate"]
+    }
+}
+```
+
+Supported scopes are `owned`, `descendants`, `instance` and `context`.
+`inbound` means eligible targets publish to the declaring subscriber;
+`outbound` means the declarer publishes to eligible targets. Both directions
+require independent declarations. Context participation must be explicit.
+
+Legacy instantiation and class subscription APIs remain compatibility inputs
+while declarative subscriptions migrate. Messenger exposes discovery through
+`discoverSubscriptions()` for authorized Orchestrators and
+InteractionComponents. The result distinguishes declarations, established
+relationships and provenance.
+
 Current runtime response vocabulary: executed (with result and context), ignored (behavioral rejection, with reason/context), failed (execution failure), accepted (asynchronous dispatch, not completion). Certain invalid requests throw exceptions. These are implementation identifiers, not a claim that every failure path is normalized. A complete response-path audit remains necessary.
 
 ## 6. State machines

@@ -21,6 +21,20 @@ export class PizzaSelector extends InteractionComponent {
                 selectPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
                 toggleFaubiTime: {}, clicked: {}
             }, outbound: {pizzaRequested: {}, faubiTimeRequested: {}, activate: {}, inactivate: {}}},
+            subscriptions: {
+                activation: {
+                    target: {entity: "ActiveInactiveItem"},
+                    scope: "descendants",
+                    direction: "outbound",
+                    intents: ["activate", "inactivate"]
+                },
+                selection: {
+                    target: {entity: "ActiveInactiveItem"},
+                    scope: "descendants",
+                    direction: "inbound",
+                    intents: ["clicked"]
+                }
+            },
 
             intentMapping: ({
                 inbound: {
@@ -68,12 +82,7 @@ export class PizzaSelector extends InteractionComponent {
         layer: PizzaSelector.declaration.identity.id,
         outputFulfillment: () => ({value: {}, binding: {selectedPizza: () => this.#options[this.#selected].value}, callback: {}}),
 
-        onInitialize: async () => {
-            const selector = {className: "PizzaSelector", domain: "kuinu.demo.agent"}
-            const item = {className: "ActiveInactiveItem", domain: "kuinu.demo.agent"}
-            await this.#interactionComponent.subscribe({sender: selector, recipient: item, intents: ["activate", "inactivate"]})
-            await this.#interactionComponent.subscribe({sender: item, recipient: selector, intents: ["clicked"]})
-        },
+        onInitialize: async () => {},
 
         UIdefinition: () => ({default: {
             innerShell: {

@@ -153,7 +153,11 @@ export class Orchestrator {
             requestPresentation: async (args)=> {return await this.#requestPresentation({...args, layer})},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
-            subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient}) => {
+            subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient, name, declaration}) => {
+                if (name !== undefined || declaration !== undefined) {
+                    if (typeof name !== "string" || declaration === undefined) throw new Error("Invalid declarative subscription")
+                    return await this.#messenger.subscribeDeclaration({subscriber: this, token: this.#messengerToken, name, declaration})
+                }
                 if (sender !== undefined || recipient !== undefined) {
                     const isClass = endpoint => endpoint && Object.hasOwn(endpoint, "className") && Object.hasOwn(endpoint, "domain")
                     if (isClass(sender) || isClass(recipient)) {
@@ -166,7 +170,8 @@ export class Orchestrator {
                 if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
                 return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
             },
-            unsubscribe: async ({target}) => {
+            unsubscribe: async ({target, name}) => {
+                if (name !== undefined) return await this.#messenger.unsubscribeDeclaration({subscriber: this, token: this.#messengerToken, name})
                 return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
             },
             apis: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'api', domain, layer})},
@@ -243,6 +248,11 @@ export class Orchestrator {
     async resolveKnowledge({entityId, property, context} = {}) {
         return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
             functionname: "resolveKnowledge", args: {entityId, property, context}})
+    }
+
+    async discoverSubscriptions() {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "subscriptionKnowledge", args: {}})
     }
 
     #gate

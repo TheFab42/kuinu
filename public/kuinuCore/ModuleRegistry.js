@@ -148,6 +148,8 @@ export class ModuleRegistry {
                     unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
                     ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
                     resolveTargets: args => this.#resolveTargets(args),
+                    resolveSubscriptionDeclarations: args => this.#resolveSubscriptionDeclarations(args),
+                    resolveSubscriptionTargets: args => this.#resolveSubscriptionTargets(args),
                     authorizeIntent: args => this.#authorizeIntent(args),
                     resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
                     resolveClassSubscription: args => this.#resolveClassSubscription(args),
@@ -794,10 +796,12 @@ export class ModuleRegistry {
         const token = crypto.randomUUID()
         reservations.set(token, {member, registration: target.id})
         this.#compositionReservations.set(owner, reservations)
-        return {token, className: target.className, domain: target.domain, type, outbound: [...new Set(plan.subscriptions.flatMap(entry => entry.outbound ?? []))]}
+        return {token, className: target.className, domain: target.domain, type,
+            outbound: [...new Set(plan.subscriptions.flatMap(entry =>
+                entry.outbound ?? (entry.direction === "outbound" ? entry.intents : []) ?? []))]}
     }
 
-    #registerLive({entity, owner, moduleId, layer, compositionToken}) {
+    #registerLive({entity, owner, moduleId, layer, compositionToken, context}) {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
         const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
         if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
@@ -848,7 +852,8 @@ export class ModuleRegistry {
                 throw new Error(`Registry | duplicate scoped instance id: ${domain}/${layer ?? "(default)"}/${instanceId}`)
             }
         }
-        const entry = Object.freeze({id, domain, instanceId, layer, compositionMember, runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
+        const entry = Object.freeze({id, domain, instanceId, layer, compositionMember, context: context ?? null,
+            runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
         this.#instanceLifecycle?.register(entity, owner)
         if (this.#instanceLifecycle) {
             const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
@@ -1235,6 +1240,70 @@ export class ModuleRegistry {
             sender: Object.freeze({id: source.id, declarations: source.declarations}),
             recipient: Object.freeze({id: target.id, declarations: target.declarations})
         })
+    }
+
+    #resolveSubscriptionDeclarations({declarer}) {
+        const identity = this.#identities.get(declarer)
+        if (!identity) return Object.freeze([])
+        const metadata = this.#moduleRegistry.get(identity.id)
+        if (!metadata) return Object.freeze([])
+        const declarations = []
+        for (const [layer, target] of Object.entries(metadata.declarations ?? {})) {
+            const subscriptions = target?.targetBehavior?.subscriptions
+            if (subscriptions && Object.keys(subscriptions).length) {
+                declarations.push(Object.freeze({layer, subscriptions}))
+            }
+        }
+        const common = metadata.entityDeclaration?.layer?.subscriptions
+        if (common && Object.keys(common).length &&
+            !declarations.some(entry => entry.subscriptions === common)) {
+            declarations.push(Object.freeze({layer: identity.layer ?? metadata.entityDeclaration.identity.id, subscriptions: common}))
+        }
+        return Object.freeze(declarations)
+    }
+
+    #resolveSubscriptionTargets({declarer, target, scope, context}) {
+        if (!declarer || !target || typeof target !== "object") return Object.freeze([])
+        const identity = this.#identities.get(declarer)
+        if (!identity) return Object.freeze([])
+        const matches = []
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity) continue
+            if (!this.#instanceLifecycle?.isAlive(entity)) continue
+            if (entity === declarer) continue
+
+            if (target.composition !== undefined && entry.compositionMember !== target.composition) continue
+            if (target.entity !== undefined) {
+                const metadata = this.#moduleRegistry.get(entry.id)
+                if (entry.id !== target.entity &&
+                    metadata?.entityDeclaration?.identity?.id !== target.entity) continue
+            }
+            if (target.instance !== undefined &&
+                entry.instanceId !== target.instance && entry.runtimeId !== target.instance) continue
+
+            if (scope === "owned" && entry.owner.deref() !== declarer) continue
+            if (scope === "descendants") {
+                let owner = entry.owner.deref()
+                let found = false
+                const visited = new Set()
+                while (owner && !visited.has(owner)) {
+                    if (owner === declarer) { found = true; break }
+                    visited.add(owner)
+                    owner = this.#identities.get(owner)?.owner.deref()
+                }
+                if (!found) continue
+            }
+            if (scope === "instance" &&
+                entry.instanceId !== target.instance && entry.runtimeId !== target.instance) continue
+            if (scope === "context") {
+                const declarerContext = context ?? this.#identities.get(declarer)?.context
+                const participantContext = this.#identities.get(entity)?.context
+                if (!declarerContext || !participantContext || declarerContext !== participantContext) continue
+            }
+            matches.push(entity)
+        }
+        return Object.freeze(matches)
     }
 
     #authorizeIntent({sender, recipient}) {

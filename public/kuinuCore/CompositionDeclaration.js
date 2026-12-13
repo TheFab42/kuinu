@@ -9,13 +9,15 @@ export class CompositionDeclaration {
             this.bounds(member.cardinality)
         }
         for (const [name, subscription] of Object.entries(subscriptions)) {
-            if (!record(subscription) || !record(subscription.target) ||
+            if (!record(subscription) || !record(subscription.target)) fail("invalid subscription: " + name)
+            if (subscription.target.composition !== undefined &&
                 !Object.hasOwn(composition, subscription.target.composition)) fail("unknown composition target: " + name)
-            for (const direction of ["inbound", "outbound"]) {
-                const intents = subscription[direction] ?? []
-                if (!Array.isArray(intents) || intents.some(intent => typeof intent !== "string" || !intent.trim()) ||
-                    new Set(intents).size !== intents.length) fail("invalid intents: " + name)
-            }
+            const intents = subscription.intents ?? [
+                ...(subscription.inbound ?? []),
+                ...(subscription.outbound ?? [])
+            ]
+            if (!Array.isArray(intents) || intents.some(intent => typeof intent !== "string" || !intent.trim()) ||
+                new Set(intents).size !== intents.length) fail("invalid intents: " + name)
         }
     }
 
