@@ -343,3 +343,7 @@ The registry now validates explicit common entity metadata, separates metadata-o
 ## Implementation checkpoint — shared value validation
 
 ContractHandler delegates existing value checks to ValueDeclaration, preserving enum and format behavior and legacy null defaults unless nullable is explicit. The new resolveInput helper distinguishes omission, explicit values and validated defaults; it is not yet wired into fulfillment registration or DataResolver. Required values remain required even with a default in this target helper. General constraints, callable optionality, static data models and full migration remain pending. Tests added but not executed.
+
+## Implementation checkpoint — optional input fulfillment
+
+ContractHandler now resolves omitted optional direct values using ValueDeclaration, stores validated defaults in copied fulfillment records, and preserves absence without logging a missing fulfillment. Explicit undefined is rejected; required values and callable fulfillment requirements remain unchanged. DataResolver accepts defaultValue alongside legacy default, preferring the explicit new field, and preserves explicit null subject to attribute validation. Callable optionality, inferred data types, static models, output/intent/service omission alignment and integration verification remain open. Regression test added, not executed.

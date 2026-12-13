@@ -146,12 +146,13 @@ export class DataResolver {
             }
         }
 
-        if (entry.default !== undefined) this.#verifyType(attribute, entry.default, entry)
-        return entry.default
+        const fallback = Object.hasOwn(entry, "defaultValue") ? entry.defaultValue : entry.default
+        if (fallback !== undefined) this.#verifyType(attribute, fallback, entry)
+        return fallback
     }
 
     #verifyType(attribute, value, definition) {
-        const rule = {...definition, defaultValue: definition.default}
+        const rule = {...definition, defaultValue: Object.hasOwn(definition, "defaultValue") ? definition.defaultValue : definition.default}
         if (!ContractHandler.validateValue(value, rule)) {
             throw new TypeError(`DataResolver | ${attribute}: incompatible value for '${definition.dataType}'`)
         }

@@ -220,7 +220,9 @@ export class ContractHandler {
         // verify compatibility
         // NADIRA — LAYER MIGRATION: flat fulfillment addresses the most-derived layer; explicit layerContracts address ancestors.
         const layered = consumerEntry.defaultLayer !== undefined
-        const normalized = layered ? {...contract.layerContracts, [consumerEntry.defaultLayer]: {value: contract.value ?? {}, binding: contract.binding ?? {}, callback: contract.callback ?? {}, ...contract.layerContracts?.[consumerEntry.defaultLayer]}} : contract
+        const copyFulfillment = fulfillment => ({...fulfillment, value: {...fulfillment?.value}, binding: {...fulfillment?.binding}, callback: {...fulfillment?.callback}})
+        const normalized = layered ? Object.fromEntries(Object.entries({...contract.layerContracts, [consumerEntry.defaultLayer]: {value: contract.value ?? {}, binding: contract.binding ?? {}, callback: contract.callback ?? {}, ...contract.layerContracts?.[consumerEntry.defaultLayer]}}).map(([layer, fulfillment]) => [layer, copyFulfillment(fulfillment)])) : copyFulfillment(contract)
+        if (layered) for (const layer of Object.keys(contractDefinition)) normalized[layer] ??= copyFulfillment({})
         const errors = layered ? Object.entries(contractDefinition).flatMap(([layer, definition]) => this.#validateContract({definition, fulfillment: normalized[layer] ?? {}}).map(error => `[${layer}] ${error}`)) : this.#validateContract({definition: contractDefinition, fulfillment: contract})
 
         if (errors.length > 0) {
@@ -293,7 +295,15 @@ export class ContractHandler {
             // missing properties
             for (const name of Object.keys(expected)) {
                 if (!Object.hasOwn(provided, name)) {
-                    errors.push(`missing ${type} fulfillment [${name}]`)
+                    const rule = expected[name]
+                    if (type === "value" && rule.optional === true) {
+                        try {
+                            const resolved = ValueDeclaration.resolveInput({provided, name, definition: rule})
+                            if (resolved.present) Object.defineProperty(provided, name, {value: resolved.value, enumerable: true, writable: true, configurable: true})
+                        } catch (error) { errors.push(error.message) }
+                    } else {
+                        errors.push(`missing ${type} fulfillment [${name}]`)
+                    }
                     continue
                 }
             }
@@ -327,7 +337,7 @@ export class ContractHandler {
                 }
 
 
-                if (type === 'value' && !ContractHandler.validateValue(value, rule)) {
+                if (type === 'value' && (value === undefined || !ContractHandler.validateValue(value, rule))) {
 
                     errors.push(
                         `${type} fulfillment [${name}] does not match ` +
@@ -423,6 +433,9 @@ export class ContractHandler {
             if (this.#debug) {console.log(`📋 [${consumer.id}] contract handler | fulfillment:`, fulfillment)}
             if (fulfillment !== undefined) {return this.#protectFulfillment(consumer, contract.fulfiller, type, fulfillment)}
             else {
+                const definition = this.#consumers.get(consumer)?.definition
+                const rule = defaultLayer === undefined ? definition?.[type]?.[name] : definition?.[layer ?? defaultLayer]?.[type]?.[name]
+                if (contract && type === "value" && rule?.optional === true) return undefined
                 console.error(`📋 [contractHandler] calling contract | [${consumer.id}] calls contract ${type} - '${name}' from [${this.#parent.id}]. However no match was found!`)
             }
             
