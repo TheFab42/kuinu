@@ -1882,6 +1882,15 @@
                         "interactionComponents": {
                             "LayoutComponent": {
                                 "path": "../domains/demo/proofOfConcepts/layouts/interactionComponents/LayoutComponent.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.webPage"
+                                        ]
+                                    }
+                                },
                                 "discovery": {
                                     "read": {
                                         "scope": "explicit",

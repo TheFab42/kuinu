@@ -25,6 +25,14 @@ export class ActiveInactiveItem extends InteractionComponent {
                 inbound: {activate: [{action: "activate"}], inactivate: [{action: "inactivate"}]}
             }),
 
+            dataModel: {
+                label: {resolve: [{method: "binding", source: "label"}]},
+                backgroundColorActive: {resolve: [{method: "binding", source: "backgroundColorActive"}]},
+                backgroundColorInactive: {resolve: [{method: "binding", source: "backgroundColorInactive"}]},
+                initiallyActive: {resolve: [{method: "binding", source: "initiallyActive"}]},
+                clickRecipient: {resolve: [{method: "binding", source: "clickRecipient"}]}
+            },
+
             stateMachine: ({
                 defaultState: "Inactive",
 

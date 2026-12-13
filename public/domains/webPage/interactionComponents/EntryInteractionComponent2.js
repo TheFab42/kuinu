@@ -38,7 +38,16 @@ export class EntryInteractionComponent2 extends InteractionComponent {
 
             stateMachine: ({
                 defaultState: "Default",
-                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+                initialAction: "instantiate",
+                rules: {
+                    Default: {
+                        definition: {id: 0, priority: -1},
+                        actions: {
+                            instantiate: {target: "Instantiated", action: "Default_instantiate"}
+                        }
+                    },
+                    Instantiated: {definition: {id: 1, priority: -1}, actions: {}}
+                }
             })
         }
     }
@@ -50,6 +59,9 @@ export class EntryInteractionComponent2 extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: EntryInteractionComponent2.declaration.identity.id,
+        actions: {
+            Default_instantiate: async () => await this.#initialize()
+        },
         UIdefinition: ()=>{return this.#UIdefinition}
     });
 

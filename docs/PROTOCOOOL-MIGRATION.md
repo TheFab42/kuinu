@@ -1,6 +1,7 @@
 # Protocoool application migration report
 
-Baseline: `feature/nadira-domain-migration` at `4de29b0`.
+Correction baseline: `feature/nadira-domain-migration` at `ac05ef9`.
+Original application migration baseline: `4de29b0`.
 
 ## Scope
 
@@ -182,6 +183,14 @@ the current framework. Framework core was not modified.
 
 ## Application-level migration defects corrected
 
+- Restored the five static binding data models removed from
+  `ActiveInactiveItem` and `ActiveInactiveItem2`. The latter retains the
+  original `clickRecipient: null` default.
+- Restored `ArchitecturePillar`'s four binding data-model entries.
+- Restored `EntryInteractionComponent2`'s private `initialAction: "instantiate"`
+  transition and named fulfillment. `LayerDeclaration` rejects `interState:
+  null`, so the target-static declaration omits `interState` while retaining
+  the direct transition to `Instantiated`.
 - Replaced dynamic private state-machine calls in
   `ActiveInactiveItem`, `ActiveInactiveItem2`, and `PizzaSelector` with
   plain static state-machine data and named action fulfillment.
@@ -198,6 +207,29 @@ the current framework. Framework core was not modified.
   `AgentDemoOrchestrator`, and `ExplorerOrchestrator`.
 - Refreshed executable example source snapshots and updated the runtime smoke
   harness to fulfill target static declarations.
+- Audited every migrated component against `4de29b0`. Contract sections,
+  state-machine structure, intent mappings, action/guard/modifier
+  implementations, output fulfillment, composition and subscriptions were
+  preserved. The only missing data-model definitions were the three
+  components above. Internal `#interactionComponent.data(...)` references were
+  checked against static models, including inherited `ComponentVisualization`
+  layers.
+
+## Domain authorization correction
+
+The browser error `Registry | instantiation denied:
+kuinu.demo.proofOfConcepts.layouts.LayoutComponent` was reproduced on the
+pre-migration baseline and after migration. The actual requester is
+`EntryInteractionComponent2`, registered in `kuinu.webPage`. The target is
+`LayoutComponent`, registered in `kuinu.demo.proofOfConcepts.layouts`.
+`LayoutComponent` had no `access.instantiate` policy, so the registry applied
+the default `self` policy and denied the cross-domain request.
+
+The application domain model now grants only the explicit source domains
+`kuinu.webPage` and `kuinu.demo.proofOfConcepts.layouts` for
+`LayoutComponent` instantiation. No global or broad policy was introduced.
+The browser smoke after this correction no longer reports the authorization
+error.
 
 ## Framework defects and missing capabilities
 
@@ -221,6 +253,10 @@ the current framework. Framework core was not modified.
 6. `LayerDeclaration` requires plain static behavior data. Private method calls,
    `Object.fromEntries`, and private-field state-machine factories cannot be
    represented directly in static declarations.
+7. `LayerDeclaration.validate` rejects `interState: null`, although the legacy
+   state machine used it to express a direct transition. The application
+   declaration omits `interState`, preserving the direct transition behavior
+   without changing framework core.
 
 ## Verification
 
@@ -243,11 +279,41 @@ the current framework. Framework core was not modified.
   passed 1 test.
 - Orchestrator demo:
   `node --test tests/OrchestratorDemo.test.mjs` passed 12 tests.
+- Correction regression:
+  `node --test tests/ProtocooolMigration.test.mjs` passed 5 tests.
+- Registry authorization:
+  a registry load and `getModule` call for `EntryInteractionComponent2` to
+  `LayoutComponent` completed successfully with the explicit narrow policy.
+- Browser smoke (local static server):
+  - Application startup and landing page.
+  - Big Picture.
+  - Kuinu Protocol.
+  - Components.
+  - Agent/Component PoC.
+  - Agent/StateMachines PoC.
+  - Derived Components PoC.
+  - Runtime Explorer.
+  - Pizza selection changed to Diavola and returned an executed protocol
+    response.
+  - Supplier/consumer state transitions reached Ordered, PizzaCreated,
+    PizzaReady, DeliveryPending, Idle, Hungry, Eating and Idle.
+  - Delivery completed with `initializeDelivery executed Result: true`, and
+    consumer completion returned `eatingCompleted executed`.
+- Browser console:
+  the static server's intentionally triggered HTTP 401/501 POST is the
+  authentication demo's expected failed HTTP request, not a migration
+  execution failure. Semantic completeness warnings about missing
+  `userGoal`/`guidance` are warnings, not execution failures.
 
 ### Full suite
 
 `NODE_OPTIONS=--experimental-vm-modules node --test tests/*.test.mjs`
-completed with 112 passing and 6 failing tests.
+completed with 117 passing and 6 failing tests.
+
+The same six failures occur on pre-migration `4de29b0`; baseline had 110
+passing and 8 failing tests. The two additional baseline failures are the
+Orchestrator demo source/registration assertions that the migration
+correction package resolved.
 
 Reproducible failures:
 

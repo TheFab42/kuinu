@@ -36,6 +36,13 @@ export class ArchitecturePillar extends InteractionComponent {
                 }
             },
 
+            dataModel: {
+                title: {resolve: [{method: "binding", source: "title"}]},
+                illustration: {resolve: [{method: "binding", source: "illustration"}]},
+                annotation: {resolve: [{method: "binding", source: "annotation"}]},
+                clickRecipient: {resolve: [{method: "binding", source: "clickRecipient"}]}
+            },
+
             stateMachine: ({
                 defaultState: "Default",
 
