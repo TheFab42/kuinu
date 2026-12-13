@@ -7,7 +7,7 @@ export class EntryOrchestrator extends Orchestrator {
     // -------------------------------------------------------------------------------------------------------------------------------------
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
+        ownership: {children: ["kuinu.webPage.LoadingOverlay","kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
         layer: 'EntryOrchestrator',
         semantics: {
             "purpose": "Initialize the application workspace and coordinate website navigation.",
@@ -104,6 +104,8 @@ export class EntryOrchestrator extends Orchestrator {
                                 },                      
                             ]
                         })  
+
+                        await this.#orchestrator.instantiateInteractionComponent({id: "LoadingOverlay", className: "LoadingOverlay", contract: {}})
 
                         await this.#orchestrator.instantiateInteractionComponent({id: "EntryInteractionComponent2", className: "EntryInteractionComponent2", contract: {
                             value: {version: 'default'},
@@ -232,7 +234,23 @@ export class EntryOrchestrator extends Orchestrator {
         return await this.#orchestrator.sendIntent({recipient: this.#landingPageOrchestrator, intentType: "activate", intent: {}, async: true})
     }
 
-    async #navigate({id, element}) {
+    async #navigate(args) {
+        let presented = false
+        try {
+            await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
+                {id: "LoadingOverlay", slot: "modal", policy: "Replace"}
+            ]})
+            presented = true
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            return await this.#navigateDestination(args)
+        } finally {
+            if (presented) await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
+                {id: "LoadingOverlay", action: "withdraw"}
+            ]})
+        }
+    }
+
+    async #navigateDestination({id, element}) {
         if (id === "bigPicture") {
             return await this.#orchestrator.requestPresentation({targetWorkspace: "EntryWorkspace", claims: [
                 {id: "BigPicturePage", slot: "main", policy: "Replace"}

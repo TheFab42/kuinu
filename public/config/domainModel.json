@@ -345,6 +345,25 @@
                         ]
                     }
                 }
+            },
+            "LoadingOverlay": {
+                "path": "../domains/webPage/interactionComponents/LoadingOverlay.js",
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             }
         },
         "apis": {},
