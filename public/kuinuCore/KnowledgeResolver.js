@@ -174,21 +174,23 @@ export class KnowledgeResolver {
         if (!targets.length) return Object.freeze({status: "unresolved", reason: "no related entities"})
         const results = targets.map(target =>
             this.#resolveProperty(target, method.property, graph, context, path))
-        if (results.some(result => result.status !== "resolved")) {
+        const values = results.filter(result => result.status === "resolved").map(result => result.value)
+        if (values.some(value => typeof value !== "boolean")) {
+            return Object.freeze({status: "unresolved", reason: "non-boolean aggregation"})
+        }
+        if (method.aggregate === "all" && values.includes(false)) {
+            return Object.freeze({status: "resolved", value: false})
+        }
+        if (method.aggregate === "any" && values.includes(true)) {
+            return Object.freeze({status: "resolved", value: true})
+        }
+        const declaredTargets = node.declaration?.relations?.[method.relation]
+        if (!Array.isArray(declaredTargets) || targets.length !== declaredTargets.length ||
+            results.some(result => result.status !== "resolved")) {
             return Object.freeze({status: "unresolved", reason: "incomplete related properties"})
         }
-        const values = results.map(result => result.value)
-        if (method.aggregate === "all") {
-            if (values.some(value => typeof value !== "boolean")) {
-                return Object.freeze({status: "unresolved", reason: "non-boolean aggregation"})
-            }
-            return Object.freeze({status: "resolved", value: values.every(Boolean)})
-        }
-        if (method.aggregate === "any") {
-            if (values.some(value => typeof value !== "boolean")) {
-                return Object.freeze({status: "unresolved", reason: "non-boolean aggregation"})
-            }
-            return Object.freeze({status: "resolved", value: values.some(Boolean)})
+        if (method.aggregate === "all" || method.aggregate === "any") {
+            return Object.freeze({status: "resolved", value: method.aggregate === "all"})
         }
         return Object.freeze({status: "unresolved", reason: "unsupported aggregate"})
     }
@@ -222,7 +224,7 @@ export class KnowledgeResolver {
         }
         return Object.freeze({
             declared: Object.freeze(declared),
-            authorized: Object.freeze(declared),
+            authorized: Object.freeze({status: "unresolved", reason: "execution authorization not established"}),
             available: Object.freeze({status: "unresolved", reason: "runtime availability not established"})
         })
     }
