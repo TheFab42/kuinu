@@ -1,6 +1,6 @@
 # Kuinu Protocol — Nadira
 
-**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-13 and illustrative target declarations. This does not supersede current runtime guarantees until explicit migration and verification.
+**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-14 and illustrative target declarations. Behavioral layer normalization, validation and fulfillment are implemented; API/Workspace composition and semantic graph migration remain outside this runtime baseline.
 
 Status: agreed normative specification, with current JavaScript implementation notes. This document is not a completed runtime conformance audit. ARCHITECTURE.md defines the architectural foundations; REQUIREMENTS.md tracks extensions; RUNTIME.md will describe implementation mechanics.
 
@@ -13,7 +13,7 @@ MUST and MUST NOT express normative rules; SHOULD expresses recommended practice
 - PROT-003 — Class declarations specify contracts and semantics; instance definitions implement their fulfillment and behavior. Contract structure MUST remain stable during an instance lifetime.
 - PROT-004 — Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.
 
-Current JavaScript pattern: static declaration = {layer: "Bakery", semantics: {...}, dataContract: {...}, intentContract: {...}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the declared layer. Independent layer execution requires further runtime conformance review.
+Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every functional layer explicitly declares a state machine. Legacy string-layer declarations remain supported.
 
 ## 2. Semantics
 
@@ -89,7 +89,7 @@ dataModel: () => ({
 - PROT-019 — A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior. Sequential action execution MUST stop on rejection or failure; already initiated parallel actions are not implicitly cancelled.
 - PROT-020 — Distinguish execution completed, rejected before permitted execution, and failed during execution or result validation. Invalid results MUST NOT be represented as successful execution.
 
-Current mapping example: intentMapping: () => ({inbound: {bakingStarted: [{action: "bakingStarted"}]}}).
+Current mapping example: intentMapping: {inbound: {bakingStarted: [{action: "bakingStarted"}]}}.
 
 Current runtime response vocabulary: executed (with result and context), ignored (behavioral rejection, with reason/context), failed (execution failure), accepted (asynchronous dispatch, not completion). Certain invalid requests throw exceptions. These are implementation identifiers, not a claim that every failure path is normalized. A complete response-path audit remains necessary.
 
@@ -100,10 +100,10 @@ Current runtime response vocabulary: executed (with result and context), ignored
 - PROT-023 — Failure after entering an intermediate state MUST NOT implicitly restore the source state or enter the success target. Explicit failure transitions are a future extension (REQ-004). Independent permitted concurrent actions may change state.
 - PROT-024 — No implicit rollback of side effects. A valid negative business result does not trigger failure recovery.
 
-Current StateMachine.js uses defaultState, rules, actions, guard, interState, target and action; duplicate running actions are prevented and revision checks prevent an older transition from overwriting a newer transition. Example:
+Current StateMachine.js uses defaultState, rules, actions, guard, interState, target and action; duplicate running actions are prevented and revision checks prevent an older transition from overwriting a newer transition. Target static declarations store the machine structure, while instance fulfillment supplies named action and guard functions. Example:
 
 ```js
-stateMachine: () => ({
+stateMachine: {
     defaultState: "Idle",
     rules: {
         Idle: {
@@ -112,14 +112,14 @@ stateMachine: () => ({
                 bake: {
                     interState: "Baking",
                     target: "Ready",
-                    action: async () => { /* perform declared behavior */ }
+                    action: "bake"
                 }
             }
         },
         Baking: {definition: {id: 1, priority: 0}, actions: {}},
         Ready: {definition: {id: 2, priority: 0}, actions: {}}
     }
-})
+}
 ```
 
 ## 7. Settings

@@ -78,7 +78,9 @@ export class Orchestrator {
                 if (Object.hasOwn(definition, property)) throw new Error(`[${this.id}] '${property}' belongs to class declaration '${layer}'`)
             }
         }
-        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition)
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition, {
+            component: this.id, layer
+        })
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 

@@ -1,54 +1,512 @@
-// Adapt declarative behavioral structure to the existing execution engines.
+import { ValueDeclaration } from "./ValueDeclaration.js"
+
+// Central normalization and validation for target entity functional layers.
 export class LayerDeclaration {
-    static validate(layer) {
-        const fail = message => {throw new Error("LayerDeclaration | " + message)}
-        const machine = layer.stateMachine
-        if (!machine || !machine.rules || !Object.hasOwn(machine.rules, machine.defaultState)) fail("invalid initial state")
-        const actions = new Set()
-        for (const state of Object.values(machine.rules)) {
-            for (const [name, rule] of Object.entries(state.actions ?? {})) {
-                actions.add(name)
-                for (const key of ["target", "interState"]) {
-                    if (rule[key] !== undefined && !Object.hasOwn(machine.rules, rule[key])) fail("unknown state: " + rule[key])
-                }
-                if (rule.guard !== undefined && typeof rule.guard !== "string") fail("invalid guard reference")
-                if (rule.action !== undefined && typeof rule.action !== "string") fail("invalid action reference")
+    static normalize(layer, context = {}) {
+        const fail = (section, message) => {
+            const component = context.component ?? "unknown"
+            const layerId = context.layer ?? "unknown"
+            throw new Error(`LayerDeclaration | [${component}/${layerId}] ${section}: ${message}`)
+        }
+        const record = (value, section) => {
+            if (!value || typeof value !== "object" || Array.isArray(value)) fail(section, "expected a record")
+            return value
+        }
+        const assertKeys = (value, allowed, section) => {
+            record(value, section)
+            for (const key of Object.keys(value)) {
+                if (!allowed.includes(key)) fail(section, "unsupported property: " + key)
             }
         }
-        for (const [intent, mappings] of Object.entries(layer.intentMapping?.inbound ?? {})) {
-            if (!Object.hasOwn(layer.intentContract?.inbound ?? {}, intent)) fail("unknown inbound intent: " + intent)
-            if (!Array.isArray(mappings) || mappings.some(rule => !actions.has(rule.action))) fail("unknown mapped action: " + intent)
+        const copyRecord = (value, section) => Object.freeze(Object.fromEntries(
+            Object.entries(record(value, section)).map(([key, entry]) => [key, Object.freeze({...entry})])
+        ))
+        const normalizeEntries = (value, section) => {
+            const source = value === undefined ? {} : record(value, section)
+            return Object.freeze(Object.fromEntries(Object.entries(source).map(([name, entry]) => {
+                if (!name.trim()) fail(section, "empty entry name")
+                record(entry, section + "." + name)
+                return [name, Object.freeze({...entry})]
+            })))
+        }
+        const normalizeContractDirection = (value, section) => {
+            const source = value === undefined ? {} : record(value, section)
+            assertKeys(source, ["value", "binding", "callback"], section)
+            return Object.freeze({
+                value: normalizeEntries(source.value, section + ".value"),
+                binding: normalizeEntries(source.binding, section + ".binding"),
+                callback: normalizeEntries(source.callback, section + ".callback")
+            })
+        }
+        const normalizeDataContract = value => {
+            const source = value === undefined ? {} : record(value, "dataContract")
+            assertKeys(source, ["input", "output"], "dataContract")
+            return Object.freeze({
+                input: normalizeContractDirection(source.input, "dataContract.input"),
+                output: normalizeContractDirection(source.output, "dataContract.output")
+            })
+        }
+        const normalizeIntentContract = value => {
+            const source = value === undefined ? {} : record(value, "intentContract")
+            assertKeys(source, ["inbound", "outbound"], "intentContract")
+            return Object.freeze({
+                inbound: normalizeEntries(source.inbound, "intentContract.inbound"),
+                outbound: normalizeEntries(source.outbound, "intentContract.outbound")
+            })
+        }
+        const normalizeStateMachine = value => {
+            record(value, "stateMachine")
+            assertKeys(value, ["defaultState", "initialAction", "rules"], "stateMachine")
+            if (typeof value.defaultState !== "string" || !value.defaultState.trim()) {
+                fail("stateMachine", "defaultState must be a non-empty string")
+            }
+            const rules = record(value.rules, "stateMachine.rules")
+            const normalizedRules = Object.fromEntries(Object.entries(rules).map(([name, state]) => {
+                if (!name.trim()) fail("stateMachine.rules", "empty state name")
+                record(state, "stateMachine.rules." + name)
+                assertKeys(state, ["definition", "actions"], "stateMachine.rules." + name)
+                const actions = state.actions === undefined ? {} : record(state.actions, "stateMachine.rules." + name + ".actions")
+                const normalizedActions = Object.fromEntries(Object.entries(actions).map(([action, rule]) => {
+                    if (!action.trim()) fail("stateMachine.rules." + name + ".actions", "empty action name")
+                    record(rule, "stateMachine.rules." + name + ".actions." + action)
+                    assertKeys(rule, ["interState", "target", "guard", "action"], "stateMachine.rules." + name + ".actions." + action)
+                    return [action, Object.freeze({...rule})]
+                }))
+                return [name, Object.freeze({
+                    ...state,
+                    actions: Object.freeze(normalizedActions)
+                })]
+            }))
+            return Object.freeze({
+                ...value,
+                rules: Object.freeze(normalizedRules)
+            })
+        }
+        const normalizeIntentMapping = value => {
+            const source = value === undefined ? {} : record(value, "intentMapping")
+            assertKeys(source, ["inbound"], "intentMapping")
+            const inbound = source.inbound === undefined ? {} : record(source.inbound, "intentMapping.inbound")
+            const normalized = Object.fromEntries(Object.entries(inbound).map(([intent, mappings]) => {
+                if (!intent.trim()) fail("intentMapping.inbound", "empty intent name")
+                if (!Array.isArray(mappings)) fail("intentMapping.inbound." + intent, "expected an array")
+                return [intent, Object.freeze(mappings.map((mapping, index) => {
+                    record(mapping, "intentMapping.inbound." + intent + "[" + index + "]")
+                    assertKeys(mapping, ["action", "instances", "classes"], "intentMapping.inbound." + intent + "[" + index + "]")
+                    return Object.freeze({...mapping})
+                }))]
+            }))
+            return Object.freeze({inbound: Object.freeze(normalized)})
+        }
+        const normalizeDataModel = value => {
+            const source = value === undefined ? {} : record(value, "dataModel")
+            return Object.freeze(Object.fromEntries(Object.entries(source).map(([name, entry]) => {
+                if (!name.trim()) fail("dataModel", "empty attribute name")
+                record(entry, "dataModel." + name)
+                assertKeys(entry, ["dataType", "resolve", "defaultValue", "default", "optional", "nullable", "constraints", "semantics", "format"], "dataModel." + name)
+                const methods = entry.resolve === undefined ? [] : entry.resolve
+                if (!Array.isArray(methods)) fail("dataModel." + name + ".resolve", "expected an array")
+                const normalizedMethods = methods.map((method, index) => {
+                    const section = "dataModel." + name + ".resolve[" + index + "]"
+                    record(method, section)
+                    assertKeys(method, ["method", "source", "modifier", "layer"], section)
+                    return Object.freeze({...method})
+                })
+                return [name, Object.freeze({...entry, resolve: Object.freeze(normalizedMethods)})]
+            })))
+        }
+        const normalizeOwnership = value => {
+            record(value, "ownership")
+            assertKeys(value, ["children"], "ownership")
+            if (!Array.isArray(value.children) || value.children.length > 250 ||
+                value.children.some(id => typeof id !== "string" ||
+                    !/^kuinu(?:[.][A-Za-z_$][A-Za-z0-9_$]*)+$/.test(id)) ||
+                new Set(value.children).size !== value.children.length) {
+                fail("ownership", "invalid children")
+            }
+            return Object.freeze({children: Object.freeze([...value.children])})
+        }
+
+        record(layer, "layer")
+        assertKeys(layer, [
+            "dataContract", "intentContract", "settingsContract", "presentationContract", "serviceContract",
+            "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
+        ], "layer")
+        const normalizePresentationContract = value => {
+            if (value === undefined) return Object.freeze({})
+            const source = record(value, "presentationContract")
+            assertKeys(source, ["modalities"], "presentationContract")
+            return Object.freeze({...source})
+        }
+        const normalized = Object.freeze({
+            dataContract: normalizeDataContract(layer.dataContract),
+            intentContract: normalizeIntentContract(layer.intentContract),
+            settingsContract: normalizeEntries(layer.settingsContract, "settingsContract"),
+            presentationContract: normalizePresentationContract(layer.presentationContract),
+            serviceContract: normalizeEntries(layer.serviceContract, "serviceContract"),
+            stateMachine: normalizeStateMachine(layer.stateMachine),
+            intentMapping: normalizeIntentMapping(layer.intentMapping),
+            dataModel: normalizeDataModel(layer.dataModel),
+            composition: copyRecord(layer.composition ?? {}, "composition"),
+            subscriptions: copyRecord(layer.subscriptions ?? {}, "subscriptions"),
+            ...(Object.hasOwn(layer, "ownership") ? {ownership: normalizeOwnership(layer.ownership)} : {})
+        })
+        this.#validateNormalized(normalized, context)
+        return normalized
+    }
+
+    static validate(layer, context = {}) {
+        return this.normalize(layer, context)
+    }
+
+    static resolveReferences(declarations, context = {}) {
+        if (!(declarations instanceof Map)) throw new Error("LayerDeclaration | declarations must be a Map")
+        const models = new Map()
+        const contracts = new Map()
+        for (const [layerId, declaration] of declarations) {
+            if (!declaration?.targetBehavior) continue
+            models.set(layerId, declaration.targetBehavior.dataModel ?? {})
+            contracts.set(layerId, declaration.dataContract ?? {})
+        }
+        const memo = new Map()
+        const resolving = new Set()
+        const fail = (layerId, section, message) => {
+            const component = context.component ?? "unknown"
+            throw new Error(`LayerDeclaration | [${component}/${layerId}] ${section}: ${message}`)
+        }
+        const contractType = (layerId, method) => {
+            const contract = contracts.get(layerId)?.input?.[method.method]?.[method.source]
+            if (!contract || typeof contract.dataType !== "string" || !contract.dataType.trim()) {
+                fail(layerId, "dataModel", "unknown input contract source: " + method.method + "." + method.source)
+            }
+            return contract.dataType
+        }
+        const resolveType = (layerId, attribute) => {
+            const key = layerId + "\0" + attribute
+            if (memo.has(key)) return memo.get(key)
+            if (resolving.has(key)) fail(layerId, "dataModel." + attribute, "circular dependency")
+            resolving.add(key)
+            const entry = models.get(layerId)?.[attribute]
+            if (!entry) fail(layerId, "dataModel." + attribute, "unknown internal attribute")
+            const types = new Set()
+            for (const method of entry.resolve ?? []) {
+                if (["value", "binding", "callback"].includes(method.method)) {
+                    types.add(contractType(layerId, method))
+                } else if (method.method === "derive") {
+                    const targetLayer = method.layer ?? layerId
+                    if (!models.has(targetLayer)) fail(layerId, "dataModel." + attribute, "unknown layer: " + targetLayer)
+                    resolveType(targetLayer, method.source)
+                }
+            }
+            if (entry.dataType !== undefined) {
+                if (types.size > 1) fail(layerId, "dataModel." + attribute, "ambiguous source types")
+                if (types.size === 1 && [...types][0] !== entry.dataType) {
+                    fail(layerId, "dataModel." + attribute, "declared type does not match source type")
+                }
+                resolving.delete(key)
+                memo.set(key, entry.dataType)
+                return entry.dataType
+            }
+            if (types.size > 1) fail(layerId, "dataModel." + attribute, "ambiguous source types")
+            if (types.size === 0) fail(layerId, "dataModel." + attribute, "unresolved data type")
+            const type = [...types][0]
+            resolving.delete(key)
+            memo.set(key, type)
+            return type
+        }
+        const resolved = new Map()
+        for (const [layerId, declaration] of declarations) {
+            if (!declaration?.targetBehavior) {
+                resolved.set(layerId, declaration)
+                continue
+            }
+            const dataModel = declaration.targetBehavior.dataModel ?? {}
+            for (const attribute of Object.keys(dataModel)) resolveType(layerId, attribute)
+            const normalizedModel = Object.freeze(Object.fromEntries(Object.entries(dataModel).map(([name, entry]) =>
+                [name, Object.freeze({...entry, dataType: resolveType(layerId, name)})])))
+            const targetBehavior = Object.freeze({
+                ...declaration.targetBehavior,
+                dataModel: normalizedModel
+            })
+            resolved.set(layerId, Object.freeze({...declaration, targetBehavior}))
+        }
+        return resolved
+    }
+
+    static fulfill(declaration, implementation, context = {}) {
+        const component = context.component ?? "unknown"
+        const layerId = context.layer ?? declaration?.layer ?? "unknown"
+        const fail = (section, message) => {
+            throw new Error(`LayerDeclaration | [${component}/${layerId}] ${section}: ${message}`)
+        }
+        const target = declaration?.targetBehavior
+        if (!target) return implementation
+        const source = {
+            dataContract: declaration.dataContract,
+            intentContract: declaration.intentContract,
+            settingsContract: declaration.settingsContract,
+            presentationContract: declaration.presentationContract,
+            serviceContract: declaration.serviceContract,
+            stateMachine: target.stateMachine,
+            intentMapping: target.intentMapping,
+            dataModel: target.dataModel,
+            composition: target.composition,
+            subscriptions: target.subscriptions
+        }
+        if (declaration.ownership !== undefined) source.ownership = declaration.ownership
+        const normalized = this.normalize(source, {component, layer: layerId})
+        for (const key of ["stateMachine", "intentMapping", "dataModel", "composition", "subscriptions"]) {
+            if (Object.hasOwn(implementation, key)) fail(key, "duplicate instance structure")
+        }
+        const actions = implementation.actions ?? {}
+        const guards = implementation.guards ?? {}
+        const modifiers = implementation.modifiers ?? {}
+        for (const table of [actions, guards, modifiers]) {
+            if (!table || typeof table !== "object" || Array.isArray(table)) fail("fulfillment", "expected a record")
+        }
+        const actionReferences = new Set()
+        const guardReferences = new Set()
+        const modifierReferences = new Set()
+        const lookup = (table, name, section) => {
+            if (!Object.hasOwn(table, name) || typeof table[name] !== "function") {
+                fail(section, "missing or invalid fulfillment: " + name)
+            }
+            return table[name]
+        }
+        const rules = Object.fromEntries(Object.entries(normalized.stateMachine.rules).map(([state, rule]) => [
+            state,
+            {
+                ...rule,
+                actions: Object.fromEntries(Object.entries(rule.actions ?? {}).map(([name, actionRule]) => {
+                    const fulfilled = {...actionRule}
+                    if (actionRule.action !== undefined) {
+                        actionReferences.add(actionRule.action)
+                        fulfilled.action = lookup(actions, actionRule.action, "stateMachine." + state + "." + name)
+                    }
+                    if (actionRule.guard !== undefined) {
+                        guardReferences.add(actionRule.guard)
+                        fulfilled.guard = lookup(guards, actionRule.guard, "stateMachine." + state + "." + name)
+                    }
+                    return [name, fulfilled]
+                }))
+            }
+        ]))
+        const model = Object.fromEntries(Object.entries(normalized.dataModel).map(([name, entry]) => {
+            const resolve = (entry.resolve ?? []).map(method => {
+                if (method.method !== "derive") return {...method}
+                modifierReferences.add(method.modifier)
+                return {...method, modifier: lookup(modifiers, method.modifier, "dataModel." + name)}
+            })
+            const types = new Set()
+            for (const method of resolve) {
+                if (["value", "binding", "callback"].includes(method.method)) {
+                    const contract = normalized.dataContract.input[method.method]?.[method.source]
+                    if (!contract?.dataType) fail("dataModel." + name, "unknown input contract source: " + method.method + "." + method.source)
+                    types.add(contract.dataType)
+                } else if (method.method === "derive" && method.layer === undefined) {
+                    if (!normalized.dataModel[method.source]) {
+                        fail("dataModel." + name, "unknown internal source: " + method.source)
+                    }
+                }
+            }
+            const inferred = types.size === 1 ? [...types][0] : undefined
+            if (entry.dataType !== undefined && types.size > 1) fail("dataModel." + name, "ambiguous source types")
+            if (entry.dataType !== undefined && types.size === 1 && entry.dataType !== inferred) {
+                fail("dataModel." + name, "declared type does not match source type")
+            }
+            const dataType = entry.dataType ?? inferred
+            if (!dataType) fail("dataModel." + name, "unresolved data type")
+            return [name, {...entry, dataType, resolve}]
+        }))
+        for (const name of Object.keys(actions)) {
+            if (!actionReferences.has(name)) fail("actions", "unused fulfillment: " + name)
+        }
+        for (const name of Object.keys(guards)) {
+            if (!guardReferences.has(name)) fail("guards", "unused fulfillment: " + name)
+        }
+        for (const name of Object.keys(modifiers)) {
+            if (!modifierReferences.has(name)) fail("modifiers", "unused fulfillment: " + name)
+        }
+        return {
+            ...implementation,
+            stateMachine: () => ({...normalized.stateMachine, rules}),
+            intentMapping: () => normalized.intentMapping,
+            dataModel: () => model
         }
     }
 
-    static fulfill(declaration, implementation) {
-        if (!declaration.targetBehavior) return implementation
-        const {stateMachine, intentMapping, dataModel} = declaration.targetBehavior
-        for (const key of ["stateMachine", "intentMapping", "dataModel"]) {
-            if (Object.hasOwn(implementation, key)) throw new Error("LayerDeclaration | duplicate instance structure: " + key)
+    static #validateNormalized(layer, context) {
+        const fail = (section, message) => {
+            const component = context.component ?? "unknown"
+            const layerId = context.layer ?? "unknown"
+            throw new Error(`LayerDeclaration | [${component}/${layerId}] ${section}: ${message}`)
         }
-        const lookup = (table, name) => {
-            if (!Object.hasOwn(table ?? {}, name) || typeof table[name] !== "function") throw new Error("LayerDeclaration | missing fulfillment: " + name)
-            return table[name]
+        const record = (value, section) => {
+            if (!value || typeof value !== "object" || Array.isArray(value)) fail(section, "expected a record")
+            return value
         }
-        const rules = Object.fromEntries(Object.entries(stateMachine.rules).map(([name, state]) => [name, {
-            ...state,
-            actions: Object.fromEntries(Object.entries(state.actions ?? {}).map(([action, rule]) => [action, {
-                ...rule,
-                ...(rule.action === undefined && rule.guard !== undefined && !Object.hasOwn(implementation.actions ?? {}, action) ? {} : {action: lookup(implementation.actions, rule.action ?? action)}),
-                ...(rule.guard === undefined ? {} : {guard: lookup(implementation.guards, rule.guard)})
-            }]))
-        }]))
-        const model = Object.fromEntries(Object.entries(dataModel ?? {}).map(([name, entry]) => {
-            const resolve = (entry.resolve ?? []).map(method => method.method === "derive" ?
-                {...method, modifier: lookup(implementation.modifiers, method.modifier)} : {...method})
-            const source = resolve.length === 1 ? resolve[0] : null
-            const inferred = source && ["value","binding"].includes(source.method) ? declaration.dataContract?.input?.[source.method]?.[source.source]?.dataType : undefined
-            const dataType = entry.dataType ?? inferred
-            if (!dataType) throw new Error("LayerDeclaration | unresolved data type: " + name)
-            return [name, {...entry, dataType, resolve}]
-        }))
-        return {...implementation, stateMachine: () => ({...stateMachine, rules}),
-            intentMapping: () => intentMapping ?? {}, dataModel: () => model}
+        const valueDeclaration = (value, section) => {
+            record(value, section)
+            for (const key of Object.keys(value)) {
+                if (!["dataType", "optional", "nullable", "defaultValue", "enum", "format", "constraints", "semantics", "properties"].includes(key)) {
+                    fail(section, "unsupported property: " + key)
+                }
+            }
+            if (typeof value.dataType !== "string" || !value.dataType.trim()) fail(section, "invalid dataType")
+            if (value.optional !== undefined && typeof value.optional !== "boolean") fail(section, "optional must be boolean")
+            if (value.nullable !== undefined && typeof value.nullable !== "boolean") fail(section, "nullable must be boolean")
+            if (value.enum !== undefined && !Array.isArray(value.enum)) fail(section, "enum must be an array")
+            if (value.defaultValue !== undefined && !ValueDeclaration.validateValue(value.defaultValue, value)) {
+                fail(section, "invalid defaultValue")
+            }
+            if (value.properties !== undefined) {
+                record(value.properties, section + ".properties")
+                for (const [name, property] of Object.entries(value.properties)) valueDeclaration(property, section + ".properties." + name)
+            }
+        }
+        const machine = layer.stateMachine
+        if (!Object.hasOwn(machine.rules, machine.defaultState)) fail("stateMachine", "defaultState has no rule")
+        const actions = new Set()
+        for (const [stateName, state] of Object.entries(machine.rules)) {
+            record(state, "stateMachine.rules." + stateName)
+            if (state.definition !== undefined) {
+                record(state.definition, "stateMachine.rules." + stateName + ".definition")
+                for (const key of Object.keys(state.definition)) {
+                    if (!["id", "priority"].includes(key)) {
+                        fail("stateMachine.rules." + stateName + ".definition", "unsupported property: " + key)
+                    }
+                }
+                for (const key of ["id", "priority"]) {
+                    if (state.definition[key] !== undefined && !Number.isSafeInteger(state.definition[key])) {
+                        fail("stateMachine.rules." + stateName + ".definition", key + " must be a safe integer")
+                    }
+                }
+            }
+            for (const [name, rule] of Object.entries(state.actions ?? {})) {
+                actions.add(name)
+                if (rule.action === undefined && rule.guard === undefined) {
+                    fail("stateMachine.rules." + stateName + ".actions." + name, "named action or guard required")
+                }
+                for (const key of ["action", "guard"]) {
+                    if (rule[key] !== undefined && (typeof rule[key] !== "string" || !rule[key].trim())) {
+                        fail("stateMachine.rules." + stateName + ".actions." + name, key + " must be a named reference")
+                    }
+                }
+                if (rule.target !== undefined && (typeof rule.target !== "string" || !Object.hasOwn(machine.rules, rule.target))) {
+                    fail("stateMachine.rules." + stateName + ".actions." + name, "unknown target state")
+                }
+                if (rule.interState !== undefined &&
+                    rule.interState !== null &&
+                    (typeof rule.interState !== "string" || !Object.hasOwn(machine.rules, rule.interState))) {
+                    fail("stateMachine.rules." + stateName + ".actions." + name, "unknown intermediate state")
+                }
+                if ((rule.target !== undefined || rule.interState !== undefined) && rule.target === undefined) {
+                    fail("stateMachine.rules." + stateName + ".actions." + name, "transition requires target")
+                }
+            }
+        }
+        if (machine.initialAction !== undefined) {
+            if (typeof machine.initialAction !== "string" || !machine.initialAction.trim()) {
+                fail("stateMachine", "initialAction must be a named action")
+            }
+            if (!Object.hasOwn(machine.rules[machine.defaultState].actions ?? {}, machine.initialAction)) {
+                fail("stateMachine", "initialAction is not defined in the default state")
+            }
+        }
+        for (const [intent, mappings] of Object.entries(layer.intentMapping.inbound)) {
+            if (!Object.hasOwn(layer.intentContract.inbound, intent)) fail("intentMapping.inbound", "unknown inbound intent: " + intent)
+            for (const mapping of mappings) {
+                if (typeof mapping.action !== "string" || !mapping.action.trim()) fail("intentMapping.inbound." + intent, "action must be a named reference")
+                if (!actions.has(mapping.action)) fail("intentMapping.inbound." + intent, "unknown mapped action: " + mapping.action)
+                if (mapping.instances !== undefined && !Array.isArray(mapping.instances)) fail("intentMapping.inbound." + intent, "instances must be an array")
+                if (mapping.classes !== undefined && !Array.isArray(mapping.classes)) fail("intentMapping.inbound." + intent, "classes must be an array")
+                if (mapping.instances !== undefined && mapping.classes !== undefined) fail("intentMapping.inbound." + intent, "ambiguous selectors")
+                for (const instance of mapping.instances ?? []) {
+                    if (typeof instance !== "string" || !instance.trim()) fail("intentMapping.inbound." + intent, "invalid instance selector")
+                }
+                for (const selector of mapping.classes ?? []) {
+                    if (!selector || typeof selector !== "object" || Array.isArray(selector) ||
+                        typeof selector.domain !== "string" || !selector.domain.trim() ||
+                        typeof selector.className !== "string" || !selector.className.trim()) {
+                        fail("intentMapping.inbound." + intent, "invalid class selector")
+                    }
+                    for (const key of Object.keys(selector)) {
+                        if (!["domain", "className"].includes(key)) {
+                            fail("intentMapping.inbound." + intent, "unsupported class selector property: " + key)
+                        }
+                    }
+                }
+            }
+        }
+        for (const [direction, contract] of Object.entries(layer.dataContract)) {
+            for (const [category, entries] of Object.entries(contract)) {
+                for (const [name, entry] of Object.entries(entries)) valueDeclaration(entry, `dataContract.${direction}.${category}.${name}`)
+            }
+        }
+        for (const [direction, entries] of Object.entries(layer.intentContract)) {
+            for (const [name, endpoint] of Object.entries(entries)) {
+                record(endpoint, `intentContract.${direction}.${name}`)
+                for (const key of Object.keys(endpoint)) {
+                    if (!["semantics", "agent", "parameters", "result", "action"].includes(key)) {
+                        fail(`intentContract.${direction}.${name}`, "unsupported property: " + key)
+                    }
+                }
+                if (endpoint.parameters !== undefined) {
+                    record(endpoint.parameters, `intentContract.${direction}.${name}.parameters`)
+                    for (const [parameter, entry] of Object.entries(endpoint.parameters)) {
+                        valueDeclaration(entry, `intentContract.${direction}.${name}.parameters.${parameter}`)
+                    }
+                }
+                if (endpoint.result !== undefined) valueDeclaration(endpoint.result, `intentContract.${direction}.${name}.result`)
+                if (endpoint.agent !== undefined) {
+                    record(endpoint.agent, `intentContract.${direction}.${name}.agent`)
+                    for (const key of Object.keys(endpoint.agent)) {
+                        if (!["exposed", "query"].includes(key)) {
+                            fail(`intentContract.${direction}.${name}.agent`, "unsupported property: " + key)
+                        }
+                    }
+                    if (endpoint.agent.exposed !== undefined && typeof endpoint.agent.exposed !== "boolean") {
+                        fail(`intentContract.${direction}.${name}.agent`, "exposed must be boolean")
+                    }
+                    if (endpoint.agent.query !== undefined && typeof endpoint.agent.query !== "boolean") {
+                        fail(`intentContract.${direction}.${name}.agent`, "query must be boolean")
+                    }
+                }
+            }
+        }
+        for (const [name, entry] of Object.entries(layer.settingsContract)) valueDeclaration(entry, "settingsContract." + name)
+        for (const [name, entry] of Object.entries(layer.serviceContract)) valueDeclaration(entry, "serviceContract." + name)
+        if (Object.hasOwn(layer.presentationContract, "modalities")) {
+            const modalities = layer.presentationContract.modalities
+            if (!Array.isArray(modalities) || !modalities.length ||
+                modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
+                new Set(modalities).size !== modalities.length) fail("presentationContract", "invalid modalities")
+        }
+        for (const [name, entry] of Object.entries(layer.dataModel)) {
+            record(entry, "dataModel." + name)
+            if (entry.dataType !== undefined && (typeof entry.dataType !== "string" || !entry.dataType.trim())) {
+                fail("dataModel." + name, "invalid dataType")
+            }
+            if (entry.resolve.length === 0 && entry.dataType === undefined) {
+                fail("dataModel." + name, "dataType or resolution required")
+            }
+            for (const [index, method] of entry.resolve.entries()) {
+                const section = "dataModel." + name + ".resolve[" + index + "]"
+                if (!["value", "binding", "callback", "derive"].includes(method.method)) fail(section, "unknown method")
+                if (typeof method.source !== "string" || !method.source.trim()) fail(section, "source must be a named reference")
+                if (method.method === "derive") {
+                    if (typeof method.modifier !== "string" || !method.modifier.trim()) fail(section, "derive requires modifier")
+                    if (method.layer !== undefined && (typeof method.layer !== "string" || !method.layer.trim())) {
+                        fail(section, "layer must be a named layer")
+                    }
+                } else if (method.modifier !== undefined || method.layer !== undefined) {
+                    fail(section, "modifier and layer apply only to derive")
+                }
+            }
+            const fallback = Object.hasOwn(entry, "defaultValue") ? entry.defaultValue : entry.default
+            if (fallback !== undefined && entry.dataType !== undefined &&
+                !ValueDeclaration.validateValue(fallback, {...entry, defaultValue: fallback})) {
+                fail("dataModel." + name, "invalid defaultValue")
+            }
+        }
     }
 }

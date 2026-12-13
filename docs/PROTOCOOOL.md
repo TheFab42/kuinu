@@ -1,6 +1,6 @@
 # Kuinu Protocoool — Nadira target protocol
 
-Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026-12-13. Reference syntax is illustrative, not yet normative or implemented. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). No runtime migration is implied.
+Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026-12-13. Reference syntax is illustrative; the behavioral layer adapter described below is implemented in the current runtime baseline. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). API/Workspace composition, semantic graph migration and presentation redesign remain outside this implementation.
 
 ## Approved architectural decisions
 
@@ -356,7 +356,21 @@ ContractHandler now resolves omitted optional direct values using ValueDeclarati
 
 ## Implementation checkpoint — declarative behavioral layers
 
-Initial IC/Orchestrator adapter maps static state machines, intent mappings and data models to existing runtime definition functions, resolves named actions/guards/modifiers and infers direct input types. Registry normalizes target layers using stable entity IDs. Legacy definitions remain supported. Composition/presentation sections are not yet supported by this adapter. Full schema validation, mapping shape verification, API/Workspace support, component migration and runtime testing remain pending. Regression test added, not executed.
+`LayerDeclaration` centrally normalizes target functional layers without
+modifying authoritative declarations. Omitted optional sections normalize to
+empty records, while a functional layer must explicitly declare a state
+machine with a valid default state. Validation covers state rules,
+transitions, initial actions, intent mappings, contract references, internal
+data resolution, modifiers and ownership shape. `ModuleRegistry` resolves
+target layers by stable entity identity across its existing class hierarchy,
+then resolves cross-layer internal data dependencies and inferred types.
+
+Instance fulfillment resolves named actions, guards and data modifiers,
+rejects missing, invalid or unused fulfillment, preserves guard-only actions
+and prevents instance structures from overriding declarative behavior.
+Legacy definitions remain supported. API/Workspace target declarations,
+semantic graph migration, presentation redesign and subscription redesign
+remain outside this implementation.
 
 ## Implementation checkpoint — first migrated component
 

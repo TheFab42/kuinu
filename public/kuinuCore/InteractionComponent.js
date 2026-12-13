@@ -82,7 +82,9 @@ export class InteractionComponent extends FabElement {
                 }
             }
         }
-        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition)
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition, {
+            component: this.id, layer
+        })
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 

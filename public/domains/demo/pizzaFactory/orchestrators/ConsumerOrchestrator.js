@@ -57,23 +57,23 @@ export class ConsumerOrchestrator extends Orchestrator {
             stateMachine: {
                 defaultState: "Instantiated",
                 rules: {
-                    Instantiated: {definition: {id: 0, priority: 0}, actions: {getCurrentPizza: {},
+                    Instantiated: {definition: {id: 0, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},
                         activate: {interState: "Activating", target: "Ready", action: "activate"}
                     }},
-                    Activating: {definition: {id: 1, priority: 0}, actions: {getCurrentPizza: {},}},
-                    Ready: {definition: {id: 2, priority: 0}, actions: {getCurrentPizza: {},
+                    Activating: {definition: {id: 1, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},}},
+                    Ready: {definition: {id: 2, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},
                         start: {interState: "Idle", target: "Idle", action: "start"}
                     }},
-                    Idle: {definition: {id: 3, priority: 0}, actions: {getCurrentPizza: {},
+                    Idle: {definition: {id: 3, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},
                         requestFood: {interState: "Idle", target: "Hungry", guard: "requestFoodAccepted"}
                     }},
-                    Hungry: {definition: {id: 4, priority: 0}, actions: {getCurrentPizza: {},
+                    Hungry: {definition: {id: 4, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},
                         receivePizza: {
                             guard: "validPizza",
                             interState: "Eating", target: "Eating",
                             action: "receivePizza"}
                     }},
-                    Eating: {definition: {id: 5, priority: 0}, actions: {getCurrentPizza: {},
+                    Eating: {definition: {id: 5, priority: 0}, actions: {getCurrentPizza: {action: "getCurrentPizza"},
                         eatingCompleted: {interState: "Idle", target: "Idle", action: "eatingCompleted"}
                     }}
                 }

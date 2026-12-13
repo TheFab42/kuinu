@@ -25,7 +25,7 @@ export class PromptComponent extends InteractionComponent {
                 rules: {
                     Default: {
                         definition: {id: 0, priority: 0},
-                        actions: {submit: {interState: "Default", target: "Default"}}
+                        actions: {submit: {interState: "Default", target: "Default", action: "submit"}}
                     }
                 }
             }

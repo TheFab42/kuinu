@@ -43,7 +43,7 @@ export class EntryInteractionComponent2 extends InteractionComponent {
                     Default: {
                         definition: {id: 0, priority: -1},
                         actions: {
-                            instantiate: {target: "Instantiated", action: "Default_instantiate"}
+                            instantiate: {interState: null, target: "Instantiated", action: "Default_instantiate"}
                         }
                     },
                     Instantiated: {definition: {id: 1, priority: -1}, actions: {}}

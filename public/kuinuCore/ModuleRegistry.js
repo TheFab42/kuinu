@@ -528,12 +528,18 @@ export class ModuleRegistry {
             if (declaration && Object.hasOwn(declaration, "identity")) {
                 EntityDeclaration.validate(declaration)
                 if (Object.hasOwn(declaration, "layer")) {
-                    const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = declaration.layer
-                    if (composition !== undefined || subscriptions !== undefined) CompositionDeclaration.validate(composition, subscriptions)
                     if (!["InteractionComponent", "Orchestrator"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
-                    LayerDeclaration.validate(declaration.layer)
                     const layer = declaration.identity.id
                     if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
+                    const normalized = LayerDeclaration.normalize(declaration.layer, {
+                        component: declaringClass.name, layer
+                    })
+                    const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = normalized
+                    try {
+                        CompositionDeclaration.validate(composition, subscriptions)
+                    } catch (error) {
+                        throw new Error(`Registry | declaration [${declaringClass.name}/${layer}]: ${error.message}`)
+                    }
                     layers.set(layer, Object.freeze({...contracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel, composition, subscriptions})}))
                 }
                 continue
@@ -545,7 +551,8 @@ export class ModuleRegistry {
             if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
             layers.set(layer, declaration)
         }
-        const declarations = Object.freeze(Object.fromEntries(layers))
+        const resolved = LayerDeclaration.resolveReferences(layers, {component: componentClass.name})
+        const declarations = Object.freeze(Object.fromEntries(resolved))
         this.#declarationsByClass.set(componentClass, declarations)
         return declarations
     }
