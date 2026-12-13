@@ -30,7 +30,7 @@ export class OrderProcessingIC extends InteractionComponent {
                     markOrderCompleted: {parameters: {id: {dataType: "number"}}}, resetOrders: {},
                     startProduction: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetProduction: {},
                     receivePizza: {parameters: {id: {dataType: "number"}, pizza: {dataType: "string"}}}, resetConsumer: {},
-                    exampleObserved: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}
+                    exampleObserved: {parameters: {action: {dataType: "string"}, previous: {dataType: "string"}, next: {dataType: "string"}}}
                 }
             },
 
