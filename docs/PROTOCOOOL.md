@@ -335,3 +335,7 @@ Before freezing normative syntax, settle:
 Complete representative Orchestrator, Workspace and API examples remain outstanding. No full learning infrastructure is required merely to release Nadira. Migrate components, adapt Explorer and add execution view after protocol design and implementation. Preserve existing security and behavioral guarantees.
 
 Quality criteria: deterministic, discoverable, non-redundant, enforceable and readable. Prefer less developer effort, not additional descriptive duplication.
+
+## Implementation checkpoint — entity foundation
+
+The registry now validates explicit common entity metadata, separates metadata-only class declarations from executable layers, checks duplicate explicit stable identities across the candidate catalog, and retains registration references in its trusted semantic snapshot. Legacy declarations remain unchanged. Target executable layers are explicitly rejected until fulfillment support exists. No public discovery access is added. Concept graph projection, reference resolution, migration and integration verification remain outstanding. Identity grammar is provisional. Unit tests added; execution not verified in the repository environment.

@@ -59,6 +59,7 @@ explicit	    Specifically declared domains
 
 import { Gate } from "./Gate.js"
 import { SemanticIdentity } from "./SemanticIdentity.js"
+import { EntityDeclaration } from "./EntityDeclaration.js"
 
 export class ModuleRegistry {
 
@@ -92,6 +93,7 @@ export class ModuleRegistry {
 
     #moduleRegistry = new Map()
     #domainModel = {}
+    #entityCatalog = new Map()
     #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
     #moduleIdsByClass = new WeakMap()
     #declarationsByClass = new WeakMap()
@@ -332,6 +334,34 @@ export class ModuleRegistry {
                 }
             }
         }
+        // Validate explicit stable identities across the complete candidate catalog.
+        // Legacy declarations remain supported until their migration.
+        const entities = new Map()
+        const registerEntity = (declaration, source, registration) => {
+            const id = declaration.identity.id
+            const previous = entities.get(id)
+            if (previous && previous.source !== source) throw new Error("Registry | duplicate entity identity: " + id)
+            if (previous) previous.registrations.push(registration)
+            else entities.set(id, {source, declaration, registrations: [registration]})
+        }
+        for (const node of domainsById.values()) {
+            for (const [name, concept] of Object.entries(node.semanticMetadata.knowledge?.concepts ?? {})) {
+                if (!Object.hasOwn(concept, "identity")) continue
+                EntityDeclaration.validate(concept, {concept: true})
+                const registration = node.id + ":" + name
+                registerEntity(concept, registration, registration)
+            }
+        }
+        for (const metadata of moduleRegistry.values()) {
+            const componentClass = metadata.module[metadata.className]
+            const descriptor = Object.getOwnPropertyDescriptor(componentClass, "declaration")
+            if (!descriptor?.value || !Object.hasOwn(descriptor.value, "identity")) continue
+            const declaration = this.#snapshotDeclaration(descriptor.value, metadata.id)
+            EntityDeclaration.validate(declaration)
+            registerEntity(declaration, componentClass, metadata.id)
+            metadata.entityDeclaration = declaration
+        }
+        this.#entityCatalog = entities
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
@@ -475,6 +505,13 @@ export class ModuleRegistry {
             if (!descriptor) continue
             if (!Object.hasOwn(descriptor, "value")) throw new Error("Registry | declaration must be a static data property")
             const declaration = this.#snapshotDeclaration(descriptor.value, declaringClass.name)
+            if (declaration && Object.hasOwn(declaration, "identity")) {
+                EntityDeclaration.validate(declaration)
+                if (Object.hasOwn(declaration, "layer")) {
+                    throw new Error("Registry | target executable layers are not yet supported: " + declaringClass.name)
+                }
+                continue
+            }
             const layer = declaration?.layer
             if (!declaration || Array.isArray(declaration) || typeof layer !== "string" || !layer.trim()) {
                 throw new Error("Registry | missing declaration layer: " + declaringClass.name)
@@ -576,6 +613,10 @@ export class ModuleRegistry {
     #semanticSnapshot() {
         return Object.freeze({
             revision: this.#semanticRevision,
+            entities: Object.freeze([...this.#entityCatalog.values()].map(entry => Object.freeze({
+                declaration: entry.declaration,
+                registrations: Object.freeze([...entry.registrations])
+            }))),
             domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
                 id: node.id, parent: node.parent?.id ?? null,
                 metadata: node.semanticMetadata ?? Object.freeze({}),
