@@ -24,7 +24,7 @@ export class ComponentsPageIC extends InteractionComponent {
             },
 
             intentContract: {
-                inbound: {itemClick: {id: {dataType: "string"}}},
+                inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
                 outbound: {refreshSelection: {}}
             },
 
