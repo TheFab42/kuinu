@@ -5,7 +5,13 @@ export class ArchitecturePillar extends InteractionComponent {
 
         layer: "ArchitecturePillar",
 
-        semantics: {purpose: "Present an architectural principle with a sketch and annotation"},
+        semantics: {
+            "purpose": "Present an architectural principle with a sketch and annotation",
+            "description": "Displays a bound title, illustration and annotation and reports sketch selection to the configured ancestor.",
+            "concepts": [
+                "kuinu.webPage.landingPage:architecturePrinciple"
+            ]
+        },
 
         dataContract: {
             input: {
@@ -22,7 +28,7 @@ export class ArchitecturePillar extends InteractionComponent {
         intentContract: {
             inbound: {}, 
             outbound: {
-                clicked: {}
+                clicked: {semantics: "Report selection of the illustrated architecture principle."}
             }
         }
     }

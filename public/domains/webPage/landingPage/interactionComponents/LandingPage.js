@@ -11,7 +11,15 @@ function picture(source, description) {
 export class LandingPage extends InteractionComponent {
     static declaration = {
         layer: "LandingPage",
-        semantics: {purpose: "Introduce Kuinu through its architecture and visual identity"},
+        semantics: {
+            "purpose": "Introduce Kuinu through its architecture and visual identity",
+            "description": "Presents the framework introduction, five architectural principles and Kuinu pizza imagery in a responsive layout.",
+            "userGoal": "Understand the framework at a glance.",
+            "concepts": [
+                "kuinu.webPage.landingPage:frameworkIntroduction",
+                "kuinu.webPage.landingPage:architecturePrinciple"
+            ]
+        },
         intentContract: {inbound: {}, outbound: {}}
     }
 

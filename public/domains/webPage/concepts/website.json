@@ -1,0 +1,17 @@
+{
+    "description": "The Kuinu demonstration website providing access to documentation, demonstrations and architecture exploration.",
+    "relations": [
+        {
+            "type": "offers",
+            "target": "kuinu.webPage:navigation"
+        },
+        {
+            "type": "introduces",
+            "target": "kuinu.webPage.landingPage:frameworkIntroduction"
+        },
+        {
+            "type": "offers",
+            "target": "kuinu.demo:demonstrations"
+        }
+    ]
+}

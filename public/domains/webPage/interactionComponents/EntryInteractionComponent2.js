@@ -5,10 +5,12 @@ export class EntryInteractionComponent2 extends InteractionComponent {
     static declaration = {
         layer: 'EntryInteractionComponent2',
         semantics: {
-        purpose: "startscreen that is shown when the application is started",
-        userGoal: "...",
-        guidance: "..."
-    },
+            "purpose": "Present the application entry screen.",
+            "description": "Displays an entry title and embedded layout example in a responsive shell.",
+            "concepts": [
+                "kuinu.webPage:website"
+            ]
+        },
         dataContract: {
             input: {
         value: {

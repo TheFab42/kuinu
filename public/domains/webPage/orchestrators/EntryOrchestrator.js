@@ -10,8 +10,13 @@ export class EntryOrchestrator extends Orchestrator {
         ownership: {children: ["kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
         layer: 'EntryOrchestrator',
         semantics: {
-            purpose: "this orchestrator creates the app-specific workspacecontainer and a navigation bar. It subsequently manages the navigation.",
-            userGoal: "get to the landing page with a navigation to switch between the demos",
+            "purpose": "Initialize the application workspace and coordinate website navigation.",
+            "description": "Creates the entry workspace, navigation component and destination components or orchestrators, and routes navigation events.",
+            "userGoal": "Navigate between the landing page, documentation, demonstrations and explorer.",
+            "concepts": [
+                "kuinu.webPage:website",
+                "kuinu.webPage:navigation"
+            ]
         },
         dataContract: {
             input: {

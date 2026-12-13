@@ -4,9 +4,16 @@ export class LandingPageOrchestrator extends Orchestrator {
     static declaration = {
         ownership: {children: ["kuinu.webPage.landingPage.LandingPage"]},
         layer: "LandingPageOrchestrator",
-        semantics: {purpose: "Present the informational Kuinu landing page"},
+        semantics: {
+            "purpose": "Present the informational Kuinu landing page",
+            "description": "Instantiates the landing page on first activation and requests its presentation in the main workspace slot on activation.",
+            "userGoal": "Open the Kuinu introduction.",
+            "concepts": [
+                "kuinu.webPage.landingPage:frameworkIntroduction"
+            ]
+        },
         intentContract: {
-            inbound: {activate: {}},
+            inbound: {activate: {semantics: "Present the landing page in the main workspace slot."}},
             outbound: {}
         }
     }

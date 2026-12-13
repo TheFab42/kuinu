@@ -436,6 +436,16 @@
                             "kuinu.runtimeExplorer"
                         ]
                     }
+                },
+                "knowledge": {
+                    "concepts": {
+                        "frameworkIntroduction": {
+                            "path": "../domains/webPage/landingPage/concepts/frameworkIntroduction.json"
+                        },
+                        "architecturePrinciple": {
+                            "path": "../domains/webPage/landingPage/concepts/architecturePrinciple.json"
+                        }
+                    }
                 }
             },
             "frameworkDocumentation": {
@@ -903,6 +913,16 @@
                     "kuinu.webPage",
                     "kuinu.runtimeExplorer"
                 ]
+            }
+        },
+        "knowledge": {
+            "concepts": {
+                "navigation": {
+                    "path": "../domains/webPage/concepts/navigation.json"
+                },
+                "website": {
+                    "path": "../domains/webPage/concepts/website.json"
+                }
             }
         }
     },
