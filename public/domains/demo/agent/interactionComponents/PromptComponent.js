@@ -5,7 +5,7 @@ export class PromptComponent extends InteractionComponent {
     static declaration = {
         layer: "PromptComponent",
         semantics: {description: "Collects typed text and submits it to the owner through an intent.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Collect natural language input"},
-        dataContract: {input: {value: {heading: {dataType: "string"}}, binding: {}, callback: {}}},
+        dataContract: {input: {value: {heading: {dataType: "string"}, compact: {dataType: "boolean", optional: true}}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {
                 click: {}
@@ -23,7 +23,7 @@ export class PromptComponent extends InteractionComponent {
             inbound: {
                 click: [{action: "submit"}]
             }}),
-        dataModel: () => ({heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
+        dataModel: () => ({compact: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "compact"}]}, heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
         stateMachine: () => ({
             defaultState: "Default", 
             rules: {
@@ -40,17 +40,17 @@ export class PromptComponent extends InteractionComponent {
             default: {
                 innerShell: {
                     parent: this, className: "BasicInteractionComponent", 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", padding: breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: async () => await this.#interactionComponent.data("compact") ? "minmax(0, 1fr) auto" : "minmax(0, 1fr)", gap: async () => await this.#interactionComponent.data("compact") ? "6px" : "12px", padding: async () => await this.#interactionComponent.data("compact") ? "10px" : breakpoint === "mobile" ? "14px" : "20px", margin: async () => await this.#interactionComponent.data("compact") ? "0" : "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0"}}))
                 },
                 eyebrow: {
                     parent: "innerShell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: "02 / AGENT INTERACTION"}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: async () => await this.#interactionComponent.data("compact") ? "none" : "block", fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))
                 },
                 heading: {
                     parent: "innerShell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: async () => await this.#interactionComponent.data("heading")}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "22px", fontWeight: "bold"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridColumn: "1 / -1", fontSize: async () => await this.#interactionComponent.data("compact") ? "16px" : "22px", fontWeight: "bold"}}))
                 },
                 input: {
                     parent: "innerShell", 
@@ -59,12 +59,12 @@ export class PromptComponent extends InteractionComponent {
                     events: [
                         {event: "input", function: event => {this.#prompt = event.target.value}}
                     ],
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: breakpoint === "mobile" ? "120px" : "100px", padding: "12px", borderRadius: "8px", fontSize: "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {width: "100%", boxSizing: "border-box", minHeight: async () => await this.#interactionComponent.data("compact") ? "48px" : breakpoint === "mobile" ? "120px" : "100px", height: async () => await this.#interactionComponent.data("compact") ? "52px" : "auto", padding: async () => await this.#interactionComponent.data("compact") ? "6px" : "12px", borderRadius: "8px", fontSize: async () => await this.#interactionComponent.data("compact") ? "14px" : "16px", border: "1px solid #d2d6cb", backgroundColor: "#ffffff", color: "#252923", fontFamily: "inherit", resize: "vertical"}}))
                 },
                 submit: {
                     parent: "innerShell", className: "IconButton", domain: "kuinu.demo.agent",
                     contractFulfillment: {binding: {picture: () => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2zm8 2L21 3"/></svg>'), backgroundColor: () => "#8AA800"}},
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end", alignSelf: "center"}}))
                 }
         }})
     })

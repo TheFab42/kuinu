@@ -97,8 +97,8 @@ export class ExplorerPageIC extends InteractionComponent {
         UIdefinition: () => ({default: {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "0px", boxSizing: "border-box",
-                    padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto minmax(0, 1fr)", gridTemplateColumns: "minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
-            top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "8px", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
+                    padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto auto minmax(0, 1fr)", gridTemplateColumns: "minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
+            top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "8px", alignItems: "stretch", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
             introduction: {parent: "top", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "flex", flexDirection: "column", minWidth: "0"}}]},
             title: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Kuinu Runtime Explorer"},
@@ -107,7 +107,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
                 style: [{when: {}, style: {fontSize: "14px", color: "#485046", marginBottom: "16px"}}]},
-            controls: {parent: "introduction", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
+            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
             status: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
@@ -122,11 +122,11 @@ export class ExplorerPageIC extends InteractionComponent {
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "top", className: "PromptComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {heading: "Ask the Explorer"}}, style: [{when: {}, style: {minWidth: "0"}}]},
+                contractFulfillment: {value: {heading: "Ask the Explorer", compact: true}}, style: [{when: {}, style: {minWidth: "0"}}]},
             response: {parent: "top", className: "AgentResponseComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
+                contractFulfillment: {value: {compact: true, initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
                 subscriptions: {outbound: ["showAgentResponse"]},
-                style: [{when: {}, style: {minWidth: "0", maxHeight: "240px", overflowY: "auto"}}]}
+                style: [{when: {}, style: {minWidth: "0", maxHeight: "140px", overflowY: "auto"}}]}
         }})
     })
 
