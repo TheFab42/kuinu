@@ -947,6 +947,15 @@
                                     "kuinu.runtimeExplorer"
                                 ]
                             }
+                        },
+                        "access": {
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.demo.agent"
+                                ]
+                            }
                         }
                     },
                     "Bakery": {
@@ -964,6 +973,15 @@
                                 "domains": [
                                     "kuinu.demo.pizzaFactory",
                                     "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.demo.agent"
                                 ]
                             }
                         }
@@ -1800,6 +1818,15 @@
                         "scope": "explicit",
                         "domains": [
                             "kuinu.runtimeExplorer"
+                        ]
+                    }
+                },
+                "access": {
+                    "receiveIntents": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer",
+                            "kuinu.demo.agent"
                         ]
                     }
                 }

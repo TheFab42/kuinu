@@ -57,7 +57,7 @@ export class LayoutComponent extends InteractionComponent {
                 ],
             },   
             nestedComponent: {
-                parent: this, className: 'NestedComponent', 
+                parent: this, className: 'NestedComponent', domain: 'kuinu.demo.proofOfConcepts.collections', 
                 contractFulfillment: {
                     layerContracts: {
                         NestedComponent: {
@@ -83,7 +83,7 @@ export class LayoutComponent extends InteractionComponent {
                 ],
             },         
             derivedComponent: {
-                parent: this, className: 'DerivedComponent', 
+                parent: this, className: 'DerivedComponent', domain: 'kuinu.demo.proofOfConcepts.collections', 
                 contractFulfillment: {
                     layerContracts: {
                         NestedComponent: {
@@ -114,7 +114,7 @@ export class LayoutComponent extends InteractionComponent {
                 ],
             },        
             DoubleDerivedComponent: {
-                parent: this, className: 'DoubleDerivedComponent', 
+                parent: this, className: 'DoubleDerivedComponent', domain: 'kuinu.demo.proofOfConcepts.collections', 
                 contractFulfillment: {
                     layerContracts: {
                         NestedComponent: {
