@@ -190,13 +190,15 @@ export class ExplorerOrchestrator extends Orchestrator {
         const question = typeof prompt === "string" ? prompt.trim().slice(0, 2000) : ""
         if (!question || this.#agentPending) return
         this.#agentPending = true
-        const deliver = message => this.#deliver("applyAgentResult", {message})
+        const deliver = (message, references = []) => this.#deliver("applyAgentResult", {message, references})
         try {
             await deliver("Thinking…")
             const snapshot = this.#snapshot
             if (!snapshot) throw new Error("No authorized snapshot available")
             const generation = this.#generation
             const projections = {ownership: this.#structuralSnapshot, semantics: this.#semanticSnapshot, domains: this.#domainModelSnapshot}
+            const seen = new Map()
+            let references = []
             const input = [{role: "user", content: JSON.stringify({question, mode: mode ?? "live", limitations: snapshot.limitations})}]
             for (let round = 0; round < 8; round++) {
                 if (generation !== this.#generation) throw new Error("Knowledge refreshed; please ask again")
@@ -209,15 +211,22 @@ export class ExplorerOrchestrator extends Orchestrator {
                 input.push(...response.output)
                 const calls = response.output.filter(item => item.type === "function_call")
                 if (!calls.length) {
-                    await deliver(response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n") || "No answer received.")
+                    if (generation !== this.#generation) throw new Error("Knowledge refreshed; please ask again")
+                    await deliver(response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n") || "No answer received.", references)
                     return
                 }
                 for (const call of calls) {
+                    if (call.name === "citeKnowledge") {
+                        const {ids} = JSON.parse(call.arguments)
+                        references = Array.isArray(ids) ? [...new Set(ids)].slice(0, 60).flatMap(id => seen.has(id) ? [seen.get(id)] : []) : []
+                        input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify({accepted: references.length})})
+                        continue
+                    }
                     if (call.name !== "readKnowledge") throw new Error("Unknown read-only tool")
                     const {projection, query, offset} = JSON.parse(call.arguments)
                     const view = Object.hasOwn(projections, projection) ? projections[projection] : null
                     if (typeof query !== "string" || !Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid query")
-                    const terms = query.toLowerCase().split(/\\s+/).filter(Boolean)
+                    const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
                     const matches = (view?.nodes ?? []).filter(node => terms.every(term => JSON.stringify(node).toLowerCase().includes(term)))
                     const nodes = matches.slice(offset, offset + 12)
                     const ids = new Set(nodes.map(node => node.id))
@@ -229,6 +238,11 @@ export class ExplorerOrchestrator extends Orchestrator {
                             const {purpose, description, guidance, userGoal} = result.node
                             details.push({id: node.id, purpose, description, guidance, userGoal})
                         }
+                    }
+                    for (const node of nodes) seen.set(node.id, {nodeId: node.id})
+                    for (const edge of edges.slice(0, 35)) {
+                        seen.set(edge.id, {edgeId: edge.id})
+                        for (const id of [edge.from, edge.to]) if (view.nodes.some(node => node.id === id)) seen.set(id, {nodeId: id})
                     }
                     const output = {available: Boolean(view), nodes, edges: edges.slice(0, 35), details, total: matches.length, offset, edgesTruncated: edges.length > 35, limitations: view?.limitations, truncated: view?.truncated}
                     input.push({type: "function_call_output", call_id: call.call_id, output: JSON.stringify(output)})

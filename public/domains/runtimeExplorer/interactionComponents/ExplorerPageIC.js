@@ -73,6 +73,7 @@ export class ExplorerPageIC extends InteractionComponent {
                     })},
                 applyAgentResult: {action: async ({message, trace, references}) => {
                     await this.#send("response", "showAgentResponse", {message: String(message ?? "")})
+                    await this.#send("RuntimeGraphIC", "highlightReferences", {references: references ?? []})
                 }},
                 changeView: {action: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
                     if (mode) this.#mode = mode
