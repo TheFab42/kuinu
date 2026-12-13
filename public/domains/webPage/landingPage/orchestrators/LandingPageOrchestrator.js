@@ -2,7 +2,7 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 
 export class LandingPageOrchestrator extends Orchestrator {
     static declaration = {
-        ownership: {children: ["kuinu.demo.LandingPage"]},
+        ownership: {children: ["kuinu.webPage.landingPage.LandingPage"]},
         layer: "LandingPageOrchestrator",
         semantics: {purpose: "Present the informational Kuinu landing page"},
         intentContract: {
@@ -21,7 +21,7 @@ export class LandingPageOrchestrator extends Orchestrator {
                     await this.#orchestrator.instantiateInteractionComponent({
                         id: "LandingPage",
                         className: "LandingPage",
-                        domain: "kuinu.demo",
+                        domain: "kuinu.webPage.landingPage",
                         contract: {}
                     })
                     await this.#orchestrator.requestPresentation({
