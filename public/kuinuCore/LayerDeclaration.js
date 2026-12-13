@@ -35,7 +35,7 @@ export class LayerDeclaration {
             ...state,
             actions: Object.fromEntries(Object.entries(state.actions ?? {}).map(([action, rule]) => [action, {
                 ...rule,
-                action: lookup(implementation.actions, rule.action ?? action),
+                ...(rule.action === undefined && rule.guard !== undefined && !Object.hasOwn(implementation.actions ?? {}, action) ? {} : {action: lookup(implementation.actions, rule.action ?? action)}),
                 ...(rule.guard === undefined ? {} : {guard: lookup(implementation.guards, rule.guard)})
             }]))
         }]))

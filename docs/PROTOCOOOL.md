@@ -379,3 +379,7 @@ Target executable declarations accept composition and subscription metadata sepa
 ## Implementation checkpoint — Pizza Factory supplier migration
 
 SupplierOrchestrator now declares stable identity, state structure, intent mappings and named action/guard fulfillment. Existing contracts, layer identifier and business behavior are retained. Source inspection established that the supplier does not own Bakery; the main PizzaFactoryOrchestrator owns supplier, consumer and page. This is a prerequisite migration, not a completed operational composition migration. Consumer, page and main owner migration and runtime verification remain pending.
+
+## Implementation checkpoint — consumer and page behavioral migration
+
+ConsumerOrchestrator and PizzaFactoryPage use static behavior declarations. Consumer guard-only requestFood remains guard-only; page retains transitional legacy ownership inside its normalized layer until UI composition is supported. Existing identifiers and UI are retained. Runtime and syntax verification remain outstanding.

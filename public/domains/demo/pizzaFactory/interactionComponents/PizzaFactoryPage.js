@@ -8,56 +8,91 @@ import { formatIntentFeedback } from "../formatIntentFeedback.js"
 export class PizzaFactoryPage extends InteractionComponent {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.pizzaFactory.MainWorkflowIC"]},
+
         
-        layer: "PizzaFactoryPage",
+        identity: {id: "PizzaFactoryPage", name: "PizzaFactoryPage", type: "InteractionComponent"},
         
         semantics: {description: "Presents manual and agentic workflow controls and relays workflow actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"], purpose: "Start independent pizza factory workflows"},
 
-        dataContract: {
-
-            input: {
-                value: {
-                    stateMachineMain: {dataType: 'object', defaultValue: null},
-                    stateMachineSupplier: {dataType: 'object', defaultValue: null},
-                    stateMachineConsumer: {dataType: 'object', defaultValue: null},
+        layer: {
+            dataContract: {
+    
+                input: {
+                    value: {
+                        stateMachineMain: {dataType: 'object', defaultValue: null},
+                        stateMachineSupplier: {dataType: 'object', defaultValue: null},
+                        stateMachineConsumer: {dataType: 'object', defaultValue: null},
+                    }, 
+                    binding: {}, 
+                    callback: {
+                        stateMain: {dataType: 'function', defaultValue: null},
+                        stateSupplier: {dataType: 'function', defaultValue: null},
+                        stateConsumer: {dataType: 'function', defaultValue: null},
+                    }},
+    
+                output: {
+                    value: {}, 
+                    binding: {}, 
+                    callback: {}
+                }
+            },
+    
+            settingsContract: {},
+            
+            intentContract: {
+                inbound: {
+                    workflowAction: {result: {dataType: "object"}},
+                    promptSubmitted: {}, 
+                    showFactoryStatus: {}
                 }, 
-                binding: {}, 
-                callback: {
-                    stateMain: {dataType: 'function', defaultValue: null},
-                    stateSupplier: {dataType: 'function', defaultValue: null},
-                    stateConsumer: {dataType: 'function', defaultValue: null},
+                outbound: {
+                    workflowAction: {result: {dataType: "object"}},
+                    refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {},
+                    start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
+                    showAgentResponse: {}, 
+                    getFactoryState: {result: {dataType: "object"}}, getCurrentPizza: {result: {dataType: "object"}}, 
+                    createPizza: {result: {dataType: "object"}}, 
+                    bakePizza: {result: {dataType: "object"}}, 
+                    feedConsumer: {result: {dataType: "object"}},
+                    startSupplier: {}, 
+                    startConsumer: {}, 
+                    pause: {}, 
+                    resume: {}
                 }},
-
-            output: {
-                value: {}, 
-                binding: {}, 
-                callback: {}
-            }
-        },
-
-        settingsContract: {},
-        
-        intentContract: {
-            inbound: {
-                workflowAction: {result: {dataType: "object"}},
-                promptSubmitted: {}, 
-                showFactoryStatus: {}
-            }, 
-            outbound: {
-                workflowAction: {result: {dataType: "object"}},
-                refreshWorkflow: {}, refreshChildren: {}, visualAction: {result: {dataType: "object"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {},
-                start: {}, deliveryAttempt: {result: {dataType: "boolean"}},
-                showAgentResponse: {}, 
-                getFactoryState: {result: {dataType: "object"}}, getCurrentPizza: {result: {dataType: "object"}}, 
-                createPizza: {result: {dataType: "object"}}, 
-                bakePizza: {result: {dataType: "object"}}, 
-                feedConsumer: {result: {dataType: "object"}},
-                startSupplier: {}, 
-                startConsumer: {}, 
-                pause: {}, 
-                resume: {}
-            }}
+            intentMapping: {inbound: {workflowAction: [{action: "workflowAction"}], promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}},
+            dataModel: {
+                stateMachineMain: {
+                    dataType: 'object',defaultValue: null,
+                    resolve: [{method: 'value', source: 'stateMachineMain'}],            
+                },  
+                stateMachineSupplier: {
+                    dataType: 'object',defaultValue: null,
+                    resolve: [{method: 'value', source: 'stateMachineSupplier'}],            
+                }, 
+                stateMachineConsumer: {
+                    dataType: 'object',defaultValue: null,
+                    resolve: [{method: 'value', source: 'stateMachineConsumer'}],            
+                },    
+                stateMain: {
+                    dataType: 'function',defaultValue: null,
+                    resolve: [{method: 'callback', source: 'stateMain'}],            
+                },  
+                stateSupplier: {
+                    dataType: 'function',defaultValue: null,
+                    resolve: [{method: 'callback', source: 'stateSupplier'}],            
+                }, 
+                stateConsumer: {
+                    dataType: 'function',defaultValue: null,
+                    resolve: [{method: 'callback', source: 'stateConsumer'}],            
+                },                             
+            },
+            stateMachine: {defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+                workflowAction: {action: "workflowAction"},
+                promptSubmitted: {action: "promptSubmitted"},
+                showFactoryStatus: {action: "showFactoryStatus"}
+            }}}},
+            ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.pizzaFactory.MainWorkflowIC"]}
+        }
     }
     async #visualAction(workflow, action, args = {}) {
         const response = await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("mainWorkflow"), targetLayer: "MainWorkflowIC", intentType: "visualAction", intent: {workflow, action, args}})
@@ -100,44 +135,17 @@ export class PizzaFactoryPage extends InteractionComponent {
     #paused = false
     #message = ""
     #interactionComponent = this.defineInteractionComponent({
-        layer: PizzaFactoryPage.declaration.layer,
-        intentMapping: () => ({inbound: {workflowAction: [{action: "workflowAction"}], promptSubmitted: [{action: "promptSubmitted"}], showFactoryStatus: [{action: "showFactoryStatus"}]}}),
-        dataModel: () => ({
-            stateMachineMain: {
-                dataType: 'object',defaultValue: null,
-                resolve: [{method: 'value', source: 'stateMachineMain'}],            
-            },  
-            stateMachineSupplier: {
-                dataType: 'object',defaultValue: null,
-                resolve: [{method: 'value', source: 'stateMachineSupplier'}],            
-            }, 
-            stateMachineConsumer: {
-                dataType: 'object',defaultValue: null,
-                resolve: [{method: 'value', source: 'stateMachineConsumer'}],            
-            },    
-            stateMain: {
-                dataType: 'function',defaultValue: null,
-                resolve: [{method: 'callback', source: 'stateMain'}],            
-            },  
-            stateSupplier: {
-                dataType: 'function',defaultValue: null,
-                resolve: [{method: 'callback', source: 'stateSupplier'}],            
-            }, 
-            stateConsumer: {
-                dataType: 'function',defaultValue: null,
-                resolve: [{method: 'callback', source: 'stateConsumer'}],            
-            },                             
-        }),
-        stateMachine: () => ({defaultState: "Default", rules: {Default: {definition: {id: 0, priority: 0}, actions: {
-            workflowAction: {action: async ({workflow, action}) => await this.#executeWorkflow(workflow, action)},
-            promptSubmitted: {action: async ({prompt}) => await this.#interpret(prompt)},
-            showFactoryStatus: {action: async ({state, message, supplierStarted, consumerStarted}) => {
+        layer: PizzaFactoryPage.declaration.identity.id,
+        actions: {
+            workflowAction: async ({workflow, action}) => await this.#executeWorkflow(workflow, action),
+            promptSubmitted: async ({prompt}) => await this.#interpret(prompt),
+            showFactoryStatus: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"
                 this.#message = message
                 if (message === "Pizza delivered!") this.#animateDelivery()
                 for (const id of ["lifecycle", "pause", "resume", "message"]) await this.#interactionComponent.refreshInteractionComponent(id)
-            }}
-        }}}}),
+            }
+        },
         UIdefinition: () => ({
             default: this.id === "FactoryFooter" ? this.#footerPanel() : this.id === "AgentPanel" ? this.#agentPanel() : this.id === "SupplierPreview" || this.id === "ConsumerPreview" ? this.#preview() : {
             shell: {
