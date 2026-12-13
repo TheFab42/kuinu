@@ -20,7 +20,6 @@ export class EntryOrchestrator extends Orchestrator {
         relations: {represents: ["kuinu.webPage:website","kuinu.webPage:navigation"]},
 
         layer: {
-            ownership: {children: ["kuinu.webPage.LoadingOverlay","kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator","kuinu.Workspace","kuinu.webPage.EntryInteractionComponent2","kuinu.webPage.frameworkDocumentation.BigPicturePage","kuinu.webPage.frameworkDocumentation.ProtocolPage","kuinu.webPage.frameworkDocumentation.ComponentsPageIC","kuinu.widgets.navigation.NavigationInteractionComponent","kuinu.webPage.landingPage.LandingPageOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator","kuinu.demo.agent.AgentDemoOrchestrator","kuinu.runtimeExplorer.ExplorerOrchestrator"]},
             composition: {
                 entryWorkspace: {entity: "Workspace", cardinality: "1"},
                 testAPI: {entity: "TestAPI", cardinality: "1"},

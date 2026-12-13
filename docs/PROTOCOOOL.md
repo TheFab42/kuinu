@@ -1,6 +1,6 @@
 # Kuinu Protocoool — Nadira target protocol
 
-Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026-12-13. Reference syntax is illustrative; the behavioral layer adapter described below is implemented in the current runtime baseline. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). API/Workspace composition, semantic graph migration and presentation redesign remain outside this implementation.
+Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026-12-13. Reference syntax is illustrative; the behavioral layer adapter described below is implemented in the current runtime baseline. The current runtime baseline remains [PROTOCOL.md](PROTOCOL.md). API/Workspace service boundaries and Orchestrator composition are implemented; semantic graph migration and presentation redesign remain outside this implementation.
 
 ## Approved architectural decisions
 
@@ -427,9 +427,10 @@ then resolves cross-layer internal data dependencies and inferred types.
 Instance fulfillment resolves named actions, guards and data modifiers,
 rejects missing, invalid or unused fulfillment, preserves guard-only actions
 and prevents instance structures from overriding declarative behavior.
-Legacy definitions remain supported. API/Workspace target declarations,
-semantic graph migration, presentation redesign and subscription redesign
-remain outside this implementation.
+Legacy definitions remain supported. API/Workspace target declarations and
+named service boundaries are implemented. Semantic graph migration,
+presentation redesign and subscription redesign remain outside this
+implementation.
 
 ## Implementation checkpoint — common entity knowledge
 
@@ -490,4 +491,4 @@ PizzaFactoryOrchestrator declares its supplier, consumer and page as named compo
 
 ### Package 3 — API and Workspace service boundaries
 
-Named composition declares permitted children and cardinality; explicit instantiation establishes ownership. API instances are private to their owning Orchestrator. Named services declare parameters and results, fulfilled by named functions. Validation surrounds invocation independently of transport. Workspaces provide modality-specific presentation services; the root Workspace is explicit framework bootstrap infrastructure. Presentation ownership and authorization remain independent of service declaration. Runtime verification remains deferred.
+Named composition declares permitted children and cardinality; explicit instantiation establishes ownership. Orchestrators may compose Orchestrators, InteractionComponents, APIs and Workspaces. API instances are private to their owning Orchestrator. Named services declare parameters and results, fulfilled by named functions. Validation surrounds invocation independently of transport. Workspaces provide modality-specific presentation services for present, withdraw and resolveTarget; the root Workspace is explicit framework bootstrap infrastructure. Presentation ownership and authorization remain independent of service declaration. The authoritative structural projection exposes Workspace slot shells without counting them as actual Workspace instances. **Implementation Complete — Awaiting Verification.**

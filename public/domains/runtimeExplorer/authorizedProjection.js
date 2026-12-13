@@ -90,6 +90,7 @@ export function buildStructuralProjection(response) {
             !["class", "instance"].includes(node.kind) ||
             !["orchestrator", "interactionComponent", "workspace", "api"].includes(node.componentType) ||
             typeof node.classId !== "string" || typeof node.domain !== "string" ||
+            (node.structuralRole !== undefined && node.structuralRole !== "workspaceSlot") ||
             (node.kind === "instance" && (typeof node.name !== "string" || !node.name))) {
             throw new Error("Invalid structural discovery node")
         }
@@ -107,6 +108,7 @@ export function buildStructuralProjection(response) {
             id: node.id, kind: node.kind, classId: node.classId.slice(0, 160),
             componentType: node.componentType, domain: node.domain.slice(0, 160),
             ...(node.kind === "instance" ? {name: node.name.slice(0, 120)} : {}),
+            ...(node.structuralRole ? {structuralRole: node.structuralRole} : {}),
             provenance: "authorized structure"
         })
     })

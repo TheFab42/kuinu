@@ -397,7 +397,9 @@ export class ModuleRegistry {
                 const registrations = entities.get(member.entity)?.registrations ?? []
                 if (registrations.length !== 1) throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
                 const target = moduleRegistry.get(registrations[0])
-                if (!target || !["Orchestrator", "interactionComponent"].includes(target.module[target.className].type))
+                const ownerType = metadata.module[metadata.className]?.type
+                const targetType = target?.module[target.className]?.type
+                if (!target || !this.#compositionAllowed(ownerType, targetType))
                     throw new Error("Registry | unsupported composition target: " + member.entity)
                 children.add(target.id)
             }
@@ -750,6 +752,14 @@ export class ModuleRegistry {
         };
     }    
 
+    #compositionAllowed(ownerType, targetType) {
+        const allowed = ownerType === "Orchestrator" ?
+            new Set(["Orchestrator", "interactionComponent", "API", "Workspace"]) :
+            ownerType === "interactionComponent" ?
+            new Set(["interactionComponent"]) : new Set()
+        return allowed.has(targetType)
+    }
+
     #reserveComposition({owner, member}) {
         this.#instanceLifecycle.assertAlive(owner)
         const metadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
@@ -768,7 +778,8 @@ export class ModuleRegistry {
         const target = this.#moduleRegistry.get(plan.registration.id)
         if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
         const type = target.module[target.className].type
-        if (!["Orchestrator", "interactionComponent", "API", "Workspace"].includes(type)) throw new Error("Registry | unsupported named factory type")
+        const ownerType = metadata.module[metadata.className]?.type
+        if (!this.#compositionAllowed(ownerType, type)) throw new Error("Registry | unsupported named factory type")
         const token = crypto.randomUUID()
         reservations.set(token, {member, registration: target.id})
         this.#compositionReservations.set(owner, reservations)
@@ -923,18 +934,21 @@ export class ModuleRegistry {
             classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
         })).sort((a, b) => a.id.localeCompare(b.id))
         const instances = [...this.#live].flatMap(entry => {
-            const componentType = allowed.get(entry.id)
-            if (!componentType) return []
             const entity = entry.entity.deref()
             if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
-            const owner = entry.owner.deref()
             const parent = entity.parent
             const parentIdentity = parent ? this.#identities.get(parent) : null
+            const parentType = parentIdentity ? allowed.get(parentIdentity.id) : null
+            const slotShell = entry.id === "kuinu.FabElement" && parentType === "workspace"
+            const componentType = allowed.get(entry.id) ?? (slotShell ? "workspace" : null)
+            if (!componentType) return []
+            const owner = entry.owner.deref()
             return [Object.freeze({
                 id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
                 name: entry.instanceId, classId: entry.id, domain: entry.domain, componentType,
                 ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null,
-                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {})
+                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {}),
+                ...(slotShell ? {structuralRole: "workspaceSlot"} : {})
             })]
         }).sort((a, b) => a.id.localeCompare(b.id))
         const all = [...classes, ...instances]

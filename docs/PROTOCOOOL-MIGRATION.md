@@ -7,18 +7,19 @@ Original application migration baseline: `4de29b0`.
 
 This report inventories every registered application component and concept from
 `public/config/domainModel.json` and records the migration extent supported by
-the current framework. Framework core was not modified.
+the current framework. Package 3 source integration is implemented; runtime
+verification remains deferred.
 
 ## Executive summary
 
 - 62 component registration rows, representing 61 unique source files.
 - 60 unique component files use the target common entity declaration.
-- 47 target-static component files are fully migrated.
-- 13 target-static component files are partially migrated because ownership is
+- 48 target-static component files are fully migrated.
+- 12 target-static component files are partially migrated because ownership is
   retained for unsupported InteractionComponent composition or mixed
   Workspace/API composition.
-- 1 component file remains blocked: `TestAPI` is an API, and the current target
-  executable resolver supports only InteractionComponent and Orchestrator.
+- Package 3 API/Workspace composition and named service boundaries are
+  implemented; runtime verification remains deferred.
 - 67 concepts remain blocked because current knowledge resolution expects
   legacy `relations` arrays while target concept validation accepts relation
   objects.
@@ -28,7 +29,7 @@ the current framework. Framework core was not modified.
 | Domain | Registration type | Entity | Migration status | Evidence / remaining reason |
 |---|---|---|---|---|
 | kuinu.test | orchestrators | AuthOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
-| kuinu.webPage | orchestrators | EntryOrchestrator | Partial | Operational composition cannot coexist with explicit Workspace/API instantiation. Static + registry verified; runtime unverified. |
+| kuinu.webPage | orchestrators | EntryOrchestrator | Fully migrated | Target identity, static behavior, named Workspace/API composition and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.webPage | interactionComponents | EntryInteractionComponent2 | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.webPage | interactionComponents | LoadingOverlay | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.webPage.landingPage | orchestrators | LandingPageOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
@@ -81,7 +82,7 @@ the current framework. Framework core was not modified.
 | kuinu.demo.proofOfConcepts.collections | interactionComponents | CollectionComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.demo.proofOfConcepts.collections | interactionComponents | DoubleDerivedComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.demo.proofOfConcepts.authentication | orchestrators | AuthOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
-| kuinu.demo.proofOfConcepts.authentication | apis | TestAPI | Blocked | API target static declarations are unsupported by the current target executable resolver. Legacy mechanism preserved. |
+| kuinu.demo.proofOfConcepts.authentication | apis | TestAPI | Fully migrated | Target identity, static service contract and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.demo.proofOfConcepts.layouts | interactionComponents | LayoutComponent | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.demo.proofOfConcepts.settings | interactionComponents | SettingsDemo | Fully migrated | Target identity, static layer behavior and named fulfillment. Static + registry; runtime unverified. |
 | kuinu.runtimeExplorer | orchestrators | ExplorerOrchestrator | Fully migrated | Target identity, static layer behavior and named fulfillment. Composition + static + registry. |
@@ -164,18 +165,11 @@ the current framework. Framework core was not modified.
 
 ## Remaining legacy declaration sections
 
-- `TestAPI` retains the existing static `layer` string, `serviceContract`,
-  `intentContract`, and instance `serviceDefinition`. The current target
-  resolver rejects target-static API declarations.
-- 13 target-static components retain legacy `ownership.children`:
-  `EntryOrchestrator`, `ComponentsPageIC`, `OrchestratorExampleIC`,
+- 12 target-static components retain legacy `ownership.children`:
+  `ComponentsPageIC`, `OrchestratorExampleIC`,
   `BakeryWorkflowIC`, `OrderProcessingIC`, `DocumentationPageIC`,
   `PizzaFactoryPage`, `Bakery`, `WorkflowIC`, `MainWorkflowIC`,
   `AgentDemoPage`, `PizzaSelector`, and `ExplorerPageIC`.
-- `EntryOrchestrator` cannot use operational composition because it also
-  instantiates a Workspace and API. The current composition boundary requires
-  a composition reservation for every owned child and has no Workspace/API
-  named composition path.
 - IC ownership remains explicit because the current `InteractionComponent`
   definition has no named composition instantiation or composition reservation.
 - All 67 concepts retain legacy `relations` arrays and qualified references.
@@ -237,16 +231,15 @@ error.
    declaration omits it. This contradicts the optional target layer sections.
    Default state machines were added to components that had no behavioral
    state machine.
-2. `ModuleRegistry.#resolveDeclarations` accepts target-static
-   InteractionComponent and Orchestrator declarations, but rejects target-static
-   API declarations. API target migration is therefore blocked.
+2. `ModuleRegistry.#resolveDeclarations` accepts target-static API
+   declarations and `LayerDeclaration` permits service-only API/Workspace
+   layers.
 3. `InteractionComponent` has no named composition instantiation or composition
    reservation. IC UI child composition remains explicit class/domain
    instantiation.
-4. `Orchestrator.instantiate` supports only named Orchestrator/InteractionComponent
-   composition. Workspace and API composition are unavailable. Owner-level
-   composition enforcement also prevents mixing named composition with explicit
-   Workspace/API ownership.
+4. `Orchestrator.instantiate` resolves named Orchestrator, InteractionComponent,
+   API and Workspace composition. Owner-level composition enforcement rejects
+   undeclared ownership; EntryOrchestrator uses the named path for all children.
 5. `EntityDeclaration.validate` accepts target concept identity and relation
    objects, but `SemanticGraph` still iterates legacy `relations` arrays and
    parses qualified references. Target concept declarations are not operational.
@@ -339,11 +332,8 @@ Without implementing them here:
 
 - Make target layer state machines optional or provide a deterministic
   framework default.
-- Add target-static API declaration support and named service fulfillment.
 - Add InteractionComponent composition reservations and named UI child
   instantiation.
-- Support Workspace/API composition or permit explicit non-composed ownership
-  alongside named composition.
 - Update `SemanticGraph` to consume target concept identity and relation
   objects, with deterministic stable-reference resolution and qualified-reference
   compatibility.
@@ -355,11 +345,10 @@ Without implementing them here:
 ## Conclusion
 
 The application migration is complete to the extent supported by the current
-framework. All 60 supported target-static component declarations are
-operationally validated. The remaining API, IC ownership, mixed
-Workspace/API composition, and concept migrations are precisely blocked by
-the listed framework capabilities and are preserved on their existing working
-mechanisms.
+framework. API and Workspace target declarations, named services and
+Orchestrator composition are implemented. The remaining IC ownership and
+concept migrations are precisely blocked by the listed framework capabilities
+and are preserved on their existing working mechanisms.
 
 ## Package 2 — Entity Knowledge Architecture checkpoint
 
@@ -383,4 +372,4 @@ checkpoint; runtime correctness and full migration completeness are unverified.
 
 ## Package 3 — API and Workspace checkpoint
 
-The API and Workspace static declarations, named service fulfillment and named composition factories were introduced in `d58f9c7`. EntryOrchestrator children were migrated to named composition; API invocation validates input and result independently of transport. Follow-up changes preserve mandatory behavioral state machines, service-only normalization and root Workspace bootstrap, and route presentation and cleanup through named Workspace services. Runtime verification remains deferred. Explorer workspace grouping and full Workspace service integration remain outstanding; this checkpoint does not establish acceptance.
+The API and Workspace static declarations, named service fulfillment and named composition factories were introduced in `d58f9c7`. EntryOrchestrator children were migrated to named composition and its legacy ownership duplicate was removed. API invocation validates input and result independently of transport. Follow-up changes preserve mandatory behavioral state machines, service-only normalization and root Workspace bootstrap, and route presentation, cleanup and target resolution through named Workspace services. The authoritative structural projection exposes live Workspace slot shells as structural-only records, and the Runtime Explorer retains actual Workspace ownership independently of visual grouping. Runtime verification remains deferred. **Implementation Complete — Awaiting Verification.**

@@ -76,6 +76,13 @@ Collection resolves className, idField and contract fulfillment to create item c
 
 Workspace serializes presentation operations through its presentation queue. It verifies the claim owner and existing presentation owner. A present request validates the entity and slot, accepts coexist or replace (case normalized), sets structural parent, materializes if necessary, and records visibility. Moving an existing presentation to another slot requires withdrawal first.
 
+Workspace exposes `present`, `withdraw` and `resolveTarget` as named
+services. The service boundary validates declared inputs and results
+independently of the fulfillment implementation. Orchestrators invoke
+`present` and `resolveTarget` through their Workspace Gate connection;
+Kuinu invokes `withdraw` during presentation cleanup. Caller identity remains
+the ownership authorization input.
+
 show and hide update visibility of an existing record; withdraw parks the entity and deletes the presentation record. Slot resolution calls resolvePresentations and moves visible/parked entities accordingly; modal activation follows whether visible records exist. Withdrawal is not equivalent to destruction.
 
 Priority, capacity, hidden claims and Replace/Coexist follow PROTOCOL.md §8. Workspace computes all slot resolutions before moving shells. Claims execute sequentially; failed admission, reveal or show/hide/withdraw attempts restore the prior record and reconcile placement, preserving the original error. Recovery is not a DOM transaction; failed withdrawal may change record insertion order.
@@ -85,6 +92,12 @@ FabElement queues pending/reveal changes with style refresh. Modal reveal preced
 Invisible remains in the default and demo slot declarations but is not accepted by the current request handler (REQ-008). Fallback policy is REQ-005. Native focus, Escape/cancel, transient replacement visibility and notification fan-out remain unverified. See CURRENT_STATE.md for regression evidence.
 
 IC setting access traverses structural parents to the nearest Workspace; Orchestrator reads its associated Workspace settings. Consumed settings are declared in settingsContract. Cumulative context inheritance is future REQ-001.
+
+Structural discovery represents live Workspace slot shells as
+`workspaceSlot`-role instance records. Their actual parent Workspace is
+established by authorized structural parentage and shared ownership. The
+Runtime Explorer uses these records for visual grouping but excludes them
+from actual Workspace and ownership counts.
 
 ## 8. API invocation
 

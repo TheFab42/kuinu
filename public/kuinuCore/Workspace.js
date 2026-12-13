@@ -184,6 +184,7 @@ export class Workspace extends FabElement{
                 },
                 'connectOrchestrator2Workspace': {
                     requestPresentation: async (args, caller)=>{return await this.#workspace.invoke("present", args, caller)},
+                    resolveTarget: async (args, caller)=>{return await this.#workspace.invoke("resolveTarget", args, caller)},
                     refreshPresentations: async ()=>{return await this.#resolvePresentationSlots()},
                     testConnection: ()=>{
                         console.warn(`[${this.id}] Workspace | connection successful`)

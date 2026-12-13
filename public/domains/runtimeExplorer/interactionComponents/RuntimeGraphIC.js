@@ -20,7 +20,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             "userGoal": "Understand relationships and structural context visually.",
             "guidance": "The graph displays supplied evidence and does not independently authorize or access runtime objects."
         },
-        relations: {represents: ["kuinu.runtimeExplorer:semanticNetwork","kuinu.runtimeExplorer:ownershipTree"],}
+        relations: {represents: ["kuinu.runtimeExplorer:semanticNetwork","kuinu.runtimeExplorer:ownershipTree"],},
 
         layer: {
             intentContract: {
@@ -822,7 +822,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                 name: node.kind === "class" ? qualified.slice(dot + 1) : (node.name ?? this.#nodeLabel(node)),
                 className: qualified.slice(dot + 1),
                 domain: dot > 0 ? qualified.slice(0, dot) : "",
-                type: component.componentType
+                type: component.componentType,
+                ...(node.structuralRole ? {structuralRole: node.structuralRole} : {})
             }))
         }
         // Both modes share one compact-card renderer, but retain independent
@@ -889,9 +890,14 @@ export class RuntimeGraphIC extends InteractionComponent {
                 id = parent.get(id)
             }
         }
-        const componentCount = included.size - Number(included.has(bootstrapId))
-        const relationshipCount = [...included].filter(id => parent.get(id) !== bootstrapId && included.has(parent.get(id))).length
         const architecturalParent = new Map(parent)
+        const componentCount = [...included].filter(id =>
+            components.get(id)?.className && !components.get(id)?.structuralRole).length
+        const relationshipCount = [...included].filter(id => {
+            const item = components.get(id), owner = architecturalParent.get(id)
+            return item?.className && !item.structuralRole && owner !== bootstrapId &&
+                included.has(owner) && components.get(owner)?.className
+        }).length
         const groups = new Map()
         const labels = {orchestrator:"Orchestrators", interactionComponent:"ICs", workspace:"Workspaces", api:"APIs"}
         for (const id of [...included]) {
