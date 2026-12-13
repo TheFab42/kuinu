@@ -264,7 +264,7 @@ export class LayerDeclaration {
             settingsContract: declaration.settingsContract,
             presentationContract: declaration.presentationContract,
             serviceContract: declaration.serviceContract,
-            stateMachine: target.stateMachine,
+            stateMachine: target.stateMachine ?? undefined,
             intentMapping: target.intentMapping,
             dataModel: target.dataModel,
             composition: target.composition,
@@ -399,7 +399,7 @@ export class LayerDeclaration {
         }
         const entityType = context.entityType
         const machine = layer.stateMachine
-        if (["Orchestrator", "InteractionComponent"].includes(entityType) && !machine) {
+        if (!["API", "Workspace"].includes(entityType) && !machine) {
             fail("stateMachine", "behavioral layer requires a state machine")
         }
         if (entityType === "API" && machine) {
