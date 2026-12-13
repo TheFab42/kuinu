@@ -22,7 +22,7 @@ export class TestAPI extends API {
 
     #serviceDefinition = {
         getPizzaDenied: {
-            url: new URL("./pizza.php", import.meta.url).href,
+            url: new URL("../../../pizzaFactory/apis/pizza.php", import.meta.url).href,
             method: "POST",
             parameters: {api: "demo_getPizzaDenied"},
             response: {
@@ -39,7 +39,7 @@ export class TestAPI extends API {
             }
         },
         getPizza: {
-            url: new URL("./pizza.php", import.meta.url).href,
+            url: new URL("../../../pizzaFactory/apis/pizza.php", import.meta.url).href,
             method: "POST",
             parameters: {api: "demo_getPizza"},
             response: {format: "json"}
