@@ -46,6 +46,7 @@ export class InheritedContractResolver {
                 current = candidates[0]
             }
             const names = new Set()
+            const normalizedLayers = new Map()
             for (const node of hierarchy) {
                 const fields = node.declaration.declarations
                 if (!fields.length) continue
@@ -58,7 +59,8 @@ export class InheritedContractResolver {
                     names.add(name)
                     layers.push({name, classId: node.id, location: fields[0].location, declaration: declaration.layer})
                     try {
-                        LayerDeclaration.normalize(declaration.layer, {component: module.className, layer: name})
+                        const normalized = LayerDeclaration.normalize(declaration.layer, {component: module.className, layer: name, entityType: declaration.identity.type})
+                        normalizedLayers.set(name, {targetBehavior: normalized, dataContract: normalized.dataContract})
                     } catch (error) {
                         diagnostics.add({code: "KPA-DECLARATION", status: "incompatible", message: error.message, evidence: {...fields[0].location, moduleId: module.id}})
                     }
@@ -66,12 +68,9 @@ export class InheritedContractResolver {
                     issues.push(node.declaration.name + ": " + error.message)
                 }
             }
-            if (!issues.length) {
+            if (!issues.length && normalizedLayers.size === layers.length) {
                 try {
-                    const declarations = new Map(layers.map(layer => [layer.name, {
-                        targetBehavior: LayerDeclaration.normalize(layer.declaration, {component: module.className, layer: layer.name})
-                    }]))
-                    LayerDeclaration.resolveReferences(declarations, {component: module.className})
+                    LayerDeclaration.resolveReferences(normalizedLayers, {component: module.className})
                 } catch (error) {
                     diagnostics.add({code: "KPA-REFERENCES", status: "incompatible", message: error.message, evidence: {moduleId: module.id, file: module.file}})
                 }
