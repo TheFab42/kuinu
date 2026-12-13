@@ -5,7 +5,7 @@ import {ModuleRegistry} from "../public/kuinuCore/ModuleRegistry.js"
 import {InstanceLifecycle} from "../public/kuinuCore/InstanceLifecycle.js"
 import {SemanticResolver} from "../public/kuinuCore/SemanticResolver.js"
 import {SemanticIdentity as identity} from "../public/kuinuCore/SemanticIdentity.js"
-import {buildStructuralProjection} from "../public/domains/demo/runtimeExplorer/authorizedProjection.js"
+import {buildStructuralProjection} from "../public/domains/runtimeExplorer/authorizedProjection.js"
 
 const setup = async () => {
     const host = {id:"host"}, token = {}

@@ -5,8 +5,8 @@ import {ModuleRegistry} from "../public/kuinuCore/ModuleRegistry.js"
 import {InstanceLifecycle} from "../public/kuinuCore/InstanceLifecycle.js"
 import {SemanticResolver} from "../public/kuinuCore/SemanticResolver.js"
 import {SemanticIdentity} from "../public/kuinuCore/SemanticIdentity.js"
-import {buildStructuralProjection} from "../public/domains/demo/runtimeExplorer/authorizedProjection.js"
-import {expandDeclaredOwnership} from "../public/domains/demo/runtimeExplorer/declaredOwnershipLayout.js"
+import {buildStructuralProjection} from "../public/domains/runtimeExplorer/authorizedProjection.js"
+import {expandDeclaredOwnership} from "../public/domains/runtimeExplorer/declaredOwnershipLayout.js"
 
 const fixtureUrl = new URL("./fixtures/DeclaredOwnershipComponents.mjs", import.meta.url).href
 const module = name => ({path:fixtureUrl})
