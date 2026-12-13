@@ -33,7 +33,7 @@ export class AIContentPageIC extends InteractionComponent {
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
-            intentContract: {inbound: {itemClick: {id: {dataType: "string"}}}, outbound: {}},
+            intentContract: {inbound: {itemClick: {parameters: {id: {dataType: "string"}}}}, outbound: {}},
             intentMapping: {inbound: {itemClick: [{action: "selectPage"}]}},
             dataModel: {},
             stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {selectPage: {action: "Available_selectPage"}}}}}
