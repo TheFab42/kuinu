@@ -4,7 +4,7 @@ import {InteractionComponent} from "kuinu/InteractionComponent.js"
 // that simulates its role; no actual API or Orchestrator is instantiated inside an IC.
 export class OrchestratorExampleIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.BakeryWorkflowIC"]},
+        ownership: {children: ["kuinu.webPage.frameworkDocumentation.BakeryWorkflowIC"]},
         layer: "OrchestratorExampleIC",
         semantics: {purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

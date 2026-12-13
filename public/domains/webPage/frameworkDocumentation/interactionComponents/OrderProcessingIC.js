@@ -4,7 +4,7 @@ import {demoButton, demoShell, demoPanelStyle, escapeDemo, requireExecuted} from
 // Owns coordination, never reaches into a sibling's private state.
 export class OrderProcessingIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.OrdersAPIIC","kuinu.demo.OrdersIC","kuinu.demo.PizzaProductionIC","kuinu.demo.PizzaConsumerIC"]},
+        ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrdersAPIIC","kuinu.webPage.frameworkDocumentation.OrdersIC","kuinu.webPage.frameworkDocumentation.PizzaProductionIC","kuinu.webPage.frameworkDocumentation.PizzaConsumerIC"]},
         layer: "OrderProcessingIC",
         semantics: {purpose: "Coordinate simulated orders API, orders, pizza production and independent consumer through intents"},
         dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

@@ -3,7 +3,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 export class ComponentsPageIC extends InteractionComponent {
 
     static declaration = {
-        ownership: {children: ["kuinu.demo.SidebarIC","kuinu.demo.DocumentationPageIC"]},
+        ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC","kuinu.webPage.frameworkDocumentation.DocumentationPageIC"]},
         layer: "ComponentsPageIC",
         semantics: {
             purpose: "Explain the components and configuration concepts of the Kuinu framework",
