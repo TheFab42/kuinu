@@ -75,7 +75,7 @@ export class PromptComponent extends InteractionComponent {
                 submit: {
                     parent: "innerShell", className: "IconButton", domain: "kuinu.demo.agent",
                     contractFulfillment: {binding: {picture: () => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 11l18-8-8 18-2-8-8-2zm8 2L21 3"/></svg>'), backgroundColor: () => "#8AA800"}},
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end", alignSelf: "center"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {justifySelf: "end", alignSelf: "end"}}))
                 }
         }})
     })

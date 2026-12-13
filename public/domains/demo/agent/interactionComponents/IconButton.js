@@ -22,10 +22,10 @@ export class IconButton extends InteractionComponent {
             innerShell: {parent: this, className: "FabElement", parameters: {tag: "button"},
                 events: [{event: "click", function: () => this.#interactionComponent.intent2Owner({type: "click", intent: {}})}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
-                    display: "grid", width: "48px", height: "48px", border: "0", borderRadius: "10px", cursor: "pointer",
+                    display: "grid", width: "36px", height: "36px", border: "0", borderRadius: "8px", cursor: "pointer",
                     backgroundColor: async () => await this.#interactionComponent.data("backgroundColor"),
                     backgroundImage: async () => 'url("' + await this.#interactionComponent.data("picture") + '")',
-                    backgroundSize: "24px 24px", backgroundPosition: "center", backgroundRepeat: "no-repeat"
+                    backgroundSize: "18px 18px", backgroundPosition: "center", backgroundRepeat: "no-repeat"
                 }}))}
         }})
     })
