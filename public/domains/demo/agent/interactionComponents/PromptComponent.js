@@ -5,7 +5,7 @@ export class PromptComponent extends InteractionComponent {
     static declaration = {
         layer: "PromptComponent",
         semantics: {description: "Collects typed text and submits it to the owner through an intent.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Collect natural language input"},
-        dataContract: {input: {value: {heading: {dataType: "string"}, compact: {dataType: "boolean", optional: true}}, binding: {}, callback: {}}},
+        dataContract: {input: {value: {heading: {dataType: "string"}, guidance: {dataType: "string", optional: true}, compact: {dataType: "boolean", optional: true}}, binding: {}, callback: {}}},
         intentContract: {
             inbound: {
                 click: {}
@@ -23,14 +23,14 @@ export class PromptComponent extends InteractionComponent {
             inbound: {
                 click: [{action: "submit"}]
             }}),
-        dataModel: () => ({compact: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "compact"}]}, heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
+        dataModel: () => ({compact: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "compact"}]}, guidance: {dataType: "string", defaultValue: "", resolve: [{method: "value", source: "guidance"}]}, heading: {dataType: "string", resolve: [{method: "value", source: "heading"}]}}),
         stateMachine: () => ({
             defaultState: "Default", 
             rules: {
                 Default: {
                     definition: {id: 0, priority: 0}, 
                     actions: {
-                        submit: {interState: "Default", target: "Default", action: async () => await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})}
+                        submit: {interState: "Default", target: "Default", action: async () => {if (this.#prompt.trim()) return await this.#interactionComponent.intent2Owner({type: "promptSubmitted", intent: {prompt: this.#prompt}})}}
                     }
                 }
             }
@@ -51,6 +51,11 @@ export class PromptComponent extends InteractionComponent {
                     parent: "innerShell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: async () => await this.#interactionComponent.data("heading")}, 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridColumn: "1 / -1", fontSize: async () => await this.#interactionComponent.data("compact") ? "16px" : "22px", fontWeight: "bold"}}))
+                },
+                guidance: {
+                    parent: "innerShell", className: "FabElement",
+                    parameters: {tag: "span", innerHTML: async () => String(await this.#interactionComponent.data("guidance") ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")},
+                    style: [{when: {}, style: {display: async () => await this.#interactionComponent.data("guidance") ? "block" : "none", gridColumn: "1 / -1", fontSize: "13px", color: "#68724c"}}]
                 },
                 input: {
                     parent: "innerShell", 
