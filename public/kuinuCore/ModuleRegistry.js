@@ -366,6 +366,21 @@ export class ModuleRegistry {
             registerEntity(declaration, componentClass, metadata.id)
             metadata.entityDeclaration = declaration
         }
+        // Resolve composition only after all explicit entity identities are known.
+        for (const metadata of moduleRegistry.values()) {
+            const composition = metadata.entityDeclaration?.layer?.composition
+            if (composition === undefined) continue
+            const children = new Set()
+            for (const member of Object.values(composition)) {
+                const registrations = entities.get(member.entity)?.registrations ?? []
+                if (registrations.length !== 1) throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
+                const target = moduleRegistry.get(registrations[0])
+                if (!target || !["Orchestrator", "interactionComponent"].includes(target.module[target.className].type))
+                    throw new Error("Registry | unsupported composition target: " + member.entity)
+                children.add(target.id)
+            }
+            metadata.compositionChildren = Object.freeze([...children])
+        }
         this.#entityCatalog = entities
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
@@ -513,12 +528,13 @@ export class ModuleRegistry {
             if (declaration && Object.hasOwn(declaration, "identity")) {
                 EntityDeclaration.validate(declaration)
                 if (Object.hasOwn(declaration, "layer")) {
-                    const {stateMachine, intentMapping, dataModel, ...contracts} = declaration.layer
+                    const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = declaration.layer
+                    if (composition !== undefined || subscriptions !== undefined) CompositionDeclaration.validate(composition, subscriptions)
                     if (!["InteractionComponent", "Orchestrator"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
                     LayerDeclaration.validate(declaration.layer)
                     const layer = declaration.identity.id
                     if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
-                    layers.set(layer, Object.freeze({...contracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel})}))
+                    layers.set(layer, Object.freeze({...contracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel, composition, subscriptions})}))
                 }
                 continue
             }
@@ -894,7 +910,7 @@ export class ModuleRegistry {
             const from = SemanticIdentity.class(metadata.id)
             if (!selectedIds.has(from)) continue
             for (const declaration of Object.values(metadata.declarations)) {
-                for (const targetId of declaration.ownership?.children ?? []) {
+                for (const targetId of metadata.compositionChildren ?? declaration.ownership?.children ?? []) {
                     const to = SemanticIdentity.class(targetId)
                     const id = JSON.stringify([from, "declaredOwns", to])
                     if (!selectedIds.has(to) || declaredEdges.has(id)) continue
