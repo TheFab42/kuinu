@@ -15,7 +15,7 @@ export class GraphControlsIC extends InteractionComponent {
             "userGoal": "Adjust the graph to focus on relevant architecture.",
             "guidance": "Changing a view does not change domain permissions."
         },
-        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:semanticNetwork"],}
+        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:semanticNetwork"],},
 
         layer: {
             intentContract: {
