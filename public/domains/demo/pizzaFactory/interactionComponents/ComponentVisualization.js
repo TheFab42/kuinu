@@ -115,15 +115,15 @@ export class ComponentVisualization extends InteractionComponent {
             },
         }),
         onRender: async () => {
-            const workflowClass = {domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass")}
+            const workflowClass = {domain: "kuinu.demo.pizzaFactory", className: await this.#interactionComponent.data("componentClass")}
             await this.#interactionComponent.subscribe({
-                sender: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                sender: {domain: "kuinu.demo.pizzaFactory", className: "ActiveInactiveItem2"},
                 recipient: workflowClass,
                 intents: [{intentType: "clicked", targetLayer: "ComponentVisualization"}]
             })
             await this.#interactionComponent.subscribe({
                 sender: workflowClass,
-                recipient: {domain: "kuinu.demo", className: "ActiveInactiveItem2"},
+                recipient: {domain: "kuinu.demo.pizzaFactory", className: "ActiveInactiveItem2"},
                 intents: [{intentType: "refreshItem", sourceLayer: "ComponentVisualization"}]
             })
         },
@@ -363,7 +363,7 @@ export class ComponentVisualization extends InteractionComponent {
                                 const isActionAvailable = await this.#interactionComponent.data("isActionAvailable")
                                 return await this.#actionMode(id) === "manual" && isActionAvailable(id)
                             },
-                            clickRecipient: async () => ({domain: "kuinu.demo", className: await this.#interactionComponent.data("componentClass"), targetLayer: "ComponentVisualization"})
+                            clickRecipient: async () => ({domain: "kuinu.demo.pizzaFactory", className: await this.#interactionComponent.data("componentClass"), targetLayer: "ComponentVisualization"})
                         }, callback: {}})
                     }, callback: {}
                 },

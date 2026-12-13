@@ -41,7 +41,7 @@ export class Bakery extends InteractionCompIC {
         }),
         UIdefinition: () => ({default: {
             pizzaSelector: {
-                parent: "content", parentLayer: "ComponentVisualization", className: "PizzaSelector",
+                parent: "content", parentLayer: "ComponentVisualization", className: "PizzaSelector", domain: "kuinu.demo.agent",
                 subscriptions: {outbound: [{intentType: "selectPizza", targetLayer: "PizzaSelector"}]},
                 contractFulfillment: {value: {compact: true}, binding: {}, callback: {}},
                 style: [
