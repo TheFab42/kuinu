@@ -355,3 +355,7 @@ Initial IC/Orchestrator adapter maps static state machines, intent mappings and 
 ## Implementation checkpoint — first migrated component
 
 PromptComponent now uses the target entity declaration, static state machine, intent mapping and inferred data model. Optional defaults reside in its input contract. The existing layer name is retained as stable ID for compatibility; UI definition and submit behavior are unchanged. Existing callers are unchanged. Browser and integration verification remain pending.
+
+## Implementation checkpoint — composition planning foundation
+
+CompositionDeclaration validates member references, cardinality and composition-based subscription declarations, and resolves a unique registration from supplied candidates. Planning checks live and pending counts supplied by the caller; it does not reserve capacity, create instances, authorize access or establish subscriptions. Ambiguous registrations fail closed. Minimum cardinality enforcement timing, class-based declarations, registry integration, atomic reservations, destruction handling and Messenger integration remain outstanding. Existing runtime subscriptions are unchanged. Target composition remains unsupported by the executable layer adapter until enforcement is connected. Tests added, not executed.
