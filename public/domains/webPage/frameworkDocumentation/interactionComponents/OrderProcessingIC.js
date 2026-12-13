@@ -10,7 +10,8 @@ export class OrderProcessingIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Coordinates simulated order retrieval, selection, production and consumption without accessing sibling private state.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Coordinate simulated orders API, orders, pizza production and independent consumer through intents"},
+        semantics: {description: "Coordinates simulated order retrieval, selection, production and consumption without accessing sibling private state.",  purpose: "Coordinate simulated orders API, orders, pizza production and independent consumer through intents"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:orderProcessing","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrdersAPIIC","kuinu.webPage.frameworkDocumentation.OrdersIC","kuinu.webPage.frameworkDocumentation.PizzaProductionIC","kuinu.webPage.frameworkDocumentation.PizzaConsumerIC"]},

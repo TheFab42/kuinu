@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "performs",
+        "name": "Performs",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'performs' with explicitly declared inverse 'performedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "performedBy"
+        ]
+    }
+}

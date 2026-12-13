@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "allows",
+        "name": "Allows",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'allows' with explicitly declared inverse 'allowedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "allowedBy"
+        ]
+    }
+}

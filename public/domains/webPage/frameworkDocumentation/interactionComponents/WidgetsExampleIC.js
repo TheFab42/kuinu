@@ -8,7 +8,8 @@ export class WidgetsExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Illustrates active and inactive widget states.", concepts: ["kuinu.webPage.frameworkDocumentation:widget"], purpose: "Educational visualization of Widgets"},
+        semantics: {description: "Illustrates active and inactive widget states.",  purpose: "Educational visualization of Widgets"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:widget"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

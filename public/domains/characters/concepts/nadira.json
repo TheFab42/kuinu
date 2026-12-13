@@ -1,3 +1,12 @@
 {
-    "description": "The name of the Kuinu framework release."
+    "identity": {
+        "id": "nadira",
+        "name": "Nadira",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The name of the Kuinu framework release."
+    },
+    "properties": {},
+    "relations": {}
 }

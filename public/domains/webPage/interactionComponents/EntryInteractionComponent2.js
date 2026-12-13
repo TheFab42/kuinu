@@ -10,11 +10,9 @@ export class EntryInteractionComponent2 extends InteractionComponent {
 
         semantics: {
             "purpose": "Present the application entry screen.",
-            "description": "Displays an entry title and embedded layout example in a responsive shell.",
-            "concepts": [
-                "kuinu.webPage:website"
-            ]
+            "description": "Displays an entry title and embedded layout example in a responsive shell."
         },
+        relations: {represents: ["kuinu.webPage:website"]},
 
         layer: {
             dataContract: {

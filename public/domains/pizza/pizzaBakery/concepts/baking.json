@@ -1,13 +1,19 @@
 {
-    "description": "Cooking pizza dough and toppings using heat.",
-    "relations": [
-        {
-            "type": "uses",
-            "target": "kuinu.pizza.pizzaBakery:pizzaOven"
-        },
-        {
-            "type": "produces",
-            "target": "kuinu.pizza:pizza"
-        }
-    ]
+    "identity": {
+        "id": "baking",
+        "name": "Baking",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Cooking pizza dough and toppings using heat."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "kuinu.pizza.pizzaBakery:pizzaOven"
+        ],
+        "produces": [
+            "kuinu.pizza:pizza"
+        ]
+    }
 }

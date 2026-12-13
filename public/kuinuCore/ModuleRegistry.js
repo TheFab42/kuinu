@@ -342,19 +342,19 @@ export class ModuleRegistry {
         // Validate explicit stable identities across the complete candidate catalog.
         // Legacy declarations remain supported until their migration.
         const entities = new Map()
-        const registerEntity = (declaration, source, registration) => {
+        const registerEntity = (declaration, source, registration, domain) => {
             const id = declaration.identity.id
             const previous = entities.get(id)
             if (previous && previous.source !== source) throw new Error("Registry | duplicate entity identity: " + id)
             if (previous) previous.registrations.push(registration)
-            else entities.set(id, {source, declaration, registrations: [registration]})
+            else entities.set(id, {source, declaration, registrations: [registration], domain})
         }
         for (const node of domainsById.values()) {
             for (const [name, concept] of Object.entries(node.semanticMetadata.knowledge?.concepts ?? {})) {
                 if (!Object.hasOwn(concept, "identity")) continue
                 EntityDeclaration.validate(concept, {concept: true})
                 const registration = node.id + ":" + name
-                registerEntity(concept, registration, registration)
+                registerEntity(concept, registration, registration, node.id)
             }
         }
         for (const metadata of moduleRegistry.values()) {
@@ -363,8 +363,30 @@ export class ModuleRegistry {
             if (!descriptor?.value || !Object.hasOwn(descriptor.value, "identity")) continue
             const declaration = this.#snapshotDeclaration(descriptor.value, metadata.id)
             EntityDeclaration.validate(declaration)
-            registerEntity(declaration, componentClass, metadata.id)
+            registerEntity(declaration, componentClass, metadata.id, metadata.domain)
             metadata.entityDeclaration = declaration
+        }
+        // Resolve common entity relationships only after the complete stable
+        // identity catalog is available. A relation type and every target must
+        // resolve uniquely; unresolved references fail closed.
+        for (const [entityId, entry] of entities) {
+            for (const [relation, targets] of Object.entries(entry.declaration.relations ?? {})) {
+                const relationEntry = entities.get(relation)
+                if (!relationEntry || relationEntry.declaration.identity.type !== "Concept") {
+                    throw new Error("Registry | unknown relationship entity: " + entityId + "." + relation)
+                }
+                for (const target of targets) {
+                    const qualified = target.includes(":")
+                    const matches = qualified ?
+                        [...entities.values()].filter(candidate =>
+                            candidate.registrations.includes(target)) :
+                        entities.has(target) ? [entities.get(target)] : []
+                    if (matches.length !== 1) {
+                        throw new Error("Registry | unresolved or ambiguous entity reference: " +
+                            entityId + "." + relation + " -> " + target)
+                    }
+                }
+            }
         }
         // Resolve composition only after all explicit entity identities are known.
         for (const metadata of moduleRegistry.values()) {
@@ -647,6 +669,9 @@ export class ModuleRegistry {
         return Object.freeze({
             revision: this.#semanticRevision,
             entities: Object.freeze([...this.#entityCatalog.values()].map(entry => Object.freeze({
+                entityId: entry.declaration.identity.id,
+                entityType: entry.declaration.identity.type,
+                domain: entry.domain ?? null,
                 declaration: entry.declaration,
                 registrations: Object.freeze([...entry.registrations])
             }))),
@@ -662,7 +687,8 @@ export class ModuleRegistry {
                     interactionComponent: "interactionComponent",
                     Workspace: "workspace"
                 })[metadata.module[metadata.className]?.type] ?? null,
-                declarations: metadata.declarations
+                declarations: metadata.declarations,
+                entityDeclaration: metadata.entityDeclaration ?? null
             }))),
             instances: Object.freeze([...this.#live].flatMap(entry => {
                 const entity = entry.entity.deref()
@@ -1104,7 +1130,13 @@ export class ModuleRegistry {
         if (!Array.isArray(parts)) return false
         const [kind, qualifiedId, name, capabilityName] = parts
         let targetDomain, policy
-        if (["domain", "concept", "domainCapability"].includes(kind)) {
+        if (kind === "entity") {
+            const entry = [...this.#entityCatalog.values()].find(candidate =>
+                candidate.declaration.identity.id === qualifiedId)
+            if (!entry) return false
+            targetDomain = entry.domain
+            policy = targetDomain ? this.#domainsById.get(targetDomain)?.semanticMetadata?.discovery?.read : undefined
+        } else if (["domain", "concept", "domainCapability"].includes(kind)) {
             const node = this.#domainsById.get(qualifiedId)
             if (!node) return false
             targetDomain = node.id

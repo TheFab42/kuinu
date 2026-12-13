@@ -1,4 +1,12 @@
 {
-    "description": "A hierarchical projection of declared composition or observed runtime ownership, distinct from visual parentage.",
-    "relations": []
+    "identity": {
+        "id": "ownershipTree",
+        "name": "Ownership Tree",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A hierarchical projection of declared composition or observed runtime ownership, distinct from visual parentage."
+    },
+    "properties": {},
+    "relations": {}
 }

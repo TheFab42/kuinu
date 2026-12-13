@@ -11,11 +11,9 @@ export class CollectionComponent extends InteractionComponent {
 
         semantics: {
             "purpose": "Provide a minimal component for collection experiments",
-            "description": "Declares empty input and intent contracts and an empty UI; not a collection implementation.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:collection"
-            ]
+            "description": "Declares empty input and intent contracts and an empty UI; not a collection implementation."
         },
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
 
         layer: {
             dataContract: {

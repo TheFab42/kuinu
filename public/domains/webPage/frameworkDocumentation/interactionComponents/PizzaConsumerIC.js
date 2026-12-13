@@ -10,7 +10,8 @@ export class PizzaConsumerIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates independent FIFO consumption and reports each completed pizza.", concepts: ["kuinu.pizza:pizza","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
+        semantics: {description: "Simulates independent FIFO consumption and reports each completed pizza.",  purpose: "Autonomously consume all delivered pizzas in FIFO order, independent of bakery open status"},
+        relations: {represents: ["kuinu.pizza:pizza","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

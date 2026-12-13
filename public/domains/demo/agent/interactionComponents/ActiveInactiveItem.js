@@ -8,7 +8,8 @@ export class ActiveInactiveItem extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays a bound label and activation colors and sends selection events to its configured ancestor.", concepts: ["kuinu.webPage.frameworkDocumentation:widget"], purpose: "Display an item whose activation is controlled by its consumer"},
+        semantics: {description: "Displays a bound label and activation colors and sends selection events to its configured ancestor.",  purpose: "Display an item whose activation is controlled by its consumer"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:widget"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {

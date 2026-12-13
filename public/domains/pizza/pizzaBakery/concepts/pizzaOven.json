@@ -1,9 +1,16 @@
 {
-    "description": "An oven used to bake pizza.",
-    "relations": [
-        {
-            "type": "bakes",
-            "target": "kuinu.pizza:pizza"
-        }
-    ]
+    "identity": {
+        "id": "pizzaOven",
+        "name": "Pizza Oven",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An oven used to bake pizza."
+    },
+    "properties": {},
+    "relations": {
+        "bakes": [
+            "kuinu.pizza:pizza"
+        ]
+    }
 }

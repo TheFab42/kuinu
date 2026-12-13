@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "employs",
+        "name": "Employs",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'employs' with explicitly declared inverse 'employedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "employedBy"
+        ]
+    }
+}

@@ -11,11 +11,9 @@ export class DoubleDerivedComponent extends DerivedComponent {
 
         semantics: {
             "purpose": "Demonstrate multi-level contract inheritance",
-            "description": "Extends DerivedComponent with independent inputs and explicit aliases to both ancestor layers.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.collections:layerContracts"
-            ]
+            "description": "Extends DerivedComponent with independent inputs and explicit aliases to both ancestor layers."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
 
         layer: {
             dataContract: {

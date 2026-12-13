@@ -1,9 +1,28 @@
 {
-    "description": "Plant-derived oil; vegan.",
-    "relations": [
-        {
-            "type": "hasDietaryProperty",
-            "target": "kuinu.pizza:veganCompatible"
+    "identity": {
+        "id": "oliveOil",
+        "name": "Olive Oil",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Plant-derived oil; vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
         }
-    ]
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:veganCompatible"
+        ]
+    }
 }

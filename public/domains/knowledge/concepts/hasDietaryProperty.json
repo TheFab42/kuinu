@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hasDietaryProperty",
+        "name": "Has Dietary Property",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'hasDietaryProperty' with explicitly declared inverse 'dietaryPropertyOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "dietaryPropertyOf"
+        ]
+    }
+}

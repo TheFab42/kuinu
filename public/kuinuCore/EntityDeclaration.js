@@ -19,8 +19,18 @@ export class EntityDeclaration {
         if (concept && Object.hasOwn(declaration, "layer")) fail("concept cannot declare executable layer")
         for (const [relation, targets] of Object.entries(declaration.relations ?? {})) {
             if (!relation.trim() || !Array.isArray(targets) ||
-                targets.some(target => typeof target !== "string" || !/^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(target)) ||
+                targets.some(target => typeof target !== "string" ||
+                    !/^(?:[A-Za-z_$][A-Za-z0-9_$.-]*|kuinu(?:[.][A-Za-z_$][A-Za-z0-9_$]*)*:[A-Za-z_$][A-Za-z0-9_$.-]*)$/.test(target)) ||
                 new Set(targets).size !== targets.length) fail("invalid relation: " + relation)
+        }
+        for (const [name, property] of Object.entries(declaration.properties ?? {})) {
+            if (!name.trim() || !record(property) ||
+                (property.dataType !== undefined &&
+                    (typeof property.dataType !== "string" || !property.dataType.trim())) ||
+                (property.resolve !== undefined &&
+                    (!Array.isArray(property.resolve) || property.resolve.some(method =>
+                        !record(method) || typeof method.method !== "string" ||
+                        !method.method.trim())))) fail("invalid property: " + name)
         }
         return declaration
     }

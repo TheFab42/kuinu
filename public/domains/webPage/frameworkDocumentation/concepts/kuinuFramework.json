@@ -1,9 +1,16 @@
 {
-    "description": "The software framework for deterministic, declarative interaction, orchestration and authorized architectural knowledge, distinct from the fictional Kuinu characters.",
-    "relations": [
-        {
-            "type": "uses",
-            "target": "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
-        }
-    ]
+    "identity": {
+        "id": "kuinuFramework",
+        "name": "Kuinu Framework",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The software framework for deterministic, declarative interaction, orchestration and authorized architectural knowledge, distinct from the fictional Kuinu characters."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        ]
+    }
 }

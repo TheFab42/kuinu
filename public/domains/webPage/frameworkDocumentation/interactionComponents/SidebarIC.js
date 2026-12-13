@@ -10,9 +10,10 @@ export class SidebarIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays grouped contract-supplied navigation items and relays valid selections to its owner.", concepts: ["kuinu.webPage:navigation"], 
+        semantics: {description: "Displays grouped contract-supplied navigation items and relays valid selections to its owner.",  
             purpose: "Display grouped navigation items and communicate selection intents"
         },
+        relations: {represents: ["kuinu.webPage:navigation"]},
 
         layer: {
             dataContract: {

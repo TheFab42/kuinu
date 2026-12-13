@@ -8,7 +8,8 @@ export class Bakery extends InteractionCompIC {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays pizza selection, preparation, baking and delivery animation; provides departure geometry.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.pizza.pizzaBakery:pizzaOven","kuinu.pizza:pizza"],  purpose: "Visualize the preparation and flight of a pizza"},
+        semantics: {description: "Displays pizza selection, preparation, baking and delivery animation; provides departure geometry.",   purpose: "Visualize the preparation and flight of a pizza"},
+        relations: {represents: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.pizza.pizzaBakery:pizzaOven","kuinu.pizza:pizza"]},
 
         layer: {
             ownership: {children: ["kuinu.demo.agent.PizzaSelector"]},

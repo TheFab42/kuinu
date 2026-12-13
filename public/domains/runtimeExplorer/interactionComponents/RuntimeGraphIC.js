@@ -18,12 +18,9 @@ export class RuntimeGraphIC extends InteractionComponent {
             "purpose": "Display authorized semantic nodes and typed relationships without runtime access",
             "description": "Renders supplied graph projections, including semantic constellation, ownership and domain layouts, and manages local focus and camera state.",
             "userGoal": "Understand relationships and structural context visually.",
-            "guidance": "The graph displays supplied evidence and does not independently authorize or access runtime objects.",
-            "concepts": [
-                "kuinu.runtimeExplorer:semanticNetwork",
-                "kuinu.runtimeExplorer:ownershipTree"
-            ]
+            "guidance": "The graph displays supplied evidence and does not independently authorize or access runtime objects."
         },
+        relations: {represents: ["kuinu.runtimeExplorer:semanticNetwork","kuinu.runtimeExplorer:ownershipTree"],}
 
         layer: {
             intentContract: {

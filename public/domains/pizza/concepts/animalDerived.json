@@ -1,4 +1,17 @@
 {
-    "description": "Derived from animals; incompatible with a vegan diet.",
-    "relations": []
+    "identity": {
+        "id": "animalDerived",
+        "name": "Animal Derived",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Derived from animals; incompatible with a vegan diet."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {}
 }

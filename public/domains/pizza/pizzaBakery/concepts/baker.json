@@ -1,13 +1,19 @@
 {
-    "description": "A person preparing and baking pizzas.",
-    "relations": [
-        {
-            "type": "performs",
-            "target": "kuinu.pizza.pizzaBakery:baking"
-        },
-        {
-            "type": "prepares",
-            "target": "kuinu.pizza.pizzaBakery:dough"
-        }
-    ]
+    "identity": {
+        "id": "baker",
+        "name": "Baker",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A person preparing and baking pizzas."
+    },
+    "properties": {},
+    "relations": {
+        "performs": [
+            "kuinu.pizza.pizzaBakery:baking"
+        ],
+        "prepares": [
+            "kuinu.pizza.pizzaBakery:dough"
+        ]
+    }
 }

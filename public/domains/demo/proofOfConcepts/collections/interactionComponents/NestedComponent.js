@@ -11,11 +11,9 @@ export class NestedComponent extends InteractionComponent {
 
         semantics: {
             "purpose": "Demonstrate base-layer contract fulfillment",
-            "description": "Displays resolved values, bindings and callbacks for the base inheritance layer.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.collections:layerContracts"
-            ]
+            "description": "Displays resolved values, bindings and callbacks for the base inheritance layer."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
 
         layer: {
             dataContract: {

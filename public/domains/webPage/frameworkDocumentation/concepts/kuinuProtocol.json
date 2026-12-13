@@ -1,3 +1,12 @@
 {
-    "description": "Shared declarative contracts and instance definitions governing component behavior and communication."
+    "identity": {
+        "id": "kuinuProtocol",
+        "name": "Kuinu Protocol",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Shared declarative contracts and instance definitions governing component behavior and communication."
+    },
+    "properties": {},
+    "relations": {}
 }

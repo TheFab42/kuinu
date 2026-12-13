@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "offers",
+        "name": "Offers",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'offers' with explicitly declared inverse 'offeredBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "offeredBy"
+        ]
+    }
+}

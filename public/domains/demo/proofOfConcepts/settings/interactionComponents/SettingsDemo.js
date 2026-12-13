@@ -10,11 +10,9 @@ export class SettingsDemo extends InteractionComponent {
 
         semantics: {
             "purpose": "Demonstrate inherited settings and runtime enum constraints",
-            "description": "Reads color and font size settings, resolves available bond types and validates the supplied output value.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"
-            ]
+            "description": "Reads color and font size settings, resolves available bond types and validates the supplied output value."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"],}
 
         layer: {
             settingsContract: {

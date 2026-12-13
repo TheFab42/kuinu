@@ -1,4 +1,17 @@
 {
-    "description": "Suitable for a vegan diet when no animal-derived additives are present.",
-    "relations": []
+    "identity": {
+        "id": "veganCompatible",
+        "name": "Vegan Compatible",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Suitable for a vegan diet when no animal-derived additives are present."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "value": true
+        }
+    },
+    "relations": {}
 }

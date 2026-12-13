@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "listedBy",
+        "name": "Listed By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'listedBy' with explicitly declared inverse 'lists'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "lists"
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hasVariety",
+        "name": "Has Variety",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'hasVariety' with explicitly declared inverse 'varietyOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "varietyOf"
+        ]
+    }
+}

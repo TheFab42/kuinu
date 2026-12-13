@@ -11,12 +11,9 @@ export class LayoutComponent extends InteractionComponent {
 
         semantics: {
             "purpose": "Demonstrate responsive composition and layer-specific fulfillment",
-            "description": "Arranges base and derived components across breakpoints and supplies separate contracts for their inheritance layers.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.layouts:responsiveLayout",
-                "kuinu.demo.proofOfConcepts.collections:layerContracts"
-            ]
+            "description": "Arranges base and derived components across breakpoints and supplies separate contracts for their inheritance layers."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.layouts:responsiveLayout","kuinu.demo.proofOfConcepts.collections:layerContracts"],}
 
         layer: {
             dataContract: {

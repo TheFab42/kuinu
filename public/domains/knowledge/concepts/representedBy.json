@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "representedBy",
+        "name": "Represented By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'representedBy' with explicitly declared inverse 'represents'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "represents"
+        ]
+    }
+}

@@ -1,6 +1,7 @@
 import { SemanticIdentity as identity } from "./SemanticIdentity.js"
 
-// Internal projection only. Consumer access requires a separate authorization boundary.
+// Trusted infrastructure projection of the common entity catalog.
+// Consumer authorization remains a separate boundary.
 export class SemanticGraph {
     #nodes = new Map()
     #edges = new Map()
@@ -15,18 +16,45 @@ export class SemanticGraph {
             const key = JSON.stringify([from, type, to])
             this.#edges.set(key, Object.freeze({from, type, to}))
         }
+        const entityById = new Map(), entityByRegistration = new Map()
+        for (const entry of snapshot.entities ?? []) {
+            const declaration = entry.declaration
+            const entityId = declaration?.identity?.id
+            if (!entityId) continue
+            const id = identity.entity(entityId)
+            add(id, "entity", {
+                entityId, name: declaration.identity.name,
+                entityType: declaration.identity.type,
+                declaration, registrations: entry.registrations,
+                domain: entry.domain ?? null
+            })
+            entityById.set(entityId, id)
+            for (const registration of entry.registrations ?? []) entityByRegistration.set(registration, id)
+        }
+        const relationTypes = new Map()
+        for (const [entityId, nodeId] of entityById) relationTypes.set(entityId, nodeId)
+
         for (const domain of snapshot.domains) {
             const id = identity.domain(domain.id)
             add(id, "domain", {qualifiedId: domain.id, metadata: domain.metadata, source: domain.source})
             for (const [name, concept] of Object.entries(domain.metadata?.knowledge?.concepts ?? {})) {
-                add(identity.concept(domain.id, name), "concept", {name, declaration: concept})
+                const conceptId = identity.concept(domain.id, name)
+                add(conceptId, "concept", {name, declaration: concept})
+                const entityId = entityByRegistration.get(domain.id + ":" + name)
+                if (entityId) link(entityId, "registeredAs", conceptId)
             }
             for (const [name, capability] of Object.entries(domain.metadata?.semantics?.capabilities ?? {})) {
                 add(identity.domainCapability(domain.id, name), "domainCapability", {name, declaration: capability})
             }
         }
         for (const component of snapshot.classes) {
-            add(identity.class(component.id), "class", {qualifiedId: component.id, componentType: component.componentType ?? component.type})
+            const id = identity.class(component.id)
+            add(id, "class", {
+                qualifiedId: component.id, componentType: component.componentType ?? component.type,
+                entityDeclaration: component.entityDeclaration
+            })
+            const entityId = entityByRegistration.get(component.id)
+            if (entityId) link(entityId, "registeredAs", id)
             for (const [layer, declaration] of Object.entries(component.declarations)) {
                 add(identity.layer(component.id, layer), "layer", {name: layer, declaration})
                 for (const [name, capability] of Object.entries(declaration.semantics?.capabilities ?? {})) {
@@ -36,18 +64,58 @@ export class SemanticGraph {
             }
         }
         for (const instance of snapshot.instances) {
-            add(identity.instance(instance.id), "instance", {runtimeId: instance.id, name: instance.name, lifecycle: instance.lifecycle})
+            add(identity.instance(instance.id), "instance", {
+                runtimeId: instance.id, name: instance.name, lifecycle: instance.lifecycle
+            })
         }
+
+        const resolveTarget = reference => {
+            try {
+                const parsed = identity.entityReference(reference)
+                if (parsed.qualified) {
+                    const conceptId = identity.concept(parsed.domain, parsed.name)
+                    const entityId = entityByRegistration.get(parsed.domain + ":" + parsed.name)
+                    return entityId ?? (this.#nodes.has(conceptId) ? entityByRegistration.get(parsed.domain + ":" + parsed.name) : null)
+                }
+                return entityById.get(parsed.id) ?? null
+            } catch {
+                return null
+            }
+        }
+        const addEntityRelations = entityNode => {
+            const entity = this.#nodes.get(entityNode)
+            const relations = entity?.declaration?.relations
+            if (!relations || typeof relations !== "object" || Array.isArray(relations)) return
+            for (const [relation, targets] of Object.entries(relations)) {
+                const relationType = relationTypes.get(relation)
+                if (relationType) link(entityNode, "relationType", relationType)
+                for (const target of targets ?? []) {
+                    const targetEntity = resolveTarget(target)
+                    if (targetEntity) link(entityNode, relation, targetEntity)
+                }
+            }
+        }
+        for (const entityNode of entityById.values()) addEntityRelations(entityNode)
+
         for (const domain of snapshot.domains) {
             const id = identity.domain(domain.id)
             if (domain.parent) link(identity.domain(domain.parent), "contains", id)
             for (const [name, concept] of Object.entries(domain.metadata?.knowledge?.concepts ?? {})) {
                 const conceptId = identity.concept(domain.id, name)
                 link(id, "contains", conceptId)
-                for (const relation of concept.relations ?? []) {
-                    if (typeof relation.type !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(relation.type)) throw new Error("Invalid concept relation type")
-                    const target = identity.conceptReference(relation.target)
-                    link(conceptId, relation.type, identity.concept(target.domain, target.name))
+                const entityId = entityByRegistration.get(domain.id + ":" + name)
+                const relations = concept.relations
+                if (Array.isArray(relations)) {
+                    for (const relation of relations) {
+                        if (typeof relation.type !== "string" || !/^[a-z][a-zA-Z0-9]*$/.test(relation.type)) {
+                            throw new Error("Invalid concept relation type")
+                        }
+                        const target = identity.conceptReference(relation.target)
+                        const targetEntity = entityByRegistration.get(target.domain + ":" + target.name)
+                        const relationType = relationTypes.get(relation.type)
+                        if (entityId && relationType) link(entityId, "relationType", relationType)
+                        if (entityId && targetEntity) link(entityId, relation.type, targetEntity)
+                    }
                 }
             }
             for (const imported of domain.metadata?.semantics?.knowledgeImports ?? []) {
@@ -64,6 +132,18 @@ export class SemanticGraph {
         for (const component of snapshot.classes) {
             const id = identity.class(component.id)
             link(identity.domain(component.domain), "contains", id)
+            const entityId = entityByRegistration.get(component.id)
+            if (entityId && component.entityDeclaration?.relations) {
+                const relations = component.entityDeclaration.relations
+                for (const [relation, targets] of Object.entries(relations)) {
+                    const relationType = relationTypes.get(relation)
+                    if (relationType) link(entityId, "relationType", relationType)
+                    for (const target of targets ?? []) {
+                        const targetEntity = resolveTarget(target)
+                        if (targetEntity) link(entityId, relation, targetEntity)
+                    }
+                }
+            }
             for (const [layer, declaration] of Object.entries(component.declarations)) {
                 const layerId = identity.layer(component.id, layer)
                 link(id, "contains", layerId)
@@ -83,7 +163,6 @@ export class SemanticGraph {
         }
     }
 
-    // Only for trusted infrastructure; this is not a discovery API.
     snapshot() {
         const ordered = values => Object.freeze([...values].sort((a, b) => {
             const left = JSON.stringify(a), right = JSON.stringify(b)

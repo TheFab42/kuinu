@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hasInstance",
+        "name": "Has Instance",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'hasInstance' with explicitly declared inverse 'instanceOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "instanceOf"
+        ]
+    }
+}

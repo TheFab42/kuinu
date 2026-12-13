@@ -10,11 +10,9 @@ export class ArchitecturePillar extends InteractionComponent {
 
         semantics: {
             "purpose": "Present an architectural principle with a sketch and annotation",
-            "description": "Displays a bound title, illustration and annotation and reports sketch selection to the configured ancestor.",
-            "concepts": [
-                "kuinu.webPage.landingPage:architecturePrinciple"
-            ]
+            "description": "Displays a bound title, illustration and annotation and reports sketch selection to the configured ancestor."
         },
+        relations: {represents: ["kuinu.webPage.landingPage:architecturePrinciple"]},
 
         layer: {
             dataContract: {

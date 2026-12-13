@@ -1,4 +1,12 @@
 {
-    "description": "The playful principle of avoiding effort. It is neither inherently good nor bad: avoiding unnecessary effort can be useful, while avoiding necessary effort can obstruct a goal.",
-    "relations": []
+    "identity": {
+        "id": "fau",
+        "name": "Fau",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The playful principle of avoiding effort. It is neither inherently good nor bad: avoiding unnecessary effort can be useful, while avoiding necessary effort can obstruct a goal."
+    },
+    "properties": {},
+    "relations": {}
 }

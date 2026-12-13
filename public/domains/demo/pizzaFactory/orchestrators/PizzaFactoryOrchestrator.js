@@ -3,12 +3,13 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 export class PizzaFactoryOrchestrator extends Orchestrator {
     static declaration = {
         identity: {id: "PizzaFactoryOrchestrator", name: "Pizza Factory Orchestrator", type: "Orchestrator"},
-        semantics: {description: "Coordinates supplier and consumer workflows, mediates delivery and exposes factory state queries.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"], purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
+        semantics: {description: "Coordinates supplier and consumer workflows, mediates delivery and exposes factory state queries.",  purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
             capabilities: {
                 getFactoryState: {purpose: "Read the current factory workflow states", intent: "getFactoryState", discovery: {read: "self"}},
                 getCurrentPizza: {purpose: "Read the pizza currently consumed", intent: "getCurrentPizza", discovery: {read: "self"}}
             }
         },
+        relations: {represents: ["kuinu.demo.pizzaFactory:pizzaFactory"]},
         layer: {
             dataContract: {
                 input: {value: {}, binding: {}, callback: {}},

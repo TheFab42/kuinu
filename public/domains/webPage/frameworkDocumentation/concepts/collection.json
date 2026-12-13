@@ -1,3 +1,12 @@
 {
-    "description": "Composition of repeated components with member-specific fulfillment."
+    "identity": {
+        "id": "collection",
+        "name": "Collection",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Composition of repeated components with member-specific fulfillment."
+    },
+    "properties": {},
+    "relations": {}
 }

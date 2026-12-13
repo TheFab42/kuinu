@@ -3,7 +3,8 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 export class ConsumerOrchestrator extends Orchestrator {
     static declaration = {
         identity: {id: "ConsumerOrchestrator", name: "ConsumerOrchestrator", type: "Orchestrator"},
-        semantics: {description: "Manages hunger, pizza acceptance and consumption state.", concepts: ["kuinu.characters:kuinu","kuinu.pizza:pizza"],  purpose: "Request and consume pizza", userGoal: "Feed the kuinu", guidance: "Accept pizza only when hungry."},
+        semantics: {description: "Manages hunger, pizza acceptance and consumption state.",   purpose: "Request and consume pizza", userGoal: "Feed the kuinu", guidance: "Accept pizza only when hungry."},
+        relations: {represents: ["kuinu.characters:kuinu","kuinu.pizza:pizza"]},
         layer: {
             dataContract: {
                 input: {value: {}, binding: {}, callback: {}},

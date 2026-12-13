@@ -632,7 +632,12 @@ export class Kuinu {
                     discoverDomainModel: (args, caller) => this.#gate.invoke({entity: this.#registry, service: "connectRegistry", functionname: "discoverDomainModel", args: {requester: caller, limit: args?.limit}}),
                     discoverSemantics: (args, caller) => this.#semanticResolver.discover({requester: caller}, {kind: args?.kind, limit: args?.limit}),
                     describeSemantics: (args, caller) => this.#semanticResolver.describe({requester: caller}, {semanticId: args?.semanticId}),
-                resolveSemantics: (args, caller) => this.#semanticResolver.resolve({requester: caller}, {capabilityId: args?.capabilityId}),
+                    resolveSemantics: (args, caller) => this.#semanticResolver.resolve({requester: caller}, {capabilityId: args?.capabilityId}),
+                    discoverKnowledge: (args, caller) => this.#semanticResolver.discoverKnowledge({requester: caller}, {kind: args?.kind, limit: args?.limit}),
+                    describeKnowledge: (args, caller) => this.#semanticResolver.describeKnowledge({requester: caller}, {semanticId: args?.semanticId}),
+                    resolveKnowledge: (args, caller) => this.#semanticResolver.resolveKnowledge({requester: caller}, {
+                        entityId: args?.entityId, property: args?.property, context: args?.context
+                    }),
                     requestDestruction: ({entity}, caller) => this.#destroyOwnedTree({entity, requestor: caller}),
                     destructionStatus: ({entity}, caller) => this.#destructionStatus({entity, requestor: caller}),
                     lookupOwnedInstance: (args, caller) => this.#gate.invokeSync({

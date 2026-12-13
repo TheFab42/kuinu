@@ -8,7 +8,8 @@ export class WorkspaceExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates presenting, replacing and clearing a main slot without creating a real workspace.", concepts: ["kuinu.webPage.frameworkDocumentation:workspace"], purpose: "Educational visualization of Workspace"},
+        semantics: {description: "Simulates presenting, replacing and clearing a main slot without creating a real workspace.",  purpose: "Educational visualization of Workspace"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:workspace"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

@@ -9,7 +9,8 @@ export class BakeryWorkflowIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates opening, closing and resetting the bakery workflow through intents.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Simulate bakery lifecycle and own the order processing workflow IC"},
+        semantics: {description: "Simulates opening, closing and resetting the bakery workflow through intents.",  purpose: "Simulate bakery lifecycle and own the order processing workflow IC"},
+        relations: {represents: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrderProcessingIC"]},

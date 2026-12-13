@@ -10,12 +10,9 @@ export class AuthOrchestrator extends Orchestrator {
 
         semantics: {
             "purpose": "Demonstrate access-denied workflow handling",
-            "description": "Transitions from instantiated to activated and then to AccessDenied on the corresponding intent; does not implement credential recovery.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.authentication:accessDeniedHandling",
-                "kuinu.webPage.frameworkDocumentation:orchestration"
-            ]
+            "description": "Transitions from instantiated to activated and then to AccessDenied on the corresponding intent; does not implement credential recovery."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.authentication:accessDeniedHandling","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             dataContract: {

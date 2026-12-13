@@ -9,7 +9,8 @@ export class ComponentVisualization extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays component states, available manual actions and protocol feedback.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Visualize a component state machine and its protocol responses"},
+        semantics: {description: "Displays component states, available manual actions and protocol feedback.",  purpose: "Visualize a component state machine and its protocol responses"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             dataContract: {

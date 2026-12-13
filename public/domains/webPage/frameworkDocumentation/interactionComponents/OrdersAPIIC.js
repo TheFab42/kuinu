@@ -10,7 +10,8 @@ export class OrdersAPIIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Generates local random order batches and displays the latest response; makes no HTTP calls.", concepts: ["kuinu.webPage.frameworkDocumentation:apiBoundary","kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Generate random pizza order batches with unique IDs through simulated protocol responses"},
+        semantics: {description: "Generates local random order batches and displays the latest response; makes no HTTP calls.",  purpose: "Generate random pizza order batches with unique IDs through simulated protocol responses"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:apiBoundary","kuinu.webPage.frameworkDocumentation:orderProcessing"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

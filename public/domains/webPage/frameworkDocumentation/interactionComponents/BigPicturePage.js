@@ -16,7 +16,8 @@ export class BigPicturePage extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Presents an illustrated overview of framework architecture and layers.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation","kuinu.webPage.frameworkDocumentation:orchestration","kuinu.webPage.frameworkDocumentation:interaction","kuinu.webPage.frameworkDocumentation:workspace"], purpose: "Present the Kuinu framework architecture overview"},
+        semantics: {description: "Presents an illustrated overview of framework architecture and layers.",  purpose: "Present the Kuinu framework architecture overview"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation","kuinu.webPage.frameworkDocumentation:orchestration","kuinu.webPage.frameworkDocumentation:interaction","kuinu.webPage.frameworkDocumentation:workspace"]},
 
         layer: {
             intentContract: {inbound: {}, outbound: {}},

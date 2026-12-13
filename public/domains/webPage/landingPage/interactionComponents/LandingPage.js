@@ -19,12 +19,9 @@ export class LandingPage extends InteractionComponent {
         semantics: {
             "purpose": "Introduce Kuinu through its architecture and visual identity",
             "description": "Presents the framework introduction, five architectural principles and Kuinu pizza imagery in a responsive layout.",
-            "userGoal": "Understand the framework at a glance.",
-            "concepts": [
-                "kuinu.webPage.landingPage:frameworkIntroduction",
-                "kuinu.webPage.landingPage:architecturePrinciple"
-            ]
+            "userGoal": "Understand the framework at a glance."
         },
+        relations: {represents: ["kuinu.webPage.landingPage:frameworkIntroduction","kuinu.webPage.landingPage:architecturePrinciple"]},
 
         layer: {
             intentContract: {inbound: {}, outbound: {}},

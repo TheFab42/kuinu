@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hasIngredient",
+        "name": "Has Ingredient",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'hasIngredient' with explicitly declared inverse 'ingredientOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "ingredientOf"
+        ]
+    }
+}

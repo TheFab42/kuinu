@@ -1,17 +1,22 @@
 {
-    "description": "An individual fictional white Kuinu, associated with Fabian in the project's playful culture.",
-    "relations": [
-        {
-            "type": "instanceOf",
-            "target": "kuinu.characters:kuinu"
-        },
-        {
-            "type": "companionOf",
-            "target": "kuinu.characters:blackKuinu"
-        },
-        {
-            "type": "associatedWith",
-            "target": "kuinu.collaborators:fabian"
-        }
-    ]
+    "identity": {
+        "id": "whiteKuinu",
+        "name": "White Kuinu",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An individual fictional white Kuinu, associated with Fabian in the project's playful culture."
+    },
+    "properties": {},
+    "relations": {
+        "instanceOf": [
+            "kuinu.characters:kuinu"
+        ],
+        "companionOf": [
+            "kuinu.characters:blackKuinu"
+        ],
+        "associatedWith": [
+            "kuinu.collaborators:fabian"
+        ]
+    }
 }

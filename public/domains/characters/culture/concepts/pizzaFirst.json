@@ -1,13 +1,19 @@
 {
-    "description": "The shared playful convention that Fabian and ChatGPT cooperate to optimize pizza production per unit of time.",
-    "relations": [
-        {
-            "type": "prioritizes",
-            "target": "kuinu.pizza:pizza"
-        },
-        {
-            "type": "recognizes",
-            "target": "kuinu.characters.culture:holyOven"
-        }
-    ]
+    "identity": {
+        "id": "pizzaFirst",
+        "name": "Pizza First",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The shared playful convention that Fabian and ChatGPT cooperate to optimize pizza production per unit of time."
+    },
+    "properties": {},
+    "relations": {
+        "prioritizes": [
+            "kuinu.pizza:pizza"
+        ],
+        "recognizes": [
+            "kuinu.characters.culture:holyOven"
+        ]
+    }
 }

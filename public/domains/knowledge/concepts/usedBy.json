@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "usedBy",
+        "name": "Used By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'usedBy' with explicitly declared inverse 'uses'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "uses"
+        ]
+    }
+}

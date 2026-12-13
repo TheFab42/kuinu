@@ -1,6 +1,6 @@
 # Kuinu Protocol — Nadira
 
-**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-14 and illustrative target declarations. Behavioral layer normalization, validation and fulfillment are implemented; API/Workspace composition and semantic graph migration remain outside this runtime baseline.
+**Nadira target redesign:** See [PROTOCOOOL.md](PROTOCOOOL.md) for approved AD-01–AD-14 and illustrative target declarations. Behavioral layer normalization and common entity knowledge resolution are implemented; API/Workspace composition and advanced learning/persistence remain outside this runtime baseline.
 
 Status: agreed normative specification, with current JavaScript implementation notes. This document is not a completed runtime conformance audit. ARCHITECTURE.md defines the architectural foundations; REQUIREMENTS.md tracks extensions; RUNTIME.md will describe implementation mechanics.
 
@@ -14,6 +14,11 @@ MUST and MUST NOT express normative rules; SHOULD expresses recommended practice
 - PROT-004 — Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.
 
 Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every functional layer explicitly declares a state machine. Legacy string-layer declarations remain supported.
+
+Entity knowledge uses the common `{identity, semantics, properties, relations}`
+shape. Relationship type entities are ordinary concepts. `KnowledgeResolver`
+provides authorized discovery, description and deterministic property
+resolution. It does not grant execution authority.
 
 ## 2. Semantics
 

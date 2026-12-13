@@ -23,6 +23,24 @@ Status: architectural decisions AD-01–AD-14 approved by the maintainer on 2026
 
 These identifiers are local to this target redesign, not replacements for historical decision identifiers.
 
+## Foundational t₀ → tₙ principle
+
+Kuinu knowledge evolves from an immutable declarative baseline to authorized
+contextual and runtime knowledge:
+
+- **t₀** is the authoritative declarative baseline for a revision.
+- **tₙ** is authorized contextual evolution and runtime evidence.
+- Multiple instances and contexts may evolve independently from the same t₀.
+- Declared, derived, acquired and observed knowledge remain distinguishable.
+- Deterministic resolution uses identical authoritative inputs, context and
+  rules to produce identical results.
+- Evolution cannot silently redefine contracts, identity or behavioral
+  architecture.
+
+This principle applies to behavior, data, composition, communication,
+presentation, knowledge and capabilities. AI interpretation may contribute
+context but is not deterministic resolution.
+
 ## Reference declaration
 
 ```js
@@ -70,6 +88,47 @@ Every explicitly declared functional layer must declare a state machine with a v
 ```
 
 Identity is intrinsic. Semantics express meaning, not authority. Properties express structured facts, for example `culturalSignificance: {dataType: "string", value: "Sacred"}`. Relations are directed stable entity references, declared once by their authoritative source; reverse navigation is derived subject to authorization.
+
+## Common entity knowledge
+
+Concepts and components share the common entity declaration:
+
+```js
+{
+    identity: {id: "pizza", name: "Pizza", type: "Concept"},
+    semantics: {description: "A baked dish of dough and toppings."},
+    properties: {},
+    relations: {}
+}
+```
+
+Entity identity is independent of registration and runtime instance identity.
+Components may additionally declare executable functional layers. Concepts have
+no lifecycle or Messenger obligations. Entity declarations are resolved by
+the same `KnowledgeResolver`; component layers remain separate authoritative
+sources for derived capabilities.
+
+## Relationship type entities
+
+Relationship types are first-class concepts with stable identities. The
+foundational vocabulary includes `contains`, `represents`, `produces`,
+`requires`, `hasIngredient`, `uses`, `refersTo`, `associatedWith`,
+`instanceOf` and `inverseOf`. Application-specific relation types are ordinary
+entity declarations.
+
+```js
+{
+    identity: {id: "hasIngredient", name: "Has Ingredient", type: "Concept"},
+    semantics: {description: "Relates an entity to an ingredient."},
+    properties: {transitive: {dataType: "boolean", value: false}},
+    relations: {inverseOf: ["ingredientOf"]}
+}
+```
+
+Relationship semantics never grant authorization, ownership or execution.
+Inverse navigation is derived from explicit `inverseOf` declarations.
+Mathematical characteristics are declared properties, never inferred from
+natural-language semantics.
 
 ## Unified value declaration
 
@@ -371,6 +430,27 @@ and prevents instance structures from overriding declarative behavior.
 Legacy definitions remain supported. API/Workspace target declarations,
 semantic graph migration, presentation redesign and subscription redesign
 remain outside this implementation.
+
+## Implementation checkpoint — common entity knowledge
+
+`KnowledgeResolver` now resolves authorized common entity declarations,
+properties, named relationships and derived capabilities. `SemanticGraph`
+projects entity identity, registration, relationship type and functional layer
+knowledge into one trusted graph. `SemanticResolver` remains a compatibility
+facade over the authoritative resolver.
+
+Knowledge properties support direct `value` declarations and explicit
+`property`/`relation` resolution. The `relation` method supports `all` and
+`any` boolean aggregation. Empty or incomplete relation evidence remains
+unresolved rather than becoming vacuously true or false. Context may supply
+`acquired` and `observed` evidence; contradictions remain visible with
+provenance and never overwrite declared t₀ knowledge.
+
+The Runtime Explorer consumes the same authorized knowledge representation
+through `discoverKnowledge`, `describeKnowledge` and `resolveKnowledge`.
+The inspector exposes properties, declared capabilities and provenance.
+Semantic capability availability remains unresolved unless authorized runtime
+evidence establishes it.
 
 ## Implementation checkpoint — first migrated component
 

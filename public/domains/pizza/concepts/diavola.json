@@ -1,17 +1,20 @@
 {
-    "description": "Spicy salami pizza; not vegan.",
-    "relations": [
-        {
-            "type": "varietyOf",
-            "target": "kuinu.pizza:pizzaVariety"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.pizzaBakery:dough"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.ingredients:salami"
-        }
-    ]
+    "identity": {
+        "id": "diavola",
+        "name": "Diavola",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Spicy salami pizza; not vegan."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:salami"
+        ]
+    }
 }

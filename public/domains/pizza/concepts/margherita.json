@@ -1,21 +1,21 @@
 {
-    "description": "Vegetarian pizza with tomato and mozzarella; not vegan with dairy cheese.",
-    "relations": [
-        {
-            "type": "varietyOf",
-            "target": "kuinu.pizza:pizzaVariety"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.pizzaBakery:dough"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.ingredients:tomato"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.ingredients:mozzarella"
-        }
-    ]
+    "identity": {
+        "id": "margherita",
+        "name": "Margherita",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Vegetarian pizza with tomato and mozzarella; not vegan with dairy cheese."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:tomato",
+            "kuinu.pizza.ingredients:mozzarella"
+        ]
+    }
 }

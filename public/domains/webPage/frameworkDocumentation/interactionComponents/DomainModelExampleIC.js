@@ -8,7 +8,8 @@ export class DomainModelExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates granted and denied authorization outcomes; does not evaluate actual registry permissions.", concepts: ["kuinu.webPage.frameworkDocumentation:domainAuthorization"], purpose: "Educational visualization of Domain Model"},
+        semantics: {description: "Simulates granted and denied authorization outcomes; does not evaluate actual registry permissions.",  purpose: "Educational visualization of Domain Model"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:domainAuthorization"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

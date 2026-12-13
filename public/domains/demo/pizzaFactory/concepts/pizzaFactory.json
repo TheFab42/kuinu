@@ -1,17 +1,22 @@
 {
-    "description": "A workflow coordinating pizza supply and consumer demand.",
-    "relations": [
-        {
-            "type": "uses",
-            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
-        },
-        {
-            "type": "delivers",
-            "target": "kuinu.pizza:pizza"
-        },
-        {
-            "type": "feeds",
-            "target": "kuinu.characters:kuinu"
-        }
-    ]
+    "identity": {
+        "id": "pizzaFactory",
+        "name": "Pizza Factory",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A workflow coordinating pizza supply and consumer demand."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "kuinu.pizza.pizzaBakery:pizzaBakery"
+        ],
+        "delivers": [
+            "kuinu.pizza:pizza"
+        ],
+        "feeds": [
+            "kuinu.characters:kuinu"
+        ]
+    }
 }

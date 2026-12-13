@@ -8,7 +8,8 @@ export class CollectionExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Illustrates adding and clearing items through a simulated collection state.", concepts: ["kuinu.webPage.frameworkDocumentation:collection"], purpose: "Educational visualization of Collection"},
+        semantics: {description: "Illustrates adding and clearing items through a simulated collection state.",  purpose: "Educational visualization of Collection"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

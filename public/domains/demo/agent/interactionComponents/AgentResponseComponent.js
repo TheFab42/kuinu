@@ -8,7 +8,8 @@ export class AgentResponseComponent extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays the human-readable message supplied by its owner.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Display the agent's human-readable response"},
+        semantics: {description: "Displays the human-readable message supplied by its owner.",  purpose: "Display the agent's human-readable response"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:aiAgent"]},
 
         layer: {
             dataContract: {input: {value: {heading: {dataType: "string", optional: true}, initialMessage: {dataType: "string", optional: true}, compact: {dataType: "boolean", optional: true}, fillHeight: {dataType: "boolean", optional: true}}, binding: {}, callback: {}}},

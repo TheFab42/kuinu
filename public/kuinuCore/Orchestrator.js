@@ -230,6 +230,21 @@ export class Orchestrator {
             functionname: "describeSemantics", args: {semanticId}})
     }
 
+    async discoverKnowledge({kind, limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverKnowledge", args: {kind, limit}})
+    }
+
+    async describeKnowledge({semanticId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "describeKnowledge", args: {semanticId}})
+    }
+
+    async resolveKnowledge({entityId, property, context} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveKnowledge", args: {entityId, property, context}})
+    }
+
     #gate
     #gateToken = {} 
 

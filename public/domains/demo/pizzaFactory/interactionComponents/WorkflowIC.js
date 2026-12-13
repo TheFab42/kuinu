@@ -8,7 +8,8 @@ export class WorkflowIC extends ComponentVisualization {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Composes supplier or consumer visualizations and relays visual actions and geometry.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Visualize an Orchestrator workflow"},
+        semantics: {description: "Composes supplier or consumer visualizations and relays visual actions and geometry.",  purpose: "Visualize an Orchestrator workflow"},
+        relations: {represents: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             ownership: {children: ["kuinu.demo.pizzaFactory.Bakery","kuinu.demo.pizzaFactory.HungryKuinu"]},

@@ -9,9 +9,9 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         descriptions.length !== discovered.length || limit < 1 || limit > 700) {
         throw new Error("Invalid authorized projection response")
     }
-    const supported = new Set(["domain", "concept", "domainCapability", "class", "layer", "layerCapability", "instance"])
+    const supported = new Set(["domain", "concept", "domainCapability", "class", "layer", "layerCapability", "instance", "entity"])
     const permittedEdges = new Set(["contains", "owns", "instanceOf", "represents", "importsKnowledge",
-        "exposesCapability", "providesCapability", "delegatesCapability"])
+        "exposesCapability", "providesCapability", "delegatesCapability", "registeredAs", "relationType"])
     const nodes = [], ids = new Set(), kinds = new Map()
     for (let index = 0; index < discovered.length; index++) {
         const node = discovered[index], description = descriptions[index]
@@ -39,7 +39,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         if (description?.status !== "resolved" || !ids.has(description.node?.id)) continue
         if (!Array.isArray(description.edges)) continue
         for (const edge of description.edges) {
-            if (!edge || !ids.has(edge.from) || !ids.has(edge.to) || !(permittedEdges.has(edge.type) || (kinds.get(edge.from) === "concept" && kinds.get(edge.to) === "concept" && typeof edge.type === "string" && /^[a-z][a-zA-Z0-9]{0,63}$/.test(edge.type)))) continue
+            if (!edge || !ids.has(edge.from) || !ids.has(edge.to) || !(permittedEdges.has(edge.type) || (["concept","entity"].includes(kinds.get(edge.from)) && ["concept","entity"].includes(kinds.get(edge.to)) && typeof edge.type === "string" && /^[a-z][a-zA-Z0-9]{0,63}$/.test(edge.type)))) continue
             const id = JSON.stringify([edge.from, edge.type, edge.to])
             if (edgesById.size >= 3500 && !edgesById.has(id)) break
             edgesById.set(id, Object.freeze({

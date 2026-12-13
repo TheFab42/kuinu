@@ -8,7 +8,8 @@ export class InteractionComponentExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Cycles through View, Edit and Saved states and reports observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:interaction"], purpose: "Educational visualization of InteractionComponent"},
+        semantics: {description: "Cycles through View, Edit and Saved states and reports observed transitions.",  purpose: "Educational visualization of InteractionComponent"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:interaction"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

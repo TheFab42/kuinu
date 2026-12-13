@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "recognizes",
+        "name": "Recognizes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'recognizes' with explicitly declared inverse 'recognizedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "recognizedBy"
+        ]
+    }
+}

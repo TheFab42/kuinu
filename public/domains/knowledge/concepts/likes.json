@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "likes",
+        "name": "Likes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'likes' with explicitly declared inverse 'likedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "likedBy"
+        ]
+    }
+}

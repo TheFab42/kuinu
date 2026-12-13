@@ -8,7 +8,8 @@ export class FabElementExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Illustrates default and highlighted presentation states.", concepts: ["kuinu.webPage.frameworkDocumentation:fabElement"], purpose: "Educational visualization of FabElement"},
+        semantics: {description: "Illustrates default and highlighted presentation states.",  purpose: "Educational visualization of FabElement"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:fabElement"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

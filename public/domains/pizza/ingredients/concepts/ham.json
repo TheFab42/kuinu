@@ -1,9 +1,28 @@
 {
-    "description": "Meat from pigs; not vegan.",
-    "relations": [
-        {
-            "type": "hasDietaryProperty",
-            "target": "kuinu.pizza:animalDerived"
+    "identity": {
+        "id": "ham",
+        "name": "Ham",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Meat from pigs; not vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
         }
-    ]
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:animalDerived"
+        ]
+    }
 }

@@ -21,6 +21,10 @@ const opaque = value => {
 const key = (kind, ...parts) => JSON.stringify([kind, ...parts])
 export const SemanticIdentity = Object.freeze({
     domain: id => key("domain", domain(id)),
+    entity: id => {
+        if (typeof id !== "string" || !/^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(id)) throw new Error("Invalid entity identity")
+        return key("entity", id)
+    },
     concept: (id, name) => key("concept", domain(id), local(name)),
     source: (id, name) => key("source", domain(id), local(name)),
     class: id => key("class", classId(id)),
@@ -33,5 +37,15 @@ export const SemanticIdentity = Object.freeze({
         const parts = reference.split(":")
         if (parts.length !== 2) throw new Error("Invalid concept reference")
         return Object.freeze({domain: domain(parts[0]), name: local(parts[1])})
+    },
+    entityReference: reference => {
+        if (typeof reference !== "string") throw new Error("Invalid entity reference")
+        if (reference.includes(":")) {
+            const parts = reference.split(":")
+            if (parts.length !== 2) throw new Error("Invalid entity reference")
+            return Object.freeze({domain: domain(parts[0]), name: local(parts[1]), qualified: true})
+        }
+        if (!/^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(reference)) throw new Error("Invalid entity reference")
+        return Object.freeze({id: reference, qualified: false})
     }
 })

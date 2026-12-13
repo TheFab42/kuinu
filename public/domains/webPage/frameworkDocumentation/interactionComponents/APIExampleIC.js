@@ -8,7 +8,8 @@ export class APIExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates request preparation and response without an external API call.", concepts: ["kuinu.webPage.frameworkDocumentation:apiBoundary"], purpose: "Educational visualization of API"},
+        semantics: {description: "Simulates request preparation and response without an external API call.",  purpose: "Educational visualization of API"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:apiBoundary"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

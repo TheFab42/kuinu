@@ -9,10 +9,11 @@ export class ComponentsPageIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Coordinates sidebar selection and refreshes the selected documentation content.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], 
+        semantics: {description: "Coordinates sidebar selection and refreshes the selected documentation content.",  
             purpose: "Explain the components and configuration concepts of the Kuinu framework",
             userGoal: "Explore the Kuinu framework and understand its architectural principles"
         },
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"]},
 
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC","kuinu.webPage.frameworkDocumentation.DocumentationPageIC"]},

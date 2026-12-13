@@ -8,7 +8,8 @@ export class KuinuProtocolExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Illustrates intent preparation and observation through state transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Educational visualization of Kuinu Protocol"},
+        semantics: {description: "Illustrates intent preparation and observation through state transitions.",  purpose: "Educational visualization of Kuinu Protocol"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

@@ -10,7 +10,8 @@ export class OrchestratorExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Hosts registered interaction components that simulate orchestration roles and relay observations; does not instantiate real orchestrators.", concepts: ["kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
+        semantics: {description: "Hosts registered interaction components that simulate orchestration roles and relay observations; does not instantiate real orchestrators.",  purpose: "Host an educational multi-IC simulation of nested orchestrators and autonomous pizza consumption"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.BakeryWorkflowIC"]},

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "contributesTo",
+        "name": "Contributes To",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'contributesTo' with explicitly declared inverse 'contributedToBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "contributedToBy"
+        ]
+    }
+}

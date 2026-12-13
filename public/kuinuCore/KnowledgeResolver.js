@@ -1,0 +1,322 @@
+import { SemanticGraph } from "./SemanticGraph.js"
+import { ValueDeclaration } from "./ValueDeclaration.js"
+
+// Authorized, deterministic entity knowledge resolution.
+// This does not grant execution authority or perform application behavior.
+export class KnowledgeResolver {
+    #readSnapshot
+    #canRead
+    constructor({readSnapshot, canRead = () => false}) {
+        if (typeof readSnapshot !== "function" || typeof canRead !== "function") {
+            throw new Error("Invalid knowledge resolver dependencies")
+        }
+        this.#readSnapshot = readSnapshot
+        this.#canRead = canRead
+    }
+
+    async #visible(context) {
+        const snapshot = await this.#readSnapshot()
+        const graph = new SemanticGraph(snapshot).snapshot()
+        const nodes = []
+        for (const node of graph.nodes) {
+            if (await this.#canRead(context, node) === true) nodes.push(node)
+        }
+        const ids = new Set(nodes.map(node => node.id))
+        return {
+            revision: snapshot.revision ?? null,
+            nodes,
+            edges: graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))
+        }
+    }
+
+    #contextEntries(context, kind) {
+        const entries = context?.[kind]
+        if (Array.isArray(entries)) return entries
+        if (!entries || typeof entries !== "object") return []
+        return Object.entries(entries).flatMap(([entityId, properties]) =>
+            Object.entries(properties ?? {}).map(([property, value]) => ({
+                entityId, property, value
+            })))
+    }
+
+    #contextEvidence(context, entityId, property) {
+        const evidence = []
+        for (const kind of ["acquired", "observed"]) {
+            for (const entry of this.#contextEntries(context, kind)) {
+                if (entry.entityId === entityId && entry.property === property) {
+                    evidence.push({
+                        kind,
+                        value: entry.value,
+                        contextId: entry.contextId ?? context?.contextId ?? null,
+                        revision: entry.revision ?? null
+                    })
+                }
+            }
+        }
+        return evidence
+    }
+
+    #propertyDeclaration(node, property) {
+        return node?.declaration?.properties?.[property]
+    }
+
+    #contractType(declaration, method) {
+        const contract = declaration?.dataContract?.input?.[method.method]?.[method.source]
+        return contract?.dataType
+    }
+
+    #resolveProperty(node, property, graph, context, path = []) {
+        const key = node.id + "\0" + property
+        if (path.includes(key)) return Object.freeze({
+            status: "unresolved", reason: "circular dependency",
+            provenance: Object.freeze({origin: "derived", dependencies: path, context: context?.contextId ?? null})
+        })
+        const declaration = this.#propertyDeclaration(node, property)
+        const evidence = this.#contextEvidence(context, node.entityId, property)
+        const declared = declaration !== undefined
+        if (!declared && !evidence.length) return Object.freeze({
+            status: "unresolved", reason: "unknown property",
+            provenance: Object.freeze({origin: "declared", dependencies: [], context: null})
+        })
+        const contradictions = []
+        const declaredValue = declaration?.value
+        if (declared && declaredValue !== undefined) {
+            if (declaration.dataType && !ValueDeclaration.validateValue(declaredValue, declaration)) {
+                return Object.freeze({
+                    status: "unresolved", reason: "invalid declared value",
+                    provenance: Object.freeze({origin: "declared", dependencies: [], context: null})
+                })
+            }
+            for (const item of evidence) {
+                if (item.value !== declaredValue) contradictions.push(Object.freeze({
+                    source: item.kind, contextId: item.contextId, value: item.value,
+                    declaredValue
+                }))
+            }
+            return Object.freeze({
+                status: "resolved", value: declaredValue,
+                provenance: Object.freeze({
+                    origin: "declared", context: null, dependencies: [],
+                    revision: graph.revision
+                }),
+                ...(contradictions.length ? {contradictions: Object.freeze(contradictions)} : {})
+            })
+        }
+        if (declaration?.resolve?.length) {
+            const dependencies = []
+            for (const method of declaration.resolve) {
+                if (method.method === "property") {
+                    const source = graph.nodes.find(candidate =>
+                        candidate.kind === "entity" && candidate.entityId === method.source)
+                    if (!source) continue
+                    const resolved = this.#resolveProperty(source, method.property ?? property,
+                        graph, context, [...path, key])
+                    if (resolved.status === "resolved") {
+                        dependencies.push(method.source + "." + (method.property ?? property))
+                        return Object.freeze({
+                            status: "resolved", value: resolved.value,
+                            provenance: Object.freeze({
+                                origin: "derived", context: context?.contextId ?? null,
+                                dependencies, revision: graph.revision
+                            })
+                        })
+                    }
+                } else if (method.method === "relation") {
+                    const resolved = this.#resolveRelation(node, method, graph, context, [...path, key])
+                    if (resolved.status === "resolved") {
+                        dependencies.push(method.relation + "." + method.property)
+                        return Object.freeze({
+                            status: "resolved", value: resolved.value,
+                            provenance: Object.freeze({
+                                origin: "derived", context: context?.contextId ?? null,
+                                dependencies, revision: graph.revision
+                            })
+                        })
+                    }
+                } else if (method.method === "value" && Object.hasOwn(method, "value")) {
+                    return Object.freeze({
+                        status: "resolved", value: method.value,
+                        provenance: Object.freeze({
+                            origin: "derived", context: context?.contextId ?? null,
+                            dependencies: [], revision: graph.revision
+                        })
+                    })
+                }
+            }
+        }
+        if (evidence.length) {
+            const item = evidence[0]
+            for (const other of evidence.slice(1)) {
+                if (other.value !== item.value) contradictions.push(Object.freeze({
+                    source: other.kind, contextId: other.contextId, value: other.value,
+                    comparedWith: item.value
+                }))
+            }
+            return Object.freeze({
+                status: "resolved", value: item.value,
+                provenance: Object.freeze({
+                    origin: item.kind, context: item.contextId,
+                    dependencies: [], revision: item.revision
+                }),
+                ...(contradictions.length ? {contradictions: Object.freeze(contradictions)} : {})
+            })
+        }
+        return Object.freeze({
+            status: "unresolved", reason: "insufficient evidence",
+            provenance: Object.freeze({origin: "derived", dependencies: path, context: context?.contextId ?? null})
+        })
+    }
+
+    #resolveRelation(node, method, graph, context, path) {
+        const targets = graph.edges.filter(edge => edge.from === node.id && edge.type === method.relation)
+            .map(edge => graph.nodes.find(candidate => candidate.id === edge.to))
+            .filter(candidate => candidate?.kind === "entity")
+        if (!targets.length) return Object.freeze({status: "unresolved", reason: "no related entities"})
+        const results = targets.map(target =>
+            this.#resolveProperty(target, method.property, graph, context, path))
+        if (results.some(result => result.status !== "resolved")) {
+            return Object.freeze({status: "unresolved", reason: "incomplete related properties"})
+        }
+        const values = results.map(result => result.value)
+        if (method.aggregate === "all") {
+            if (values.some(value => typeof value !== "boolean")) {
+                return Object.freeze({status: "unresolved", reason: "non-boolean aggregation"})
+            }
+            return Object.freeze({status: "resolved", value: values.every(Boolean)})
+        }
+        if (method.aggregate === "any") {
+            if (values.some(value => typeof value !== "boolean")) {
+                return Object.freeze({status: "unresolved", reason: "non-boolean aggregation"})
+            }
+            return Object.freeze({status: "resolved", value: values.some(Boolean)})
+        }
+        return Object.freeze({status: "unresolved", reason: "unsupported aggregate"})
+    }
+
+    #capabilities(node) {
+        const declaration = node.kind === "entity" ? node.declaration?.layer : node.declaration
+        if (!declaration) return undefined
+        const declared = []
+        for (const [direction, contract] of Object.entries(declaration.dataContract ?? {})) {
+            for (const [category, entries] of Object.entries(contract ?? {})) {
+                for (const name of Object.keys(entries ?? {})) {
+                    declared.push(Object.freeze({kind: "data", direction, category, name}))
+                }
+            }
+        }
+        for (const [direction, entries] of Object.entries(declaration.intentContract ?? {})) {
+            for (const name of Object.keys(entries ?? {})) {
+                declared.push(Object.freeze({kind: "intent", direction, name}))
+            }
+        }
+        for (const [state, rule] of Object.entries(declaration.stateMachine?.rules ?? {})) {
+            for (const name of Object.keys(rule.actions ?? {})) {
+                declared.push(Object.freeze({kind: "action", state, name}))
+            }
+        }
+        for (const name of Object.keys(declaration.composition ?? {})) {
+            declared.push(Object.freeze({kind: "composition", name}))
+        }
+        for (const name of Object.keys(declaration.subscriptions ?? {})) {
+            declared.push(Object.freeze({kind: "subscription", name}))
+        }
+        return Object.freeze({
+            declared: Object.freeze(declared),
+            authorized: Object.freeze(declared),
+            available: Object.freeze({status: "unresolved", reason: "runtime availability not established"})
+        })
+    }
+
+    #summary(node, graph, context) {
+        const purpose = node.kind === "domain" ? node.metadata?.semantics?.purpose :
+            node.kind === "layer" ? node.declaration?.semantics?.purpose :
+            node.kind === "entity" ? node.declaration?.semantics?.purpose : node.declaration?.purpose
+        const semantics = node.kind === "domain" ? node.metadata?.semantics :
+            node.kind === "layer" ? node.declaration?.semantics :
+            node.kind === "entity" ? node.declaration?.semantics : node.declaration
+        const properties = node.kind === "entity" ?
+            Object.freeze(Object.fromEntries(Object.keys(node.declaration?.properties ?? {}).map(name =>
+                [name, this.#resolveProperty(node, name, graph, context)]))) : undefined
+        const relations = graph.edges.filter(edge => edge.from === node.id && edge.type !== "registeredAs")
+            .map(edge => {
+                const target = graph.nodes.find(candidate => candidate.id === edge.to)
+                return Object.freeze({
+                    type: edge.type,
+                    target: edge.to,
+                    targetEntityId: target?.entityId ?? null
+                })
+            })
+        const capabilities = this.#capabilities(node)
+        return Object.freeze({
+            id: node.id, kind: node.kind,
+            ...(node.kind === "entity" ? {
+                entityId: node.entityId, name: node.name, entityType: node.entityType,
+                domain: node.domain, registrations: node.registrations
+            } : {}),
+            ...(node.kind === "class" && typeof node.qualifiedId === "string" ? {classId: node.qualifiedId} : {}),
+            ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),
+            ...(node.kind === "instance" && typeof node.name === "string" ? {name: node.name} : {}),
+            ...(typeof purpose === "string" ? {purpose} : {}),
+            ...(typeof semantics?.description === "string" ? {description: semantics.description} : {}),
+            ...(typeof semantics?.userGoal === "string" ? {userGoal: semantics.userGoal} : {}),
+            ...(typeof semantics?.guidance === "string" ? {guidance: semantics.guidance} : {}),
+            ...(properties ? {properties} : {}),
+            ...(relations.length ? {relations: Object.freeze(relations)} : {}),
+            ...(capabilities ? {capabilities} : {}),
+            provenance: Object.freeze({origin: "declared", revision: graph.revision})
+        })
+    }
+
+    async discover(context, {kind, limit = 50} = {}) {
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid discovery limit")
+        const graph = await this.#visible(context)
+        const nodes = graph.nodes.filter(node => kind === undefined || node.kind === kind).slice(0, limit)
+        return Object.freeze(nodes.map(node => this.#summary(node, graph, context)))
+    }
+
+    async describe(context, {semanticId} = {}) {
+        const graph = await this.#visible(context)
+        const node = graph.nodes.find(candidate => candidate.id === semanticId)
+        if (!node) return Object.freeze({status: "unavailable"})
+        return Object.freeze({
+            status: "resolved",
+            node: this.#summary(node, graph, context),
+            edges: Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))
+        })
+    }
+
+    async resolveKnowledge(context, {entityId, property} = {}) {
+        if (typeof entityId !== "string" || typeof property !== "string") {
+            throw new Error("Invalid knowledge resolution request")
+        }
+        const graph = await this.#visible(context)
+        const node = graph.nodes.find(candidate =>
+            candidate.kind === "entity" && candidate.entityId === entityId)
+        if (!node) return Object.freeze({status: "unavailable"})
+        return Object.freeze({
+            status: "resolved",
+            entityId,
+            property,
+            result: this.#resolveProperty(node, property, graph, context)
+        })
+    }
+
+    async resolveCapability(context, {capabilityId} = {}) {
+        const graph = await this.#visible(context)
+        const capability = graph.nodes.find(node => node.id === capabilityId &&
+            ["domainCapability", "layerCapability"].includes(node.kind))
+        if (!capability) return Object.freeze({status: "unavailable"})
+        const provider = capability.kind === "domainCapability" ?
+            graph.edges.find(edge => edge.from === capability.id && edge.type === "delegatesCapability")?.to :
+            capability.id
+        const layer = graph.edges.find(edge => edge.to === provider && edge.type === "providesCapability")?.from
+        const classId = graph.edges.find(edge => edge.to === layer && edge.type === "contains")?.from
+        if (!classId) return Object.freeze({status: "unavailable"})
+        const candidates = graph.nodes.filter(node => node.kind === "instance" &&
+            node.lifecycle === "Alive" &&
+            graph.edges.some(edge => edge.from === node.id && edge.to === classId && edge.type === "instanceOf"))
+        if (!candidates.length) return Object.freeze({status: "unavailable"})
+        if (candidates.length > 1) return Object.freeze({status: "ambiguous"})
+        return Object.freeze({status: "incomplete", candidate: this.#summary(candidates[0], graph, context)})
+    }
+}

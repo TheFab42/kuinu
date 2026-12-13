@@ -1,9 +1,16 @@
 {
-    "description": "Inherited settings and dynamically resolved enumeration constraints.",
-    "relations": [
-        {
-            "type": "associatedWith",
-            "target": "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
-        }
-    ]
+    "identity": {
+        "id": "runtimeConfiguration",
+        "name": "Runtime Configuration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inherited settings and dynamically resolved enumeration constraints."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        ]
+    }
 }

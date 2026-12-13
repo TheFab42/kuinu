@@ -26,7 +26,8 @@ export class DocumentationPageIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays contract-supplied topic content, examples, source and observed transitions.", concepts: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"], purpose: "Provide the shared structure for interactive framework documentation"},
+        semantics: {description: "Displays contract-supplied topic content, examples, source and observed transitions.",  purpose: "Provide the shared structure for interactive framework documentation"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation"]},
 
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.OrchestratorExampleIC"]},

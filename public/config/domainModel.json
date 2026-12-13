@@ -2179,6 +2179,200 @@
             }
         }
     },
+    "knowledge": {
+        "infrastructure": {},
+        "orchestrators": {},
+        "interactionComponents": {},
+        "apis": {},
+        "domains": {},
+        "discovery": {
+            "read": "global"
+        },
+        "knowledge": {
+            "concepts": {
+                "allowedBy": {
+                    "path": "../domains/knowledge/concepts/allowedBy.json"
+                },
+                "allows": {
+                    "path": "../domains/knowledge/concepts/allows.json"
+                },
+                "associatedWith": {
+                    "path": "../domains/knowledge/concepts/associatedWith.json"
+                },
+                "bakedBy": {
+                    "path": "../domains/knowledge/concepts/bakedBy.json"
+                },
+                "bakes": {
+                    "path": "../domains/knowledge/concepts/bakes.json"
+                },
+                "collaboratesWith": {
+                    "path": "../domains/knowledge/concepts/collaboratesWith.json"
+                },
+                "companionOf": {
+                    "path": "../domains/knowledge/concepts/companionOf.json"
+                },
+                "containedBy": {
+                    "path": "../domains/knowledge/concepts/containedBy.json"
+                },
+                "contains": {
+                    "path": "../domains/knowledge/concepts/contains.json"
+                },
+                "contributedToBy": {
+                    "path": "../domains/knowledge/concepts/contributedToBy.json"
+                },
+                "contributesTo": {
+                    "path": "../domains/knowledge/concepts/contributesTo.json"
+                },
+                "created": {
+                    "path": "../domains/knowledge/concepts/created.json"
+                },
+                "createdBy": {
+                    "path": "../domains/knowledge/concepts/createdBy.json"
+                },
+                "deliveredBy": {
+                    "path": "../domains/knowledge/concepts/deliveredBy.json"
+                },
+                "delivers": {
+                    "path": "../domains/knowledge/concepts/delivers.json"
+                },
+                "dietaryPropertyOf": {
+                    "path": "../domains/knowledge/concepts/dietaryPropertyOf.json"
+                },
+                "employedBy": {
+                    "path": "../domains/knowledge/concepts/employedBy.json"
+                },
+                "employs": {
+                    "path": "../domains/knowledge/concepts/employs.json"
+                },
+                "excludedBy": {
+                    "path": "../domains/knowledge/concepts/excludedBy.json"
+                },
+                "excludes": {
+                    "path": "../domains/knowledge/concepts/excludes.json"
+                },
+                "fedBy": {
+                    "path": "../domains/knowledge/concepts/fedBy.json"
+                },
+                "feeds": {
+                    "path": "../domains/knowledge/concepts/feeds.json"
+                },
+                "hasDietaryProperty": {
+                    "path": "../domains/knowledge/concepts/hasDietaryProperty.json"
+                },
+                "hasIngredient": {
+                    "path": "../domains/knowledge/concepts/hasIngredient.json"
+                },
+                "hasInstance": {
+                    "path": "../domains/knowledge/concepts/hasInstance.json"
+                },
+                "hasPersona": {
+                    "path": "../domains/knowledge/concepts/hasPersona.json"
+                },
+                "hasVariety": {
+                    "path": "../domains/knowledge/concepts/hasVariety.json"
+                },
+                "ingredientOf": {
+                    "path": "../domains/knowledge/concepts/ingredientOf.json"
+                },
+                "instanceOf": {
+                    "path": "../domains/knowledge/concepts/instanceOf.json"
+                },
+                "introducedBy": {
+                    "path": "../domains/knowledge/concepts/introducedBy.json"
+                },
+                "introduces": {
+                    "path": "../domains/knowledge/concepts/introduces.json"
+                },
+                "inverseOf": {
+                    "path": "../domains/knowledge/concepts/inverseOf.json"
+                },
+                "likedBy": {
+                    "path": "../domains/knowledge/concepts/likedBy.json"
+                },
+                "likes": {
+                    "path": "../domains/knowledge/concepts/likes.json"
+                },
+                "listedBy": {
+                    "path": "../domains/knowledge/concepts/listedBy.json"
+                },
+                "lists": {
+                    "path": "../domains/knowledge/concepts/lists.json"
+                },
+                "manifestationOf": {
+                    "path": "../domains/knowledge/concepts/manifestationOf.json"
+                },
+                "manifestedBy": {
+                    "path": "../domains/knowledge/concepts/manifestedBy.json"
+                },
+                "offeredBy": {
+                    "path": "../domains/knowledge/concepts/offeredBy.json"
+                },
+                "offers": {
+                    "path": "../domains/knowledge/concepts/offers.json"
+                },
+                "performedBy": {
+                    "path": "../domains/knowledge/concepts/performedBy.json"
+                },
+                "performs": {
+                    "path": "../domains/knowledge/concepts/performs.json"
+                },
+                "personaOf": {
+                    "path": "../domains/knowledge/concepts/personaOf.json"
+                },
+                "preparedBy": {
+                    "path": "../domains/knowledge/concepts/preparedBy.json"
+                },
+                "prepares": {
+                    "path": "../domains/knowledge/concepts/prepares.json"
+                },
+                "prioritizedBy": {
+                    "path": "../domains/knowledge/concepts/prioritizedBy.json"
+                },
+                "prioritizes": {
+                    "path": "../domains/knowledge/concepts/prioritizes.json"
+                },
+                "producedBy": {
+                    "path": "../domains/knowledge/concepts/producedBy.json"
+                },
+                "produces": {
+                    "path": "../domains/knowledge/concepts/produces.json"
+                },
+                "recognizedBy": {
+                    "path": "../domains/knowledge/concepts/recognizedBy.json"
+                },
+                "recognizes": {
+                    "path": "../domains/knowledge/concepts/recognizes.json"
+                },
+                "referredBy": {
+                    "path": "../domains/knowledge/concepts/referredBy.json"
+                },
+                "refersTo": {
+                    "path": "../domains/knowledge/concepts/refersTo.json"
+                },
+                "representedBy": {
+                    "path": "../domains/knowledge/concepts/representedBy.json"
+                },
+                "represents": {
+                    "path": "../domains/knowledge/concepts/represents.json"
+                },
+                "requiredBy": {
+                    "path": "../domains/knowledge/concepts/requiredBy.json"
+                },
+                "requires": {
+                    "path": "../domains/knowledge/concepts/requires.json"
+                },
+                "usedBy": {
+                    "path": "../domains/knowledge/concepts/usedBy.json"
+                },
+                "uses": {
+                    "path": "../domains/knowledge/concepts/uses.json"
+                },
+                "varietyOf": {
+                    "path": "../domains/knowledge/concepts/varietyOf.json"
+                }
+            }
+        }
+    },
     "collaborators": {
         "infrastructure": {},
         "orchestrators": {},

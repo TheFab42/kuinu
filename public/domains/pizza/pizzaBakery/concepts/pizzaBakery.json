@@ -1,21 +1,25 @@
 {
-    "description": "A bakery preparing and baking pizzas.",
-    "relations": [
-        {
-            "type": "produces",
-            "target": "kuinu.pizza:pizza"
-        },
-        {
-            "type": "uses",
-            "target": "kuinu.pizza.pizzaBakery:pizzaOven"
-        },
-        {
-            "type": "employs",
-            "target": "kuinu.pizza.pizzaBakery:baker"
-        },
-        {
-            "type": "performs",
-            "target": "kuinu.pizza.pizzaBakery:baking"
-        }
-    ]
+    "identity": {
+        "id": "pizzaBakery",
+        "name": "Pizza Bakery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A bakery preparing and baking pizzas."
+    },
+    "properties": {},
+    "relations": {
+        "produces": [
+            "kuinu.pizza:pizza"
+        ],
+        "uses": [
+            "kuinu.pizza.pizzaBakery:pizzaOven"
+        ],
+        "employs": [
+            "kuinu.pizza.pizzaBakery:baker"
+        ],
+        "performs": [
+            "kuinu.pizza.pizzaBakery:baking"
+        ]
+    }
 }

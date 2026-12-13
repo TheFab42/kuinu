@@ -10,7 +10,8 @@ export class PizzaProductionIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates timed creation, baking and quality checks before reporting production completion.", concepts: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Run the autonomous Create → Bake → QA check simulation and emit pizzaProduced"},
+        semantics: {description: "Simulates timed creation, baking and quality checks before reporting production completion.",  purpose: "Run the autonomous Create → Bake → QA check simulation and emit pizzaProduced"},
+        relations: {represents: ["kuinu.pizza.pizzaBakery:pizzaBakery","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

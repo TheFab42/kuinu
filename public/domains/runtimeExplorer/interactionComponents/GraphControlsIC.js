@@ -13,12 +13,9 @@ export class GraphControlsIC extends InteractionComponent {
             "purpose": "Choose a runtime-graph perspective, filter, zoom, and request refresh",
             "description": "Maintains local perspective, declared/live mode, filter, zoom, authorization display and semantic reach controls.",
             "userGoal": "Adjust the graph to focus on relevant architecture.",
-            "guidance": "Changing a view does not change domain permissions.",
-            "concepts": [
-                "kuinu.runtimeExplorer:runtimeExploration",
-                "kuinu.runtimeExplorer:semanticNetwork"
-            ]
+            "guidance": "Changing a view does not change domain permissions."
         },
+        relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:semanticNetwork"],}
 
         layer: {
             intentContract: {

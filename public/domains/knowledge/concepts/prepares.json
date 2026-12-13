@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "prepares",
+        "name": "Prepares",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'prepares' with explicitly declared inverse 'preparedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "preparedBy"
+        ]
+    }
+}

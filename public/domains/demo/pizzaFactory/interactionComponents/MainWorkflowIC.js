@@ -9,7 +9,8 @@ export class MainWorkflowIC extends WorkflowIC {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Composes the main, supplier and consumer workflow visualizations and forwards actions.", concepts: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"], purpose: "Represent the main workflow and its supplier and consumer workflows"},
+        semantics: {description: "Composes the main, supplier and consumer workflow visualizations and forwards actions.",  purpose: "Represent the main workflow and its supplier and consumer workflows"},
+        relations: {represents: ["kuinu.demo.pizzaFactory:pizzaFactory","kuinu.webPage.frameworkDocumentation:orchestration"]},
 
         layer: {
             ownership: {children: ["kuinu.demo.pizzaFactory.WorkflowIC"]},

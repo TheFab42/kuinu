@@ -1,13 +1,31 @@
 {
-    "description": "A baked dish of dough and toppings. Dietary suitability depends on its ingredients.",
-    "relations": [
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.pizzaBakery:dough"
-        },
-        {
-            "type": "producedBy",
-            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
+    "identity": {
+        "id": "pizza",
+        "name": "Pizza",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A baked dish of dough and toppings. Dietary suitability depends on its ingredients."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasIngredient",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
         }
-    ]
+    },
+    "relations": {
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough"
+        ],
+        "producedBy": [
+            "kuinu.pizza.pizzaBakery:pizzaBakery"
+        ]
+    }
 }

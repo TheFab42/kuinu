@@ -1,9 +1,16 @@
 {
-    "description": "Coordination of order selection, production and delivery.",
-    "relations": [
-        {
-            "type": "uses",
-            "target": "kuinu.pizza.pizzaBakery:pizzaBakery"
-        }
-    ]
+    "identity": {
+        "id": "orderProcessing",
+        "name": "Order Processing",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Coordination of order selection, production and delivery."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "kuinu.pizza.pizzaBakery:pizzaBakery"
+        ]
+    }
 }

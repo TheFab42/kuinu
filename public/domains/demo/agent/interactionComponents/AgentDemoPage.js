@@ -8,7 +8,8 @@ export class AgentDemoPage extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Coordinates manual pizza selection and natural-language interpretation and displays resulting responses.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent","kuinu.pizza.pizzaRestaurant:menu","kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Compose the prompt, pizza selector and result panels"},
+        semantics: {description: "Coordinates manual pizza selection and natural-language interpretation and displays resulting responses.",  purpose: "Compose the prompt, pizza selector and result panels"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:aiAgent","kuinu.pizza.pizzaRestaurant:menu","kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.PizzaSelector","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.agent.ResultComponent"]},

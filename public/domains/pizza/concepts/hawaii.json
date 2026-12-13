@@ -1,21 +1,21 @@
 {
-    "description": "Sweet ham and pineapple pizza; not vegan.",
-    "relations": [
-        {
-            "type": "varietyOf",
-            "target": "kuinu.pizza:pizzaVariety"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.pizzaBakery:dough"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.ingredients:ham"
-        },
-        {
-            "type": "hasIngredient",
-            "target": "kuinu.pizza.ingredients:pineapple"
-        }
-    ]
+    "identity": {
+        "id": "hawaii",
+        "name": "Hawaii",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Sweet ham and pineapple pizza; not vegan."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:ham",
+            "kuinu.pizza.ingredients:pineapple"
+        ]
+    }
 }

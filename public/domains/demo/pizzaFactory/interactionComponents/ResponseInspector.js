@@ -8,7 +8,8 @@ export class ResponseInspector extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays the bound protocol response, outcome and expandable details.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Inspect a protocol response"},
+        semantics: {description: "Displays the bound protocol response, outcome and expandable details.",  purpose: "Inspect a protocol response"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {response: {dataType: "object"}}, callback: {}}},

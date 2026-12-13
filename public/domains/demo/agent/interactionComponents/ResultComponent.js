@@ -8,7 +8,8 @@ export class ResultComponent extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays the actual response payload as formatted JSON.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Display actual intent responses"},
+        semantics: {description: "Displays the actual response payload as formatted JSON.",  purpose: "Display actual intent responses"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             intentContract: {inbound: {showResult: {}}, outbound: {}},

@@ -8,7 +8,8 @@ export class HungryKuinu extends InteractionCompIC {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays idle and eating illustrations and provides delivery geometry.", concepts: ["kuinu.characters:kuinu","kuinu.pizza:pizza"],  purpose: "Visualize the hungry Kuinu and its eating animation"},
+        semantics: {description: "Displays idle and eating illustrations and provides delivery geometry.",   purpose: "Visualize the hungry Kuinu and its eating animation"},
+        relations: {represents: ["kuinu.characters:kuinu","kuinu.pizza:pizza"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {deliveryAnchor: {dataType: "object"}}, callback: {}}},

@@ -11,11 +11,9 @@ export class NestedCollection extends InteractionComponent {
 
         semantics: {
             "purpose": "Provide a minimal interaction component for collection experiments",
-            "description": "Declares an empty contract and UI with a minimal activation rule; no collection behavior is implemented here.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:collection"
-            ]
+            "description": "Declares an empty contract and UI with a minimal activation rule; no collection behavior is implemented here."
         },
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
 
         layer: {
             dataContract: {

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "requiredBy",
+        "name": "Required By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'requiredBy' with explicitly declared inverse 'requires'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "requires"
+        ]
+    }
+}

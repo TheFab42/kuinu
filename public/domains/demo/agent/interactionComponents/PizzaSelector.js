@@ -8,7 +8,8 @@ export class PizzaSelector extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Maintains available pizza options and selection, exposes queries and handles selection intents.", concepts: ["kuinu.pizza.pizzaRestaurant:menu","kuinu.pizza:pizzaVariety"],  purpose: "Select pizza and expose available options"},
+        semantics: {description: "Maintains available pizza options and selection, exposes queries and handles selection intents.",   purpose: "Select pizza and expose available options"},
+        relations: {represents: ["kuinu.pizza.pizzaRestaurant:menu","kuinu.pizza:pizzaVariety"]},
 
         layer: {
             ownership: {children: ["kuinu.Collection"]},

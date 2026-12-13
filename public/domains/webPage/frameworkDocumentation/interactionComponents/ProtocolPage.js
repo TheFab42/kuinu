@@ -41,7 +41,8 @@ export class ProtocolPage extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays the protocol overview and syntax-highlighted PizzaOven example source.", concepts: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"], purpose: "Explain the Kuinu Protocol through a visual overview and annotated source"},
+        semantics: {description: "Displays the protocol overview and syntax-highlighted PizzaOven example source.",  purpose: "Explain the Kuinu Protocol through a visual overview and annotated source"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
             intentContract: {inbound: {}, outbound: {}},

@@ -8,7 +8,8 @@ export class AIAgentExampleIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Simulates goal interpretation and intent proposal without invoking an AI model.", concepts: ["kuinu.webPage.frameworkDocumentation:aiAgent"], purpose: "Educational visualization of AI Agent"},
+        semantics: {description: "Simulates goal interpretation and intent proposal without invoking an AI model.",  purpose: "Educational visualization of AI Agent"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:aiAgent"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}, output: {value: {}, binding: {}, callback: {}}},

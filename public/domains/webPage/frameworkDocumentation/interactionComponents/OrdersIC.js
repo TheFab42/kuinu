@@ -9,7 +9,8 @@ export class OrdersIC extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays contract-supplied orders, controls selection and marks completed orders.", concepts: ["kuinu.webPage.frameworkDocumentation:orderProcessing"], purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
+        semantics: {description: "Displays contract-supplied orders, controls selection and marks completed orders.",  purpose: "Display input-contract orders, own selection and emit orderSelected to the coordinator"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:orderProcessing"]},
 
         layer: {
             dataContract: {

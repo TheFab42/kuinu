@@ -1,4 +1,12 @@
 {
-    "description": "Interactive explanations of Kuinu architecture, composition and configuration.",
-    "relations": []
+    "identity": {
+        "id": "frameworkDocumentation",
+        "name": "Framework Documentation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Interactive explanations of Kuinu architecture, composition and configuration."
+    },
+    "properties": {},
+    "relations": {}
 }

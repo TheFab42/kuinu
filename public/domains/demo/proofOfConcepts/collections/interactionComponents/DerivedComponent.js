@@ -11,11 +11,9 @@ export class DerivedComponent extends NestedComponent {
 
         semantics: {
             "purpose": "Demonstrate independent derived-layer contracts",
-            "description": "Extends NestedComponent with its own contract and explicit ancestor data aliases.",
-            "concepts": [
-                "kuinu.demo.proofOfConcepts.collections:layerContracts"
-            ]
+            "description": "Extends NestedComponent with its own contract and explicit ancestor data aliases."
         },
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
 
         layer: {
             dataContract: {

@@ -1,3 +1,12 @@
 {
-    "description": "Reusable presentation or interaction building block."
+    "identity": {
+        "id": "widget",
+        "name": "Widget",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reusable presentation or interaction building block."
+    },
+    "properties": {},
+    "relations": {}
 }

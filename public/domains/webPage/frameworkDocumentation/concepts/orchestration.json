@@ -1,4 +1,12 @@
 {
-    "description": "Coordination of application workflows through declared contracts, intents and state transitions.",
-    "relations": []
+    "identity": {
+        "id": "orchestration",
+        "name": "Orchestration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Coordination of application workflows through declared contracts, intents and state transitions."
+    },
+    "properties": {},
+    "relations": {}
 }

@@ -8,7 +8,8 @@ export class InteractionCompIC extends ComponentVisualization {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Provides a shared visualization layer for independent interaction components.", concepts: ["kuinu.webPage.frameworkDocumentation:interaction"], purpose: "Visualize an independent InteractionComponent"},
+        semantics: {description: "Provides a shared visualization layer for independent interaction components.",  purpose: "Visualize an independent InteractionComponent"},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:interaction"]},
 
         layer: {
             dataContract: {input: {value: {}, binding: {}, callback: {}}},

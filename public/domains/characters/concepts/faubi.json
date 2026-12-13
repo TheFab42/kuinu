@@ -1,9 +1,16 @@
 {
-    "description": "Fabian's playful manifestation of Fau.",
-    "relations": [
-        {
-            "type": "manifestationOf",
-            "target": "kuinu.characters:fau"
-        }
-    ]
+    "identity": {
+        "id": "faubi",
+        "name": "Faubi",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Fabian's playful manifestation of Fau."
+    },
+    "properties": {},
+    "relations": {
+        "manifestationOf": [
+            "kuinu.characters:fau"
+        ]
+    }
 }
