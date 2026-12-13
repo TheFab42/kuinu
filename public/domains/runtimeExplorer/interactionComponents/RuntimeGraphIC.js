@@ -1,5 +1,5 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
-import { componentAppearance } from "../../frameworkComponents/interactionComponents/componentAppearance.js"
+import { componentAppearance } from "../../webPage/frameworkDocumentation/interactionComponents/componentAppearance.js"
 import { expandDeclaredOwnership } from "../declaredOwnershipLayout.js"
 import { buildSemanticConstellation } from "../semanticConstellationLayout.js"
 import { buildDomainTreeLayout } from "../domainModelLayout.js"

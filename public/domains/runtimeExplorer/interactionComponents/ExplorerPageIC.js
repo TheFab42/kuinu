@@ -6,7 +6,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
  */
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.PromptComponent"]},
+        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.agent.PromptComponent"]},
         layer: "ExplorerPageIC",
         semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
@@ -113,7 +113,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "flex", flexDirection: "column", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
-            prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo",
+            prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo.agent",
                 contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}, style: [{when: {}, style: {display: "none"}}]},
             response: {parent: "sidePanel", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#resultMarkup()},
