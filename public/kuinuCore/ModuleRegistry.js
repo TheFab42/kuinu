@@ -590,12 +590,16 @@ export class ModuleRegistry {
                         entityType: declaration.identity.type
                     })
                     const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = normalized
+                    const entityContracts = declaration.identity.type === "API"
+                        ? Object.fromEntries(Object.entries(contracts).filter(([key]) =>
+                            ["intentContract", "serviceContract", "ownership"].includes(key)))
+                        : contracts
                     try {
                         CompositionDeclaration.validate(composition, subscriptions)
                     } catch (error) {
                         throw new Error(`Registry | declaration [${declaringClass.name}/${layer}]: ${error.message}`)
                     }
-                    layers.set(layer, Object.freeze({...contracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel, composition, subscriptions})}))
+                    layers.set(layer, Object.freeze({...entityContracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel, composition, subscriptions})}))
                 }
                 continue
             }

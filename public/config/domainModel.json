@@ -1027,7 +1027,61 @@
                     }
                 },
                 "apis": {},
-                "domains": {},
+                "domains": {
+                    "playbooks": {
+                        "infrastructure": {},
+                        "orchestrators": {
+                            "PizzaBakeryOrchestrator": {
+                                "path": "../domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.webPage.frameworkDocumentation.playbooks"]
+                                    }
+                                }
+                            }
+                        },
+                        "interactionComponents": {
+                            "PizzaOrderInteractionComponent": {
+                                "path": "../domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.webPage.frameworkDocumentation.playbooks"]
+                                    }
+                                }
+                            },
+                            "PizzaToppingWidget": {
+                                "path": "../domains/webPage/frameworkDocumentation/playbooks/PizzaToppingWidget.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.webPage.frameworkDocumentation.playbooks"]
+                                    }
+                                }
+                            }
+                        },
+                        "apis": {
+                            "PizzaOrderAPI": {
+                                "path": "../domains/webPage/frameworkDocumentation/playbooks/PizzaOrderAPI.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.webPage.frameworkDocumentation.playbooks"]
+                                    }
+                                }
+                            }
+                        },
+                        "domains": {},
+                        "knowledge": {
+                            "concepts": {
+                                "authenticPlaybooks": {
+                                    "path": "../domains/webPage/frameworkDocumentation/playbooks/concepts/authenticPlaybooks.json"
+                                }
+                            }
+                        }
+                    }
+                },
                 "discovery": {
                     "read": {
                         "scope": "explicit",

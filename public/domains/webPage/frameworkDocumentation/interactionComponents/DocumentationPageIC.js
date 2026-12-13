@@ -6,17 +6,9 @@ import {OrdersAPIIC} from "./OrdersAPIIC.js"
 import {OrdersIC} from "./OrdersIC.js"
 import {PizzaProductionIC} from "./PizzaProductionIC.js"
 import {PizzaConsumerIC} from "./PizzaConsumerIC.js"
-import { InteractionComponentExampleIC } from "./InteractionComponentExampleIC.js"
-import { WorkspaceExampleIC } from "./WorkspaceExampleIC.js"
-import { APIExampleIC } from "./APIExampleIC.js"
-import { AIAgentExampleIC } from "./AIAgentExampleIC.js"
-import { CollectionExampleIC } from "./CollectionExampleIC.js"
-import { FabElementExampleIC } from "./FabElementExampleIC.js"
-import { WidgetsExampleIC } from "./WidgetsExampleIC.js"
-import { DomainModelExampleIC } from "./DomainModelExampleIC.js"
-import { KuinuProtocolExampleIC } from "./KuinuProtocolExampleIC.js"
 import { componentDetails } from './componentDetails.js'
 import { exampleSources, orchestratorDemoSources } from './exampleSources.js'
+import { playbookSources } from "./playbookSources.js"
 
 export class DocumentationPageIC extends InteractionComponent {
     static declaration = {
@@ -64,31 +56,34 @@ export class DocumentationPageIC extends InteractionComponent {
         layer: DocumentationPageIC.declaration.identity.id,
 
         UIdefinition: () => ({default: {
-            heading: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
-            description: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", fontWeight: "normal"}}]},
-            responsibilities: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul style='line-height:1.8;margin-bottom:0'>" + (await this.#documentedResponsibilities()).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", fontWeight: "normal", marginTop: "12px"}}]},
+            introduction: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0,45fr) minmax(0,55fr)" : "minmax(0,1fr)", gap: "24px", alignItems: "stretch", minWidth: "0"}}))},
+            introductionText: {parent: "introduction", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", alignContent: "start", minWidth: "0"}}]},
+            heading: {parent: "introductionText", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("title"))}, style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", color: "#252923"}}))},
+            description: {parent: "introductionText", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(await this.#interactionComponent.data("description"))}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", fontWeight: "normal"}}]},
+            responsibilities: {parent: "introductionText", className: "FabElement", parameters: {tag: "span", innerHTML: async () => "<strong>Responsibilities</strong><ul style='line-height:1.8;margin-bottom:0'>" + (await this.#documentedResponsibilities()).map(item => "<li>" + this.#escape(item) + "</li>").join("") + "</ul>"}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", fontWeight: "normal", marginTop: "12px"}}]},
+            protocolSlot: {parent: "introduction", className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: breakpoint === "screen" ? {position: "relative", minWidth: "0", minHeight: "0"} : {minWidth: "0", minHeight: "0"}}))},
+            protocolPanel: {parent: "protocolSlot", className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateRows: "auto auto minmax(0,1fr)", gap: "8px", minWidth: "0", minHeight: "0", overflow: "hidden", backgroundColor: "#111111", color: "#C7F000", padding: "16px", borderRadius: "8px", boxSizing: "border-box", ...(breakpoint === "screen" ? {position: "absolute", inset: "0", height: "100%", maxHeight: "100%"} : {position: "static", height: "360px", maxHeight: "55vh"})}}))},
+            protocolTitle: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: "Protocol Playbook"}, style: [{when: {}, style: {fontWeight: "bold", color: "#C7F000"}}]},
+            protocolFilename: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape((await this.#playbookForTopic()).file)}, style: [{when: {}, style: {fontSize: "12px", color: "#999999", fontFamily: "monospace", overflowWrap: "anywhere"}}]},
+            protocolBody: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "pre", innerHTML: async () => this.#highlightSource((await this.#playbookForTopic()).source)}, style: [{when: {}, style: {display: "block", minWidth: "0", minHeight: "0", margin: "0", padding: "8px 0 0", overflow: "auto", whiteSpace: "pre", fontFamily: "monospace", fontSize: "12px", lineHeight: "1.55", color: "#C7F000"}}]},
             details: {parent: this, className: "FabElement", parameters: {tag: "span", innerHTML: async () => await this.#detailsMarkup()}, style: [{when: {}, style: {fontSize: "16px", color: "#000000", minWidth: "0", marginTop: "12px"}}]},
-            simulationSection: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0,3fr) minmax(0,1fr)" : "minmax(0,1fr)", gap: "24px", alignItems: "start", minWidth: "0", marginTop: "28px"}}))},
+            simulationSection: {parent: this, className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "24px", alignItems: "start", minWidth: "0", marginTop: "28px"}}))},
             example: {parent: "simulationSection", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#EEEEEE", borderRadius: "8px", minHeight: "160px"}}]},
             exampleTitle: {parent: "example", className: "FabElement", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator", parameters: {tag: "span", innerHTML: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator" ? "<strong>Interactive Example 'Pizza Bakery'</strong><div>Check orders, select a Pizza, and start the production process.</div>" : "Educational IC simulation — not the represented runtime role"}},
             OrchestratorExample: {parent: "example", className: "OrchestratorExampleIC", style: [{when: {}, style: {marginTop: "32px", minWidth: "0"}}], condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator"},
             observation: {parent: this, className: "BasicInteractionComponent", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", padding: "12px", backgroundColor: "#F3F4EF", borderRadius: "8px"}}]},
             observationTitle: {parent: "observation", className: "FabElement", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator", parameters: {tag: "span", innerHTML: () => this.#escape(this.#observation)}},
-            source: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0"}}]},
-            sourceTitle: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#sourceOpen ? "Hide runtime source" : "Show runtime source"}, events: [{event: "click", function: async () => {this.#sourceOpen = !this.#sourceOpen; await this.#interactionComponent.refreshInteractionComponent("sourceTitle"); await this.#interactionComponent.refreshInteractionComponent("sourceBody")}}], style: [{when: {}, style: {cursor: "pointer", fontWeight: "bold"}}]},
-            sourceBody: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape((await this.#exampleKey()) === "Orchestrator" ? orchestratorDemoSources[this.#selectedDemoComponent] : exampleSources[await this.#exampleKey()])}, style: [{when: {}, style: {display: () => this.#sourceOpen ? "block" : "none", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace", backgroundColor: "#111111", color: "#C7F000", padding: "12px"}}]},
-            protocolPanel: {parent: "simulationSection", className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "12px", minWidth: "0", backgroundColor: "#111111", color: "#C7F000", padding: "16px", borderRadius: "8px", boxSizing: "border-box"}}]},
-            protocolTitle: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: "Protocol"}, style: [{when: {}, style: {fontWeight: "bold"}}]},
-            demoPicker: {parent: "protocolPanel", className: "FabElement", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator",
+            source: {parent: this, className: "BasicInteractionComponent", style: [{when: {}, style: {display: "grid", gap: "8px", minWidth: "0", marginTop: "16px"}}]},
+            demoPicker: {parent: "source", className: "FabElement", condition: async () => (await this.#interactionComponent.data("topic")) === "Orchestrator",
                 parameters: {tag: "span", innerHTML: () => '<label>Inspect component: <select data-demo-picker style="font:inherit;max-width:100%">' + Object.keys(this.#orchestratorDemoDeclarations).map(name => '<option value="' + name + '"' + (name === this.#selectedDemoComponent ? " selected" : "") + '>' + name + '</option>').join("") + "</select></label>"},
                 events: [{event: "change", function: async event => {
                     if (!Object.hasOwn(this.#orchestratorDemoDeclarations, event.target.value)) return
                     this.#selectedDemoComponent = event.target.value
                     await this.#interactionComponent.refreshInteractionComponent("sourceBody")
-                    await this.#interactionComponent.refreshInteractionComponent("protocolBody")
                 }}],
                 style: [{when: {}, style: {fontSize: "13px", padding: "4px 8px", maxWidth: "100%", backgroundColor: "#fff"}}]},
-            protocolBody: {parent: "protocolPanel", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape(JSON.stringify((await this.#exampleKey()) === "Orchestrator" ? this.#orchestratorDemoDeclarations[this.#selectedDemoComponent] : this.#exampleDeclarations[await this.#exampleKey()], null, 2))}, style: [{when: {}, style: {whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace", fontSize: "12px", maxHeight: "720px", overflow: "auto"}}]}
+            sourceTitle: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: () => this.#sourceOpen ? "Hide runtime source" : "Show runtime source"}, events: [{event: "click", function: async () => {this.#sourceOpen = !this.#sourceOpen; await this.#interactionComponent.refreshInteractionComponent("sourceTitle"); await this.#interactionComponent.refreshInteractionComponent("sourceBody")}}], style: [{when: {}, style: {cursor: "pointer", fontWeight: "bold"}}]},
+            sourceBody: {parent: "source", className: "FabElement", parameters: {tag: "span", innerHTML: async () => this.#escape((await this.#exampleKey()) === "Orchestrator" ? orchestratorDemoSources[this.#selectedDemoComponent] : exampleSources[await this.#exampleKey()])}, style: [{when: {}, style: {display: () => this.#sourceOpen ? "block" : "none", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "monospace", backgroundColor: "#111111", color: "#C7F000", padding: "12px"}}]}
         }}),
 
         actions: {
@@ -98,10 +93,15 @@ export class DocumentationPageIC extends InteractionComponent {
 
     #orchestratorDemoDeclarations = {OrchestratorExampleIC: OrchestratorExampleIC.declaration, BakeryWorkflowIC: BakeryWorkflowIC.declaration, OrderProcessingIC: OrderProcessingIC.declaration, OrdersAPIIC: OrdersAPIIC.declaration, OrdersIC: OrdersIC.declaration, PizzaProductionIC: PizzaProductionIC.declaration, PizzaConsumerIC: PizzaConsumerIC.declaration}
 
-    #exampleDeclarations = {Orchestrator: OrchestratorExampleIC.declaration, InteractionComponent: InteractionComponentExampleIC.declaration, Workspace: WorkspaceExampleIC.declaration, API: APIExampleIC.declaration, AIAgent: AIAgentExampleIC.declaration, Collection: CollectionExampleIC.declaration, FabElement: FabElementExampleIC.declaration, Widgets: WidgetsExampleIC.declaration, DomainModel: DomainModelExampleIC.declaration, KuinuProtocol: KuinuProtocolExampleIC.declaration}
-
     async #exampleKey() {
         return (await this.#interactionComponent.data("topic")).replaceAll(" ", "")
+    }
+
+    async #playbookForTopic() {
+        const topic = await this.#exampleKey()
+        const playbook = playbookSources[topic]
+        if (!playbook) throw new Error("DocumentationPageIC | missing playbook source for topic: " + topic)
+        return playbook
     }
 
     async #documentedResponsibilities() {
@@ -142,5 +142,18 @@ export class DocumentationPageIC extends InteractionComponent {
 
     #escape(value) {
         return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    }
+
+    #highlightSource(source) {
+        const tokens = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:async|await|class|const|export|extends|function|import|return|static)\b/g
+        let result = "", previous = 0
+        for (const match of source.matchAll(tokens)) {
+            result += this.#escape(source.slice(previous, match.index))
+            const token = match[0]
+            const color = token.startsWith("//") || token.startsWith("/*") ? "#999999" : "#C7F000"
+            result += '<span style="color:' + color + '">' + this.#escape(token) + "</span>"
+            previous = match.index + token.length
+        }
+        return result + this.#escape(source.slice(previous))
     }
 }
