@@ -7,7 +7,7 @@ import {buildAuthorizedProjection, buildStructuralProjection, buildDomainModelPr
  */
 export class ExplorerOrchestrator extends Orchestrator {
     static declaration = {
-        ownership: {children: ["kuinu.demo.ExplorerPageIC"]},
+        ownership: {children: ["kuinu.runtimeExplorer.ExplorerPageIC"]},
         layer: "ExplorerOrchestrator",
         semantics: {purpose: "Coordinate authorized, read-only runtime semantic exploration", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
@@ -35,7 +35,7 @@ export class ExplorerOrchestrator extends Orchestrator {
             Instantiated: {definition: {id: 0, priority: -1}, actions: {
                 activate: {interState: "Activating", target: "Active", action: async () => {
                     this.#page = await this.#orchestrator.instantiateInteractionComponent({
-                        id: "ExplorerPageIC", className: "ExplorerPageIC", domain: "kuinu.demo", contract: {},
+                        id: "ExplorerPageIC", className: "ExplorerPageIC", domain: "kuinu.runtimeExplorer", contract: {},
                         subscriptions: {outbound: ["applyView", "applyDetails", "applyAgentResult"]}
                     })
                     await this.#present()

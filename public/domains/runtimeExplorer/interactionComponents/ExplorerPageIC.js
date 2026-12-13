@@ -6,7 +6,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
  */
 export class ExplorerPageIC extends InteractionComponent {
     static declaration = {
-        ownership: {children: ["kuinu.demo.GraphControlsIC","kuinu.demo.RuntimeGraphIC","kuinu.demo.NodeInspectorIC","kuinu.demo.PromptComponent"]},
+        ownership: {children: ["kuinu.runtimeExplorer.GraphControlsIC","kuinu.runtimeExplorer.RuntimeGraphIC","kuinu.runtimeExplorer.NodeInspectorIC","kuinu.demo.PromptComponent"]},
         layer: "ExplorerPageIC",
         semantics: {purpose: "Compose authorized runtime graph, controls, inspector and semantic query interface", userGoal: "Explore authorized runtime semantics", guidance: "Use only authorized read-only semantic evidence."},
         intentContract: {
@@ -99,7 +99,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
                 style: [{when: {}, style: {fontSize: "14px", color: "#485046", marginBottom: "16px"}}]},
-            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.demo", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
+            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
             status: {parent: "shell", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
@@ -107,11 +107,11 @@ export class ExplorerPageIC extends InteractionComponent {
                 style: [{when: {}, style: {display: "none", fontSize: "12px", color: "#596158"}}]},
             content: {parent: "shell", className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 300px)", backgroundColor: "#151719", margin: "0", borderRadius: "0 0 10px 10px", padding: "8px", boxSizing: "border-box", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
-            RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.demo", style: [{when: {}, style: {height: "100%", minHeight: "0", minWidth: "0", overflow: "hidden"}}],
+            RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {height: "100%", minHeight: "0", minWidth: "0", overflow: "hidden"}}],
                 subscriptions: {outbound: ["applyProjection", "setView", "highlightReferences"]}},
             sidePanel: {parent: "content", className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "flex", flexDirection: "column", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
-            NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.demo",
+            NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "sidePanel", className: "PromptComponent", domain: "kuinu.demo",
                 contractFulfillment: {value: {heading: "Explore authorized runtime semantics"}}, style: [{when: {}, style: {display: "none"}}]},
