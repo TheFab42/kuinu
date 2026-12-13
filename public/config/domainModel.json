@@ -3,7 +3,7 @@
         "infrastructure": {},
         "orchestrators": {
             "AuthOrchestrator": {
-                "path": "../domains/demo/orchestrators/AuthOrchestrator.js",
+                "path": "../domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js",
                 "access": {
                     "instantiate": "ancestors",
                     "receiveIntents": "global"
@@ -85,7 +85,7 @@
         "infrastructure": {},
         "orchestrators": {
             "EntryOrchestrator": {
-                "path": "../domains/demo/orchestrators/EntryOrchestrator.js",
+                "path": "../domains/webPage/orchestrators/EntryOrchestrator.js",
                 "access": {
                     "instantiate": "ancestors",
                     "receiveIntents": {
@@ -104,7 +104,7 @@
         },
         "interactionComponents": {
             "EntryInteractionComponent2": {
-                "path": "../domains/demo/interactionComponents/EntryInteractionComponent2.js",
+                "path": "../domains/webPage/interactionComponents/EntryInteractionComponent2.js",
                 "discovery": {
                     "read": "self"
                 }
@@ -116,7 +116,7 @@
                 "infrastructure": {},
                 "orchestrators": {
                     "LandingPageOrchestrator": {
-                        "path": "../domains/demo/landing/orchestrators/LandingPageOrchestrator.js",
+                        "path": "../domains/webPage/landingPage/orchestrators/LandingPageOrchestrator.js",
                         "access": {
                             "instantiate": "ancestors",
                             "receiveIntents": "ancestors"
@@ -128,7 +128,7 @@
                 },
                 "interactionComponents": {
                     "ArchitecturePillar": {
-                        "path": "../domains/demo/landing/interactionComponents/ArchitecturePillar.js",
+                        "path": "../domains/webPage/landingPage/interactionComponents/ArchitecturePillar.js",
                         "access": {
                             "instantiate": "global"
                         },
@@ -137,7 +137,7 @@
                         }
                     },
                     "LandingPage": {
-                        "path": "../domains/demo/landing/interactionComponents/LandingPage.js",
+                        "path": "../domains/webPage/landingPage/interactionComponents/LandingPage.js",
                         "discovery": {
                             "read": "self"
                         }
@@ -151,127 +151,127 @@
                 "orchestrators": {},
                 "interactionComponents": {
                     "ComponentsPageIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ComponentsPageIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "OrchestratorExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/OrchestratorExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrchestratorExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "BakeryWorkflowIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/BakeryWorkflowIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BakeryWorkflowIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "OrderProcessingIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/OrderProcessingIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrderProcessingIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "OrdersAPIIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/OrdersAPIIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrdersAPIIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "OrdersIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/OrdersIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrdersIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "PizzaProductionIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/PizzaProductionIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaProductionIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "PizzaConsumerIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/PizzaConsumerIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaConsumerIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "InteractionComponentExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/InteractionComponentExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/InteractionComponentExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "WorkspaceExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/WorkspaceExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/WorkspaceExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "APIExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/APIExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/APIExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "AIAgentExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/AIAgentExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/AIAgentExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "CollectionExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/CollectionExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/CollectionExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "FabElementExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/FabElementExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/FabElementExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "WidgetsExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/WidgetsExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/WidgetsExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "DomainModelExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/DomainModelExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/DomainModelExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "KuinuProtocolExampleIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/KuinuProtocolExampleIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/KuinuProtocolExampleIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "DocumentationPageIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/DocumentationPageIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/DocumentationPageIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "SidebarIC": {
-                        "path": "../domains/demo/frameworkComponents/interactionComponents/SidebarIC.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/SidebarIC.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "BigPicturePage": {
-                        "path": "../domains/demo/landing/interactionComponents/BigPicturePage.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BigPicturePage.js",
                         "discovery": {
                             "read": "self"
                         }
                     },
                     "ProtocolPage": {
-                        "path": "../domains/demo/landing/interactionComponents/ProtocolPage.js",
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ProtocolPage.js",
                         "discovery": {
                             "read": "self"
                         }
@@ -466,31 +466,31 @@
                         "orchestrators": {},
                         "interactionComponents": {
                             "NestedComponent": {
-                                "path": "../domains/demo/interactionComponents/NestedComponent.js",
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
                                 "discovery": {
                                     "read": "self"
                                 }
                             },
                             "NestedCollection": {
-                                "path": "../domains/demo/interactionComponents/NestedCollection.js",
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
                                 "discovery": {
                                     "read": "self"
                                 }
                             },
                             "DerivedComponent": {
-                                "path": "../domains/demo/interactionComponents/DerivedComponent.js",
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/DerivedComponent.js",
                                 "discovery": {
                                     "read": "self"
                                 }
                             },
                             "CollectionComponent": {
-                                "path": "../domains/demo/interactionComponents/CollectionComponent.js",
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/CollectionComponent.js",
                                 "discovery": {
                                     "read": "self"
                                 }
                             },
                             "DoubleDerivedComponent": {
-                                "path": "../domains/demo/interactionComponents/DoubleDerivedComponent.js",
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/DoubleDerivedComponent.js",
                                 "discovery": {
                                     "read": "self"
                                 }
@@ -503,7 +503,7 @@
                         "infrastructure": {},
                         "orchestrators": {
                             "AuthOrchestrator": {
-                                "path": "../domains/demo/orchestrators/AuthOrchestrator.js",
+                                "path": "../domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js",
                                 "access": {
                                     "instantiate": "ancestors",
                                     "receiveIntents": "global"
@@ -516,7 +516,7 @@
                         "interactionComponents": {},
                         "apis": {
                             "TestAPI": {
-                                "path": "../domains/demo/apis/TestAPI.js",
+                                "path": "../domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
                                 "discovery": {
                                     "read": "self"
                                 }
@@ -529,7 +529,7 @@
                         "orchestrators": {},
                         "interactionComponents": {
                             "LayoutComponent": {
-                                "path": "../domains/demo/interactionComponents/LayoutComponent.js",
+                                "path": "../domains/demo/proofOfConcepts/layouts/interactionComponents/LayoutComponent.js",
                                 "discovery": {
                                     "read": "self"
                                 }
@@ -543,7 +543,7 @@
                         "orchestrators": {},
                         "interactionComponents": {
                             "SettingsDemo": {
-                                "path": "../domains/demo/interactionComponents/SettingsDemo.js",
+                                "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/SettingsDemo.js",
                                 "discovery": {
                                     "read": "self"
                                 }
@@ -571,7 +571,7 @@
         "infrastructure": {},
         "orchestrators": {
             "ExplorerOrchestrator": {
-                "path": "../domains/demo/runtimeExplorer/orchestrators/ExplorerOrchestrator.js",
+                "path": "../domains/runtimeExplorer/orchestrators/ExplorerOrchestrator.js",
                 "access": {
                     "instantiate": "ancestors",
                     "receiveIntents": "ancestors"
@@ -583,25 +583,25 @@
         },
         "interactionComponents": {
             "ExplorerPageIC": {
-                "path": "../domains/demo/runtimeExplorer/interactionComponents/ExplorerPageIC.js",
+                "path": "../domains/runtimeExplorer/interactionComponents/ExplorerPageIC.js",
                 "discovery": {
                     "read": "self"
                 }
             },
             "RuntimeGraphIC": {
-                "path": "../domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js",
+                "path": "../domains/runtimeExplorer/interactionComponents/RuntimeGraphIC.js",
                 "discovery": {
                     "read": "self"
                 }
             },
             "GraphControlsIC": {
-                "path": "../domains/demo/runtimeExplorer/interactionComponents/GraphControlsIC.js",
+                "path": "../domains/runtimeExplorer/interactionComponents/GraphControlsIC.js",
                 "discovery": {
                     "read": "self"
                 }
             },
             "NodeInspectorIC": {
-                "path": "../domains/demo/runtimeExplorer/interactionComponents/NodeInspectorIC.js",
+                "path": "../domains/runtimeExplorer/interactionComponents/NodeInspectorIC.js",
                 "discovery": {
                     "read": "self"
                 }
