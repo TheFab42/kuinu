@@ -126,11 +126,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, placeSelf: "center left", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
+                        style: { cursor: "pointer", userSelect: "none", display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, placeSelf: "center left", marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
+                        style: { cursor: "pointer", userSelect: "none", display: "grid", gridTemplateAreas: '"text" "navBar"', width: "fit-content", height: async ()=>{return await this.#interactionComponent.data('itemHeight')}, marginLeft: "10px", marginRight: "10px", clear: "none", float: "left"}
                     },
                 ],    
                 events: [
@@ -155,11 +155,11 @@ export class NavItem extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: 'screen'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", marginTop: "15px"}
+                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", marginTop: "15px"}
                     },
                     {
                         when: {breakpoint: 'laptop'},  
-                        style: { display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px"}
+                        style: { cursor: "pointer", userSelect: "none", display: "inline-block", gridArea: "text", placeSelf: "center center", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px"}
                     },
                 ],    
                 contractFulfillment: {

@@ -264,13 +264,13 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                         when: {breakpoint: "screen", isHovered: false},  
-                        style: { display: "inline-block", clear: "none", float: "left", marginRight: "15px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline-block", clear: "none", float: "left", marginRight: "15px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "laptop"},
-                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "mobile"},
-                        style: {display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     }
                 ],                
             },   
