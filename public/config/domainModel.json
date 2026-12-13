@@ -12,7 +12,15 @@
                     "read": {
                         "scope": "explicit",
                         "domains": [
-                            "kuinu.demo"
+                            "kuinu.demo",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.test",
+                            "kuinu.runtimeExplorer"
                         ]
                     }
                 }
@@ -25,7 +33,15 @@
             "read": {
                 "scope": "explicit",
                 "domains": [
-                    "kuinu.demo"
+                    "kuinu.demo",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.test",
+                    "kuinu.runtimeExplorer"
                 ]
             }
         }
@@ -41,14 +57,62 @@
                 "orchestrators": {},
                 "interactionComponents": {},
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.characters.culture",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.characters.culture",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             },
             "language": {
                 "infrastructure": {},
                 "orchestrators": {},
                 "interactionComponents": {},
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.characters.language",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.characters.language",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
+            }
+        },
+        "discovery": {
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.characters",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.characters",
+                    "kuinu.runtimeExplorer"
+                ]
             }
         }
     },
@@ -63,21 +127,85 @@
                 "orchestrators": {},
                 "interactionComponents": {},
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.pizzaBakery",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.pizzaBakery",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             },
             "pizzaRestaurant": {
                 "infrastructure": {},
                 "orchestrators": {},
                 "interactionComponents": {},
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.pizzaRestaurant",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.pizzaRestaurant",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             },
             "ingredients": {
                 "infrastructure": {},
                 "orchestrators": {},
                 "interactionComponents": {},
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.ingredients",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.pizza.ingredients",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
+            }
+        },
+        "discovery": {
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.pizza",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.pizza",
+                    "kuinu.runtimeExplorer"
+                ]
             }
         }
     },
@@ -91,14 +219,38 @@
                     "receiveIntents": {
                         "scope": "explicit",
                         "domains": [
-                            "kuinu",
+                            "kuinu.webPage",
+                            "kuinu.webPage.landingPage",
+                            "kuinu.webPage.frameworkDocumentation",
                             "kuinu.demo",
+                            "kuinu.demo.pizzaFactory",
+                            "kuinu.demo.agent",
+                            "kuinu.demo.proofOfConcepts",
+                            "kuinu.demo.proofOfConcepts.collections",
+                            "kuinu.demo.proofOfConcepts.authentication",
+                            "kuinu.demo.proofOfConcepts.layouts",
+                            "kuinu.demo.proofOfConcepts.settings",
+                            "kuinu.runtimeExplorer",
+                            "kuinu",
                             "kuinu.widgets.navigation"
                         ]
                     }
                 },
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             }
         },
@@ -106,7 +258,20 @@
             "EntryInteractionComponent2": {
                 "path": "../domains/webPage/interactionComponents/EntryInteractionComponent2.js",
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             }
         },
@@ -122,7 +287,20 @@
                             "receiveIntents": "ancestors"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
@@ -133,18 +311,60 @@
                             "instantiate": "global"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "LandingPage": {
                         "path": "../domains/webPage/landingPage/interactionComponents/LandingPage.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.landingPage",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage.landingPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage.landingPage",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             },
             "frameworkDocumentation": {
                 "infrastructure": {},
@@ -153,132 +373,464 @@
                     "ComponentsPageIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ComponentsPageIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            }
                         }
                     },
                     "OrchestratorExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrchestratorExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "BakeryWorkflowIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BakeryWorkflowIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "OrderProcessingIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrderProcessingIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "OrdersAPIIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrdersAPIIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "OrdersIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/OrdersIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "PizzaProductionIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaProductionIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "PizzaConsumerIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaConsumerIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "InteractionComponentExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/InteractionComponentExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "WorkspaceExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/WorkspaceExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "APIExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/APIExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "AIAgentExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/AIAgentExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "CollectionExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/CollectionExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "FabElementExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/FabElementExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "WidgetsExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/WidgetsExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "DomainModelExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/DomainModelExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "KuinuProtocolExampleIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/KuinuProtocolExampleIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "DocumentationPageIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/DocumentationPageIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "SidebarIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/SidebarIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "BigPicturePage": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BigPicturePage.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            }
                         }
                     },
                     "ProtocolPage": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ProtocolPage.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            }
                         }
                     }
                 },
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage.frameworkDocumentation",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.webPage.frameworkDocumentation",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
+            }
+        },
+        "discovery": {
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.webPage",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.webPage",
+                    "kuinu.runtimeExplorer"
+                ]
             }
         }
     },
@@ -293,12 +845,41 @@
                 "orchestrators": {
                     "PizzaFactoryOrchestrator": {
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         },
                         "path": "../domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
                         "access": {
-                            "instantiate": "ancestors",
-                            "receiveIntents": "ancestors"
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.webPage",
+                                    "kuinu",
+                                    "kuinu.demo"
+                                ]
+                            },
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.webPage",
+                                    "kuinu",
+                                    "kuinu.demo"
+                                ]
+                            }
                         }
                     },
                     "SupplierOrchestrator": {
@@ -308,7 +889,20 @@
                             "receiveIntents": "ancestors"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "ConsumerOrchestrator": {
@@ -318,7 +912,20 @@
                             "receiveIntents": "ancestors"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
@@ -326,49 +933,153 @@
                     "PizzaFactoryPage": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/PizzaFactoryPage.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "Bakery": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/Bakery.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "HungryKuinu": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/HungryKuinu.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "ResponseInspector": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/ResponseInspector.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "ComponentVisualization": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/ComponentVisualization.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "WorkflowIC": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/WorkflowIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "MainWorkflowIC": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/MainWorkflowIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "InteractionCompIC": {
                         "path": "../domains/demo/pizzaFactory/interactionComponents/InteractionCompIC.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "ActiveInactiveItem2": {
@@ -377,7 +1088,20 @@
                             "instantiate": "global"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
@@ -389,6 +1113,22 @@
                             "path": "../domains/demo/pizzaFactory/concepts/pizzaFactory.json"
                         }
                     }
+                },
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.pizzaFactory",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.pizzaFactory",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             },
             "agent": {
@@ -397,11 +1137,40 @@
                     "AgentDemoOrchestrator": {
                         "path": "../domains/demo/agent/orchestrators/AgentDemoOrchestrator.js",
                         "access": {
-                            "instantiate": "ancestors",
-                            "receiveIntents": "ancestors"
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.webPage",
+                                    "kuinu",
+                                    "kuinu.demo"
+                                ]
+                            },
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.webPage",
+                                    "kuinu",
+                                    "kuinu.demo"
+                                ]
+                            }
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
@@ -409,37 +1178,165 @@
                     "AgentDemoPage": {
                         "path": "../domains/demo/agent/interactionComponents/AgentDemoPage.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "PromptComponent": {
                         "path": "../domains/demo/agent/interactionComponents/PromptComponent.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "PizzaSelector": {
                         "path": "../domains/demo/agent/interactionComponents/PizzaSelector.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory"
+                                ]
+                            },
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory"
+                                ]
+                            }
                         }
                     },
                     "ResultComponent": {
                         "path": "../domains/demo/agent/interactionComponents/ResultComponent.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "AgentResponseComponent": {
                         "path": "../domains/demo/agent/interactionComponents/AgentResponseComponent.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory"
+                                ]
+                            },
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.demo.pizzaFactory"
+                                ]
+                            }
                         }
                     },
                     "IconButton": {
                         "path": "../domains/demo/agent/interactionComponents/IconButton.js",
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     },
                     "ActiveInactiveItem": {
@@ -448,12 +1345,41 @@
                             "instantiate": "global"
                         },
                         "discovery": {
-                            "read": "self"
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.agent",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
                         }
                     }
                 },
                 "apis": {},
-                "domains": {}
+                "domains": {},
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.agent",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.agent",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
+                }
             },
             "proofOfConcepts": {
                 "infrastructure": {},
@@ -468,36 +1394,144 @@
                             "NestedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
+                                },
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.demo.proofOfConcepts.layouts"
+                                        ]
+                                    }
                                 }
                             },
                             "NestedCollection": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
                                 }
                             },
                             "DerivedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/DerivedComponent.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
+                                },
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.demo.proofOfConcepts.layouts"
+                                        ]
+                                    }
                                 }
                             },
                             "CollectionComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/CollectionComponent.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
                                 }
                             },
                             "DoubleDerivedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/DoubleDerivedComponent.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
+                                },
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.demo.proofOfConcepts.layouts"
+                                        ]
+                                    }
                                 }
                             }
                         },
                         "apis": {},
-                        "domains": {}
+                        "domains": {},
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.collections",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.collections",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        }
                     },
                     "authentication": {
                         "infrastructure": {},
@@ -505,11 +1539,33 @@
                             "AuthOrchestrator": {
                                 "path": "../domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js",
                                 "access": {
-                                    "instantiate": "ancestors",
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.webPage",
+                                            "kuinu",
+                                            "kuinu.demo",
+                                            "kuinu.demo.proofOfConcepts"
+                                        ]
+                                    },
                                     "receiveIntents": "global"
                                 },
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
                                 }
                             }
                         },
@@ -518,11 +1574,49 @@
                             "TestAPI": {
                                 "path": "../domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
+                                },
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.authentication",
+                                            "kuinu.webPage"
+                                        ]
+                                    }
                                 }
                             }
                         },
-                        "domains": {}
+                        "domains": {},
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.authentication",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.authentication",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        }
                     },
                     "layouts": {
                         "infrastructure": {},
@@ -531,12 +1625,41 @@
                             "LayoutComponent": {
                                 "path": "../domains/demo/proofOfConcepts/layouts/interactionComponents/LayoutComponent.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
                                 }
                             }
                         },
                         "apis": {},
-                        "domains": {}
+                        "domains": {},
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.layouts",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.layouts",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        }
                     },
                     "settings": {
                         "infrastructure": {},
@@ -545,19 +1668,76 @@
                             "SettingsDemo": {
                                 "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/SettingsDemo.js",
                                 "discovery": {
-                                    "read": "self"
+                                    "read": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.settings",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    },
+                                    "structure": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.settings",
+                                            "kuinu.runtimeExplorer"
+                                        ]
+                                    }
                                 }
                             }
                         },
                         "apis": {},
-                        "domains": {}
+                        "domains": {},
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.settings",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.demo.proofOfConcepts.settings",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.proofOfConcepts",
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.demo.proofOfConcepts",
+                            "kuinu.runtimeExplorer"
+                        ]
                     }
                 }
             }
         },
         "discovery": {
-            "read": "self",
-            "structure": "self"
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.demo",
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.demo",
+                    "kuinu.runtimeExplorer"
+                ]
+            }
         },
         "knowledge": {
             "concepts": {
@@ -573,11 +1753,36 @@
             "ExplorerOrchestrator": {
                 "path": "../domains/runtimeExplorer/orchestrators/ExplorerOrchestrator.js",
                 "access": {
-                    "instantiate": "ancestors",
-                    "receiveIntents": "ancestors"
+                    "instantiate": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer",
+                            "kuinu.webPage",
+                            "kuinu"
+                        ]
+                    },
+                    "receiveIntents": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer",
+                            "kuinu.webPage",
+                            "kuinu"
+                        ]
+                    }
                 },
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             }
         },
@@ -585,29 +1790,87 @@
             "ExplorerPageIC": {
                 "path": "../domains/runtimeExplorer/interactionComponents/ExplorerPageIC.js",
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             },
             "RuntimeGraphIC": {
                 "path": "../domains/runtimeExplorer/interactionComponents/RuntimeGraphIC.js",
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             },
             "GraphControlsIC": {
                 "path": "../domains/runtimeExplorer/interactionComponents/GraphControlsIC.js",
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             },
             "NodeInspectorIC": {
                 "path": "../domains/runtimeExplorer/interactionComponents/NodeInspectorIC.js",
                 "discovery": {
-                    "read": "self"
+                    "read": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": [
+                            "kuinu.runtimeExplorer"
+                        ]
+                    }
                 }
             }
         },
         "apis": {},
-        "domains": {}
+        "domains": {},
+        "discovery": {
+            "read": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.runtimeExplorer"
+                ]
+            },
+            "structure": {
+                "scope": "explicit",
+                "domains": [
+                    "kuinu.runtimeExplorer"
+                ]
+            }
+        }
     }
 }
