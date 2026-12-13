@@ -57,7 +57,7 @@ export class SupplierOrchestrator extends Orchestrator {
                     bakePizza: {interState: "PizzaReady", target: "PizzaReady", action: async () => {
                         this.#pizza = {...this.#pizza, baked: true}
                         const [response] = await this.#orchestrator.executeActions([
-                            {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "pizzaAvailable", args: {pizza: {...this.#pizza}}}
+                            {target: "kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator", action: "pizzaAvailable", args: {pizza: {...this.#pizza}}}
                         ])
                         if (response.outcome !== "executed") throw new Error("Supplier | pizza availability notification failed")
                     }}
@@ -65,7 +65,7 @@ export class SupplierOrchestrator extends Orchestrator {
                 PizzaReady: {definition: {id: 6, priority: 0}, actions: {
                     initializeDelivery: {interState: "DeliveryPending", target: "DeliveryPending", action: async () => {
                         const [response] = await this.#orchestrator.executeActions([
-                            {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "deliveryAttempt", args: {}}
+                            {target: "kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator", action: "deliveryAttempt", args: {}}
                         ])
                         return response.outcome === "executed" && response.result === true
                     }}

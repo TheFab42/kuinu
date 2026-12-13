@@ -2,10 +2,10 @@ import { Orchestrator } from "kuinu/Orchestrator.js"
 
 export class PizzaFactoryOrchestrator extends Orchestrator {
     static declaration = {
-        ownership: {children: ["kuinu.demo.SupplierOrchestrator","kuinu.demo.ConsumerOrchestrator","kuinu.demo.PizzaFactoryPage"]},
+        ownership: {children: ["kuinu.demo.pizzaFactory.SupplierOrchestrator","kuinu.demo.pizzaFactory.ConsumerOrchestrator","kuinu.demo.pizzaFactory.PizzaFactoryPage"]},
         layer: "PizzaFactoryOrchestrator",
         semantics: {purpose: "Mediate supply and demand", userGoal: "Feed the kuinu", guidance: "Delivery requires demand and a baked pizza.",
-            concepts: ["kuinu.demo:pizzaFactory"],
+            concepts: ["kuinu.demo.pizzaFactory:pizzaFactory"],
             capabilities: {
                 getFactoryState: {purpose: "Read the current factory workflow states", intent: "getFactoryState", discovery: {read: "self"}},
                 getCurrentPizza: {purpose: "Read the pizza currently consumed", intent: "getCurrentPizza", discovery: {read: "self"}}
@@ -59,15 +59,15 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 Instantiated: {definition: {id: 0, priority: -1}, actions: {
                     activate: {interState: "Ready", target: "Ready", action: async () => {
                         this.#supplierOrchestrator = await this.#orchestrator.instantiateOrchestrator({
-                            id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo",
+                            id: "SupplierOrchestrator", className: "SupplierOrchestrator", domain: "kuinu.demo.pizzaFactory",
                             subscriptions: {outbound: ["activate", "start", "orderPizza", "createPizza", "bakePizza", "initializeDelivery", "deliveryAccepted", "deliveryRejected"]}
                         })
                         this.#consumerOrchestrator = await this.#orchestrator.instantiateOrchestrator({
-                            id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo",
+                            id: "ConsumerOrchestrator", className: "ConsumerOrchestrator", domain: "kuinu.demo.pizzaFactory",
                             subscriptions: {outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted", "getCurrentPizza"]}
                         })
                         await this.#orchestrator.instantiateInteractionComponent({
-                            id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo",
+                            id: "PizzaFactoryPage", className: "PizzaFactoryPage", domain: "kuinu.demo.pizzaFactory",
                             contract: {
                                 value: {
                                     stateMachineMain: this.#orchestrator.getStateMachine(),

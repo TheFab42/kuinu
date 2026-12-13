@@ -76,7 +76,7 @@ export class ConsumerOrchestrator extends Orchestrator {
                 Idle: {definition: {id: 3, priority: 0}, actions: {getCurrentPizza: this.#currentPizzaAction,
                     requestFood: {interState: "Idle", target: "Hungry", guard: async () => {
                         const [response] = await this.#orchestrator.executeActions([
-                            {target: "kuinu.demo.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
+                            {target: "kuinu.demo.pizzaFactory.PizzaFactoryOrchestrator", action: "foodRequest", args: {}}
                         ])
                         return response.outcome === "executed" ? true : response
                     }}
