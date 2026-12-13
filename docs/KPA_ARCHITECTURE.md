@@ -76,6 +76,7 @@ Maintainer-confirmed: 30 KPA tests passed, zero failed/skipped, 504.530375 ms. F
 - Intent compatibility is initial, not full Messenger parity; automatic owner subscriptions, instance subscriptions, Collection proxies, endpoint authority, actual payloads and dynamic selectors need further work.
 - Domain authorization covers extracted sites and resolved explicit class subscriptions, not arbitrary imperative instantiation or every runtime communication path.
 - State-machine mappings, presentation, resolution graphs and backend protocols lack comprehensive validators.
+- Unresolved or ambiguous semantic relationship targets are not checked statically; `ModuleRegistry` currently validates these references during runtime domain-model registration.
 - Import-map handling currently includes the demo kuinu/ mapping; general application import maps need further work.
 - Browser/runtime/HTTP/database regression remains independent of KPA.
 

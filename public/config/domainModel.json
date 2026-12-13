@@ -1,31 +1,7 @@
 {
     "test": {
         "infrastructure": {},
-        "orchestrators": {
-            "AuthOrchestrator": {
-                "path": "../domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js",
-                "access": {
-                    "instantiate": "ancestors",
-                    "receiveIntents": "global"
-                },
-                "discovery": {
-                    "read": {
-                        "scope": "explicit",
-                        "domains": [
-                            "kuinu.demo",
-                            "kuinu.runtimeExplorer"
-                        ]
-                    },
-                    "structure": {
-                        "scope": "explicit",
-                        "domains": [
-                            "kuinu.test",
-                            "kuinu.runtimeExplorer"
-                        ]
-                    }
-                }
-            }
-        },
+        "orchestrators": {},
         "interactionComponents": {},
         "apis": {},
         "domains": {},
@@ -2112,6 +2088,9 @@
                             "concepts": {
                                 "runtimeConfiguration": {
                                     "path": "../domains/demo/proofOfConcepts/settings/concepts/runtimeConfiguration.json"
+                                },
+                                "localizedContent": {
+                                    "path": "../domains/demo/proofOfConcepts/settings/concepts/localizedContent.json"
                                 }
                             }
                         }

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "localizedContent",
+        "name": "Localized Content",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Content presented in the language selected for its presentation context."
+    },
+    "properties": {},
+    "relations": {}
+}
