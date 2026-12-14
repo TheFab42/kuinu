@@ -79,7 +79,7 @@ export class ExplorerPageIC extends InteractionComponent {
             shell: {parent: this, className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gap: "0px", boxSizing: "border-box",
                     padding: "12px", width: "100%", minWidth: "0", height: "calc(100dvh - 65px)", minHeight: "0", gridTemplateRows: "auto auto minmax(0, 1fr)", gridTemplateColumns: "minmax(0, 1fr)", rowGap: "0px", overflow: "hidden"}}]},
-            top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "8px", alignItems: "end", paddingBottom: "10px", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
+            top: {parent: "shell", className: "BasicInteractionComponent", style: ["screen","laptop","mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "screen" ? "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)" : "minmax(0, 1fr)", gap: "16px", alignItems: "end", paddingBottom: "10px", minWidth: "0", maxHeight: "40vh", overflowY: "auto"}}))},
             introduction: {parent: "top", className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "flex", flexDirection: "column", minWidth: "0", alignSelf: "start", paddingBottom: breakpoint === "screen" ? "60px" : "0"}}))},
             title: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: 'Kuinu Runtime Explorer<span class="kuinu-title-accent" aria-hidden="true"></span>'},
@@ -103,11 +103,11 @@ export class ExplorerPageIC extends InteractionComponent {
             NodeInspectorIC: {parent: "sidePanel", className: "NodeInspectorIC", domain: "kuinu.runtimeExplorer",
                 style: [{when: {}, style: {minHeight: "0", overflowY: "auto", flexShrink: "1"}}], subscriptions: {outbound: ["showDetails"]}},
             prompt: {parent: "top", className: "PromptComponent", domain: "kuinu.demo.agent",
-                contractFulfillment: {value: {heading: "Ask the Explorer", guidance: "", compact: true, fillHeight: true}}, style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0"}}]},
+                contractFulfillment: {value: {heading: "Ask the Explorer", guidance: "", compact: true, fillHeight: true}}, style: [{when: {}, style: {minWidth: "0", height: "180px", minHeight: "0"}}]},
             response: {parent: "top", className: "AgentResponseComponent", domain: "kuinu.demo.agent",
                 contractFulfillment: {value: {compact: true, fillHeight: true, heading: "Agent response", initialMessage: "Ask about ownership, domains or semantic relationships. Authorized evidence is sent to the AI provider."}},
                 subscriptions: {outbound: ["showAgentResponse"]},
-                style: [{when: {}, style: {minWidth: "0", height: "140px", minHeight: "0", overflow: "hidden"}}]}
+                style: [{when: {}, style: {minWidth: "0", height: "180px", minHeight: "0", overflow: "hidden"}}]}
         }}),
 
         actions: {
