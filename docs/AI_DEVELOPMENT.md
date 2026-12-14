@@ -189,3 +189,13 @@ This applies equally to follow-up requests after the first implementation, visua
 A contract violation is not evidence that the contract is defective. Trace the rejected value to its originating provider and establish the intended capability from authoritative declarations, architectural decisions and consumers. If the provider violates a correct contract, correct the provider. If fulfillment violates the intended contract, correct fulfillment. Change the contract only when evidence establishes that it misrepresents approved intent; capability removal or other consequential architectural changes require explicit authorization. Do not change accepted types, defaults, constraints or documentation merely to silence a runtime exception. Verify the smallest correction by reproducing the failing flow.
 
 For example, a scalar rejected by an array contract requires tracing the provider and intended array semantics before considering a contract change. A correctly rejected value is not justification for removing array support. A successful restart alone does not establish preservation of the intended capability.
+
+### Evidence, impact and investigation economy
+
+Static protocol compatibility within KPA coverage does not establish preservation of intended capabilities, architectural guarantees or runtime behavior. Zero new incompatibilities cannot authorize architectural changes.
+
+Before changing shared framework behavior, identify the affected architectural guarantee and relevant consumers, establish how the correction preserves that guarantee, and verify it with a targeted regression test. Scale investigation to the potential impact; consequential changes outside approved intent require authorization.
+
+Establish repository root, revision, working-tree state, execution environment, application entry point and verification approach once. Use KPA Doctor for environment checks and targeted knowledge queries for actual questions. Reuse established facts unless contradicted by new evidence. Application-specific operational knowledge should describe verified startup commands, backend dependencies, successful startup criteria and recoverable versus blocking failures; distinguish temporary test setups from supported environments.
+
+Verify progressively: targeted defect check, reproduction of the previously blocked runtime flow, preservation of affected capabilities and guarantees, then applicable comprehensive regression tests and full KPA comparison at the completion boundary. Retain required baseline evidence. Avoid repeating full regression suites after every small correction unless impact warrants it. Successful startup alone is not complete verification.

@@ -1,6 +1,6 @@
 # Kuinu — Agent Instructions
 
-Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks.
+Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks. Establish the environment and application startup approach once; reuse verified facts unless new evidence contradicts them.
 
 ## Semantic-first bootstrap
 
@@ -29,6 +29,8 @@ For a broken runtime flow, reproduce it early. Capture the first blocking except
 
 A rejected value does not prove the contract is wrong. Trace it to its provider; prefer correcting the invalid value or fulfillment when the declared contract expresses approved intent. Change a contract only with evidence that it misrepresents intended behavior. Do not remove capabilities or alter types, defaults or constraints merely to silence an exception. Obtain authorization for consequential architectural changes. Once sufficient evidence exists, make the smallest justified correction and reproduce the failing flow before expanding investigation.
 
+Before changing shared framework behavior, identify affected guarantees and consumers and verify their preservation with targeted regression tests. Scale investigation to impact.
+
 ## Execution and evidence
 
 Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
@@ -43,6 +45,6 @@ node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-candidate.json
 node tools/kpa/analyze.mjs --compare /tmp/kpa-baseline.json --candidate /tmp/kpa-candidate.json
 ```
 
-Use unique report paths for concurrent assignments. Exit 1 from Analyze means incompatibility evidence, not invocation failure; exit 2 means execution failure. Indeterminate means unknown, not invalid or compatible. A removed finding is not proof of correction. Inspect coverage changes, actual source, relevant tests and runtime behavior. Never suppress findings or weaken contracts merely to improve counts. Use exact-revision remote workflow evidence when local execution is unavailable, as described in AI_DEVELOPMENT.md. Report actual changes, evidence, limitations and material assumptions.
+Verify progressively: targeted correction, runtime reproduction, capability preservation, then final regression. Zero KPA incompatibilities establish neither architectural correctness nor runtime success. Use unique report paths for concurrent assignments. Exit 1 from Analyze means incompatibility evidence, not invocation failure; exit 2 means execution failure. Indeterminate means unknown, not invalid or compatible. A removed finding is not proof of correction. Inspect coverage changes, actual source, relevant tests and runtime behavior. Never suppress findings or weaken contracts merely to improve counts. Use exact-revision remote workflow evidence when local execution is unavailable, as described in AI_DEVELOPMENT.md. Report actual changes, evidence, limitations and material assumptions.
 
 Use `node tools/kpa/analyze.mjs --doctor` for lightweight environment checks and `--changed` for a focused view of working-tree changes relative to HEAD. Changed still performs full analysis and retains its global exit status; it is not a complete impact analysis or a replacement for final full verification.

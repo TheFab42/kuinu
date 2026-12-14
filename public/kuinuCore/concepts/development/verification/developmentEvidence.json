@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Distinguish implementation, static assessment, runtime execution and maintainer acceptance.",
-        "guidance": "Record exact revision, scope, commands, outcomes and limitations; missing evidence is not success."
+        "guidance": "Record exact revision, scope, commands, outcomes and limitations; missing evidence is not success. Static protocol compatibility within KPA coverage does not establish preservation of intended capabilities, architectural guarantees or runtime behavior. Zero new incompatibilities cannot authorize architectural changes. Verify progressively: targeted defect check, reproduction of the previously blocked runtime flow, preservation of affected capabilities and guarantees, then applicable comprehensive regression tests and full KPA comparison at the completion boundary. Retain required baseline evidence. Avoid repeating full regression suites after every small correction unless impact warrants it. Successful startup alone is not complete verification."
     },
     "properties": {
         "knowledgeKind": {
