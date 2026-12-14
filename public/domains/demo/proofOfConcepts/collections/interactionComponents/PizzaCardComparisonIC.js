@@ -158,12 +158,12 @@ export class PizzaCardComparisonIC extends InteractionComponent {
         const pizza = this.#selectedPizza()
         const standard = pizza.price * this.#quantity
         const premium = standard + (this.#extraCheese ? 2 * this.#quantity : 0)
-        return "<div style='background:#111111;color:#d9ddd4;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
-            "<div><span style='color:#C7F000'>PizzaCardIC</span> component class · 1 component instance</div>" +
-            "<div><span style='color:#C7F000'>PremiumPizzaCardIC</span> derived class · 1 derived instance · inherited PizzaCardIC layer</div>" +
-            "<div>Binding pizza = " + this.#escape(pizza.name) + " · quantity = " + this.#quantity + "</div>" +
-            "<div>Inherited data: unitPrice=" + pizza.price.toFixed(2) + " · totalPrice=" + standard.toFixed(2) + "</div>" +
-            "<div>Derived data: extraCheese=" + this.#extraCheese + " · surcharge=" + (this.#extraCheese ? (2 * this.#quantity).toFixed(2) : "0.00") + " · premiumTotal=" + premium.toFixed(2) + "</div></div>"
+        return "<div style='background:#111111;color:#d9ddd4 !important;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>PizzaCardIC</span> component class · 1 component instance</div>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>PremiumPizzaCardIC</span> derived class · 1 derived instance · inherited PizzaCardIC layer</div>" +
+            "<div style='color:#d9ddd4 !important'>Binding pizza = " + this.#escape(pizza.name) + " · quantity = " + this.#quantity + "</div>" +
+            "<div style='color:#d9ddd4 !important'>Inherited data: unitPrice=" + pizza.price.toFixed(2) + " · totalPrice=" + standard.toFixed(2) + "</div>" +
+            "<div style='color:#d9ddd4 !important'>Derived data: extraCheese=" + this.#extraCheese + " · surcharge=" + (this.#extraCheese ? (2 * this.#quantity).toFixed(2) : "0.00") + " · premiumTotal=" + premium.toFixed(2) + "</div></div>"
     }
 
     #escape(value) {
