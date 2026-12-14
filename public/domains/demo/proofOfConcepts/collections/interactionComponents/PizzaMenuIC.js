@@ -104,7 +104,6 @@ export class PizzaMenuIC extends InteractionComponent {
                 ]
             },
             inspector: {
-                condition: async () => this.#architecture,
                 parent: "menu",
                 className: "FabElement",
                 parameters: {tag: "div", innerHTML: () => this.#inspectorMarkup()},
@@ -151,6 +150,7 @@ export class PizzaMenuIC extends InteractionComponent {
     }
 
     #inspectorMarkup() {
+        if (!this.#architecture) return ""
         const pizza = this.#pizzas.find(item => item.id === this.#selectedId)
         return "<div style='background:#111111;color:#d9ddd4;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
             "<div><span style='color:#C7F000'>PizzaMenuIC</span> parent · selected: " + this.#escape(pizza?.name ?? "") + "</div>" +
