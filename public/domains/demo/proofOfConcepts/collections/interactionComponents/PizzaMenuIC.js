@@ -10,8 +10,8 @@ export class PizzaMenuIC extends InteractionComponent {
                 input: {value: {embedded: {dataType: "boolean", defaultValue: true}}, binding: {}, callback: {}},
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {refreshItems: {}}},
-            subscriptions: {refreshChildren: {target: {entity: "PizzaListIC"}, scope: "owned", outbound: ["refreshItems"]}},
+            intentContract: {inbound: {}, outbound: {refreshItems: {}, refreshDetail: {}}},
+            subscriptions: {refreshChildren: {target: {entity: "PizzaListIC"}, scope: "owned", outbound: ["refreshItems"]}, refreshDetail: {target: {entity: "PizzaDetailIC"}, scope: "owned", outbound: ["refreshDetail"]}},
             intentMapping: {inbound: {}},
             dataModel: {
                 embedded: {dataType: "boolean", resolve: [{method: "value", source: "embedded"}]}
@@ -41,6 +41,16 @@ export class PizzaMenuIC extends InteractionComponent {
             menu: {
                 parent: this,
                 className: "FabElement",
+                parameters: {tag: "div"},
+                style: [
+                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
+                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
+                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}}
+                ]
+            },
+            controls: {
+                parent: "menu",
+                className: "FabElement",
                 parameters: {tag: "div", innerHTML: () => this.#menuMarkup()},
                 events: [{event: "click", function: async event => {
                     const action = event.target.closest("[data-pizza-action]")
@@ -61,11 +71,7 @@ export class PizzaMenuIC extends InteractionComponent {
                         await this.#refreshMenu()
                     }
                 }}],
-                style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "40% 60%", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "40% 60%", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}}
-                ]
+                style: [{when: {}, style: {gridColumn: "1 / -1", gridRow: "1", minWidth: "0"}}]
             },
             pizzaList: {
                 parent: "menu",
@@ -126,9 +132,9 @@ export class PizzaMenuIC extends InteractionComponent {
     }
 
     async #refreshMenu() {
-        await this.#interactionComponent.refreshInteractionComponent("menu")
-        await this.#interactionComponent.refreshInteractionComponent("pizzaList")
-        await this.#interactionComponent.refreshInteractionComponent("pizzaDetail")
+        await this.#interactionComponent.refreshInteractionComponent("controls")
+        const detail = this.#interactionComponent.getInteractionComponent("pizzaDetail")
+        await this.#interactionComponent.sendIntent({recipient: detail, intentType: "refreshDetail", intent: {}, async: true})
         await this.#interactionComponent.refreshInteractionComponent("inspector")
         const list = this.#interactionComponent.getInteractionComponent("pizzaList")
         if (list) await this.#interactionComponent.sendIntent({
