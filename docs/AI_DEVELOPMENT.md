@@ -83,6 +83,12 @@ Example explicit execution handoff (use when needed, not as a mandatory ritual):
 
 > The architectural concept and outstanding design decisions are approved. Execute Phase 3 autonomously as one coherent delivery package. Individual implementation steps are internal execution steps, not user approval checkpoints. Use available repository tools to implement actual changes now. Interrupt only for genuine blockers, tool limitations or consequential decisions outside scope. If unable to finish, deliver coherent partial work and report the actual limitation and remaining work.
 
+### 05.2 — Blocker-first correction
+
+For runtime correction, prioritize the first reproducible exception that blocks the requested behavior. Capture one relevant baseline (KPA for declaration/relationship changes), then reproduce the failure in the actual configured environment. Trace the failing call and its declared contract to the first authoritative divergence. Classify it as application, framework, environment or unresolved using evidence. Correct the smallest authorized cause, run a targeted check, restart or reproduce the same flow, and repeat with the next blocker. Do not investigate unrelated warnings, indeterminate findings or pre-existing test failures while an actionable blocker prevents the requested flow. If the cause is outside authorized scope, record exact evidence, affected flows and required authorization; stop work on dependent flows, continue only independent authorized checks with clear value, and report the blocker promptly. Never bypass architecture or weaken validation. If runtime execution is unavailable, report that limitation and use targeted static evidence without claiming runtime success. Finish with applicable regression tests, candidate KPA and comparison; retain reports for review.
+
+For an application-only assignment, a confirmed Core defect is a blocker, not permission to edit Core. Distinguish a suspected cause from a confirmed divergence. Do not repeatedly reconsider a classification without new evidence. Use the actual configured backend when required; a static server is not equivalent. Retain baseline/candidate reports and avoid incidental cleanup or test rewrites outside scope. Issue governance applies to substantial work; an existing unrelated issue is not a prerequisite to a localized correction.
+
 ## 06 — Verification and reporting
 
 Before delivery, inspect all changed and affected relationships for:

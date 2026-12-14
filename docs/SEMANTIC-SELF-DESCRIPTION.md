@@ -109,3 +109,7 @@ Maintainer verified 1bc273d: 41/41 tests, 1467 compatible, zero incompatible, 14
 ## Package 19 — semantic-first operational bootstrap
 
 Maintainer verified 64a2dc7: 43/43 tests, 1467 compatible, zero incompatible, 14 indeterminate; identical reports reconcile all 1481 findings without coverage changes. AGENTS.md now selects a task approach and uses KPA discovery before targeted normative/source reading. AI_DEVELOPMENT.md reconciled for targeted bootstrap; substantial-work issue governance and approval boundaries retained. Updated capability status and Analyze revision metadata. Original normative documents remain authoritative; no claim of complete semantic consolidation. Copilot experiment, browser checks and candidate regression verification pending.
+
+## Blocker-first correction refinement
+
+Maintainer verified Package 19 at 5dfdb4c: 43 tests passed, clean revision metadata and 1481 identical findings, zero candidate incompatibilities. Copilot experiment exposed startup-blocker prioritization overhead. Refined correctionApproach and diagnosticWorkflow, AGENTS.md and AI_DEVELOPMENT.md to prioritize reproduction, authoritative cause, authorized correction and immediate retest. Preserve scope and baseline/final verification. No runtime or KPA algorithm changes. Candidate verification pending.

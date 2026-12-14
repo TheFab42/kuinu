@@ -15,6 +15,10 @@ From the repository root, install the isolated development dependency if needed:
 
 Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
 
+## Correction: blocker first
+
+For a broken runtime flow, reproduce it early. Capture the first blocking exception, trace the actual call and contract, classify the cause and correct the smallest authorized divergence. Reproduce the same flow immediately; repeat until unblocked. Do not investigate unrelated test failures or secondary findings before an actionable blocker. If blocked outside scope, report exact evidence and stop dependent work; continue only valuable independent checks. Do not bypass framework boundaries. Use `--describe correctionApproach` for the decision procedure. Keep required baseline and final verification, but avoid repeated full analyses between small runtime corrections.
+
 ## Execution and evidence
 
 Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
