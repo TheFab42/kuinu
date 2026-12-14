@@ -128,6 +128,7 @@ export class DocumentationPageIC extends InteractionComponent {
 
     async #documentedResponsibilities() {
         const entry = componentDetails[await this.#exampleKey()]
+        if (entry?.responsibilities?.length) return entry.responsibilities
         const responsibilities = entry?.components.flatMap(component => component.responsibilities) ?? []
         if (responsibilities.length) return responsibilities
         const referenceBullets = entry?.reference?.split("\n").filter(line => line.startsWith("- ")).map(line => line.slice(2)) ?? []
