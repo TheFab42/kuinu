@@ -46,6 +46,7 @@ export class SettingsDemo extends InteractionComponent {
     }
 
     #bondTypes = ["parent", "sibling", "guardian"]
+    #selectedLanguage = null
     #interactionComponent = this.defineInteractionComponent({
         layer: SettingsDemo.declaration.identity.id,
 
@@ -97,22 +98,17 @@ export class SettingsDemo extends InteractionComponent {
                 languageButtons: {
                     parent: "workspacePanel",
                     className: "FabElement",
-                    parameters: {tag: "div", innerHTML: ""},
+                    parameters: {tag: "div", innerHTML: () => {
+                        const language = this.#language()
+                        const englishBackground = language === "en" ? "#C7F000" : "#F3F4EF"
+                        const japaneseBackground = language === "ja" ? "#C7F000" : "#F3F4EF"
+                        return `<button type="button" data-language="en" style="min-width:88px;border:0;border-radius:7px;background:${englishBackground};color:#252923;cursor:pointer;font-weight:700;padding:9px 14px">English</button><button type="button" data-language="ja" style="min-width:88px;border:0;border-radius:7px;background:${japaneseBackground};color:#252923;cursor:pointer;font-weight:700;padding:9px 14px">日本語</button>`
+                    }},
+                    events: [{event: "click", function: async event => {
+                        const button = event.target.closest("[data-language]")
+                        if (button) await this.#selectLanguage(button.dataset.language)
+                    }}],
                     style: [{when: {}, style: {display: "inline-flex", gap: "6px", width: "fit-content", padding: "4px", border: "1px solid #D5D7D0", borderRadius: "10px", background: "#FFFFFF"}}]
-                },
-                english: {
-                    parent: "languageButtons",
-                    className: "FabElement",
-                    parameters: {tag: "button", innerHTML: "English"},
-                    events: [{event: "click", function: async () => await this.#selectLanguage("en")}],
-                    style: [{when: {}, style: {minWidth: "88px", border: "0", borderRadius: "7px", background: this.#language() === "en" ? "#C7F000" : "#F3F4EF", color: "#252923", cursor: "pointer", fontWeight: "700", padding: "9px 14px"}}]
-                },
-                japanese: {
-                    parent: "languageButtons",
-                    className: "FabElement",
-                    parameters: {tag: "button", innerHTML: "日本語"},
-                    events: [{event: "click", function: async () => await this.#selectLanguage("ja")}],
-                    style: [{when: {}, style: {minWidth: "88px", border: "0", borderRadius: "7px", background: this.#language() === "ja" ? "#C7F000" : "#F3F4EF", color: "#252923", cursor: "pointer", fontWeight: "700", padding: "9px 14px"}}]
                 },
                 themeRow: {
                     parent: "workspacePanel",
@@ -157,7 +153,7 @@ export class SettingsDemo extends InteractionComponent {
         })
     })
     #language() {
-        return this.#interactionComponent.setting("language") ?? "en"
+        return this.#selectedLanguage ?? this.#interactionComponent.setting("language") ?? "en"
     }
     async #color() {
         return this.#interactionComponent.setting("color") ?? "#C7F000"
@@ -169,14 +165,16 @@ export class SettingsDemo extends InteractionComponent {
         return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character])
     }
     async #selectLanguage(language) {
+        this.#selectedLanguage = language
+        await this.#interactionComponent.refreshInteractionComponent("languageButtons")
         const response = await this.#interactionComponent.intent2Owner({
             type: "languageSelected",
             intent: {language},
             async: true
         })
         if (response.outcome !== "executed") throw new Error("SettingsDemo | language selection was not executed")
-        await this.#interactionComponent.refreshInteractionComponent("english")
-        await this.#interactionComponent.refreshInteractionComponent("japanese")
+        await this.#interactionComponent.refreshInteractionComponent("languageContent")
+        await this.#interactionComponent.refreshInteractionComponent("languageButtons")
         await this.#interactionComponent.refreshInteractionComponent("themeRow")
         await this.#interactionComponent.refreshInteractionComponent("fontRow")
     }

@@ -30,7 +30,9 @@ export class LanguageContent extends InteractionComponent {
     #interactionComponent = this.defineInteractionComponent({
         layer: LanguageContent.declaration.identity.id,
         actions: {
-            languageChanged: async () => await this.#interactionComponent.refreshInteractionComponent("content")
+            languageChanged: async () => {
+                await this.#interactionComponent.refreshInteractionComponent("content")
+            }
         },
         UIdefinition: () => ({
             default: {

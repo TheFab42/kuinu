@@ -298,6 +298,7 @@ export class EntryOrchestrator extends Orchestrator {
                     settings: {language}
                 })
                 const recipient = this.#orchestrator.InteractionComponents("LanguageContent")
+                    ?? this.#orchestrator.InteractionComponents("languageContent")
                 if (recipient) {
                     const response = await this.#orchestrator.sendIntent({
                         recipient,
@@ -379,7 +380,7 @@ export class EntryOrchestrator extends Orchestrator {
             if (!this.#demosDerived) {
                 this.#demosDerived = await this.#orchestrator.instantiate({
                     component: "DerivedComponent",
-                    id: "DemosDerivedComponent",
+                    id: "DerivedComponent",
                     contract: {
                         layerContracts: {
                             NestedComponent: {
@@ -402,7 +403,7 @@ export class EntryOrchestrator extends Orchestrator {
             if (!this.#demosNested) {
                 this.#demosNested = await this.#orchestrator.instantiate({
                     component: "NestedCollection",
-                    id: "DemosNestedCollection",
+                    id: "NestedCollection",
                     contract: {}
                 })
             }
@@ -412,7 +413,7 @@ export class EntryOrchestrator extends Orchestrator {
             if (!this.#demosLayout) {
                 this.#demosLayout = await this.#orchestrator.instantiate({
                     component: "LayoutComponent",
-                    id: "DemosLayoutComponent",
+                    id: "LayoutComponent",
                     contract: {}
                 })
             }
