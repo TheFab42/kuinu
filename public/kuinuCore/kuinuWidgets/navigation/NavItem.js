@@ -35,26 +35,23 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 export class NavItem extends InteractionComponent {
 
     static declaration = {
-        layer: 'NavItem',
+        identity: {id: "NavItem", name: "NavItem", type: "InteractionComponent"},
         semantics: {
             "purpose": "Represent a selectable navigation destination",
-            "description": "Displays a label and active marker and reports selection to the navigation ancestor.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:widget",
-                "kuinu.webPage:navigation"
-            ]
-        },
-        dataContract: {
+            "description": "Displays a label and active marker and reports selection to the navigation ancestor."},
+        relations: {represents: ["kuinu.framework.architecture:interactionRole"]},
+        layer: {
+            dataContract: {
             input: {
                 value: {
-                    hasMarker: {dataType: 'boolean', defaultValue: null},
-                    markerSize: {dataType: 'number', defaultValue: null},
-                    itemHeight: {dataType: 'string', defaultValue: null},
+                    hasMarker: {dataType: 'boolean', nullable: true, defaultValue: null},
+                    markerSize: {dataType: 'number', nullable: true, defaultValue: null},
+                    itemHeight: {dataType: 'string', nullable: true, defaultValue: null},
                 },
                 binding: {
-                    label: {dataType: 'string', defaultValue: null},
-                    markerColorActive: {dataType: 'string', defaultValue: null},
-                    markerColorInactive: {dataType: 'string', defaultValue: null},                    
+                    label: {dataType: 'string', nullable: true, defaultValue: null},
+                    markerColorActive: {dataType: 'string', nullable: true, defaultValue: null},
+                    markerColorInactive: {dataType: 'string', nullable: true, defaultValue: null},                    
                 },
                 callback: {}
             }
@@ -70,6 +67,38 @@ export class NavItem extends InteractionComponent {
                 itemClick: {}
             }
             
+        },
+            dataModel:{
+        itemLabel: {
+            dataType: 'string',
+            defaultValue: "MIH",
+            resolve: [
+              {method: 'binding', source: 'label'}
+            ],            
+        },
+        itemHeight: {
+            dataType: 'string',
+            defaultValue: "35px",
+            resolve: [
+              {method: 'value', source: 'itemHeight'}
+            ],            
+        },        
+        hasMarker: {
+            dataType: 'boolean',
+            defaultValue: true,
+            resolve: [{method: 'value', source: 'hasMarker'}],
+        },
+        markerColorActive: {
+            dataType: 'string',
+            defaultValue: "#175c81",
+            resolve: [{method: 'binding', source: 'markerColorActive'}],
+        },
+        markerColorInactive: {
+            dataType: 'string',
+            defaultValue: "#8c7c1d",
+            resolve: [{method: 'binding', source: 'markerColorInactive'}],
+        }
+    }, intentMapping:{inbound:{activate:[{action:"activate"}],inactivate:[{action:"inactivate"}],pending:[{action:"pending"}],cancelPending:[{action:"cancelPending"}]}}, stateMachine:{defaultState:"Inactive",rules:{Inactive:{definition:{id:0,priority:-1},actions:{pending:{target:"Pending",action:"pending"},activate:{interState:"Activating",target:"Active",action:"activate"},inactivate:{interState:"Inactivating",target:"Inactive",action:"inactivate"}}},Activating:{definition:{id:0,priority:-1},actions:{}},Active:{definition:{id:0,priority:-1},actions:{pending:{target:"Pending",action:"pending"},inactivate:{interState:"Inactivating",target:"Inactive",action:"inactivate"},activate:{interState:"Activating",target:"Active",action:"activate"}}},Pending:{definition:{id:2,priority:-1},actions:{activate:{target:"Active",action:"activate"},cancelPending:{target:"Inactive",action:"inactivate"}}},Inactivating:{definition:{id:0,priority:-1},actions:{}}}}
         }
     }
 
@@ -80,69 +109,6 @@ export class NavItem extends InteractionComponent {
 
 
 
-    #stateMachine = {
-        defaultState: "Inactive",
-        initialAction: null,
-        rules: {
-            Inactive: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    pending: {target: "Pending", action: async ()=>{
-
-                    }},
-                    activate: {interState: "Activating", target: "Active", action: async ()=>{
-                        this.#isActive = true
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                        
-                    }},
-                    inactivate: {interState: "Inactivating", target: "Inactive", action: async ()=>{
-                        this.#isActive = false
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                    }},
-                },
-            },  
-            Activating: {
-                definition: {id: 0, priority: -1}, actions: {},
-            },             
-            Active: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    pending: {target: "Pending", action: async ()=>{
-
-                    }},
-                    inactivate: {interState: "Inactivating", target: "Inactive", action: async ()=>{
-                        this.#isActive = false
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                    }},
-                    activate: {interState: "Activating", target: "Active", action: async ()=>{
-                        this.#isActive = true
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                        
-                    }},
-                },
-            }, 
-            Pending: {
-                definition: {id: 2, priority: -1},
-                actions: {
-                    activate: {target: "Active", action: async ()=>{
-
-                        this.#isActive = true
-
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                    }},
-                    cancelPending: {target: "Inactive", action: async ()=>{
-
-                        this.#isActive = false
-
-                        await this.#interactionComponent.refreshInteractionComponent('navBar')
-                    }}
-                }
-            },
-            Inactivating: {
-                definition: {id: 0, priority: -1}, actions: {},
-            },               
-        }         
-    } 
 
     #UIdefinition = {
         default: {
@@ -215,52 +181,15 @@ export class NavItem extends InteractionComponent {
     }
 
 
-    #dataModel = {
-        itemLabel: {
-            dataType: 'string',
-            defaultValue: "MIH",
-            resolve: [
-              {method: 'binding', source: 'label'}
-            ],            
-        },
-        itemHeight: {
-            dataType: 'string',
-            defaultValue: "35px",
-            resolve: [
-              {method: 'value', source: 'itemHeight'}
-            ],            
-        },        
-        hasMarker: {
-            dataType: 'boolean',
-            defaultValue: true,
-            resolve: [{method: 'value', source: 'hasMarker'}],
-        },
-        markerColorActive: {
-            dataType: 'string',
-            defaultValue: "#175c81",
-            resolve: [{method: 'binding', source: 'markerColorActive'}],
-        },
-        markerColorInactive: {
-            dataType: 'string',
-            defaultValue: "#8c7c1d",
-            resolve: [{method: 'binding', source: 'markerColorInactive'}],
-        }
-    }
+
 
 
 
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: NavItem.declaration.layer,
-        intentMapping: () => ({inbound: {
-            activate: [{action: "activate"}],
-            inactivate: [{action: "inactivate"}],
-            pending: [{action: "pending"}],
-            cancelPending: [{action: "cancelPending"}]
-        }}),
-        dataModel: ()=>{return this.#dataModel},
+        layer: NavItem.declaration.identity.id,
+        actions: {pending: async () => {}, activate: async () => {this.#isActive = true; await this.#interactionComponent.refreshInteractionComponent("navBar")}, inactivate: async () => {this.#isActive = false; await this.#interactionComponent.refreshInteractionComponent("navBar")}},
         UIdefinition: ()=>{return this.#UIdefinition},
-        stateMachine: () => {return this.#stateMachine},
     }); 
 
 

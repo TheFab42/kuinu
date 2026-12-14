@@ -33,53 +33,25 @@ import { InteractionComponent } from "../InteractionComponent.js"
 export class PicElement extends InteractionComponent {
 
     static declaration = {
-        layer: 'PicElement',
+        identity: {id: "PicElement", name: "PicElement", type: "InteractionComponent"},
         semantics: {
             "purpose": "Display a supplied picture",
             "description": "Resolves a bound picture path into a CSS background URL.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:widget"
-            ],
             "guidance": "Current mobile styles omit the background image."
         },
-        dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+        relations: {represents: ["kuinu.framework.presentation:visualElementRole"]},
+        layer: {
+            dataContract: {input: {value: {}, binding: {value: {dataType: 'string', nullable: true, defaultValue: null}}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}},
+            dataModel: {picturePath:{dataType:"string",defaultValue:"wuh",resolve:[{method:"binding",source:"value"}]},pictureURL:{dataType:"string",defaultValue:"wuh",resolve:[{method:"derive",source:"picturePath",modifier:"pictureURL"}]}}, intentMapping:{inbound:{}}, stateMachine: {defaultState:"Default", initialAction:"activate", rules:{Default:{definition:{id:0,priority:-1},actions:{activate:{interState:"Activating",target:"Activated",action:"activate"}}},Activating:{definition:{id:1,priority:-1},actions:{}},Activated:{definition:{id:2,priority:-1},actions:{}}}}
+        }
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: PicElement.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        outerShellStyle: ()=>{return {}},
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},   
-            }     
-        }},
-        dataModel: ()=>{return {
-            picturePath: {
-                dataType: 'string',
-                defaultValue: "wuh",
-                resolve: [
-                {method: 'binding', source: 'value'}
-                ],
-            },
-            pictureURL: {
-                dataType: 'string',
-                defaultValue: "wuh",
-                resolve: [
-                    {method: 'derive', source: 'picturePath', modifier: (input)=>{
-                        return "url("+ input + ")"
-                    }}
-                ],
-            },
-        }},
+        layer: PicElement.declaration.identity.id,
+        actions: {activate: async () => {}},
+        modifiers: {pictureURL: input => "url(" + input + ")"},
+        outerShellStyle: () => ({}),
         UIdefinition: ()=>{return {
                 default: {
                 [this.id + '-bgPic']: {
@@ -140,17 +112,18 @@ export class PicElement extends InteractionComponent {
 export class TextElement extends InteractionComponent {
 
     static declaration = {
-        layer: 'TextElement',
+        identity: {id: "TextElement", name: "TextElement", type: "InteractionComponent"},
         semantics: {
             "purpose": "Display supplied text content",
             "description": "Resolves a bound value and renders it in a span.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:widget"
-            ],
             "guidance": "Supply trusted content because rendering uses innerHTML."
         },
-        dataContract: {input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+        relations: {represents: ["kuinu.framework.presentation:visualElementRole"]},
+        layer: {
+            dataContract: {input: {value: {}, binding: {value: {dataType: 'string', nullable: true, defaultValue: null}}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}},
+            dataModel:{text:{dataType:"string",defaultValue:"wuh",resolve:[{method:"binding",source:"value"}]}}, intentMapping:{inbound:{}}, stateMachine: {defaultState:"Default", initialAction:"activate", rules:{Default:{definition:{id:0,priority:-1},actions:{activate:{interState:"Activating",target:"Activated",action:"activate"}}},Activating:{definition:{id:1,priority:-1},actions:{}},Activated:{definition:{id:2,priority:-1},actions:{}}}}
+        }
     }
 
     #UIdefinition = {
@@ -167,33 +140,12 @@ export class TextElement extends InteractionComponent {
         }
     }
 
-    #dataModel = {
-        text: {
-            dataType: 'string',
-            defaultValue: "wuh",
-            resolve: [
-              {method: 'binding', source: 'value'}
-            ],
-        }
-    }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: TextElement.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        dataModel: ()=>{return this.#dataModel},
-        UIdefinition: ()=>{return this.#UIdefinition},
-        outerShellStyle: ()=>{return {}},
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},   
-            }}}
+        layer: TextElement.declaration.identity.id,
+        actions: {activate: async () => {}},
+        UIdefinition: () => this.#UIdefinition,
+        outerShellStyle: () => ({})
     }); 
 
 

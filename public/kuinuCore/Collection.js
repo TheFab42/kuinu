@@ -40,25 +40,24 @@ import { InteractionComponent } from "./InteractionComponent.js"
 export class Collection extends InteractionComponent {
 
     static declaration = {
-        layer: 'Collection',
+        identity: {id: "Collection", name: "Collection", type: "InteractionComponent"},
         semantics: {
             "purpose": "Reconcile repeated child instances",
             "description": "Reconciles child identities against supplied items and scopes bindings and callbacks to each item identifier.",
-            "concepts": [
-                "kuinu.framework.architecture:collectionRole"
-            ],
             "guidance": "Does not own application data or automatically refresh retained children."
         },
-        dataContract: {
+        relations: {represents: ["kuinu.framework.architecture:collectionRole"]},
+        layer: {
+            dataContract: {
             input: {
                 value: {
-                    className: {dataType: 'string', defaultValue: {value: {}, binding: {}}},
+                    className: {dataType: 'string'},
                     compositionMember: {dataType: 'string', optional: true, defaultValue: ""},
-                    idField: {dataType: 'string', defaultValue: {value: {}, binding: {}}}
+                    idField: {dataType: 'string'}
                 },
                 binding: {
-                    items: {dataType: 'function'},
-                    contractFulfillment: {dataType: 'function'}
+                    items: {dataType: 'array'},
+                    contractFulfillment: {dataType: 'object'}
                 },
                 callback: {}
             },
@@ -71,6 +70,34 @@ export class Collection extends InteractionComponent {
         intentContract: {
             inbound: {},
             outbound: {}
+        },
+            dataModel: {
+        className: {
+            dataType: 'string',
+            resolve: [{method: 'value', source: 'className'}]
+        },
+        compositionMember: {
+            dataType: 'string',
+            resolve: [{method: 'value', source: 'compositionMember'}]
+        },
+        idField: {
+            dataType: 'string',
+            resolve: [{method: 'value', source: 'idField'}]
+        },
+        items: {
+            dataType: 'array',
+            resolve: [
+                {method: 'binding', source: 'items'}
+
+            ]
+        },
+        contractFulfillment: {
+            dataType: 'object',
+            resolve: [
+              {method: 'binding', source: 'contractFulfillment'}
+            ],
+        },
+    }, intentMapping: {inbound:{}}, stateMachine: {defaultState:"Default",rules:{Default:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}},Rendered:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}}}}
         }
     }
 
@@ -78,12 +105,10 @@ export class Collection extends InteractionComponent {
     // Its protected API stays bound to Collection even when subclasses declare
     // their own layers; no implicit contract, UI or state-machine merging.
     #interactionComponent = this.defineInteractionComponent({
-        layer: Collection.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => {return this.#stateMachine},
+        layer: Collection.declaration.identity.id,
+        actions: {render: async () => this.#reconcile()},
         outputFulfillment: () => {return this.#outputFulfillment},
         UIdefinition: ()=>{return this.#UIdefinition},
-        dataModel: ()=>{return this.#dataModel},
         onRender: async ()=>{
             await this.#interactionComponent.stateChange({action: 'render', args: {}})
         }
@@ -151,33 +176,7 @@ export class Collection extends InteractionComponent {
     }
 
 
-    #dataModel = {
-        className: {
-            dataType: 'string',
-            resolve: [{method: 'value', source: 'className'}]
-        },
-        compositionMember: {
-            dataType: 'string',
-            resolve: [{method: 'value', source: 'compositionMember'}]
-        },
-        idField: {
-            dataType: 'string',
-            resolve: [{method: 'value', source: 'idField'}]
-        },
-        items: {
-            dataType: 'array',
-            resolve: [
-                {method: 'binding', source: 'items'}
 
-            ]
-        },
-        contractFulfillment: {
-            dataType: 'object',
-            resolve: [
-              {method: 'binding', source: 'contractFulfillment'}
-            ],
-        },
-    }  
 
 
 
@@ -258,20 +257,6 @@ export class Collection extends InteractionComponent {
         this.#collectionItems = ordered
     }
 
-    #stateMachine = {
-        defaultState: "Default",
-        initialAction: null,
-        rules: {
-            Default: {
-                definition: {id: 0, priority: -1},
-                actions: {render: {target: "Rendered", action: async () => this.#reconcile()}}
-            },
-            Rendered: {
-                definition: {id: 0, priority: -1},
-                actions: {render: {target: "Rendered", action: async () => this.#reconcile()}}
-            }
-        }
-    }
 
     // -------------------------------------------------------------------------------------------------------------------------------------
     //         Layout & UI Definition

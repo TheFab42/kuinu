@@ -32,34 +32,21 @@ import { InteractionComponent } from "../kuinuCore/InteractionComponent.js"
 export class BasicInteractionComponent extends InteractionComponent {
 
     static declaration = {
-        layer: 'BasicInteractionComponent',
+        identity: {id: "BasicInteractionComponent", name: "BasicInteractionComponent", type: "InteractionComponent"},
         semantics: {
             "purpose": "Provide a minimal concrete interaction layer",
-            "description": "Supplies empty contracts, data and UI definitions with a basic activation sequence.",
-            "concepts": [
-                "kuinu.framework.architecture:interactionRole"
-            ]
-        },
-        dataContract: {input: {value: {}, binding: {}, callback: {}}},
-        intentContract: {inbound: {}, outbound: {}}
+            "description": "Supplies empty contracts, data and UI definitions with a basic activation sequence."},
+        relations: {represents: ["kuinu.framework.architecture:interactionRole"]},
+        layer: {
+            dataContract: {input: {value: {}, binding: {}, callback: {}}},
+        intentContract: {inbound: {}, outbound: {}},
+            dataModel: {}, intentMapping: {inbound:{}}, stateMachine: {defaultState:"Default", initialAction:"activate", rules:{Default:{definition:{id:0,priority:-1},actions:{activate:{interState:"Activating",target:"Activated",action:"activate"}}},Activating:{definition:{id:1,priority:-1},actions:{}},Activated:{definition:{id:2,priority:-1},actions:{}}}}
+        }
     }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: BasicInteractionComponent.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        stateMachine: () => {return {
-            defaultState: "Default", initialAction: "activate",
-            rules: { 
-                Default: {definition: {id: 0, priority: -1},
-                    actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
-                    },
-                },
-                Activating: {definition: {id: 1, priority: -1}, actions: {}},
-                Activated: {definition: {id: 2, priority: -1}, actions: {}},   
-            }     
-        }},
-        dataModel: ()=>{return {}},
+        layer: BasicInteractionComponent.declaration.identity.id,
+        actions: {activate: async () => {}},
         UIdefinition: ()=>{return {default: {}}},
     });     
 

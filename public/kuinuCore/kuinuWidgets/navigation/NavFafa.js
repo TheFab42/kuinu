@@ -29,19 +29,20 @@ import { InteractionComponent } from "../../InteractionComponent.js"
 export class NavFafa extends InteractionComponent {
 
     static declaration = {
-        layer: 'NavFafa',
+        identity: {id: "NavFafa", name: "NavFafa", type: "InteractionComponent"},
         semantics: {
             "purpose": "Provide an experimental bound-content widget",
             "description": "Displays a bound test string in a span; does not implement navigation routing.",
-            "concepts": [
-                "kuinu.webPage.frameworkDocumentation:widget"
-            ],
             "guidance": "Supply trusted content because rendering uses innerHTML."
         },
-        dataContract: {
-            input: {value: {}, binding: {value: {dataType: 'function', defaultValue: null}}}
+        relations: {represents: ["kuinu.framework.presentation:visualElementRole"]},
+        layer: {
+            dataContract: {
+            input: {value: {}, binding: {value: {dataType: 'string', nullable: true, defaultValue: null}}}
         },
-        intentContract: {inbound: {}, outbound: {}}
+        intentContract: {inbound: {}, outbound: {}},
+            dataModel:{testData:{dataType:"string",defaultValue:"wuh",resolve:[{method:"binding",source:"value"}]}}, intentMapping:{inbound:{}}, stateMachine:{defaultState:"Default",rules:{Default:{definition:{id:0,priority:-1},actions:{}}}}
+        }
     }
 
 
@@ -59,22 +60,10 @@ export class NavFafa extends InteractionComponent {
         }
     }
 
-    #dataModel = {
-        testData: {
-            dataType: 'string',
-            defaultValue: "wuh",
-            resolve: [
-              {method: 'binding', source: 'value'}
-            ],
-        }
-    }
 
     #interactionComponent = this.defineInteractionComponent({
-        layer: NavFafa.declaration.layer,
-        intentMapping: () => ({inbound: {}}),
-        dataModel: ()=>{return this.#dataModel},
+        layer: NavFafa.declaration.identity.id,
         UIdefinition: ()=>{return this.#UIdefinition},
-        stateMachine: () => {},
     }); 
 
 
