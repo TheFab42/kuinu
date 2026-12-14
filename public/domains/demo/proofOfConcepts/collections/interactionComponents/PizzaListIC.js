@@ -20,8 +20,8 @@ export class PizzaListIC extends InteractionComponent {
                 },
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {refreshItems: {}}, outbound: {refreshItem: {}}},
-            subscriptions: {refreshChildren: {target: {entity: "PizzaItemIC"}, scope: "descendants", outbound: ["refreshItem"]}},
+            intentContract: {inbound: {refreshItems: {}}, outbound: {refreshItem: {}, reconcileItems: {}}},
+            subscriptions: {refreshChildren: {target: {entity: "PizzaItemIC"}, scope: "descendants", outbound: ["refreshItem"]}, reconcileCollection: {target: {entity: "Collection"}, scope: "owned", outbound: ["reconcileItems"]}},
             intentMapping: {inbound: {refreshItems: [{action: "refreshItems"}]}},
             dataModel: {
                 pizzaSelected: {dataType: "function", resolve: [{method: "callback", source: "pizzaSelected"}]},
@@ -83,8 +83,8 @@ export class PizzaListIC extends InteractionComponent {
     }
 
     async #refreshItems() {
-        await this.#interactionComponent.refreshInteractionComponent("pizzaItems")
         const collection = this.#interactionComponent.getInteractionComponent("pizzaItems")
+        await this.#interactionComponent.sendIntent({recipient: collection, intentType: "reconcileItems", intent: {}, async: true})
         const items = await this.#interactionComponent.callContract({
             fulfiller: collection, type: "binding", name: "collectionItems"
         })
