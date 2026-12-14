@@ -1,3 +1,4 @@
+import { DeclarationConstraints } from "./DeclarationConstraints.js"
 import { ValueDeclaration } from "./ValueDeclaration.js"
 import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"
 
@@ -55,7 +56,7 @@ export class LayerDeclaration {
         }
         const normalizeContractDirection = (value, section) => {
             const source = value === undefined ? {} : record(value, section)
-            assertKeys(source, ["value", "binding", "callback"], section)
+            assertKeys(source, DeclarationConstraints.contractDirection, section)
             return Object.freeze({
                 value: normalizeEntries(source.value, section + ".value"),
                 binding: normalizeEntries(source.binding, section + ".binding"),
@@ -64,7 +65,7 @@ export class LayerDeclaration {
         }
         const normalizeDataContract = value => {
             const source = value === undefined ? {} : record(value, "dataContract")
-            assertKeys(source, ["input", "output"], "dataContract")
+            assertKeys(source, DeclarationConstraints.dataContract, "dataContract")
             return Object.freeze({
                 input: normalizeContractDirection(source.input, "dataContract.input"),
                 output: normalizeContractDirection(source.output, "dataContract.output")
@@ -72,7 +73,7 @@ export class LayerDeclaration {
         }
         const normalizeIntentContract = value => {
             const source = value === undefined ? {} : record(value, "intentContract")
-            assertKeys(source, ["inbound", "outbound"], "intentContract")
+            assertKeys(source, DeclarationConstraints.intentContract, "intentContract")
             return Object.freeze({
                 inbound: normalizeEntries(source.inbound, "intentContract.inbound"),
                 outbound: normalizeEntries(source.outbound, "intentContract.outbound")
@@ -83,7 +84,7 @@ export class LayerDeclaration {
             return Object.freeze(Object.fromEntries(Object.entries(source).map(([name, service]) => {
                 if (!name.trim()) fail("serviceContract", "empty service name")
                 record(service, "serviceContract." + name)
-                assertKeys(service, ["parameters", "result", "semantics"], "serviceContract." + name)
+                assertKeys(service, DeclarationConstraints.serviceEntry, "serviceContract." + name)
                 const parameters = service.parameters === undefined ? {} : record(service.parameters, "serviceContract." + name + ".parameters")
                 return [name, Object.freeze({
                     ...service,
@@ -98,7 +99,7 @@ export class LayerDeclaration {
         const normalizeStateMachine = value => {
             if (value === undefined) return null
             record(value, "stateMachine")
-            assertKeys(value, ["defaultState", "initialAction", "rules"], "stateMachine")
+            assertKeys(value, DeclarationConstraints.stateMachine, "stateMachine")
             if (typeof value.defaultState !== "string" || !value.defaultState.trim()) {
                 fail("stateMachine", "defaultState must be a non-empty string")
             }
@@ -106,12 +107,12 @@ export class LayerDeclaration {
             const normalizedRules = Object.fromEntries(Object.entries(rules).map(([name, state]) => {
                 if (!name.trim()) fail("stateMachine.rules", "empty state name")
                 record(state, "stateMachine.rules." + name)
-                assertKeys(state, ["definition", "actions"], "stateMachine.rules." + name)
+                assertKeys(state, DeclarationConstraints.state, "stateMachine.rules." + name)
                 const actions = state.actions === undefined ? {} : record(state.actions, "stateMachine.rules." + name + ".actions")
                 const normalizedActions = Object.fromEntries(Object.entries(actions).map(([action, rule]) => {
                     if (!action.trim()) fail("stateMachine.rules." + name + ".actions", "empty action name")
                     record(rule, "stateMachine.rules." + name + ".actions." + action)
-                    assertKeys(rule, ["interState", "target", "guard", "action"], "stateMachine.rules." + name + ".actions." + action)
+                    assertKeys(rule, DeclarationConstraints.action, "stateMachine.rules." + name + ".actions." + action)
                     return [action, Object.freeze({...rule})]
                 }))
                 return [name, Object.freeze({
@@ -126,14 +127,14 @@ export class LayerDeclaration {
         }
         const normalizeIntentMapping = value => {
             const source = value === undefined ? {} : record(value, "intentMapping")
-            assertKeys(source, ["inbound"], "intentMapping")
+            assertKeys(source, DeclarationConstraints.intentMapping, "intentMapping")
             const inbound = source.inbound === undefined ? {} : record(source.inbound, "intentMapping.inbound")
             const normalized = Object.fromEntries(Object.entries(inbound).map(([intent, mappings]) => {
                 if (!intent.trim()) fail("intentMapping.inbound", "empty intent name")
                 if (!Array.isArray(mappings)) fail("intentMapping.inbound." + intent, "expected an array")
                 return [intent, Object.freeze(mappings.map((mapping, index) => {
                     record(mapping, "intentMapping.inbound." + intent + "[" + index + "]")
-                    assertKeys(mapping, ["action", "instances", "classes"], "intentMapping.inbound." + intent + "[" + index + "]")
+                    assertKeys(mapping, DeclarationConstraints.intentMappingEntry, "intentMapping.inbound." + intent + "[" + index + "]")
                     return Object.freeze({...mapping})
                 }))]
             }))
@@ -144,13 +145,13 @@ export class LayerDeclaration {
             return Object.freeze(Object.fromEntries(Object.entries(source).map(([name, entry]) => {
                 if (!name.trim()) fail("dataModel", "empty attribute name")
                 record(entry, "dataModel." + name)
-                assertKeys(entry, ["dataType", "resolve", "defaultValue", "default", "optional", "nullable", "constraints", "semantics", "format"], "dataModel." + name)
+                assertKeys(entry, DeclarationConstraints.dataModelEntry, "dataModel." + name)
                 const methods = entry.resolve === undefined ? [] : entry.resolve
                 if (!Array.isArray(methods)) fail("dataModel." + name + ".resolve", "expected an array")
                 const normalizedMethods = methods.map((method, index) => {
                     const section = "dataModel." + name + ".resolve[" + index + "]"
                     record(method, section)
-                    assertKeys(method, ["method", "source", "modifier", "layer"], section)
+                    assertKeys(method, DeclarationConstraints.resolutionMethod, section)
                     return Object.freeze({...method})
                 })
                 return [name, Object.freeze({...entry, resolve: Object.freeze(normalizedMethods)})]
@@ -158,7 +159,7 @@ export class LayerDeclaration {
         }
         const normalizeOwnership = value => {
             record(value, "ownership")
-            assertKeys(value, ["children"], "ownership")
+            assertKeys(value, DeclarationConstraints.ownership, "ownership")
             if (!Array.isArray(value.children) || value.children.length > 250 ||
                 value.children.some(id => typeof id !== "string" ||
                     !/^kuinu(?:[.][A-Za-z_$][A-Za-z0-9_$]*)+$/.test(id)) ||
@@ -169,20 +170,17 @@ export class LayerDeclaration {
         }
 
         record(layer, "layer")
-        assertKeys(layer, [
-            "dataContract", "intentContract", "settingsContract", "presentationContract", "serviceContract",
-            "presentation", "exposure", "stateMachine", "intentMapping", "dataModel", "composition", "subscriptions", "ownership"
-        ], "layer")
+        assertKeys(layer, DeclarationConstraints.layer, "layer")
         if (context.entityType === "API") {
-            assertKeys(layer, ["serviceContract", "intentContract", "ownership"], "layer")
+            assertKeys(layer, DeclarationConstraints.apiLayer, "layer")
             if (layer.intentContract !== undefined) {
-                assertKeys(layer.intentContract, ["outbound"], "intentContract")
+                assertKeys(layer.intentContract, DeclarationConstraints.apiIntentContract, "intentContract")
             }
         }
         const normalizePresentationContract = value => {
             if (value === undefined) return Object.freeze({})
             const source = record(value, "presentationContract")
-            assertKeys(source, ["modalities"], "presentationContract")
+            assertKeys(source, DeclarationConstraints.presentationContract, "presentationContract")
             return Object.freeze({...source})
         }
         const normalizePresentationDeclarations = value => {
@@ -192,7 +190,7 @@ export class LayerDeclaration {
             for (const [name, declaration] of Object.entries(source)) {
                 if (!name.trim()) fail("presentation", "empty presentation name")
                 record(declaration, "presentation." + name)
-                assertKeys(declaration, ["component", "workspace", "target", "intent", "policy", "priority", "reveal"], "presentation." + name)
+                assertKeys(declaration, DeclarationConstraints.presentationEntry, "presentation." + name)
                 if (typeof declaration.component !== "string" || !declaration.component.trim()) fail("presentation." + name, "component required")
                 if (typeof declaration.workspace !== "string" || !declaration.workspace.trim()) fail("presentation." + name, "workspace required")
                 if (typeof declaration.target !== "string" || !declaration.target.trim()) fail("presentation." + name, "target required")
@@ -219,7 +217,7 @@ export class LayerDeclaration {
             for (const [name, declaration] of Object.entries(source)) {
                 if (!name.trim()) fail("exposure", "empty capability name")
                 record(declaration, "exposure." + name)
-                assertKeys(declaration, ["visual", "agentic", "intent", "arguments", "semantics"], "exposure." + name)
+                assertKeys(declaration, DeclarationConstraints.exposureEntry, "exposure." + name)
                 for (const modality of ["visual", "agentic"]) {
                     if (Object.hasOwn(declaration, modality) && typeof declaration[modality] !== "boolean") {
                         fail("exposure." + name, modality + " must be boolean")

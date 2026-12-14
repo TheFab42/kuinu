@@ -1,3 +1,4 @@
+import { DeclarationConstraints } from "./DeclarationConstraints.js"
 // Common entity metadata, independent of executable layer fulfillment.
 export class EntityDeclaration {
     static declaration = {
@@ -26,7 +27,7 @@ export class EntityDeclaration {
         const fail = message => { throw new Error("EntityDeclaration | " + message) }
         if (!record(declaration)) fail("expected declaration")
         for (const key of Object.keys(declaration)) {
-            if (!["identity", "semantics", "properties", "relations", "layer"].includes(key)) fail("unknown section: " + key)
+            if (!DeclarationConstraints.entity.includes(key)) fail("unknown section: " + key)
         }
         const identity = declaration.identity
         if (!record(identity) || typeof identity.id !== "string" ||

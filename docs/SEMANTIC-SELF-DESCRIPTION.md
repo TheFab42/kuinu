@@ -97,3 +97,7 @@ Discover returns bounded 240-character summaries, knowledge kinds, source eviden
 ## Package 18.1 — Explain
 
 Maintainer verified 7647fb5: 39/39 tests, 1467 compatible, zero incompatible, 14 indeterminate, clean revision and knowledge navigation demonstrated. Added explicit mappings from emitted diagnostic codes to registered diagnostic playbooks, with original non-compatible findings, counts, semantic guidance and direct related knowledge. Mappings are operational guidance, not root-cause inference. Unknown codes remain unresolved. Schema and Compare remain pending; no runtime changes. New tests not yet executed.
+
+## Package 18.2 — structural Schema increment
+
+Extracted existing EntityDeclaration and LayerDeclaration key allowlists into immutable shared DeclarationConstraints, consumed directly by validators and KPA --schema. No intended validation behavior changes. Schema reports structural coverage only, not complete procedural validation; additional required fields, enums, value and reference constraints remain to be exposed. Schema describes installed validators, rejects alternate --root. Regression and browser verification pending.

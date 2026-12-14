@@ -1,3 +1,4 @@
+import { describeSchema } from "./engine/DeclarationSchema.js"
 import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
@@ -6,13 +7,17 @@ import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
-        if ([values.all, values.class, values.discover, values.describe, values.explain].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if (values.schema) {
+            if (values.root) throw new Error("Schema describes the installed validator version; --root is unsupported")
+            console.log(JSON.stringify(describeSchema(values.schema),null,2))
+        } else {
         const root = values.root ?? fileURLToPath(new URL("../../",import.meta.url))
         const report = await new ProtocolAnalyzer().analyze({root})
         if (values.discover || values.describe || values.explain) {
@@ -59,6 +64,7 @@ try {
             }
         }
         process.exitCode = summary.incompatible ? 1 : 0
+        }
         }
     }
 } catch (error) {
