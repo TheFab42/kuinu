@@ -2,7 +2,7 @@ import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 export function pizzaCardMarkup(pizza, quantity, unitPrice, total) {
     return "<div style='display:grid;justify-items:center;gap:10px;text-align:center'>" +
-        "<span aria-hidden='true' style='display:grid;place-items:center;width:110px;height:110px;border-radius:50%;background:#F4EFE4;font-size:58px'>🍕</span>" +
+        "<span aria-hidden='true' style='display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#F4EFE4;font-size:46px'>🍕</span>" +
         "<strong style='font-size:22px'>" + String(pizza?.name ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;") + "</strong>" +
         "<span style='color:#62675e'>Quantity: " + quantity + "</span>" +
         "<span>Base unit price: CHF " + unitPrice.toFixed(2) + "</span>" +
@@ -44,7 +44,7 @@ export class PizzaCardIC extends InteractionComponent {
         layer: PizzaCardIC.declaration.identity.id,
         outerShellStyle: () => ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint},
-            style: {display: "block", width: "100%", minWidth: "0", height: "100%", boxSizing: "border-box"}
+            style: {display: "block", width: "100%", minWidth: "0", height: "auto", boxSizing: "border-box"}
         })),
         UIdefinition: () => ({default: {
             card: {
@@ -52,7 +52,7 @@ export class PizzaCardIC extends InteractionComponent {
                 className: "FabElement",
                 parameters: {tag: "div", innerHTML: async () => await this.#cardMarkup()},
                 style: [{when: {}, style: {
-                    display: "grid", alignContent: "start", gap: "14px", minHeight: "300px", height: "100%",
+                    display: "grid", alignContent: "start", gap: "14px", minHeight: "0", height: "auto",
                     boxSizing: "border-box", padding: "24px", border: "1px solid #dfe3da", borderRadius: "12px", background: "#ffffff", color: "#252923"
                 }}]
             }
