@@ -4,7 +4,7 @@ const pictureURL = new URL("../../../../kuinuCore/resources/kuinuProtocol.png", 
 const exampleURL = new URL("../examples/PizzaOven.js", import.meta.url)
 
 const protocolKeywords = new Set([
-    "declaration", "layer", "semantics", "purpose", "userGoal", "guidance",
+    "declaration", "identity", "id", "name", "type", "layer", "semantics", "description", "relations", "represents", "composition", "subscriptions", "serviceContract", "services", "parameters", "optional", "nullable", "modifiers", "guards", "guard", "purpose", "userGoal", "guidance",
     "settingsContract", "presentationContract", "dataContract", "input", "output",
     "value", "binding", "callback", "dataType", "defaultValue", "enum",
     "intentContract", "inbound", "outbound", "result", "defineInteractionComponent",

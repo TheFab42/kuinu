@@ -1,147 +1,99 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
-// Documentation example: the owner controls the real baking workflow.
-// This component represents the oven's interaction state, not business logic.
-// Register the class and authorize its intents before instantiating it.
+// Reference example: the owner controls the actual baking workflow.
+// This IC owns interaction behavior, not business decisions or API access.
+// Registration, domain authorization and owner fulfillment are prerequisites.
 export class PizzaOven extends InteractionComponent {
-
-    // CLASS DECLARATION — discoverable interface, independent of any instance.
     static declaration = {
-        layer: "PizzaOven",
-
-        // Semantics describe the component to developers and agent consumers.
+        // Stable class identity; runtime instances have separate identities.
+        identity: {id: "PizzaOven", name: "Pizza Oven", type: "InteractionComponent"},
         semantics: {
-            purpose: "Visualize a pizza oven and request baking",
-            userGoal: "See the oven state and request a pizza",
-            guidance: "The owner confirms when baking starts and finishes"
+            description: "Visualizes an oven and requests baking from its owner.",
+            purpose: "Represent the oven's interaction state",
+            userGoal: "See oven status and request a pizza",
+            guidance: "The owner confirms when baking starts and finishes."
         },
-
-        // Workspace settings are read through the layer's protected API.
-        settingsContract: {
-            color: {dataType: "string"}
-        },
-
-        // Input is fulfilled by the owner; output is fulfilled by this instance.
-        // Values are supplied directly, bindings are evaluated on demand,
-        // and callbacks expose callable behavior.
-        dataContract: {
-            input: {
-                value: {ovenName: {dataType: "string", defaultValue: "Pizza oven"}},
-                binding: {pizzaName: {dataType: "string"}},
-                callback: {}
-            },
-            output: {
-                value: {
-                    pizzaType: {dataType: "string", enum: {resolve: "availablePizzaTypes"}}
+        // Semantic relationships describe meaning, not permission to communicate.
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:interaction"]},
+        layer: {
+            settingsContract: {color: {dataType: "string", optional: true}},
+            // The owner fulfills input; the instance fulfills output.
+            // A value is direct; a binding is evaluated on demand.
+            dataContract: {
+                input: {
+                    value: {ovenName: {dataType: "string", optional: true, defaultValue: "Pizza oven"}},
+                    binding: {pizzaName: {dataType: "string"}},
+                    callback: {}
                 },
-                binding: {ovenState: {dataType: "string"}},
-                callback: {}
-            }
-        },
-
-        // Intent contracts declare communication, including typed results.
-        // Domain authorization and subscriptions govern actual communication.
-        intentContract: {
-            inbound: {
-                bakingStarted: {},
-                bakingCompleted: {},
-                reset: {},
-                getOvenState: {result: {dataType: "string"}}
+                output: {
+                    value: {pizzaType: {dataType: "string", enum: {resolve: "availablePizzaTypes"}}},
+                    binding: {ovenState: {dataType: "string"}},
+                    callback: {}
+                }
             },
-            outbound: {
-                bakeRequested: {}
-            }
-        }
-    }
-
-    // INSTANCE DEFINITION — behavior and fulfillment for this particular oven.
-    #interactionComponent = this.defineInteractionComponent({
-        layer: PizzaOven.declaration.layer,
-
-        // Map incoming messages to deterministic state-machine actions.
-        intentMapping: () => ({
-            inbound: {
-                bakingStarted: [{action: "bakingStarted"}],
-                bakingCompleted: [{action: "bakingCompleted"}],
-                reset: [{action: "reset"}],
-                getOvenState: [{action: "getOvenState"}]
-            }
-        }),
-
-        // Resolve attributes from contracts or derive them from other attributes.
-        // Resolution entries are tried in order; default is the final fallback.
-        dataModel: () => ({
-            ovenName: {
-                dataType: "string",
-                resolve: [{method: "value", source: "ovenName"}],
-                default: "Pizza oven"
+            // Contracts describe messages, not authorization or availability.
+            intentContract: {
+                inbound: {
+                    bakingStarted: {}, bakingCompleted: {}, reset: {},
+                    getOvenState: {result: {dataType: "string"}}
+                },
+                outbound: {bakeRequested: {parameters: {pizza: {dataType: "string"}}}}
             },
-            pizzaName: {
-                dataType: "string",
-                resolve: [{method: "binding", source: "pizzaName"}]
+            intentMapping: {
+                inbound: {
+                    bakingStarted: [{action: "bakingStarted"}],
+                    bakingCompleted: [{action: "bakingCompleted"}],
+                    reset: [{action: "reset"}],
+                    getOvenState: [{action: "getOvenState"}]
+                }
             },
-            caption: {
-                dataType: "string",
-                resolve: [{
-                    method: "derive",
-                    source: "ovenName",
-                    modifier: name => name + " — ready for interaction"
-                }]
-            }
-        }),
-
-        // Runtime enum providers are instance behavior, not static contracts.
-        enumResolvers: {
-            availablePizzaTypes: async () => ["Margherita", "Diavola"]
-        },
-
-        // Every declared output has a matching instance fulfillment.
-        outputFulfillment: () => ({
-            value: {pizzaType: "Margherita"},
-            binding: {ovenState: () => this.#interactionComponent.getCurrentState()},
-            callback: {}
-        }),
-
-        // Only actions declared for the current state can execute.
-        // An interState is visible during an action; target is the final state.
-        // Queries can return a typed result without changing state.
-        stateMachine: () => ({
-            defaultState: "Idle",
-            rules: {
-                Idle: {
-                    definition: {id: 0, priority: 0},
-                    actions: {
-                        getOvenState: {action: () => "Idle"},
-                        bakingStarted: {
-                            interState: "Baking",
-                            target: "Baking",
-                            action: async () => this.#refreshStatus()
+            // Resolution describes dependencies; named modifiers fulfill derivation.
+            dataModel: {
+                ovenName: {dataType: "string", resolve: [{method: "value", source: "ovenName"}], defaultValue: "Pizza oven"},
+                pizzaName: {dataType: "string", resolve: [{method: "binding", source: "pizzaName"}]},
+                caption: {dataType: "string", resolve: [{method: "derive", source: "ovenName", modifier: "formatCaption"}]}
+            },
+            // The current state determines which actions are available.
+            // A query or request need not transition to another state.
+            stateMachine: {
+                defaultState: "Idle",
+                rules: {
+                    Idle: {
+                        definition: {id: 0, priority: 0},
+                        actions: {
+                            requestBaking: {action: "Idle_requestBaking"},
+                            getOvenState: {action: "Idle_getOvenState"},
+                            bakingStarted: {interState: "Baking", target: "Baking", action: "refreshStatus"}
                         }
-                    }
-                },
-                Baking: {
-                    definition: {id: 1, priority: 0},
-                    actions: {
-                        getOvenState: {action: () => "Baking"},
-                        bakingCompleted: {
-                            interState: "Ready",
-                            target: "Ready",
-                            action: async () => this.#refreshStatus()
+                    },
+                    Baking: {
+                        definition: {id: 1, priority: 0},
+                        actions: {
+                            getOvenState: {action: "Baking_getOvenState"},
+                            bakingCompleted: {interState: "Ready", target: "Ready", action: "refreshStatus"}
                         }
-                    }
-                },
-                Ready: {
-                    definition: {id: 2, priority: 0},
-                    actions: {
-                        getOvenState: {action: () => "Ready"},
-                        reset: {
-                            interState: "Idle",
-                            target: "Idle",
-                            action: async () => this.#refreshStatus()
+                    },
+                    Ready: {
+                        definition: {id: 2, priority: 0},
+                        actions: {
+                            getOvenState: {action: "Ready_getOvenState"},
+                            reset: {interState: "Idle", target: "Idle", action: "refreshStatus"}
                         }
                     }
                 }
             }
+        }
+    }
+
+    // Instance fulfillment supplies executable functions for declared names.
+    #interactionComponent = this.defineInteractionComponent({
+        layer: PizzaOven.declaration.identity.id,
+        modifiers: {formatCaption: name => name + " — ready for interaction"},
+        enumResolvers: {availablePizzaTypes: async () => ["Margherita", "Diavola"]},
+        outputFulfillment: () => ({
+            value: {pizzaType: "Margherita"},
+            binding: {ovenState: () => this.#interactionComponent.getCurrentState()},
+            callback: {}
         }),
 
         // Compose reusable UI elements and fulfill their contracts.
@@ -172,10 +124,17 @@ export class PizzaOven extends InteractionComponent {
                     parent: "shell",
                     className: "FabElement",
                     parameters: {tag: "button", innerHTML: "Request baking"},
-                    events: [{event: "click", function: async () => await this.#requestBaking()}]
+                    events: [{event: "click", function: async () => await this.#interactionComponent.stateChange({action: "requestBaking"})}]
                 }
             }
-        })
+        }),
+        actions: {
+            Idle_requestBaking: async () => await this.#requestBaking(),
+            refreshStatus: async () => await this.#refreshStatus(),
+            Idle_getOvenState: () => "Idle",
+            Baking_getOvenState: () => "Baking",
+            Ready_getOvenState: () => "Ready"
+        }
     })
 
     async #refreshStatus() {
