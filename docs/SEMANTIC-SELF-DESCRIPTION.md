@@ -65,3 +65,7 @@ Migrated CG-01–CG-16 plus CG-11.1, five maturity phases with explicit exit cri
 ## Diagnostic playbooks
 
 Eight structured problem-specific playbooks under `kuinu.development.diagnosis` describe symptoms, ordered investigation steps, verification criteria and references to rules, decisions, implementation authorities and anti-patterns. They are guidance, not executable diagnostic procedures or claims of KPA coverage. Runtime and KPA verification deferred by maintainer.
+
+## KPA and AI development knowledge
+
+Migrated six documented KPA topics, seven capability descriptions (existing versus proposed distinguished), eight AI operational sections, semantic-first bootstrap target and independent analysis/test guidance. Historical experiment evidence remains in original documents, not current verification. Existing AGENTS.md bootstrap remains authoritative until semantic consumption is implemented and verified. No new KPA commands or runtime changes introduced.

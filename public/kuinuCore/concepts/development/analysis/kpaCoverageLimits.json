@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "kpaCoverageLimits",
+        "name": "KPA coverage limitations",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "- Dynamic UI branches, method-generated structures, unresolved spreads and nested/derived Collection expansion are incomplete.\n- Dynamic values, binding/callback return types, implicit/absent fulfillment edges and complete declaration schema validation are not comprehensively analyzed.\n- Intent compatibility is initial, not full Messenger parity; automatic owner subscriptions, instance subscriptions, Collection proxies, endpoint authority, actual payloads and dynamic selectors need further work.\n- Domain authorization covers extracted sites and resolved explicit class subscriptions, not arbitrary imperative instantiation or every runtime communication path.\n- State-machine mappings, presentation, resolution graphs and backend protocols lack comprehensive validators.\n- Static semantic relationship checking was a runtime-only gap; KPA now checks statically resolved class and registered-concept references with `KPA-SEMANTIC-REFERENCE`. Dynamic or unresolved declarations remain indeterminate and need broader coverage.\n- Import-map handling currently includes the demo kuinu/ mapping; general application import maps need further work.\n- Browser/runtime/HTTP/database regression remains independent of KPA.\n\nNext milestones: AI development integration and cold-start experiment; improve negative/parity tests and unresolved coverage; later visual KPA application using Kuinu. The visual application should consume the same engine report, with an Orchestrator coordinating analysis and selection and ICs for component exploration, graph, diagnostics, contracts and source inspection. No visual application is implemented yet."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "documentedAnalyzerKnowledge"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Documented implementation baseline; current revision not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaFindingSemantics"
+        ]
+    }
+}

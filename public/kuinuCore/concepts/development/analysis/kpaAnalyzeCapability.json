@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaAnalyzeCapability",
+        "name": "Analyze",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Collect supported static findings with evidence and coverage."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Existing documented CLI: --all or --class; --format json."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "kpaIndependentExecution",
+        "name": "Independent analysis and test execution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Run analyzer and regression tests independently; a failing test must not prevent diagnostic collection. Exit 0 means no incompatible finding in scope, 1 means demonstrated incompatibility, 2 means invocation or analysis error. Record indeterminate findings and coverage separately. Compare exact revisions and verify runtime independently."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "verificationGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "commands": {
+            "dataType": "array",
+            "value": [
+                "npm --prefix tools/kpa test",
+                "node tools/kpa/analyze.mjs --all --format json"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaCLI",
+            "kpaFindingSemantics",
+            "regressionComparison"
+        ]
+    }
+}

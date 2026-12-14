@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "aiAuthority",
+        "name": "AI source authority",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "- ARCHITECTURE.md: normative architectural constraints.\n- PROTOCOL.md: normative protocol declarations and compatibility semantics.\n- CODING_GUIDELINES.md: mandatory contribution rules and recommended defaults; preserve private implementation freedom.\n- Actual source and tests: evidence of implemented behavior, not permission to violate normative rules.\n- CURRENT_STATE.md and RUNTIME.md: implementation status, known discrepancies and verification limits.\n- IMPLEMENTATION_PATTERNS.md: recommended source-derived patterns, not additional mandatory rules.\n- REQUIREMENTS.md: future work, not supported APIs.\n- Archived/legacy documents and earlier Nadira baseline/roadmap documents: historical context only, not authoritative instructions.\n\nDistinguish MUST, SHOULD and MAY. Report contradictions between normative specifications and implementation. Do not invent APIs, silently redefine the protocol, or claim unverified behavior."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty"
+        ]
+    }
+}

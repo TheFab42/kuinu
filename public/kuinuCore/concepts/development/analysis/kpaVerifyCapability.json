@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaVerifyCapability",
+        "name": "Verify",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Collect supported static checks and independent test evidence without implying runtime correctness."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed unified interface; analysis and tests already separately documented."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

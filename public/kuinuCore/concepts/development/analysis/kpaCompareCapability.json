@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaCompareCapability",
+        "name": "Compare",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Compare baseline and candidate diagnostic identities, evidence and coverage; distinguish introduced, resolved and unchanged findings."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed automated interface; manual comparison already documented."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

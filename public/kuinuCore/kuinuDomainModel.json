@@ -1168,6 +1168,33 @@
                             },
                             "developmentEscalation": {
                                 "path": "./concepts/development/collaboration/developmentEscalation.json"
+                            },
+                            "aiBootstrap": {
+                                "path": "./concepts/development/collaboration/aiBootstrap.json"
+                            },
+                            "aiAuthority": {
+                                "path": "./concepts/development/collaboration/aiAuthority.json"
+                            },
+                            "aiComponentDiscovery": {
+                                "path": "./concepts/development/collaboration/aiComponentDiscovery.json"
+                            },
+                            "aiDependencyExpansion": {
+                                "path": "./concepts/development/collaboration/aiDependencyExpansion.json"
+                            },
+                            "aiImplementationWorkflow": {
+                                "path": "./concepts/development/collaboration/aiImplementationWorkflow.json"
+                            },
+                            "aiVerificationWorkflow": {
+                                "path": "./concepts/development/collaboration/aiVerificationWorkflow.json"
+                            },
+                            "aiKnowledgeMaintenance": {
+                                "path": "./concepts/development/collaboration/aiKnowledgeMaintenance.json"
+                            },
+                            "aiIssueExecution": {
+                                "path": "./concepts/development/collaboration/aiIssueExecution.json"
+                            },
+                            "semanticBootstrapTarget": {
+                                "path": "./concepts/development/collaboration/semanticBootstrapTarget.json"
                             }
                         }
                     }
@@ -1183,6 +1210,9 @@
                             },
                             "regressionComparison": {
                                 "path": "./concepts/development/verification/regressionComparison.json"
+                            },
+                            "kpaIndependentExecution": {
+                                "path": "./concepts/development/verification/kpaIndependentExecution.json"
                             }
                         }
                     }
@@ -1298,6 +1328,49 @@
                 "analysis": {
                     "discovery": {
                         "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "kpaBoundaries": {
+                                "path": "./concepts/development/analysis/kpaBoundaries.json"
+                            },
+                            "kpaPipeline": {
+                                "path": "./concepts/development/analysis/kpaPipeline.json"
+                            },
+                            "kpaCLI": {
+                                "path": "./concepts/development/analysis/kpaCLI.json"
+                            },
+                            "kpaCorrectionWorkflow": {
+                                "path": "./concepts/development/analysis/kpaCorrectionWorkflow.json"
+                            },
+                            "kpaFindingSemantics": {
+                                "path": "./concepts/development/analysis/kpaFindingSemantics.json"
+                            },
+                            "kpaCoverageLimits": {
+                                "path": "./concepts/development/analysis/kpaCoverageLimits.json"
+                            },
+                            "kpaAnalyzeCapability": {
+                                "path": "./concepts/development/analysis/kpaAnalyzeCapability.json"
+                            },
+                            "kpaExplainCapability": {
+                                "path": "./concepts/development/analysis/kpaExplainCapability.json"
+                            },
+                            "kpaDescribeCapability": {
+                                "path": "./concepts/development/analysis/kpaDescribeCapability.json"
+                            },
+                            "kpaDiscoverCapability": {
+                                "path": "./concepts/development/analysis/kpaDiscoverCapability.json"
+                            },
+                            "kpaSchemaCapability": {
+                                "path": "./concepts/development/analysis/kpaSchemaCapability.json"
+                            },
+                            "kpaCompareCapability": {
+                                "path": "./concepts/development/analysis/kpaCompareCapability.json"
+                            },
+                            "kpaVerifyCapability": {
+                                "path": "./concepts/development/analysis/kpaVerifyCapability.json"
+                            }
+                        }
                     }
                 }
             }

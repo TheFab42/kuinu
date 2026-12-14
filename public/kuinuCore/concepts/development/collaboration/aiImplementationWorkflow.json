@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "aiImplementationWorkflow",
+        "name": "AI implementation workflow",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Follow DEVELOPMENT_METHODOLOGY.md and CG-13/CG-14. The five maturity phases apply to human and AI contributors; the following instructions operationalize them for AI.\n\nFor unstructured requests, actively facilitate requirements engineering: clarify purpose, actors, main flows, information, shared versus specific elements, reuse, suitable patterns, layout, integrations, failure paths and acceptance criteria. Separate explicit requirements from assumptions and proposals; ask only consequential questions. Do not repeat already agreed requirements.\n\nBefore substantial implementation, present a compact source-grounded architectural concept showing component inventory and nesting, responsibilities, main directed contracts/intents, principal states/transitions and layout. Distinguish ownership, composition and presentation. Identify reused versus new components and obtain agreement on material decisions. Trace substantial requirements to components and acceptance tests.\n\nAfter agreement, implement the entire executable architecture in one coherent delivery step with actual registrations and main interfaces, identifiable placeholders and test controls. Then complete all agreed flows, states, contracts, intents and actions, followed by visual refinement. Verify at each maturity checkpoint; do not ask for per-file approval or claim unavailable execution. Revisit earlier phases deliberately when needed.\n\n1. Identify the task's intended behavior and affected architectural components.\n2. Define component responsibilities, ownership, composition, contracts, fulfillment, communication and state transitions before private implementation.\n3. Establish the real application skeleton and validate its relationships.\n4. Implement coherent functionality against the agreed interfaces. Keep architectural boundaries explicit; use private abstractions where appropriate.\n5. Reuse verified framework mechanisms and patterns. Preserve deterministic behavior and technology independence; do not introduce mandatory runtime dependencies or build tooling without an agreed architectural decision.\n6. Execute the agreed coherent package without repeatedly requesting approval for individual files. Pause for genuine blockers, conflicting requirements or new architectural decisions.\n\nDo not substitute a plan for execution when implementation was requested. Preserve unrelated changes and avoid speculative refactoring.\n\n### 05.1 — Alignment and execution modes\n\nAlignment mode applies while functional scope or consequential architectural decisions remain unresolved. Present the implementation concept, ask focused questions and obtain agreement. A generic request for the next step does not resolve an outstanding material decision. Do not block on private implementation choices or minor uncertainties that can be handled with transparent assumptions.\n\nExecution mode begins when the user approves the relevant concept and authorizes implementation of the phase. Approval and an instruction to proceed may be expressed together in ordinary language; no special phrase or repeated confirmation is required. Treat the agreed phase as the delivery unit. Individual implementation steps, files, dependency ordering, commits within authorized scope and verification operations are internal execution steps, not user approval checkpoints.\n\nIn execution mode:\n- Invoke available repository and execution tools to make actual changes in the current turn. Do not merely announce readiness, describe future tool calls or substitute a plan for implementation.\n- Work through the agreed package autonomously, preserving unrelated changes. Progress reports do not terminate execution or request routine approval.\n- Resolve private implementation decisions independently; disclose material assumptions. Reuse verified patterns and maintain agreed contracts.\n- Interrupt for a genuine technical blocker, unavailable capability, conflicting requirement or consequential architectural decision outside approved scope. Explain the precise issue and what decision or capability is needed. Respect tool permissions and repository authorization.\n- If the complete package cannot be delivered in the current turn, complete as much coherent work as possible, commit only within authorized scope, and report actual changes, verification, the specific limitation and remaining work. Do not promise background execution or claim completion without evidence.\n- At the phase boundary report the delivered result and verification. Do not automatically expand into an unapproved phase.\n\nExample explicit execution handoff (use when needed, not as a mandatory ritual):\n\n> The architectural concept and outstanding design decisions are approved. Execute Phase 3 autonomously as one coherent delivery package. Individual implementation steps are internal execution steps, not user approval checkpoints. Use available repository tools to implement actual changes now. Interrupt only for genuine blockers, tool limitations or consequential decisions outside scope. If unable to finish, deliver coherent partial work and report the actual limitation and remaining work."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "executionAuthorization"
+        ]
+    }
+}

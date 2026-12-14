@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaDiscoverCapability",
+        "name": "Discover",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Resolve relevant registered framework and development knowledge by identity, topic or diagnostic context."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed interface."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

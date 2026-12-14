@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaExplainCapability",
+        "name": "Explain",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Resolve a diagnostic to applicable rules, architectural decisions, implementation authority and relevant playbook."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed interface; no command implemented by this migration."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaSchemaCapability",
+        "name": "Schema",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Expose supported declaration structure from authoritative validators, distinguishing unsupported and unresolved syntax."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed interface."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

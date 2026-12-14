@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaDescribeCapability",
+        "name": "Describe",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Return extracted entity, layers, contracts, relationships and provenance without executing application modules."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed dedicated interface; existing engine catalog and contracts are inputs."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

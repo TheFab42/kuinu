@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "kpaCLI",
+        "name": "KPA command interface",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "From repository root:\n\n```sh\nnpm --prefix tools/kpa install\nnpm --prefix tools/kpa test\nnode tools/kpa/analyze.mjs --all\nnode tools/kpa/analyze.mjs --class kuinu.demo.PizzaSelector --dependencies\nnode tools/kpa/analyze.mjs --all --format json\nnode tools/kpa/analyze.mjs --help\n```\n\nOptional --root selects the repository root. --all and --class are mutually exclusive; --dependencies requires --class. Exit codes: 0 no incompatible findings in scope; 1 incompatible findings; 2 invocation/analysis error. Indeterminate findings do not cause exit 1. Scoped CLI analysis filters a full report; coverage metrics remain global. Dependency expansion follows extracted UI/member composition, not every architectural dependency. JSON CLI output contains schemaVersion, scope, coverage, diagnostics and contracts; the engine report additionally exposes catalog and graph. No --changed option currently exists. A dependency lockfile should be committed if not already present."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "documentedAnalyzerKnowledge"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Documented implementation baseline; current revision not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries"
+        ]
+    }
+}
