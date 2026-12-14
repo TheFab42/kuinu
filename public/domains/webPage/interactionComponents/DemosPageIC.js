@@ -68,8 +68,8 @@ export class DemosPageIC extends InteractionComponent {
     #items = [
         {id: "overview", headerId: "overview", label: "Overview"},
         {id: "componentOrchestration", headerId: "applicationArchitecture", label: "Component Orchestration"},
-        {id: "dataBinding", headerId: "applicationArchitecture", label: "Data & Binding"},
-        {id: "nestedCollections", headerId: "applicationArchitecture", label: "Nested Collections"},
+        {id: "dataBinding", headerId: "applicationArchitecture", label: "Inheritance & Derivation"},
+        {id: "nestedCollections", headerId: "applicationArchitecture", label: "Composition & Collections"},
         {id: "responsiveLayouts", headerId: "applicationArchitecture", label: "Responsive Layouts"},
         {id: "settingsLocalization", headerId: "applicationArchitecture", label: "Settings & Localization"},
         {id: "backendIntegration", headerId: "applicationArchitecture", label: "Backend Integration"},
@@ -82,8 +82,8 @@ export class DemosPageIC extends InteractionComponent {
     #definitions = {
         overview: {title: "Demos & PoCs", subtitle: "Genuine executable Kuinu capabilities", description: "Explore working implementations grouped by application architecture, agentic architecture and architectural guarantees.", kind: "Overview"},
         componentOrchestration: {title: "Component Orchestration", subtitle: "Pizza Factory", description: "Experience nested ownership, protocol communication, state machines and independently owned supplier and consumer workflows.", kind: "Demo", live: true},
-        dataBinding: {title: "Data & Binding", subtitle: "Data resolution PoC", description: "Observe declared input contracts, derived values and propagation across composed collection components.", kind: "PoC", live: true},
-        nestedCollections: {title: "Nested Collections", subtitle: "Collection instantiation PoC", description: "Observe collection-managed instantiation, nested ownership and communication across collection boundaries.", kind: "PoC", live: true},
+        dataBinding: {title: "Inheritance & Derivation", subtitle: "Reuse existing capabilities and extend them without duplication.", description: "Derived InteractionComponents reuse existing component layers while introducing additional declarations, presentation and behavior. Each layer remains identifiable, independently fulfilled and architecturally transparent.", kind: "PoC", live: true},
+        nestedCollections: {title: "Composition & Collections", subtitle: "Compose independent components into a reactive application.", description: "InteractionComponents compose independent child components and fulfill their declared contracts. Collections dynamically instantiate components from data, while bindings and callbacks connect behavior without introducing dependencies between sibling components.", kind: "PoC", live: true},
         responsiveLayouts: {title: "Responsive Layouts", subtitle: "Breakpoint composition PoC", description: "Resize the browser to observe responsive placement and preserved component composition.", kind: "PoC", live: true},
         settingsLocalization: {title: "Settings & Localization", subtitle: "Workspace settings PoC", description: "Inspect workspace settings, runtime enum resolution and locale propagation.", kind: "PoC", live: true},
         backendIntegration: {title: "Backend Integration", subtitle: "End-to-end API PoC", description: "Review the real API declaration and service lifecycle. Backend availability determines whether live execution can be exercised.", kind: "PoC"},
@@ -268,8 +268,8 @@ export class DemosPageIC extends InteractionComponent {
     #protocolText() {
         const sources = {
             componentOrchestration: "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
-            dataBinding: "public/domains/demo/proofOfConcepts/collections/interactionComponents/DerivedComponent.js",
-            nestedCollections: "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
+            dataBinding: "public/domains/demo/proofOfConcepts/collections/interactionComponents/PizzaCardComparisonIC.js",
+            nestedCollections: "public/domains/demo/proofOfConcepts/collections/interactionComponents/PizzaMenuIC.js",
             responsiveLayouts: "public/domains/demo/proofOfConcepts/layouts/concepts/responsiveLayout.json",
             settingsLocalization: "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
             backendIntegration: "public/domains/demo/services.php",
@@ -284,8 +284,8 @@ export class DemosPageIC extends InteractionComponent {
     #implementationText() {
         const sources = {
             componentOrchestration: "orchestrators/PizzaFactoryOrchestrator.js\ninteractionComponents/PizzaFactoryPage.js",
-            dataBinding: "interactionComponents/DerivedComponent.js\ninteractionComponents/DoubleDerivedComponent.js",
-            nestedCollections: "interactionComponents/NestedCollection.js\ninteractionComponents/NestedComponent.js",
+            dataBinding: "interactionComponents/PizzaCardComparisonIC.js\ninteractionComponents/PizzaCardIC.js\ninteractionComponents/PremiumPizzaCardIC.js",
+            nestedCollections: "interactionComponents/PizzaMenuIC.js\ninteractionComponents/PizzaListIC.js\ninteractionComponents/PizzaItemIC.js\ninteractionComponents/PizzaDetailIC.js",
             responsiveLayouts: "interactionComponents/LayoutComponent.js\nconcepts/responsiveLayout.json",
             settingsLocalization: "orchestrators/SettingsDemoOrchestrator.js\ninteractionComponents/LanguageSettingsIC.js\ninteractionComponents/FoodPreferenceIC.js\ninteractionComponents/MenuProposalIC.js",
             backendIntegration: "backend/domains/demo/services.php\nbackend/domains/demo/apis/pizza.php",
@@ -299,8 +299,8 @@ export class DemosPageIC extends InteractionComponent {
 
     #liveDescription() {
         const descriptions = {
-            dataBinding: "The existing DerivedComponent, DoubleDerivedComponent and CollectionComponent implementations remain the authoritative implementation.",
-            nestedCollections: "Use the existing NestedCollection and NestedComponent components for collection-managed nesting.",
+            dataBinding: "PremiumPizzaCardIC derives from PizzaCardIC through the authentic InteractionComponent layer mechanism.",
+            nestedCollections: "PizzaMenuIC owns the genuine Kuinu Collection that reconciles PizzaItemIC instances.",
             backendIntegration: "Use the real API and PHP route only when the backend is available; static hosting reports a truthful dependency limitation.",
             authenticationRecovery: "Use the existing AuthOrchestrator and TestAPI workflow; passwords and session values are never displayed.",
             protocolEnforcement: "Use the Pizza Factory messenger flow and existing ResponseInspector or protocol inspection helpers."

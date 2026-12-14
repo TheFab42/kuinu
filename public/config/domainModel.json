@@ -1860,6 +1860,68 @@
                                     "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]}
                                 }
                             },
+                            "PizzaMenuIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaMenuIC.js",
+                                "access": {
+                                    "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.collections"]},
+                                    "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.collections"]}
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PizzaListIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaListIC.js",
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PizzaItemIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaItemIC.js",
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PizzaDetailIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaDetailIC.js",
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PizzaCardComparisonIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaCardComparisonIC.js",
+                                "access": {
+                                    "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.collections"]},
+                                    "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.collections"]}
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PizzaCardIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaCardIC.js",
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "PremiumPizzaCardIC": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PremiumPizzaCardIC.js",
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}
+                                }
+                            },
                             "NestedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
                                 "access": {

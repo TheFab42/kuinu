@@ -1,0 +1,59 @@
+import { InteractionComponent } from "kuinu/InteractionComponent.js"
+
+export class PizzaDetailIC extends InteractionComponent {
+    static declaration = {
+        identity: {id: "PizzaDetailIC", name: "Pizza Detail", type: "InteractionComponent"},
+        semantics: {purpose: "Present the currently selected pizza", description: "Resolves the selected pizza and currency display through independent binding contracts."},
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaDetail"]},
+        layer: {
+            dataContract: {
+                input: {
+                    value: {currencyDisplay: {dataType: "string", defaultValue: "CHF"}},
+                    binding: {selectedPizza: {dataType: "object", defaultValue: null}},
+                    callback: {}
+                },
+                output: {value: {}, binding: {}, callback: {}}
+            },
+            intentContract: {inbound: {}, outbound: {}},
+            intentMapping: {inbound: {}},
+            dataModel: {
+                currencyDisplay: {dataType: "string", resolve: [{method: "value", source: "currencyDisplay"}]},
+                selectedPizza: {dataType: "object", resolve: [{method: "binding", source: "selectedPizza"}]}
+            },
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {}}}}
+        }
+    }
+
+    #interactionComponent = this.defineInteractionComponent({
+        layer: PizzaDetailIC.declaration.identity.id,
+        outerShellStyle: () => ["screen", "laptop", "mobile"].map(breakpoint => ({
+            when: {breakpoint},
+            style: {display: "block", width: "100%", minWidth: "0"}
+        })),
+        UIdefinition: () => ({default: {
+            detail: {
+                parent: this,
+                className: "FabElement",
+                parameters: {tag: "div", innerHTML: async () => {
+                    const pizza = await this.#interactionComponent.data("selectedPizza")
+                    const currency = await this.#interactionComponent.data("currencyDisplay")
+                    if (!pizza) return "<div style='color:#777'>Select a pizza</div>"
+                    return "<div style='display:grid;justify-items:start;gap:12px'>" +
+                        "<div aria-hidden='true' style='display:grid;place-items:center;width:140px;height:140px;border-radius:50%;background:#F4EFE4;font-size:78px'>🍕</div>" +
+                        "<strong style='font-size:28px'>" + this.#escape(pizza.name) + "</strong>" +
+                        "<span style='color:#62675e'>" + this.#escape(pizza.description) + "</span>" +
+                        "<strong style='font-size:22px'>" + currency + " " + pizza.price.toFixed(2) + "</strong></div>"
+                }},
+                style: [{when: {}, style: {
+                    display: "grid", minHeight: "260px", alignContent: "center", boxSizing: "border-box",
+                    padding: "28px", border: "1px solid #dfe3da", borderRadius: "12px", background: "#ffffff", color: "#252923"
+                }}]
+            }
+        }}),
+        actions: {}
+    })
+
+    #escape(value) {
+        return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+    }
+}

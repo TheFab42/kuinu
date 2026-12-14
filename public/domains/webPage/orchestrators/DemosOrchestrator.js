@@ -23,8 +23,8 @@ export class DemosOrchestrator extends Orchestrator {
                 agentDemo: {entity: "AgentDemoOrchestrator", cardinality: "1"},
                 settingsDemo: {entity: "SettingsDemoOrchestrator", cardinality: "1"},
                 layoutDemo: {entity: "LayoutComponent", cardinality: "1"},
-                derivedDemo: {entity: "DerivedComponent", cardinality: "1"},
-                nestedCollectionDemo: {entity: "NestedCollection", cardinality: "1"},
+                derivedDemo: {entity: "PizzaCardComparisonIC", cardinality: "1"},
+                nestedCollectionDemo: {entity: "PizzaMenuIC", cardinality: "1"},
                 explorer: {entity: "ExplorerOrchestrator", cardinality: "1"}
             },
             presentation: {
@@ -38,10 +38,10 @@ export class DemosOrchestrator extends Orchestrator {
                 settingsHidden: {component: "DemosSettingsDemo", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"},
                 layout: {component: "DemosLayoutComponent", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
                 layoutHidden: {component: "DemosLayoutComponent", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"},
-                derived: {component: "DemosDerivedComponent", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
-                derivedHidden: {component: "DemosDerivedComponent", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"},
-                nested: {component: "DemosNestedCollection", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
-                nestedHidden: {component: "DemosNestedCollection", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"}
+                derived: {component: "DemosPizzaCardComparison", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
+                derivedHidden: {component: "DemosPizzaCardComparison", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"},
+                nested: {component: "DemosPizzaMenu", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
+                nestedHidden: {component: "DemosPizzaMenu", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"}
             },
             intentContract: {
                 inbound: {
@@ -490,26 +490,13 @@ export class DemosOrchestrator extends Orchestrator {
         } else if (id === "dataBinding" && !this.#derived) {
             this.#derived = await this.#orchestrator.instantiate({
                 component: "derivedDemo",
-                id: "DemosDerivedComponent",
-                contract: {
-                    layerContracts: {
-                        NestedComponent: {
-                            value: {heightNested: 101, width: 102},
-                            binding: {labelNested: async () => "Derived PoC / Nested label", value: async () => "Derived PoC / Nested value"},
-                            callback: {callbackNested: async () => "Derived PoC / Nested callback", calculate: async () => "Derived PoC / Nested calculate"}
-                        },
-                        DerivedComponent: {
-                            value: {heightDerived: 211, width: 212},
-                            binding: {labelDerived: async () => "Derived PoC / Derived label", value: async () => "Derived PoC / Derived value"},
-                            callback: {callbackDerived: async () => "Derived PoC / Derived callback", calculate: async () => "Derived PoC / Derived calculate"}
-                        }
-                    }
-                }
+                id: "DemosPizzaCardComparison",
+                contract: {value: {embedded: true}}
             })
         } else if (id === "nestedCollections" && !this.#nested) {
             this.#nested = await this.#orchestrator.instantiate({
                 component: "nestedCollectionDemo",
-                id: "DemosNestedCollection",
+                id: "DemosPizzaMenu",
                 contract: {value: {embedded: true}}
             })
         }
