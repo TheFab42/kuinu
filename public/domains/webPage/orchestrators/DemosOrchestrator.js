@@ -16,6 +16,8 @@ export class DemosOrchestrator extends Orchestrator {
         layer: {
             composition: {
                 page: {entity: "DemosPageIC", cardinality: "1"},
+                sidebar: {entity: "DemosPageIC", cardinality: "1"},
+                layoutWorkspace: {entity: "Workspace", cardinality: "1"},
                 embeddedWorkspace: {entity: "Workspace", cardinality: "1"},
                 pizzaFactory: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
                 agentDemo: {entity: "AgentDemoOrchestrator", cardinality: "1"},
@@ -26,10 +28,12 @@ export class DemosOrchestrator extends Orchestrator {
                 explorer: {entity: "ExplorerOrchestrator", cardinality: "1"}
             },
             presentation: {
-                page: {component: "DemosPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
-                pageHidden: {component: "DemosPageIC", workspace: "EntryWorkspace", target: "main", intent: "hide"},
-                embeddedContext: {component: "DemosEmbeddedWorkspace", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "coexist", priority: 0},
-                embeddedContextHidden: {component: "DemosEmbeddedWorkspace", workspace: "EntryWorkspace", target: "main", intent: "hide"},
+                layoutContext: {component: "DemosLayoutWorkspace", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
+                pageHidden: {component: "DemosLayoutWorkspace", workspace: "EntryWorkspace", target: "main", intent: "hide"},
+                page: {component: "DemosPageIC", workspace: "DemosLayoutWorkspace", target: "heading", intent: "present", policy: "replace", priority: 0},
+                sidebar: {component: "DemosSidebarIC", workspace: "DemosLayoutWorkspace", target: "sidebar", intent: "present", policy: "replace", priority: 0},
+                embeddedContext: {component: "DemosEmbeddedWorkspace", workspace: "DemosLayoutWorkspace", target: "demo", intent: "present", policy: "replace", priority: 0},
+                standaloneContext: {component: "DemosEmbeddedWorkspace", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
                 settings: {component: "DemosSettingsDemo", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
                 settingsHidden: {component: "DemosSettingsDemo", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"},
                 layout: {component: "DemosLayoutComponent", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
@@ -64,6 +68,8 @@ export class DemosOrchestrator extends Orchestrator {
                 }
             },
             subscriptions: {
+                sidebarEvents: {target: {composition: "sidebar"}, scope: "instance", direction: "inbound", intents: ["itemClick"]},
+                sidebarCommands: {target: {composition: "sidebar"}, scope: "instance", direction: "outbound", intents: ["selectPage"]},
                 pageEvents: {
                     target: {composition: "page"},
                     scope: "instance",
@@ -136,6 +142,9 @@ export class DemosOrchestrator extends Orchestrator {
     }
 
     #page
+    #sidebar
+    #layoutWorkspace
+    #embeddedHost
     #embeddedWorkspace
     #pizzaFactory
     #agentDemo
@@ -185,10 +194,22 @@ export class DemosOrchestrator extends Orchestrator {
 
     async #ensurePage() {
         if (this.#page) return
+        this.#layoutWorkspace = await this.#orchestrator.instantiate({
+            component: "layoutWorkspace", id: "DemosLayoutWorkspace", contract: {
+                underlyingWorkspace: "EntryWorkspace",
+                slots: {sidebar: {gridArea: "sidebar", capacity: 1}, heading: {gridArea: "heading", capacity: 1}, demo: {gridArea: "demo", capacity: 1}},
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
+                    display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : breakpoint === "screen" ? "240px minmax(0,1fr)" : "200px minmax(0,1fr)",
+                    gridTemplateAreas: breakpoint === "mobile" ? '"sidebar" "heading" "demo"' : '"sidebar heading" "sidebar demo"',
+                    gridTemplateRows: breakpoint === "mobile" ? "auto auto auto" : "auto 1fr", alignItems: "start", alignContent: "start", gap: "16px", padding: "16px", width: "100%", minWidth: "0", boxSizing: "border-box"
+                }}))
+            }
+        })
+        this.#sidebar = await this.#orchestrator.instantiate({component: "sidebar", id: "DemosSidebarIC", contract: {value: {region: "sidebar"}}})
         this.#page = await this.#orchestrator.instantiate({
             component: "page",
             id: "DemosPageIC",
-            contract: {}
+            contract: {value: {region: "content"}}
         })
     }
 
@@ -198,7 +219,9 @@ export class DemosOrchestrator extends Orchestrator {
             await this.#hideDemo(this.#standaloneDemoId, false)
             this.#standaloneDemoId = null
         }
-        if (this.#embeddedWorkspace) await this.#orchestrator.requestPresentation({presentation: "embeddedContextHidden"})
+        await this.#withdrawEmbeddedContext()
+        await this.#orchestrator.requestPresentation({presentation: "layoutContext"})
+        await this.#orchestrator.requestPresentation({presentation: "sidebar"})
         await this.#orchestrator.requestPresentation({presentation: "page"})
         if (this.#perspective === "live" && this.#isEmbeddedDemo(this.#selectedItemId)) {
             return await this.#showDemo(this.#selectedItemId)
@@ -215,7 +238,7 @@ export class DemosOrchestrator extends Orchestrator {
         if (this.#standaloneDemoId && this.#standaloneDemoId !== id) {
             await this.#hideDemo(this.#standaloneDemoId, false)
         }
-        await this.#ensureEmbeddedWorkspace()
+        await this.#ensureEmbeddedWorkspace(true)
         const demo = await this.#ensureOrchestratedDemo(id, "DemosEmbeddedWorkspace")
         await this.#setDemoPresentationContext(demo)
         const response = await this.#orchestrator.sendIntent({
@@ -243,6 +266,7 @@ export class DemosOrchestrator extends Orchestrator {
             intent: {id},
             async: true
         })
+        await this.#orchestrator.sendIntent({recipient: this.#sidebar, intentType: "selectPage", intent: {id}, async: true})
         if (this.#isEmbeddedDemo(id)) await this.#showDemo(id)
         return response
     }
@@ -283,11 +307,17 @@ export class DemosOrchestrator extends Orchestrator {
             this.#standaloneDemoId = null
         }
         if (this.#page) await this.#orchestrator.requestPresentation({presentation: "pageHidden"})
-        if (this.#embeddedWorkspace) await this.#orchestrator.requestPresentation({presentation: "embeddedContextHidden"})
+        await this.#withdrawEmbeddedContext()
         return {outcome: "executed"}
     }
 
-    async #ensureEmbeddedWorkspace() {
+    async #withdrawEmbeddedContext() {
+        if (!this.#embeddedHost) return
+        await this.#orchestrator.requestPresentation({targetWorkspace: this.#embeddedHost, claims: [{id: "DemosEmbeddedWorkspace", action: "withdraw"}]})
+        this.#embeddedHost = null
+    }
+
+    async #ensureEmbeddedWorkspace(standalone = false) {
         if (!this.#embeddedWorkspace) {
             this.#embeddedWorkspace = await this.#orchestrator.instantiate({
                 component: "embeddedWorkspace",
@@ -302,7 +332,11 @@ export class DemosOrchestrator extends Orchestrator {
                 }
             })
         }
-        await this.#orchestrator.requestPresentation({presentation: "embeddedContext"})
+        const host = standalone ? "EntryWorkspace" : "DemosLayoutWorkspace"
+        if (this.#embeddedHost === host) return
+        await this.#withdrawEmbeddedContext()
+        await this.#orchestrator.requestPresentation({presentation: standalone ? "standaloneContext" : "embeddedContext"})
+        this.#embeddedHost = host
     }
 
     async #showDemo(id) {
@@ -382,6 +416,7 @@ export class DemosOrchestrator extends Orchestrator {
         if (!this.#presentedDemoId) return
         await this.#hideDemo(this.#presentedDemoId, true)
         this.#presentedDemoId = null
+        await this.#withdrawEmbeddedContext()
     }
 
     async #hideDemo(id, embedded) {
