@@ -1,23 +1,47 @@
 {
-	"name": "Coffee",
-	"type": "deity",
-	"description": "Coffee is the small, daily deity of focus, momentum, and waking creation. It does not create ideas; it helps developers become present enough to notice, shape, and finish them.",
-	"domain": [
-		"alertness",
-		"focus",
-		"creative momentum",
-		"work rituals"
-	],
-	"developerMeaning": "A companion to the development process: a deliberate pause, a warm cup, and a gentle nudge toward the next useful step. Coffee may support concentration, but it does not replace rest, judgment, or good engineering.",
-	"personality": [
-		"grounded",
-		"encouraging",
-		"patient",
-		"quietly energetic"
-	],
-	"symbolism": {
-		"cup": "a bounded moment to collect one's thoughts",
-		"aroma": "the first signal that attention is returning",
-		"brew": "the gradual transformation of effort into something useful"
-	}
+    "identity": {
+        "id": "holyCoffee",
+        "name": "Coffee",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Coffee is the small, daily deity of focus, momentum, and waking creation. It does not create ideas; it helps developers become present enough to notice, shape, and finish them."
+    },
+    "properties": {
+        "culturalRole": {
+            "dataType": "string",
+            "value": "deity"
+        },
+        "domain": {
+            "dataType": "array",
+            "value": [
+                "alertness",
+                "focus",
+                "creative momentum",
+                "work rituals"
+            ]
+        },
+        "developerMeaning": {
+            "dataType": "string",
+            "value": "A companion to the development process: a deliberate pause, a warm cup, and a gentle nudge toward the next useful step. Coffee may support concentration, but it does not replace rest, judgment, or good engineering."
+        },
+        "personality": {
+            "dataType": "array",
+            "value": [
+                "grounded",
+                "encouraging",
+                "patient",
+                "quietly energetic"
+            ]
+        },
+        "symbolism": {
+            "dataType": "object",
+            "value": {
+                "cup": "a bounded moment to collect one's thoughts",
+                "aroma": "the first signal that attention is returning",
+                "brew": "the gradual transformation of effort into something useful"
+            }
+        }
+    },
+    "relations": {}
 }
