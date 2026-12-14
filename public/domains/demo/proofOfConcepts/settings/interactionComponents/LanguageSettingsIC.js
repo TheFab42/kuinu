@@ -41,8 +41,8 @@ export class LanguageSettingsIC extends InteractionComponent {
                         if (response.outcome !== "executed") throw new Error("LanguageSettingsIC | language update was not executed")
                     }}],
                     style: [
-                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
-                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 0.65fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 0.65fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
                         {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "12px"}}
                     ]
                 }
@@ -56,17 +56,17 @@ export class LanguageSettingsIC extends InteractionComponent {
         const languageName = language === "ja" ? "Japanese" : "English"
         const origin = escapeSettingsText(settingOrigin("language", context))
         return `<div>
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F">${renderSettingsSprite("language", 22)}Workspace 1 — Application</div>
-            <h2 style="margin:5px 0 14px;font-size:20px">Language settings</h2>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F !important">${renderSettingsSprite("language", 32)}Workspace 1 — Application</div>
+            <h2 style="margin:5px 0 14px;font-size:20px;color:#252923 !important;font-weight:700">Language settings</h2>
             <div role="group" aria-label="Choose language" style="display:inline-flex;flex-wrap:wrap;gap:6px;padding:4px;border:1px solid #D5D7D0;border-radius:10px;background:#fff">
-                <button type="button" data-language="en" aria-pressed="${language === "en"}" style="display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;padding:7px 12px;font-weight:700;cursor:pointer;background:${language === "en" ? "#C7F000" : "#F3F4EF"}">${renderSettingsSprite("english", 22)}English</button>
-                <button type="button" data-language="ja" aria-pressed="${language === "ja"}" style="display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;padding:7px 12px;font-weight:700;cursor:pointer;background:${language === "ja" ? "#C7F000" : "#F3F4EF"}">${renderSettingsSprite("japanese", 22)}日本語</button>
+                <button type="button" data-language="en" aria-pressed="${language === "en"}" style="display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;padding:7px 12px;font-weight:700;color:#252923 !important;cursor:pointer;background:${language === "en" ? "#C7F000" : "#F3F4EF"}">${renderSettingsSprite("english", 32)}English</button>
+                <button type="button" data-language="ja" aria-pressed="${language === "ja"}" style="display:inline-flex;align-items:center;gap:7px;border:0;border-radius:7px;padding:7px 12px;font-weight:700;color:#252923 !important;cursor:pointer;background:${language === "ja" ? "#C7F000" : "#F3F4EF"}">${renderSettingsSprite("japanese", 32)}日本語</button>
             </div>
         </div>
-        <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px">
+        <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px;color:#252923;line-height:1.4">
             <strong style="display:block;font-size:13px;margin-bottom:8px">Effective settings</strong>
             <div>Language: ${escapeSettingsText(languageName)} (${escapeSettingsText(language)})</div>
-            <small style="display:block;margin-top:5px;color:#66705F">${origin}</small>
+            <small style="display:block;margin-top:5px;color:#66705F !important">${origin}</small>
         </aside>`
     }
 }
