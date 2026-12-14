@@ -128,15 +128,15 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         limitations: ["instance evidence unavailable"]
     }
     await page.execute("applyView", {snapshot, status:"ready"})
-    await page.execute("changeView", {perspective:"Communication", mode:"Declared"})
+    await page.execute("changeView", {perspective:"Semantics", mode:"Declared"})
     const markup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(markup, /class:visible/)
     assert.match(markup, /&lt;script&gt;/)
     assert.doesNotMatch(markup, /<script>/)
     assert.doesNotMatch(markup, /class:hidden/)
 
-    await page.execute("changeView", {perspective:"Communication", filter:"visible", zoom:1.5})
-    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Communication/)
+    await page.execute("changeView", {perspective:"Semantics", filter:"visible", zoom:1.5})
+    assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Declared · Semantics · 1 of 1 authorized semantic nodes · 0 relationships/)
     await page.execute("applyDetails", {details: {id:authorizedId, kind:"class", edges:[], provenance:"authorized resolver"}})
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /KNOWLEDGE INSPECTOR/)
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /instance evidence unavailable/)
@@ -155,7 +155,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.ok(traffic.some(item => item.intentType === "showDetails"))
     assert.ok(traffic.some(item => item.intentType === "setView"))
 
-    await controls.execute("changeView", {perspective:"Communication", filter:"visible"})
+    await controls.execute("changeView", {perspective:"Semantics", filter:"visible"})
     assert.equal(controls.outbound.at(-1).type, "changeView")
     await controls.execute("refreshRequested")
     assert.equal(controls.outbound.at(-1).type, "refreshRequested")
@@ -343,7 +343,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const semanticOnlyMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.doesNotMatch(semanticOnlyMarkup,/Bakery one/)
     assert.doesNotMatch(semanticOnlyMarkup,/Factory one/)
-    assert.match(semanticOnlyMarkup,/Semantics · 0 nodes · 0 relationships/)
+    assert.match(semanticOnlyMarkup,/Semantics · 0 of 0 authorized semantic nodes · 0 relationships/)
     await page.execute("changeView", {perspective:"Ownership Tree",mode:"Declared"})
     assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(),/2 components · 1 ownership relationships/)
     await page.execute("applyView", {snapshot:{...structuralSnapshot,
