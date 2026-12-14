@@ -81,6 +81,7 @@ export class EntryOrchestrator extends Orchestrator {
                 navigateComponents: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "components"}},
                 navigateAIAndKuinu: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "aiAndKuinu"}},
                 navigateDemos: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "demos"}},
+                navigateSettings: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "settingsDemo"}},
                 navigatePizzaFactory: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "pizzaFactory"}},
                 navigateExplorer: {visual: true, agentic: true, intent: "documentationNavigate", arguments: {id: "runtimeExplorer"}}
             },
