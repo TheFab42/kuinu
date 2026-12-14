@@ -1484,7 +1484,9 @@ export class ModuleRegistry {
         if (!recipientIdentity) return false
         const metadata = this.#moduleRegistry.get(recipientIdentity.id)
         if (!metadata) return false
-        return this.#allowsDomainAccess({sourceDomain, targetDomain: metadata.domain, policy: metadata.access.receiveIntents})
+        const allowed = this.#allowsDomainAccess({sourceDomain, targetDomain: metadata.domain, policy: metadata.access.receiveIntents})
+        if (recipientIdentity.id.endsWith(".LanguageContent")) console.info("[Access probe]", sourceDomain, metadata.domain, metadata.access.receiveIntents, allowed)
+        return allowed
     }
 
     #resolveTargets({sender, target, instance = "unique"}) {
