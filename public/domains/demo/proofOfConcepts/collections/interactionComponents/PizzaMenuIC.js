@@ -43,9 +43,9 @@ export class PizzaMenuIC extends InteractionComponent {
                 className: "FabElement",
                 parameters: {tag: "div"},
                 style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "16px", width: "100%", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}}
+                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
+                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,2fr) minmax(0,3fr)", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
+                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0", minWidth: "0", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}}
                 ]
             },
             controls: {
@@ -159,12 +159,12 @@ export class PizzaMenuIC extends InteractionComponent {
     #inspectorMarkup() {
         if (!this.#architecture) return ""
         const pizza = this.#pizzas.find(item => item.id === this.#selectedId)
-        return "<div style='background:#111111;color:#d9ddd4;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
-            "<div><span style='color:#C7F000'>PizzaMenuIC</span> parent · selected: " + this.#escape(pizza?.name ?? "") + "</div>" +
-            "<div><span style='color:#C7F000'>binding.currencyDisplay</span> = " + this.#escape(this.#currency) + "</div>" +
-            "<div><span style='color:#C7F000'>binding.pizzas</span> = [" + this.#pizzas.map(item => item.name).join(", ") + "]</div>" +
-            "<div><span style='color:#C7F000'>binding.selectedPizza</span> = " + this.#escape(pizza?.name ?? "") + "</div>" +
-            "<div><span style='color:#C7F000'>callback.pizzaSelected</span> latest id = " + this.#escape(this.#selectedId) + "</div></div>"
+        return "<div style='background:#111111;color:#d9ddd4 !important;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>PizzaMenuIC</span> parent · selected: " + this.#escape(pizza?.name ?? "") + "</div>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>binding.currencyDisplay</span> = " + this.#escape(this.#currency) + "</div>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>binding.pizzas</span> = [" + this.#pizzas.map(item => item.name).join(", ") + "]</div>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>binding.selectedPizza</span> = " + this.#escape(pizza?.name ?? "") + "</div>" +
+            "<div style='color:#d9ddd4 !important'><span style='color:#C7F000 !important'>callback.pizzaSelected</span> latest id = " + this.#escape(this.#selectedId) + "</div></div>"
     }
 
     #escape(value) {
