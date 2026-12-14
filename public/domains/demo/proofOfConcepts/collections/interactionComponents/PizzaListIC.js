@@ -21,6 +21,7 @@ export class PizzaListIC extends InteractionComponent {
                 output: {value: {}, binding: {}, callback: {}}
             },
             intentContract: {inbound: {refreshItems: {}}, outbound: {refreshItem: {}}},
+            subscriptions: {refreshChildren: {target: {entity: "PizzaItemIC"}, scope: "descendants", outbound: ["refreshItem"]}},
             intentMapping: {inbound: {refreshItems: [{action: "refreshItems"}]}},
             dataModel: {
                 pizzaSelected: {dataType: "function", resolve: [{method: "callback", source: "pizzaSelected"}]},
