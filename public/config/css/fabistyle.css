@@ -68,3 +68,22 @@ button {
     font-size: 17px;
     }
 
+
+/* Website editorial typography; opt-in, not widget or navigation styling. */
+:root {
+  --kuinu-page-font: "Helvetica Neue", Arial, sans-serif;
+  --kuinu-page-title-size: 30px;
+  --kuinu-page-subtitle-size: 20px;
+  --kuinu-page-flow-size: 17px;
+  --kuinu-page-heading-color: #252923;
+  --kuinu-page-flow-color: #3F443D;
+}
+@media (max-width: 799px) {
+  :root { --kuinu-page-title-size: 24px; }
+}
+.kuinu-page-title, .kuinu-page-subtitle, .kuinu-page-flow {
+  font-family: var(--kuinu-page-font);
+}
+.kuinu-page-title { font-size: var(--kuinu-page-title-size); font-weight: 700; color: var(--kuinu-page-heading-color); line-height: 1.25; }
+.kuinu-page-subtitle { font-size: var(--kuinu-page-subtitle-size); font-weight: 700; color: var(--kuinu-page-heading-color); line-height: 1.35; }
+.kuinu-page-flow { font-size: var(--kuinu-page-flow-size); font-weight: 400; color: var(--kuinu-page-flow-color); line-height: 1.65; }
