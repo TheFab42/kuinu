@@ -19,7 +19,8 @@ const illustrations = {
     "AI-06": ["Kuinu Protocol Concept Map-6.png", "Kuinu architectural principles and the Kuinu Protocol"],
     "AI-06B": ["Kuinu Protocol Knowledge Flow-1.png", "Knowledge flow through Kuinu Protocol declarations and implementation"],
     "AI-07": ["Iterative Engineering Lifecycle Sketch-2.png", "Collaborative engineering knowledge lifecycle"],
-    "AI-08": ["Hand-Drawn KPA Verification Flowchart-3.png", "Independent architectural verification by KPA"]
+    "AI-08": ["Hand-Drawn KPA Verification Flowchart-3.png", "Independent architectural verification by KPA"],
+    "AI-09": ["kpa.png", "Declarative protocol connections and architectural consistency analysis"]
 }
 
 export class AIContentPageIC extends InteractionComponent {
@@ -144,13 +145,13 @@ export class AIContentPageIC extends InteractionComponent {
             ]
         },
         kpa: {
-            title: "KPA", keyMessage: "Architectural correctness should not depend on AI judgment alone.",
-            intro: "KPA — the Kuinu Protocol Analyzer — represents an initial operational, development-only static-analysis engine. It is deterministic and provides independently assessable evidence for declared architecture.",
+            title: "KPA", keyMessage: "The Kuinu Protocol guides development. KPA makes architectural consistency independently verifiable.",
+            intro: "The Kuinu Protocol gives humans and AI explicit architectural guidance throughout development. KPA — the Kuinu Protocol Analyzer — enables deterministic, independent assessment of supported architectural declarations and contracts at any time, helping identify inconsistencies and guide corrections.",
             summary: [["Deterministic analysis", "reproducible findings for the same source and configuration."], ["Protocol awareness", "analysis grounded in declarations and protocol concepts."], ["Independent verification", "separate implementation from architectural assessment."], ["Explicit uncertainty", "distinguish compatible, incompatible and indeterminate findings."], ["Actionable evidence", "support human and AI-driven correction."]],
-            illustrations: ["AI-08"], related: [["protocol", "Kuinu Protocol main page"], ["engineeringApproach", "Engineering Approach"]],
+            illustrations: ["AI-08", "AI-09"], related: [["protocol", "Kuinu Protocol main page"], ["engineeringApproach", "Engineering Approach"]],
             sections: [
                 ["From architectural intention to evidence", "Declarations enable analysis of contracts, communication relationships, ownership and fulfillment expectations."],
-                ["A complementary role to AI", "AI can propose solutions and implement changes. KPA can independently evaluate supported architectural aspects of those changes."],
+                ["A complementary role to AI", "AI can reason about declared capabilities, contracts and relationships while developing solutions. KPA independently evaluates supported architectural aspects of the implementation and provides actionable evidence for corrections."],
                 ["Being explicit about uncertainty", "Static analysis cannot establish every property of a dynamic application. Compatible, incompatible and indeterminate findings are intentionally distinct."],
                 ["Current status", "KPA is implemented as a development-only headless analyzer. It complements functional testing, runtime verification and human judgment; it does not replace them."]
             ]
