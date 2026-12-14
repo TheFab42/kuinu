@@ -57,23 +57,29 @@ test("recursion and excessive declared paths are explicitly bounded", () => {
 
 test("left-to-right forest layout preserves centered parents and shared branch connectors", () => {
     assert.match(source, /padding \+ depth \* \(width \+ gapX\)/)
-    assert.match(source, /centers\[0\] \+ centers\.at\(-1\)/)
+    assert.match(source, /const centerY = top \+ footprint \/ 2/)
+    assert.match(source, /let childTop = centerY - childrenHeight \/ 2/)
+    assert.match(source, /childTop \+= subtreeHeights\.get\(child\) \+ gapY/)
     assert.match(source, /const branchX = p\.x \+ width \+ gapX \/ 2/)
     assert.match(source, /for \(const root of roots\)/)
 })
 
 test("read-only UI never queries private runtime authority and preserves selection, search and fit", () => {
     assert.doesNotMatch(source, /new SemanticGraph|\.semanticSnapshot\(\)/)
-    assert.match(source, /this\.#selected = this\.#perspective === "Semantics" && this\.#selected === nodeId \? null : nodeId/)
+    assert.match(source, /if \(!this\.#snapshot\.nodes\.some\(node => node\.id === nodeId\)\) return \{outcome: "ignored"/)
+    assert.match(source, /this\.#selected = nodeId/)
+    assert.match(source, /if \(this\.#selected && !snapshot\.nodes\.some\(node => node\.id === this\.#selected\)\) this\.#selected = null/)
     assert.match(source, /this\.#filter\.trim\(\)\.toLocaleLowerCase\(\)/)
     assert.match(source, /this\.#ownershipFit = \["Ownership Tree", "Domain Model"\]\.includes\(this\.#perspective\)/)
     assert.match(source, /this\.#offsetX = this\.#offsetY = 0/)
 })
 
-test("temporary full-width Explorer layout preserves hidden side-panel components", () => {
+test("Explorer layout preserves graph and visible inspector side panel", () => {
     const page = readFileSync(resolve("public/domains/runtimeExplorer/interactionComponents/ExplorerPageIC.js"), "utf8")
     assert.match(page, /gridTemplateColumns: "minmax\(0, 1fr\)"/)
     assert.match(page, /sidePanel: \{parent: "content"/)
-    assert.match(page, /display: "none"/)
+    assert.match(page, /gridTemplateColumns: "minmax\(0, 1fr\) minmax\(240px, 300px\)"/)
+    assert.match(page, /sidePanel: \{parent: "content"[\s\S]*?display: "flex"/)
+    assert.match(page, /NodeInspectorIC: \{parent: "sidePanel"/)
     assert.match(page, /height: "calc\(100dvh - 65px\)"/)
 })
