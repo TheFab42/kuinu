@@ -319,7 +319,7 @@ export class EntryOrchestrator extends Orchestrator {
                     component: "AIAndKuinuOrchestrator",
                     id: "AIAndKuinuOrchestrator",
                     targetWorkspace: "EntryWorkspace",
-                    subscriptions: {outbound: ["documentationNavigate"]}
+                    subscriptions: {outbound: ["activate"]}
                 })
             }
             return await this.#orchestrator.sendIntent({

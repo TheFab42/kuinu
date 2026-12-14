@@ -530,7 +530,7 @@ export class FabElement {
 
     async #setElementAttributes() {
         if (!this.#shell) throw new Error(`[${this.id}] refresh | missing shell`)
-        if (this.#propertiesDynamic.innerHTML && this.#propertiesStatic.tag === "span") {
+        if (this.#propertiesDynamic.innerHTML) {
             this.#shell.innerHTML = await this.#valueOf(this.#propertiesDynamic.innerHTML)
         }
     }

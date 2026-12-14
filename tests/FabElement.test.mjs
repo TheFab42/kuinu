@@ -94,6 +94,13 @@ test("stylesets reconcile without retaining obsolete properties", async () => {
     assert.equal(properties.has("padding"), false);
 });
 
+test("dynamic HTML renders in semantic native elements", async () => {
+    const markup = "<h1>AI &amp; Kuinu</h1>";
+    const {transition, shell} = setup([], {tag: "article", innerHTML: async () => markup});
+    await transition("materialize");
+    assert.equal(shell.innerHTML, markup);
+});
+
 test("selection prevention restores declared styles when disabled", async () => {
     let disabled = true;
     const {transition, properties} = setup(

@@ -33,7 +33,13 @@ export class AIContentPageIC extends InteractionComponent {
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
-            intentContract: {inbound: {itemClick: {parameters: {id: {dataType: "string"}}}}, outbound: {}},
+            intentContract: {
+                inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
+                outbound: {
+                    refreshSelection: {},
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}}
+                }
+            },
             intentMapping: {inbound: {itemClick: [{action: "selectPage"}]}},
             dataModel: {},
             stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {selectPage: {action: "Available_selectPage"}}}}}
@@ -163,6 +169,7 @@ export class AIContentPageIC extends InteractionComponent {
             },
             sidebar: {
                 parent: "shell", className: "SidebarIC",
+                subscriptions: {outbound: [{intentType: "refreshSelection", sourceLayer: "AIContentPageIC", targetLayer: "SidebarIC"}]},
                 contractFulfillment: {layerContracts: {SidebarIC: {value: {headers: this.#headers, items: this.#items}, binding: {selectedItemId: () => this.#selectedItemId}, callback: {}}}},
                 style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
             },

@@ -33,12 +33,13 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
         layer: AIAndKuinuOrchestrator.declaration.identity.id,
         actions: {
             Instantiated_activate: async () => {
-                await this.#orchestrator.instantiate({component: "AIContentPageIC", id: "AIContentPageIC", contract: {}})
+                await this.#orchestrator.instantiate({component: "page", id: "AIContentPageIC", contract: {}})
                 await this.#present()
             },
             Active_activate: async () => await this.#present(),
-            Active_documentationNavigate: async ({id}) => await this.#orchestrator.intent2Owner({
-                type: "documentationNavigate",
+            Active_documentationNavigate: async ({id}) => await this.#orchestrator.sendIntent({
+                recipient: this.owner,
+                intentType: "documentationNavigate",
                 intent: {id}
             })
         }
