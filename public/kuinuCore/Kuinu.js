@@ -693,7 +693,11 @@ export class Kuinu {
                     reserveComposition: ({member, layer}, caller) => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'reserveComposition', args: {owner: caller, member, layer}}),
                     releaseComposition: ({token}, caller) => this.#gate.invoke({entity: this.#registry, service: 'connectRegistry', functionname: 'releaseComposition', args: {owner: caller, token}}),
                     createAPI: async (args, caller)=>this.#createAPI(args, caller),
-                    createWorkspace: async (args, caller)=>{return await this.#createWorkspace({...args, requestor: caller})},
+                    createWorkspace: async (args, caller)=>{
+                        const workspace = await this.#createWorkspace({...args, requestor: caller})
+                        await this.#materializeFabElement(workspace)
+                        return workspace
+                    },
                     getModule: async (args, caller)=>{return await this.#getModule({...args, requestor: caller})},
                     connectWorkspace: async (args)=>{return await this.#connectWorkspace(args)},
                 },
