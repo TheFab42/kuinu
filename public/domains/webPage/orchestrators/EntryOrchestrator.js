@@ -50,7 +50,9 @@ export class EntryOrchestrator extends Orchestrator {
                 aiAndKuinu: {component: "AIAndKuinuOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 languageSelector: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "present", policy: "replace"},
-                languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"}
+                languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"},
+                languageSelectorWithdrawal: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "withdraw"},
+                languageContentWithdrawal: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "withdraw"}
             },
 
             dataContract: {
@@ -166,7 +168,7 @@ export class EntryOrchestrator extends Orchestrator {
                         },
                         {
                         when: {breakpoint: "mobile"},
-                        style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "main" "footer"', gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
+                        style: {display: "grid", width: "100%", gridTemplateAreas: '"header" "sidebarLeft" "sidebarRight" "main" "footer"', gridTemplateColumns: "minmax(0, 1fr)", minWidth: "0", minHeight: "100dvh", gridTemplateRows: "auto auto auto minmax(0, 1fr) auto", backgroundColor: "transparent"}
                         },
                         ]
                     }
@@ -243,7 +245,8 @@ export class EntryOrchestrator extends Orchestrator {
                             {id: 'agent', type: "item", label: "Agent/Component PoC"},
                             {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
                             {id: 'classic', type: "item", label: "Derived Components PoC"},
-                            {id: 'runtimeExplorer', type: "item", label: "Runtime Explorer"}
+                            {id: 'runtimeExplorer', type: "item", label: "Runtime Explorer"},
+                            {id: 'settingsDemo', type: "item", label: "Settings PoC"}
                         ]},
                         active: ()=>{return "#C7F000"},
                         inactive: ()=>{return "transparent"},
@@ -263,8 +266,6 @@ export class EntryOrchestrator extends Orchestrator {
 
                 await this.#orchestrator.requestPresentation({presentation: "entryWorkspace"})
                 await this.#orchestrator.requestPresentation({presentation: "navigation"})
-                await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
-                await this.#orchestrator.requestPresentation({presentation: "languageContent"})
                 await this.#showLanding()
 
             },
@@ -282,6 +283,7 @@ export class EntryOrchestrator extends Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
+    #settingsDemoVisible = false
     #agentDemoOrchestrator
     #pizzaFactoryOrchestrator
     #landingPageOrchestrator
@@ -312,6 +314,17 @@ export class EntryOrchestrator extends Orchestrator {
     }
 
     async #navigateDestination({id, element}) {
+        if (id === "settingsDemo") {
+            await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
+            await this.#orchestrator.requestPresentation({presentation: "languageContent"})
+            this.#settingsDemoVisible = true
+            return
+        }
+        if (this.#settingsDemoVisible) {
+            await this.#orchestrator.requestPresentation({presentation: "languageSelectorWithdrawal"})
+            await this.#orchestrator.requestPresentation({presentation: "languageContentWithdrawal"})
+            this.#settingsDemoVisible = false
+        }
         if (id === "agentPrompt") id = "agent"
         if (id === "aiAndKuinu") {
             if (!this.#aiAndKuinuOrchestrator) {
