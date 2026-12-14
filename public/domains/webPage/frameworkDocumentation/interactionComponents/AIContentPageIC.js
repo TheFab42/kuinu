@@ -225,7 +225,7 @@ export class AIContentPageIC extends InteractionComponent {
         intro += '<p class="kuinu-page-flow">' + this.#escape(page.intro) + '</p>'
         if (page.summary.length) intro += '<div style="display:grid;gap:8px">' + page.summary.map(([name, text], index) => '<div style="display:grid;grid-template-columns:8px minmax(0,1fr);gap:10px;padding:12px;background:#F3F4EF;border-radius:6px"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#91AD00;margin-top:9px"></span><div class="kuinu-page-flow"><strong style="display:block;color:#252923">' + this.#escape(name) + '</strong>' + this.#escape(text) + '</div></div>').join("") + '</div>'
         intro += '</div>'
-        markup += '<section style="' + grid + '">' + intro + (page.illustrations.length ? '<div style="display:grid;gap:12px;min-width:0">' + page.illustrations.map(id => this.#illustration(id)).join("") + '</div>' : '') + '</section>'
+        markup += '<section style="' + grid + '">' + intro + (page.illustrations.length ? '<div style="display:grid;align-content:start;align-self:start;gap:16px;min-width:0">' + page.illustrations.map(id => this.#illustration(id)).join("") + '</div>' : '') + '</section>'
         if (this.#selectedItemId === "overview") markup += '<p class="kuinu-page-flow" style="font-weight:700">Kuinu does not just integrate artificial intelligence. It creates an architectural foundation for collaboration between different forms of intelligence.</p>'
         if (this.#selectedItemId === "knowledgeModel") markup += this.#knowledgeMarkup()
         else if (page.sections.length) markup += '<section style="display:grid;gap:16px;border-top:1px solid #d9ddd4;padding-top:24px"><h2 class="kuinu-page-subtitle">Architectural principles</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px">' + page.sections.map(([heading, text], index) => '<section style="display:grid;align-content:start;gap:10px;border:1px solid #d9ddd4;border-radius:8px;padding:18px"><span aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:5px;background:' + ["#EAE3F3","#F4EFE4","#E7F0F8","#DDEDEA"][index % 4] + ';color:#414141;font-weight:700">' + String(index + 1).padStart(2,"0") + '</span><h3 class="kuinu-page-subtitle">' + this.#escape(heading) + '</h3><p class="kuinu-page-flow">' + this.#escape(text) + '</p></section>').join("") + '</div></section>'
@@ -295,7 +295,7 @@ export class AIContentPageIC extends InteractionComponent {
     #illustration(id) {
         const [filename, alt] = illustrations[id]
         const url = new URL(filename, resources)
-        return '<figure style="margin:0;display:grid;gap:8px;min-width:0"><img src="' + url.href + '" alt="' + this.#escape(alt) + '" style="display:block;width:100%;max-height:520px;height:auto;object-fit:contain"><figcaption style="font-size:13px;color:#62675f">' + this.#escape(alt) + '</figcaption></figure>'
+        return '<figure style="margin:0;display:grid;gap:8px;min-width:0"><img src="' + url.href + '" alt="' + this.#escape(alt) + '" style="display:block;width:100%;max-height:' + (id === "AI-08" ? "220px" : "520px") + ';height:auto;object-fit:contain;object-position:center top"><figcaption style="font-size:13px;color:#62675f">' + this.#escape(alt) + '</figcaption></figure>'
     }
 
     #escape(value) {
