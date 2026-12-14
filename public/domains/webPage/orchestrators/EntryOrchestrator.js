@@ -140,8 +140,9 @@ export class EntryOrchestrator extends Orchestrator {
                     component: "entryWorkspace",
                     id: "EntryWorkspace",
                     contract: {
-                        settings: {fontSize: 24, language: "en", density: "comfortable"},
+                        settings: {color: "#C7F000", fontSize: 24, language: "en", density: "comfortable"},
                         settingsContract: {
+                            color: {dataType: "string", defaultValue: "#C7F000"},
                             fontSize: {dataType: "number", defaultValue: 24},
                             language: {dataType: "string", defaultValue: "en"},
                             density: {dataType: "string", defaultValue: "comfortable"}

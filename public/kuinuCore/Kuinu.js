@@ -827,16 +827,6 @@ export class Kuinu {
             return false
         }            
         
-        await this.#materializeFabElement(this.#kuinuRootShell)     
-
-        if (this.#kuinuRootShell.state === "Materialized") {
-            this.#debugLog('log', `⭐️ [kuinu] bootstrap | shell materialized`)
-        }               
-        else {
-            console.error(`⭐️ [kuinu] bootstrap | shell could not be materialized. Aborting bootstrap process. Shell state is: "${this.#kuinuRootShell.state}", should be "Materialized".`)
-            return false            
-        }
-
         await this.#gate.invoke({
             entity: this.#registry,
             service: 'connectRegistry',
@@ -851,6 +841,15 @@ export class Kuinu {
             args: {path: this.#domainModelPath}
         })  
 
+        await this.#materializeFabElement(this.#kuinuRootShell)
+
+        if (this.#kuinuRootShell.state === "Materialized") {
+            this.#debugLog('log', `⭐️ [kuinu] bootstrap | shell materialized`)
+        }
+        else {
+            console.error(`⭐️ [kuinu] bootstrap | shell could not be materialized. Aborting bootstrap process. Shell state is: "${this.#kuinuRootShell.state}", should be "Materialized".`)
+            return false
+        }
 
         console.log(`⭐️ [kuinu] bootstrap | domain tree:`, await this.#gate.invoke({
             entity: this.#registry,

@@ -617,6 +617,7 @@ export class ModuleRegistry {
                         component: declaringClass.name, layer,
                         entityType: declaration.identity.type
                     })
+                    const hasCompositionDeclaration = Object.hasOwn(declaration.layer, "composition")
                     const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = normalized
                     const entityContracts = declaration.identity.type === "API"
                         ? Object.fromEntries(Object.entries(contracts).filter(([key]) =>
@@ -632,7 +633,11 @@ export class ModuleRegistry {
                     } catch (error) {
                         throw new Error(`Registry | declaration [${declaringClass.name}/${layer}]: ${error.message}`)
                     }
-                    layers.set(layer, Object.freeze({...entityContracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({stateMachine, intentMapping, dataModel, composition, subscriptions})}))
+                    layers.set(layer, Object.freeze({...entityContracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({
+                        stateMachine, intentMapping, dataModel,
+                        composition: hasCompositionDeclaration ? composition : undefined,
+                        subscriptions
+                    })}))
                 }
                 continue
             }

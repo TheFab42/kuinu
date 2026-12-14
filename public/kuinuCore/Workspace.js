@@ -277,10 +277,11 @@ export class Workspace extends FabElement{
                     const myElement = await this.#gate.invoke({
                         entity: this.#kuinu,
                         service: 'connectKuinu',
-                        functionname: 'createWorkspace',
+                        functionname: 'createElement',
                         args: {
                             requestor: this,
                             className: "FabElement",
+                            domain: "kuinu",
                             id: `${this.id}-${mySlot}`,
                             owner: this.#owner,
                             parent: this,
@@ -300,7 +301,13 @@ export class Workspace extends FabElement{
                                 },                      
                             ]   
                         }
-                    })   
+                    })
+                    await this.#gate.invoke({
+                        entity: this.#kuinu,
+                        service: 'connectKuinu',
+                        functionname: 'materializeElement',
+                        args: myElement
+                    })
 
                     slot.entity = myElement
                     slot.materializedEntities = new WeakMap()

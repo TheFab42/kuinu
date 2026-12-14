@@ -26,7 +26,7 @@ import { InteractionComponent } from "../../InteractionComponent.js"
  * - InteractionComponent: layer and subscription APIs
  *
  * @architecturalContext
- * Owns navigation interaction rather than destination routing. Owner decides workflow changes. Some declared options are not wired, and color contract arrays differ from string-valued internal models; responsive behavior needs integration verification.
+ * Owns navigation interaction rather than destination routing. Owner decides workflow changes. Color inputs are scalar strings passed to NavItem; hover options are declared but not wired.
  *
  * @internalStructure
  * - Static contracts and semantics
@@ -60,10 +60,10 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 binding: {
                     homePicURL: {dataType: 'string', defaultValue: null},
                     items: {dataType: 'array', format: 'object', defaultValue: []},
-                    active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-                    inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-                    activeHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-                    inactiveHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+                    active: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    inactive: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    activeHover: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    inactiveHover: {dataType: 'string', defaultValue: "#FFFFFF"},
                 },
                 callback: {}        
             }
@@ -101,13 +101,13 @@ export class NavigationInteractionComponent extends InteractionComponent {
             ],
         },    
         activeColor: {
-            dataType: 'array', defaultValue: [],
+            dataType: 'string', defaultValue: "#FFFFFF",
             resolve: [
                 {method: 'binding', source: 'active'}
             ],
         },           
         inactiveColor: {
-            dataType: 'array', defaultValue: [],
+            dataType: 'string', defaultValue: "#FFFFFF",
             resolve: [
                 {method: 'binding', source: 'inactive'}
             ],

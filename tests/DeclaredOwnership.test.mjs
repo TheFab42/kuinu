@@ -88,6 +88,13 @@ test("declared class ownership exists without creating its child instances", asy
         "structural permission does not grant semantic discovery")
 })
 
+test("layers without declared composition retain ordinary instance registration", async () => {
+    const {viewer,invoke} = await setup()
+    await assert.doesNotReject(() => invoke("registerInstance", {
+        entity: {id:"child"}, owner: viewer, moduleId:"kuinu.demo.Left", layer:"Viewer"
+    }))
+})
+
 test("multiple class ownership paths and recursive composition remain bounded", async () => {
     const {viewer,invoke} = await setup()
     const projected = buildStructuralProjection(await invoke("discoverStructure",{requester:viewer}))

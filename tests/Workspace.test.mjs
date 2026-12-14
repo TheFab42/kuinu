@@ -26,9 +26,15 @@ async function setup(slots = {main: {gridArea: "main"}}) {
         expose: {connectKuinu2Workspace: {
             isPresentationAlive: () => true,
         trackPresentation: () => {},
-            createWorkspace: args => ({id: args.id}),
+            createElement: args => {
+                events.push(["createElement", args.className, args.domain]);
+                return {id: args.id};
+            },
+            materializeElement: entity => {
+                entity.state = "Materialized";
+                events.push(["materializeElement", entity.id]);
+            },
             setParent: ({entity, parent}) => {entity.parent = parent;},
-            materializeElement: entity => {entity.state = "Materialized";},
             setPresentationPending: async ({entity, pending}) => {
                 events.push(["pending", entity.id, pending]);
                 if (!pending && entity.reveal) await entity.reveal();
@@ -59,6 +65,12 @@ async function setup(slots = {main: {gridArea: "main"}}) {
     });
     return {events, entity, present, request, refresh: () => invoke("refreshPresentations", {})};
 }
+
+test("Workspace slots are created and materialized as FabElements", async () => {
+    const {events} = await setup();
+    assert.deepEqual(events.filter(([type]) => type === "createElement"), [["createElement", "FabElement", "kuinu"]]);
+    assert.deepEqual(events.filter(([type]) => type === "materializeElement"), [["materializeElement", "workspace-main"]]);
+});
 
 test("presentation claims with a creation timestamp pass the Workspace service contract", async () => {
     const {entity, present, request} = await setup();
