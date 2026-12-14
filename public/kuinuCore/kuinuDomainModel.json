@@ -422,6 +422,60 @@
                             }
                         }
                     }
+                },
+                "relationships": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "validates": {
+                                "path": "./concepts/relationships/validates.json"
+                            },
+                            "validatedBy": {
+                                "path": "./concepts/relationships/validatedBy.json"
+                            },
+                            "normalizes": {
+                                "path": "./concepts/relationships/normalizes.json"
+                            },
+                            "normalizedBy": {
+                                "path": "./concepts/relationships/normalizedBy.json"
+                            },
+                            "fulfills": {
+                                "path": "./concepts/relationships/fulfills.json"
+                            },
+                            "fulfilledBy": {
+                                "path": "./concepts/relationships/fulfilledBy.json"
+                            },
+                            "resolves": {
+                                "path": "./concepts/relationships/resolves.json"
+                            },
+                            "resolvedBy": {
+                                "path": "./concepts/relationships/resolvedBy.json"
+                            },
+                            "constrains": {
+                                "path": "./concepts/relationships/constrains.json"
+                            },
+                            "constrainedBy": {
+                                "path": "./concepts/relationships/constrainedBy.json"
+                            },
+                            "implements": {
+                                "path": "./concepts/relationships/implements.json"
+                            },
+                            "implementedBy": {
+                                "path": "./concepts/relationships/implementedBy.json"
+                            },
+                            "specializes": {
+                                "path": "./concepts/relationships/specializes.json"
+                            },
+                            "specializedBy": {
+                                "path": "./concepts/relationships/specializedBy.json"
+                            },
+                            "distinguishesFrom": {
+                                "path": "./concepts/relationships/distinguishesFrom.json"
+                            }
+                        }
+                    }
                 }
             }
         }

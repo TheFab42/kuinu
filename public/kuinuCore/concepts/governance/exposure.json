@@ -8,5 +8,9 @@
         "description": "Declared modality-specific discoverability of an authoritative capability, independent of authorization and availability."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "distinguishesFrom": [
+            "authorization"
+        ]
+    }
 }

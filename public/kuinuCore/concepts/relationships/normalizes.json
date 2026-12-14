@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "normalizes",
+        "name": "Normalizes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Transforms a representation into its canonical form."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "normalizedBy"
+        ]
+    }
+}

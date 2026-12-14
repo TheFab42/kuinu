@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "resolves",
+        "name": "Resolves",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Determines a result from explicit sources and rules."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "resolvedBy"
+        ]
+    }
+}

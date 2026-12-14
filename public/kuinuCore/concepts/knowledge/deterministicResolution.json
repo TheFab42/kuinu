@@ -8,5 +8,9 @@
         "description": "Resolution producing identical results for identical authoritative inputs, context and rules."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "requires": [
+            "authoritativeSource"
+        ]
+    }
 }

@@ -8,5 +8,9 @@
         "description": "Executable entity with explicitly declared functional responsibilities."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "specializes": [
+            "entity"
+        ]
+    }
 }

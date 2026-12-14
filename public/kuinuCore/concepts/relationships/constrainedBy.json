@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "constrainedBy",
+        "name": "Constrained By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inverse of constrains: Limits permitted values or behavior."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "constrains"
+        ]
+    }
+}

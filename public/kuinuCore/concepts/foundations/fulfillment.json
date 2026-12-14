@@ -8,5 +8,9 @@
         "description": "Implementation or supplied value satisfying a declared obligation."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "fulfills": [
+            "declaration"
+        ]
+    }
 }

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "specializes",
+        "name": "Specializes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Expresses a more specific conceptual category."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "specializedBy"
+        ]
+    }
+}

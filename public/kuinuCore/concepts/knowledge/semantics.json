@@ -8,5 +8,9 @@
         "description": "Descriptive meaning and guidance; does not grant authority or change behavior."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "distinguishesFrom": [
+            "authorization"
+        ]
+    }
 }

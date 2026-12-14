@@ -8,5 +8,12 @@
         "description": "Declared possible structural membership constraining instantiation."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "constrainedBy": [
+            "cardinality"
+        ],
+        "distinguishesFrom": [
+            "ownership"
+        ]
+    }
 }

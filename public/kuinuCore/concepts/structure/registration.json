@@ -8,5 +8,10 @@
         "description": "Association of an entity or class with a domain-qualified registration identity."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "requires": [
+            "identity",
+            "domain"
+        ]
+    }
 }

@@ -8,5 +8,10 @@
         "description": "Stable intrinsic entity identifier, distinct from registration and instance identity."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "distinguishesFrom": [
+            "registration",
+            "instance"
+        ]
+    }
 }

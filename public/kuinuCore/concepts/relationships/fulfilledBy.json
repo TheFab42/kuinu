@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "fulfilledBy",
+        "name": "Fulfilled By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inverse of fulfills: Satisfies a declared obligation."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "fulfills"
+        ]
+    }
+}

@@ -8,5 +8,12 @@
         "description": "Non-executable entity describing meaning or structured knowledge."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "specializes": [
+            "entity"
+        ],
+        "distinguishesFrom": [
+            "component"
+        ]
+    }
 }

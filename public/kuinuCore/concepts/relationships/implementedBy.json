@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "implementedBy",
+        "name": "Implemented By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inverse of implements: Provides the technical realization of a concept or specification."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "implements"
+        ]
+    }
+}
