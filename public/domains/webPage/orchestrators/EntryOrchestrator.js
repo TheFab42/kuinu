@@ -34,8 +34,7 @@ export class EntryOrchestrator extends Orchestrator {
                 NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
                 ExplorerOrchestrator: {entity: "ExplorerOrchestrator", cardinality: "1"},
-                SettingsDemo: {entity: "SettingsDemo", cardinality: "1"},
-                LanguageContent: {entity: "LanguageContent", cardinality: "1"}
+                SettingsDemoOrchestrator: {entity: "SettingsDemoOrchestrator", cardinality: "1"}
             },
             presentation: {
                 entryWorkspace: {component: "EntryWorkspace", workspace: "kuinuRootShell", target: "main", intent: "present", policy: "replace"},
@@ -48,7 +47,7 @@ export class EntryOrchestrator extends Orchestrator {
                 components: {component: "ComponentsPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 aiAndKuinu: {component: "AIAndKuinuOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
-                settingsDemo: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
+                settingsDemo: {component: "SettingsDemoOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
             },
 
             subscriptions: {
@@ -222,11 +221,10 @@ export class EntryOrchestrator extends Orchestrator {
                 await this.#orchestrator.instantiate({component: "BigPicturePage", id: "BigPicturePage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
-                await this.#orchestrator.instantiate({component: "SettingsDemo", id: "SettingsDemo", contract: {value: {embedded: false}}})
-                await this.#orchestrator.subscribe({
-                    target: this.#orchestrator.InteractionComponents("SettingsDemo"),
-                    direction: "inbound",
-                    intents: ["languageSelected"]
+                await this.#orchestrator.instantiate({
+                    component: "SettingsDemoOrchestrator",
+                    id: "EntrySettingsDemoOrchestrator",
+                    targetWorkspace: "EntryWorkspace"
                 })
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
@@ -319,22 +317,6 @@ export class EntryOrchestrator extends Orchestrator {
                 presentation: visible ? "loading" : "loadingWithdrawal"
             }),
             Started_languageSelected: async ({language}) => {
-                await this.#orchestrator.updateWorkspaceSettings({
-                    targetWorkspace: "EntryWorkspace",
-                    settings: {language}
-                })
-                const recipient = this.#orchestrator.InteractionComponents("LanguageContent")
-                    ?? this.#orchestrator.InteractionComponents("languageContent")
-                if (recipient) {
-                    const response = await this.#orchestrator.sendIntent({
-                        recipient,
-                        intentType: "languageChanged",
-                        intent: {language},
-                        async: true
-                    })
-                    if (response.outcome !== "executed") throw new Error("EntryOrchestrator | language content refresh was not executed")
-                    return response
-                }
                 return {outcome: "executed", context: {language}}
             }
         }

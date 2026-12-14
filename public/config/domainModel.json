@@ -1811,8 +1811,55 @@
                 "domains": {
                     "collections": {
                         "infrastructure": {},
-                        "orchestrators": {},
+                        "orchestrators": {
+                            "SettingsDemoOrchestrator": {
+                                "path": "../domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
+                                    }
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]}
+                                }
+                            }
+                        },
                         "interactionComponents": {
+                            "LanguageSettingsIC": {
+                                "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/LanguageSettingsIC.js",
+                                "access": {
+                                    "instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]},
+                                    "receiveIntents": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]}
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "FoodPreferenceIC": {
+                                "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/FoodPreferenceIC.js",
+                                "access": {
+                                    "instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]},
+                                    "receiveIntents": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]}
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]}
+                                }
+                            },
+                            "MenuProposalIC": {
+                                "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js",
+                                "access": {
+                                    "instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]},
+                                    "receiveIntents": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings"]}
+                                },
+                                "discovery": {
+                                    "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]},
+                                    "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]}
+                                }
+                            },
                             "NestedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
                                 "access": {

@@ -19,7 +19,7 @@ export class DemosOrchestrator extends Orchestrator {
                 embeddedWorkspace: {entity: "Workspace", cardinality: "1"},
                 pizzaFactory: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
                 agentDemo: {entity: "AgentDemoOrchestrator", cardinality: "1"},
-                settingsDemo: {entity: "SettingsDemo", cardinality: "1"},
+                settingsDemo: {entity: "SettingsDemoOrchestrator", cardinality: "1"},
                 layoutDemo: {entity: "LayoutComponent", cardinality: "1"},
                 derivedDemo: {entity: "DerivedComponent", cardinality: "1"},
                 nestedCollectionDemo: {entity: "NestedCollection", cardinality: "1"},
@@ -80,7 +80,7 @@ export class DemosOrchestrator extends Orchestrator {
                     target: {composition: "settingsDemo"},
                     scope: "instance",
                     direction: "inbound",
-                    intents: ["languageSelected"]
+                        intents: ["languageSelected", "foodPreferenceSelected", "tokyoLanguageOverride"]
                 },
                 pizzaControls: {
                     target: {composition: "pizzaFactory"},
@@ -324,6 +324,18 @@ export class DemosOrchestrator extends Orchestrator {
                 this.#presentedDemoId = id
                 return response
             }
+            if (id === "settingsLocalization") {
+                const demo = await this.#ensureOrchestratedDemo(id, "DemosEmbeddedWorkspace")
+                await this.#setDemoPresentationContext(demo)
+                const response = await this.#orchestrator.sendIntent({
+                    recipient: demo,
+                    intentType: "activate",
+                    intent: {embedded: true},
+                    async: true
+                })
+                this.#presentedDemoId = id
+                return response
+            }
             const component = await this.#ensureComponentDemo(id)
             if (!component) return {outcome: "ignored", context: {reason: "demoUnavailable", id}}
             const presentation = {
@@ -362,6 +374,7 @@ export class DemosOrchestrator extends Orchestrator {
     #isDemoCreated(id) {
         if (id === "componentOrchestration") return Boolean(this.#pizzaFactory)
         if (id === "semanticDiscovery") return Boolean(this.#agentDemo)
+        if (id === "settingsLocalization") return Boolean(this.#settings)
         return this.#isComponentDemoCreated(id)
     }
 
@@ -372,8 +385,10 @@ export class DemosOrchestrator extends Orchestrator {
     }
 
     async #hideDemo(id, embedded) {
-        if (id === "componentOrchestration" || id === "semanticDiscovery") {
-            const demo = id === "componentOrchestration" ? this.#pizzaFactory : this.#agentDemo
+        if (id === "componentOrchestration" || id === "semanticDiscovery" || id === "settingsLocalization") {
+            const demo = id === "componentOrchestration" ? this.#pizzaFactory
+                : id === "semanticDiscovery" ? this.#agentDemo
+                : this.#settings
             if (demo) {
                 const response = await this.#orchestrator.sendIntent({
                     recipient: demo,
@@ -397,6 +412,16 @@ export class DemosOrchestrator extends Orchestrator {
     }
 
     async #ensureOrchestratedDemo(id, targetWorkspace) {
+        if (id === "settingsLocalization") {
+            if (!this.#settings) {
+                this.#settings = await this.#orchestrator.instantiate({
+                    component: "settingsDemo",
+                    id: "DemosSettingsDemo",
+                    targetWorkspace
+                })
+            }
+            return this.#settings
+        }
         if (id === "componentOrchestration") {
             if (!this.#pizzaFactory) {
                 this.#pizzaFactory = await this.#orchestrator.instantiate({
@@ -421,13 +446,7 @@ export class DemosOrchestrator extends Orchestrator {
     }
 
     async #ensureComponentDemo(id) {
-        if (id === "settingsLocalization" && !this.#settings) {
-            this.#settings = await this.#orchestrator.instantiate({
-                component: "settingsDemo",
-                id: "DemosSettingsDemo",
-                contract: {value: {embedded: true}}
-            })
-        } else if (id === "responsiveLayouts" && !this.#layout) {
+        if (id === "responsiveLayouts" && !this.#layout) {
             this.#layout = await this.#orchestrator.instantiate({
                 component: "layoutDemo",
                 id: "DemosLayoutComponent",
