@@ -2137,6 +2137,10 @@
                             "SettingsDemo": {
                                 "path": "../domains/demo/proofOfConcepts/settings/interactionComponents/SettingsDemo.js",
                                 "access": {
+                                    "receiveIntents": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.demo.proofOfConcepts.settings", "kuinu.runtimeExplorer"]
+                                    },
                                     "instantiate": {
                                         "scope": "explicit",
                                         "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
