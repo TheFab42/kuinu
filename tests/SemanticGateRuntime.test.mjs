@@ -21,6 +21,6 @@ test("real Gate binds semantic query to actual caller rather than supplied ident
         return args=>gate.invoke({entity:host,service:"host",functionname:"discover",args})
     }
     const readTrusted = connect(trusted), readDenied = connect(denied)
-    assert.deepEqual(await readTrusted({kind:"domain"}), [{id:id.domain("kuinu"),kind:"domain"}])
+    assert.deepEqual(await readTrusted({kind:"domain"}), [{id:id.domain("kuinu"),kind:"domain",provenance:{origin:"declared",revision:null}}])
     assert.deepEqual(await readDenied({kind:"domain",requester:trusted}), [])
 })
