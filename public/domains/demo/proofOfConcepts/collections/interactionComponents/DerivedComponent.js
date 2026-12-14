@@ -75,7 +75,7 @@ export class DerivedComponent extends NestedComponent {
         muhDerived: "waah",
 
         outerShellStyle: ()=>{return ["screen", "laptop", "mobile"].map(breakpoint => ({
-            when: {breakpoint}, style: {display: "block", width: "100%", height: "auto"}
+            when: {breakpoint}, style: {display: "block", width: "100%", minWidth: "0", maxWidth: "100%", height: "auto", boxSizing: "border-box", overflowWrap: "anywhere", wordBreak: "break-word"}
         }))},
 
         UIdefinition: ()=>{return {default: {
