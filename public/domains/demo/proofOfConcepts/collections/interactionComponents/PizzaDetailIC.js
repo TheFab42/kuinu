@@ -16,13 +16,13 @@ export class PizzaDetailIC extends InteractionComponent {
                 },
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
-            intentMapping: {inbound: {}},
+            intentContract: {inbound: {refreshDetail: {}}, outbound: {}},
+            intentMapping: {inbound: {refreshDetail: [{action: "refreshDetail"}]}},
             dataModel: {
                 currencyDisplay: {dataType: "string", resolve: [{method: "binding", source: "currencyDisplay"}]},
                 selectedPizza: {dataType: "object", resolve: [{method: "binding", source: "selectedPizza"}]}
             },
-            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {}}}}
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {refreshDetail: {action: "refreshDetail"}}}}}
         }
     }
 
@@ -52,7 +52,7 @@ export class PizzaDetailIC extends InteractionComponent {
                 }}]
             }
         }}),
-        actions: {}
+        actions: {refreshDetail: async () => await this.#interactionComponent.refreshInteractionComponent("detail")}
     })
 
     #escape(value) {
