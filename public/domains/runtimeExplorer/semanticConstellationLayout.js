@@ -2,11 +2,11 @@
 export function buildSemanticConstellation(nodes, edges, domainOf) {
     const ordered = [...nodes].sort((a,b)=>a.id.localeCompare(b.id))
     const domains = [...new Set(ordered.map(domainOf))].sort()
-    const size = Math.max(900, Math.ceil(Math.sqrt(ordered.length))*100)
-    const centers = new Map(domains.map((d,i)=>[d,{x:size/2+size*.27*Math.cos(i*2*Math.PI/domains.length),y:size/2+size*.27*Math.sin(i*2*Math.PI/domains.length)}]))
+    const size = Math.max(900, Math.ceil(Math.sqrt(ordered.length))*125)
+    const centers = new Map(domains.map((d,i)=>[d,{x:size/2+size*.34*Math.cos(i*2*Math.PI/domains.length),y:size/2+size*.34*Math.sin(i*2*Math.PI/domains.length)}]))
     const positions = new Map(ordered.map((n,i)=>{
         const c=centers.get(domainOf(n)), angle=i*2.399963229728653
-        return [n.id,{x:c.x+Math.cos(angle)*(25+Math.sqrt(i)*13),y:c.y+Math.sin(angle)*(25+Math.sqrt(i)*13)}]
+        return [n.id,{x:c.x+Math.cos(angle)*(35+Math.sqrt(i)*17),y:c.y+Math.sin(angle)*(35+Math.sqrt(i)*17)}]
     }))
     const links=edges.filter(e=>positions.has(e.from)&&positions.has(e.to)).sort((a,b)=>JSON.stringify([a.from,a.to,a.kind]).localeCompare(JSON.stringify([b.from,b.to,b.kind])))
     // Layout weights are presentation policy, never semantic importance or authorization.
@@ -24,13 +24,13 @@ export function buildSemanticConstellation(nodes, edges, domainOf) {
         for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){
             const a=positions.get(ordered[i].id),b=positions.get(ordered[j].id)
             const dx=b.x-a.x||.001,dy=b.y-a.y,dist=Math.max(1,Math.hypot(dx,dy))
-            const f=2400/(dist*dist)+Math.max(0,42-dist)*.35
+            const f=4200/(dist*dist)+Math.max(0,62-dist)*.55
             const u=forces.get(ordered[i].id),v=forces.get(ordered[j].id)
             u.x-=dx/dist*f;u.y-=dy/dist*f;v.x+=dx/dist*f;v.y+=dy/dist*f
         }
         for(const e of weightedLinks){
             const a=positions.get(e.from),b=positions.get(e.to),dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
-            const f=(d-85)*.065*e.attraction
+            const f=(d-125)*.065*e.attraction
             const u=forces.get(e.from),v=forces.get(e.to)
             u.x+=dx/d*f;u.y+=dy/d*f;v.x-=dx/d*f;v.y-=dy/d*f
         }
