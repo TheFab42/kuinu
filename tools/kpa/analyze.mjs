@@ -1,3 +1,4 @@
+import { reportView, briefKnowledge } from "./engine/ReportView.js"
 import { readFileSync } from "node:fs"
 import { compareReports } from "./engine/ReportComparison.js"
 import { describeSchema } from "./engine/DeclarationSchema.js"
@@ -9,15 +10,23 @@ import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type> | --compare <baseline.json> --candidate <candidate.json>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
-        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema, values.compare].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema, values.compare, values.report].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
         if (Boolean(values.compare)!==Boolean(values.candidate)) throw new Error("--compare and --candidate must be supplied together")
-        if (values.compare) {
+        const view = values.summary || values.status !== undefined || values.code !== undefined
+        if (view && !(values.all || values.class || values.report)) throw new Error("Report filters require --all, --class or --report")
+        if (values.brief && !(values.describe || values.explain)) throw new Error("--brief requires --describe or --explain")
+        if (values.report) {
+            if (values.root) throw new Error("--root is unsupported for saved reports")
+            const report=JSON.parse(readFileSync(values.report,"utf8"))
+            console.log(JSON.stringify(reportView(report,{status:values.status,code:values.code,summary:values.summary}),null,2))
+            process.exitCode=report.diagnostics.findings.some(f=>f.status==="incompatible")?1:0
+        } else if (values.compare) {
             if(values.root) throw new Error("--root is unsupported for report comparison")
             const result=compareReports(JSON.parse(readFileSync(values.compare,"utf8")),JSON.parse(readFileSync(values.candidate,"utf8")))
             console.log(JSON.stringify(result,null,2))
@@ -38,7 +47,7 @@ try {
             const knowledge = new KnowledgeCatalog(report)
             const result = values.explain ? explainDiagnostic(report,values.explain) : values.discover ? knowledge.discover(values.discover, values.limit === undefined ? 20 : Number(values.limit), values.kind) : knowledge.describe(values.describe)
             const output = {schemaVersion:1, revision, mode:values.explain?"explain":values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}
-            console.log(JSON.stringify(output,null,2))
+            console.log(JSON.stringify(values.brief?briefKnowledge(output):output,null,2))
             process.exitCode = result.status!=="resolved" ? 2 : output.semanticDiagnostics.some(f=>f.status==="incompatible") ? 1 : 0
         } else {
         const selected = new Set()
@@ -62,7 +71,8 @@ try {
         const summary = {compatible:0,incompatible:0,indeterminate:0}
         for (const finding of findings) summary[finding.status]++
         const output = {schemaVersion:report.schemaVersion,revision,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId))}
-        if (values.format === "json") console.log(JSON.stringify(output,null,2))
+        if (view) console.log(JSON.stringify(reportView(output,{status:values.status,code:values.code,summary:values.summary}),null,2))
+        else if (values.format === "json") console.log(JSON.stringify(output,null,2))
         else {
             console.log("Kuinu Protocol Analyzer | " + (values.class ?? "all registered classes"))
             console.log("Coverage: " + JSON.stringify(report.coverage))

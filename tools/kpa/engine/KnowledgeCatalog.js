@@ -7,6 +7,15 @@ export class KnowledgeCatalog {
     resolve(id) {
         return this.entries.filter(entry => entry.identity.id === id || entry.registrations.includes(id))
     }
+    lookup(query) {
+        const exact = this.resolve(query)
+        if (exact.length) return exact
+        const q = query.trim().toLowerCase()
+        if (!q) return []
+        const names = e => [e.identity.id,e.identity.name,...e.registrations].filter(Boolean)
+        const equal = this.entries.filter(e=>names(e).some(n=>n.toLowerCase()===q))
+        return equal.length ? equal : this.entries.filter(e=>names(e).some(n=>n.toLowerCase().includes(q)))
+    }
     kind(entry) {
         return entry.properties?.knowledgeKind?.value ?? (entry.identity.type === "Concept" ? "concept" : entry.identity.type === "Infrastructure" ? "implementationAuthority" : "component")
     }
@@ -14,7 +23,7 @@ export class KnowledgeCatalog {
         return {identity:entry.identity, registrations:entry.registrations, kind:this.kind(entry), evidence:entry.evidence}
     }
     describe(id) {
-        const matches = this.resolve(id)
+        const matches = this.lookup(id)
         if (matches.length !== 1) return {status: matches.length ? "ambiguous" : "unresolved", query:id, matches:matches.map(e=>({identity:e.identity,registrations:e.registrations}))}
         const entry = matches[0]
         const relationships = Object.entries(entry.relations ?? {}).flatMap(([relation, targets]) => targets.map(target => {
