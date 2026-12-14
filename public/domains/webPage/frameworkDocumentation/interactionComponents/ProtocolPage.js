@@ -33,17 +33,42 @@ function highlight(source) {
     return result + escapeHTML(source.slice(previous))
 }
 
-// A reading guide, not a second protocol declaration. The complete source follows.
-function protocolOverview() {
-    const panel = (heading, content) => '<section style="border:1px solid #505650;border-radius:8px;padding:16px;min-width:0"><div style="color:#C7F000;font-weight:600;margin-bottom:12px">' + heading + '</div>' + content + '</section>'
-    const rows = names => names.map(name => '<div style="padding:4px 0">' + name + '</div>').join("")
-    const caption = text => '<div style="color:#aaa;font-size:13px;margin-bottom:12px">' + text + '</div>'
-    return '<div style="padding:20px;border-bottom:1px solid #444"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace">' +
-        '<div>' + caption('Declarative knowledge — discoverable before instantiation') +
-        panel('static declaration', rows(['identity','semantics','relations']) + '<div style="margin-top:12px">' +
-            panel('layer', rows(['settingsContract','dataContract','intentContract','intentMapping','dataModel','stateMachine'])) + '</div>') + '</div>' +
-        '<div>' + caption('Executable fulfillment — instance-specific behavior') +
-        panel('defineInteractionComponent', rows(['layer','modifiers','enumResolvers','outputFulfillment','UIdefinition','actions'])) + '</div>' +
+// Extract the actual annotated sections by their indentation and property names.
+// This is a reading view of the reference file, not a JavaScript parser.
+function sourceSections(source, names, indent, endMarker) {
+    const lines = source.split("\n")
+    const end = lines.findIndex(line => line === endMarker)
+    if (end < 0) return {}
+    const starts = names.map(name => {
+        const index = lines.findIndex(line => line.startsWith(" ".repeat(indent) + name + ":"))
+        if (index < 0 || index >= end) return -1
+        let start = index
+        while (start > 0 && lines[start - 1].startsWith(" ".repeat(indent) + "//")) start--
+        return start
+    })
+    return Object.fromEntries(names.map((name, index) => {
+        const start = starts[index]
+        const stop = starts.slice(index + 1).find(value => value > start) ?? end
+        return [name, start < 0 ? "" : lines.slice(start, stop).map(line => line.slice(indent)).join("\n").trimEnd()]
+    }))
+}
+
+function protocolOverview(source) {
+    const declaration = sourceSections(source, ["identity","semantics","relations","layer"], 8, "    }")
+    const layer = sourceSections(source, ["settingsContract","dataContract","intentContract","intentMapping","dataModel","stateMachine"], 12, "        }")
+    // The layer closing line is unique at this indentation in the declaration.
+    const fulfillmentSource = source.slice(source.indexOf("    #interactionComponent ="))
+    const fulfillment = sourceSections(fulfillmentSource, ["layer","modifiers","enumResolvers","outputFulfillment","UIdefinition","actions"], 8, "    })")
+    const code = value => '<pre style="margin:8px 0 0;padding:12px;background:#171717;border-radius:6px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(value || "// Section unavailable — see View source.") + '</code></pre>'
+    const row = (name, value) => '<details style="border-bottom:1px solid #333;padding:8px 0;min-width:0"><summary style="cursor:pointer;color:#f5f5f5;font-size:14px;overflow-wrap:anywhere">' + name + '</summary>' + code(value) + '</details>'
+    const rows = (names, sections) => names.map(name => row(name, sections[name])).join("")
+    const panel = (heading, content) => '<section style="border:1px solid #505650;border-radius:8px;padding:16px;min-width:0;flex:1"><div style="color:#C7F000;font-weight:600;margin-bottom:12px">' + heading + '</div>' + content + '</section>'
+    const column = (heading, content) => '<div style="display:flex;flex-direction:column;min-width:0"><h2 style="color:#eee;font:600 18px/1.4 system-ui,sans-serif;letter-spacing:1px;margin:0 0 16px">' + heading + '</h2>' + content + '</div>'
+    const helpers = source.slice(source.indexOf("    async #refreshStatus()")).trimEnd().replace(/\n}$/, "")
+    return '<div style="padding:20px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:stretch;gap:20px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace">' +
+        column("DECLARATIVE KNOWLEDGE", panel("static declaration", rows(["identity","semantics","relations"], declaration) + '<div style="margin-top:12px">' +
+            panel("layer", rows(["settingsContract","dataContract","intentContract","intentMapping","dataModel","stateMachine"], layer)) + '</div>')) +
+        column("EXECUTABLE FULFILLMENT", panel("defineInteractionComponent", rows(["layer","modifiers","enumResolvers","outputFulfillment","UIdefinition","actions"], fulfillment) + row("Private helper methods", helpers))) +
         '</div></div>'
 }
 
@@ -99,7 +124,7 @@ export class ProtocolPage extends InteractionComponent {
             example: {
                 parent: this,
                 className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div>' + protocolOverview() + '<pre style="margin:0;padding:20px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(this.#source) + '</code></pre>'},
+                parameters: {tag: "span", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div>' + protocolOverview(this.#source)},
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", width: "calc(100% - 24px)", maxWidth: "1450px", minWidth: "0", margin: "24px auto 32px", backgroundColor: "#101010", color: "#F5F5F5", borderRadius: "12px", overflow: "hidden", boxSizing: "border-box"}}))
             }
         }})
