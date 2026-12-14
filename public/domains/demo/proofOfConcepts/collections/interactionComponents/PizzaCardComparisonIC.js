@@ -107,7 +107,6 @@ export class PizzaCardComparisonIC extends InteractionComponent {
                 ]
             },
             inspector: {
-                condition: async () => this.#architecture,
                 parent: "comparison",
                 className: "FabElement",
                 parameters: {tag: "div", innerHTML: () => this.#inspectorMarkup()},
@@ -150,6 +149,7 @@ export class PizzaCardComparisonIC extends InteractionComponent {
     }
 
     #inspectorMarkup() {
+        if (!this.#architecture) return ""
         const pizza = this.#selectedPizza()
         const standard = pizza.price * this.#quantity
         const premium = standard + (this.#extraCheese ? 2 * this.#quantity : 0)
