@@ -20,6 +20,7 @@ export class PizzaItemIC extends InteractionComponent {
             intentContract: {inbound: {refreshItem: {}}, outbound: {}},
             intentMapping: {inbound: {refreshItem: [{action: "refreshItem"}]}},
             dataModel: {
+                selectPizza: {dataType: "function", resolve: [{method: "callback", source: "selectPizza"}]},
                 pizza: {dataType: "object", resolve: [{method: "binding", source: "pizza"}]},
                 selectedId: {dataType: "string", resolve: [{method: "binding", source: "selectedId"}]}
             },
@@ -48,10 +49,9 @@ export class PizzaItemIC extends InteractionComponent {
                 }},
                 events: [{event: "click", function: async () => {
                     const pizza = await this.#interactionComponent.data("pizza")
-                    const callback = await this.#interactionComponent.callContract({
-                        fulfiller: this.#interactionComponent, type: "callback", name: "selectPizza"
-                    })
-                    if (typeof callback === "function") await callback(pizza.id)
+                    const resolveCallback = await this.#interactionComponent.data("selectPizza")
+                    const callback = await resolveCallback()
+                    if (typeof callback === "function") await callback()
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "block", width: "100%", border: "0", borderRadius: "8px", padding: "10px",
