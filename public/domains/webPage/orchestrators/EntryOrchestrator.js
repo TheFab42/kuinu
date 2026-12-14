@@ -210,7 +210,7 @@ export class EntryOrchestrator extends Orchestrator {
                 await this.#orchestrator.instantiate({component: "BigPicturePage", id: "BigPicturePage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
-                await this.#orchestrator.instantiate({component: "SettingsDemo", id: "SettingsDemo", contract: {}})
+                await this.#orchestrator.instantiate({component: "SettingsDemo", id: "SettingsDemo", contract: {value: {embedded: false}}})
                 await this.#orchestrator.subscribe({
                     target: this.#orchestrator.InteractionComponents("SettingsDemo"),
                     direction: "inbound",

@@ -55,11 +55,9 @@ export class DemosOrchestrator extends Orchestrator {
                     languageSelected: {parameters: {language: {dataType: "string"}}}
                 },
                 outbound: {
-                    activate: {parameters: {
-                        id: {dataType: "string", optional: true},
-                        embedded: {dataType: "boolean", optional: true}
-                    }},
+                    activate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
                     deactivate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
+                    setPresentationContext: {parameters: {context: {dataType: "string"}}},
                     demoLoading: {parameters: {visible: {dataType: "boolean"}}},
                     selectPage: {parameters: {id: {dataType: "string"}}}
                 }
@@ -87,13 +85,13 @@ export class DemosOrchestrator extends Orchestrator {
                     target: {composition: "pizzaFactory"},
                     scope: "instance",
                     direction: "outbound",
-                    intents: ["activate", "deactivate"]
+                    intents: ["activate", "deactivate", "setPresentationContext"]
                 },
                 agentControls: {
                     target: {composition: "agentDemo"},
                     scope: "instance",
                     direction: "outbound",
-                    intents: ["activate", "deactivate"]
+                    intents: ["activate", "deactivate", "setPresentationContext"]
                 },
                 explorerActivation: {
                     target: {composition: "explorer"},
@@ -197,6 +195,7 @@ export class DemosOrchestrator extends Orchestrator {
             await this.#hideDemo(this.#standaloneDemoId, false)
             this.#standaloneDemoId = null
         }
+        if (this.#embeddedWorkspace) await this.#orchestrator.requestPresentation({presentation: "embeddedContextHidden"})
         await this.#orchestrator.requestPresentation({presentation: "page"})
         if (this.#perspective === "live" && this.#isEmbeddedDemo(this.#selectedItemId)) {
             return await this.#showDemo(this.#selectedItemId)
@@ -210,11 +209,12 @@ export class DemosOrchestrator extends Orchestrator {
         }
         await this.#hideCurrentDemo()
         if (this.#page) await this.#orchestrator.requestPresentation({presentation: "pageHidden"})
-        if (this.#embeddedWorkspace) await this.#orchestrator.requestPresentation({presentation: "embeddedContextHidden"})
         if (this.#standaloneDemoId && this.#standaloneDemoId !== id) {
             await this.#hideDemo(this.#standaloneDemoId, false)
         }
-        const demo = await this.#ensureOrchestratedDemo(id, "EntryWorkspace")
+        await this.#ensureEmbeddedWorkspace()
+        const demo = await this.#ensureOrchestratedDemo(id, "DemosEmbeddedWorkspace")
+        await this.#setDemoPresentationContext(demo)
         const response = await this.#orchestrator.sendIntent({
             recipient: demo,
             intentType: "activate",
@@ -260,8 +260,7 @@ export class DemosOrchestrator extends Orchestrator {
             if (!this.#explorer) {
                 this.#explorer = await this.#orchestrator.instantiate({
                     component: "explorer",
-                    id: "DemosRuntimeExplorer",
-                    targetWorkspace: "EntryWorkspace"
+                    id: "DemosRuntimeExplorer"
                 })
             }
             return await this.#orchestrator.sendIntent({
@@ -311,7 +310,8 @@ export class DemosOrchestrator extends Orchestrator {
         try {
             await this.#ensureEmbeddedWorkspace()
             if (id === "componentOrchestration" || id === "semanticDiscovery") {
-                const demo = await this.#ensureOrchestratedDemo(id, "EntryWorkspace")
+                const demo = await this.#ensureOrchestratedDemo(id, "DemosEmbeddedWorkspace")
+                await this.#setDemoPresentationContext(demo)
                 const response = await this.#orchestrator.sendIntent({
                     recipient: demo,
                     intentType: "activate",
@@ -344,6 +344,16 @@ export class DemosOrchestrator extends Orchestrator {
             async: true
         })
         if (response.outcome !== "executed") throw new Error("DemosOrchestrator | loading indicator update was not executed")
+    }
+
+    async #setDemoPresentationContext(demo) {
+        const response = await this.#orchestrator.sendIntent({
+            recipient: demo,
+            intentType: "setPresentationContext",
+            intent: {context: "demos"},
+            async: true
+        })
+        if (response.outcome !== "executed") throw new Error("DemosOrchestrator | demo presentation context was not set")
     }
 
     #isDemoCreated(id) {

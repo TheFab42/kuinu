@@ -21,7 +21,7 @@ export class SettingsDemo extends InteractionComponent {
             },
 
             dataContract: {
-                input: {value: {embedded: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}},
+                input: {value: {embedded: {dataType: "boolean", defaultValue: false, optional: true}}, binding: {}, callback: {}},
                 output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
             },
 

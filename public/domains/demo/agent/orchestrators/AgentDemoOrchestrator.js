@@ -24,8 +24,13 @@ export class AgentDemoOrchestrator extends Orchestrator {
             },
             intentContract: {
                 inbound: {
-                    activate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
-                    deactivate: {parameters: {embedded: {dataType: "boolean", optional: true}}}
+                    activate: {parameters: {
+                        embedded: {dataType: "boolean", optional: true}
+                    }},
+                    deactivate: {parameters: {
+                        embedded: {dataType: "boolean", optional: true}
+                    }},
+                    setPresentationContext: {parameters: {context: {dataType: "string"}}}
                 },
                 outbound: {
                     activate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
@@ -44,7 +49,8 @@ export class AgentDemoOrchestrator extends Orchestrator {
             intentMapping: {
                 inbound: {
                     activate: [{action: "activate"}],
-                    deactivate: [{action: "deactivate"}]
+                    deactivate: [{action: "deactivate"}],
+                    setPresentationContext: [{action: "setPresentationContext"}]
                 }
             },
             dataModel: {},
@@ -53,13 +59,17 @@ export class AgentDemoOrchestrator extends Orchestrator {
                 rules: {
                     Instantiated: {
                         definition: {id: 0, priority: -1},
-                        actions: {activate: {interState: "Active", target: "Active", action: "Instantiated_activate"}}
+                        actions: {
+                            activate: {interState: "Active", target: "Active", action: "Instantiated_activate"},
+                            setPresentationContext: {action: "Instantiated_setPresentationContext"}
+                        }
                     },
                     Active: {
                         definition: {id: 1, priority: -1},
                         actions: {
                             activate: {action: "Active_activate"},
-                            deactivate: {action: "Active_deactivate"}
+                            deactivate: {action: "Active_deactivate"},
+                            setPresentationContext: {action: "Active_setPresentationContext"}
                         }
                     }
                 }
@@ -69,6 +79,7 @@ export class AgentDemoOrchestrator extends Orchestrator {
 
     #page
     #embedded = false
+    #presentationContext = "standalone"
     #orchestrator = this.defineOrchestrator({
         layer: AgentDemoOrchestrator.declaration.identity.id,
         actions: {
@@ -79,14 +90,21 @@ export class AgentDemoOrchestrator extends Orchestrator {
                     id: "AgentDemoPage",
                     contract: {value: {embedded: this.#embedded}}
                 })
-                await this.#setEmbedded(this.#embedded)
                 return await this.#present()
             },
             Active_activate: async ({embedded = false} = {}) => {
                 await this.#setEmbedded(embedded)
                 return await this.#present()
             },
-            Active_deactivate: async ({embedded = this.#embedded} = {}) => await this.#hide(embedded)
+            Active_deactivate: async () => await this.#hide(this.#presentationContext),
+            Instantiated_setPresentationContext: async ({context}) => {
+                this.#presentationContext = context
+                return {outcome: "executed"}
+            },
+            Active_setPresentationContext: async ({context}) => {
+                this.#presentationContext = context
+                return {outcome: "executed"}
+            }
         }
     })
 
@@ -104,13 +122,13 @@ export class AgentDemoOrchestrator extends Orchestrator {
 
     async #present() {
         return await this.#orchestrator.requestPresentation({
-            presentation: this.#embedded ? "embeddedPage" : "page"
+            presentation: this.#presentationContext === "demos" ? "embeddedPage" : "page"
         })
     }
 
-    async #hide(embedded) {
+    async #hide(presentationContext) {
         return await this.#orchestrator.requestPresentation({
-            presentation: embedded ? "embeddedPageHidden" : "pageHidden"
+            presentation: presentationContext === "demos" ? "embeddedPageHidden" : "pageHidden"
         })
     }
 }
