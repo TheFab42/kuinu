@@ -73,3 +73,7 @@ Migrated six documented KPA topics, seven capability descriptions (existing vers
 ## Consolidation increment
 
 Migrated all 48 ARCH rules and nine supplemental protocol sections. Added five target design entities for authority transition, CG-11.1 reconciliation, KPA consumption, diagnostic mapping and consolidation checks. Known discrepancies: older protocol describes cumulative settings as future while Package 6 defines effective settings; older generic functional-layer state-machine wording must be reconciled with AD-14 behavioral-only requirement; legacy ownership and subscription examples require source review. No source authority switched. Generic refersTo links are intentionally retained until relation vocabulary and catalog checks can be performed. Remaining unnumbered architecture/protocol prose, full catalog collision checks, relationship precision, runtime and KPA execution remain outstanding. This is a partial consolidation, not completion of verification.
+
+## Package 16 — catalog integrity increment
+
+Extended existing SemanticReferenceAnalyzer with shared concept declaration validation, registration identity checks, missing concept file diagnostics, relation vocabulary and reciprocal inverse checks, and explicit incomplete coverage. Added focused regression fixtures. Existing foundational fallback vocabulary is retained for compatibility. No runtime changes. Full catalog execution, correction of actual findings, source coverage and relationship refinement remain outstanding until evidence is obtained.
