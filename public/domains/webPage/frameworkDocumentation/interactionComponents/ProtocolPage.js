@@ -116,7 +116,7 @@ export class ProtocolPage extends InteractionComponent {
                     {when: {breakpoint: "mobile"}, style: {position: "static", minWidth: "0", width: "max-content", maxWidth: "100%", height: "auto", maxHeight: "calc(100dvh - 24px)"}}
                 ]
             },
-            reader: {parent: "readerSlot", className: "ProtocolReaderIC"}
+            reader: {parent: "readerSlot", className: "ProtocolReaderIC", contractFulfillment: {value: {expandable: false}, binding: {}, callback: {}}}
         }})
     })
 }

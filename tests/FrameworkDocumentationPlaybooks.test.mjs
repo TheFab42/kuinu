@@ -93,6 +93,7 @@ test("the protocol page presents the approved architecture with the shared playb
     assert.match(page, /gridTemplateColumns: "minmax\(0,1fr\)"/)
     assert.match(page, /position: "sticky"/)
     assert.match(page, /className: "ProtocolReaderIC"/)
+    assert.match(page, /className: "ProtocolReaderIC", contractFulfillment: \{value: \{expandable: false\}/)
     assert.match(reader, /playbookSources\[this\.#selectedTopic\]/)
     assert.match(reader, /overflow: "auto"/)
     assert.doesNotMatch(page, /kuinuProtocol\.png/)
