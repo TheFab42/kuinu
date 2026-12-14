@@ -56,7 +56,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
     }
     #snapshot = {nodes: [], edges: []}
-    #selectedDomains = new Set(["kuinu"])
+    #domainSelectionOverrides = new Map([["kuinu", true]])
     #expandedDomains = new Set(["kuinu"])
     #domainPanelCollapsed = false
     #perspective = "Semantics"
@@ -103,7 +103,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                             if (domainAction === "collapse") this.#domainPanelCollapsed = !this.#domainPanelCollapsed
                             if (domainAction === "expand") this.#expandedDomains.has(domainPath) ? this.#expandedDomains.delete(domainPath) : this.#expandedDomains.add(domainPath)
                             if (domainAction === "select") {
-                                this.#selectedDomains.has(domainPath) ? this.#selectedDomains.delete(domainPath) : this.#selectedDomains.add(domainPath)
+                                this.#toggleDomainSelection(domainPath)
                                 this.#selected = null
                                 this.#semanticLayoutCache = null
                             }
@@ -316,6 +316,45 @@ export class RuntimeGraphIC extends InteractionComponent {
         const {x, y, scale} = this.#camera
         return "translate(" + x + "px," + y + "px) scale(" + scale + ")"
     }
+    #isDomainSelected(path) {
+        if (typeof path !== "string") return false
+        let current = path
+        while (current) {
+            if (this.#domainSelectionOverrides.has(current)) return this.#domainSelectionOverrides.get(current)
+            const separator = current.lastIndexOf(".")
+            if (separator < 0) break
+            current = current.slice(0, separator)
+        }
+        return false
+    }
+    #domainSelectionState(path) {
+        const paths = [path, ...(this.#snapshot.domainModel?.nodes ?? [])
+            .filter(node => node.kind === "domain" && node.domain.startsWith(path + "."))
+            .map(node => node.domain)]
+        const selected = paths.filter(candidate => this.#isDomainSelected(candidate)).length
+        return selected === paths.length ? "true" : selected === 0 ? "false" : "mixed"
+    }
+    #toggleDomainSelection(path) {
+        const selected = this.#domainSelectionState(path) !== "true"
+        for (const candidate of this.#domainSelectionOverrides.keys()) {
+            if (candidate.startsWith(path + ".")) this.#domainSelectionOverrides.delete(candidate)
+        }
+        this.#domainSelectionOverrides.set(path, selected)
+        // When every child subtree agrees, reconcile the parent as well.
+        const domains = (this.#snapshot.domainModel?.nodes ?? []).filter(node => node.kind === "domain")
+        let parent = domains.find(node => node.domain === path)
+        while (parent?.parentId) {
+            parent = domains.find(node => node.id === parent.parentId)
+            if (!parent) break
+            const states = domains.filter(node => node.parentId === parent.id).map(node => this.#domainSelectionState(node.domain))
+            if (states.length && states.every(state => state === "true" || state === "false") && states.every(state => state === states[0])) {
+                for (const candidate of this.#domainSelectionOverrides.keys()) {
+                    if (candidate.startsWith(parent.domain + ".")) this.#domainSelectionOverrides.delete(candidate)
+                }
+                this.#domainSelectionOverrides.set(parent.domain, states[0] === "true")
+            }
+        }
+    }
     #domainSelectorMarkup() {
         if (this.#perspective !== "Semantics") return ""
         const nodes = (this.#snapshot.domainModel?.nodes ?? []).filter(node => node.kind === "domain")
@@ -328,10 +367,10 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const button = (action, path, label, style, extra = "") => '<button type="button" data-domain-action="' + action + '" data-domain-path="' + this.#escape(path) + '" style="border:0;cursor:pointer;font-size:13px;' + style + '" ' + extra + '>' + this.#escape(label) + '</button>'
         const render = (parent, depth) => (children.get(parent) ?? []).sort((a,b)=>a.domain.localeCompare(b.domain)).map(node => {
-            const path = node.domain, branch = children.has(node.id), expanded = this.#expandedDomains.has(path), selected = this.#selectedDomains.has(path)
+            const path = node.domain, branch = children.has(node.id), expanded = this.#expandedDomains.has(path), selected = this.#domainSelectionState(path)
             return '<div style="display:flex;gap:3px;align-items:center;margin:3px 0;padding-left:' + Math.min(depth*10,60) + 'px">' +
                 (branch ? button("expand",path,expanded?"⌄":"›","width:20px;flex:none;background:transparent;color:#D6DFE1;font-size:24px;font-weight:700;line-height:24px;padding:0", 'aria-label="Toggle subdomains" aria-expanded="'+expanded+'"') : '<span style="width:20px;flex:none"></span>') +
-                button("select",path,path.split(".").at(-1),"flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;padding:6px;border-radius:4px;background:"+(selected?"#CBD2D3;color:#252923":"#30383B;color:#D6DFE1"),'aria-pressed="'+selected+'" title="'+this.#escape(path)+'"') +
+                button("select",path,path.split(".").at(-1),"flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;padding:6px;border-radius:4px;background:"+(selected === "true"?"#CBD2D3;color:#252923":selected === "mixed"?"#778184;color:#FFFFFF":"#30383B;color:#D6DFE1"),'aria-pressed="'+selected+'" title="'+this.#escape(path)+'"') +
                 '</div>' + (branch && expanded ? render(node.id,depth+1) : "")
         }).join("")
         return '<aside data-domain-selector style="position:absolute;left:8px;top:8px;bottom:8px;width:'+(this.#domainPanelCollapsed?"32px":"210px")+';z-index:3;background:#242A2C;border-radius:7px;padding:8px;box-sizing:border-box;overflow:auto;touch-action:pan-y;cursor:default"><div style="display:flex;align-items:center;justify-content:space-between;color:#D6DFE1;font-size:13px;font-weight:600">'+(this.#domainPanelCollapsed?"":"Domains")+button("collapse","",this.#domainPanelCollapsed?"›":"‹","background:transparent;color:#D6DFE1;padding:0;font-size:24px;font-weight:700;line-height:24px",'aria-label="Toggle domain panel"')+'</div>'+(this.#domainPanelCollapsed?"":render(null,0)||'<p>Domain discovery unavailable.</p>')+'</aside>'
@@ -612,7 +651,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         // Live adds runtime instances to the declared knowledge landscape; inactive
         // classes remain valid knowledge and must not disappear on navigation.
-        const eligible = source.filter(node => (this.#mode !== "Declared" || node.kind !== "instance") && (this.#perspective !== "Semantics" || this.#selectedDomains.has("kuinu") || [...this.#selectedDomains].some(path => { const owner = node.domain || domain(node); return owner === path || owner.startsWith(path + ".") })))
+        const eligible = source.filter(node => (this.#mode !== "Declared" || node.kind !== "instance") && (this.#perspective !== "Semantics" || this.#isDomainSelected(node.domain || domain(node)) || (domain(node) === "Unresolved domain" && this.#domainSelectionState("kuinu") === "true")))
         const search = this.#filter.trim().toLocaleLowerCase()
         const matches = new Set(eligible.filter(node => !search || (node.id + " " + node.label + " " + semanticLabel(node)).toLocaleLowerCase().includes(search)).map(node => node.id))
         const relations = edges.filter(edge => edge.kind !== "relationType" && (kinds.has(edge.kind) || edge.kind === "instanceOf" ||
