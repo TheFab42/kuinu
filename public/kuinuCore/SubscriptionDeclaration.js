@@ -1,4 +1,25 @@
 export class SubscriptionDeclaration {
+    static declaration = {
+        "identity": {
+            "id": "SubscriptionDeclaration",
+            "name": "SubscriptionDeclaration",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Normalize intended communication",
+            "description": "Validates target references, scope, direction and intent lists; declaration does not itself authorize or establish communication."
+        },
+        "properties": {},
+        "relations": {
+            "normalizes": [
+                "declaration"
+            ],
+            "distinguishesFrom": [
+                "authorization"
+            ]
+        }
+    }
+
     static normalize(declarations = {}) {
         if (!declarations || typeof declarations !== "object" || Array.isArray(declarations)) {
             throw new Error("SubscriptionDeclaration | declarations must be a record")

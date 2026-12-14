@@ -476,6 +476,43 @@
                             }
                         }
                     }
+                },
+                "protocol": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "infrastructure": {
+                        "EntityDeclaration": {
+                            "path": "./EntityDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "LayerDeclaration": {
+                            "path": "./LayerDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "ValueDeclaration": {
+                            "path": "./ValueDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "CompositionDeclaration": {
+                            "path": "./CompositionDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SubscriptionDeclaration": {
+                            "path": "./SubscriptionDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
                 }
             }
         }

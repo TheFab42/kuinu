@@ -1,5 +1,27 @@
 // Pure composition planning. Does not instantiate or grant authorization.
 export class CompositionDeclaration {
+    static declaration = {
+        "identity": {
+            "id": "CompositionDeclaration",
+            "name": "CompositionDeclaration",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Validate and plan composition",
+            "description": "Checks named members, cardinality and subscription references; plans membership without instantiating or granting authority."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "composition",
+                "cardinality"
+            ],
+            "distinguishesFrom": [
+                "authorization"
+            ]
+        }
+    }
+
     static validate(composition = {}, subscriptions = {}) {
         const record = value => value !== null && typeof value === "object" && !Array.isArray(value)
         const fail = message => {throw new Error("CompositionDeclaration | " + message)}

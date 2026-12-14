@@ -1,5 +1,24 @@
 // Shared value validation. Legacy null-default behavior is retained unless nullable is explicit.
 export class ValueDeclaration {
+    static declaration = {
+        "identity": {
+            "id": "ValueDeclaration",
+            "name": "ValueDeclaration",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Validate declared values",
+            "description": "Checks types, formats, enums and input omission; retains legacy null-default compatibility when nullable is unspecified."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "property",
+                "fulfillment"
+            ]
+        }
+    }
+
     static validateValue(value, definition) {
 
         const {

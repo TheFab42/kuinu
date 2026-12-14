@@ -3,6 +3,29 @@ import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"
 
 // Central normalization and validation for target entity functional layers.
 export class LayerDeclaration {
+    static declaration = {
+        "identity": {
+            "id": "LayerDeclaration",
+            "name": "LayerDeclaration",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Normalize and validate functional layers",
+            "description": "Normalizes layer declarations, validates references and reconciles named implementation fulfillment."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "layer",
+                "declaration",
+                "fulfillment"
+            ],
+            "normalizes": [
+                "layer"
+            ]
+        }
+    }
+
     static normalize(layer, context = {}) {
         const fail = (section, message) => {
             const component = context.component ?? "unknown"

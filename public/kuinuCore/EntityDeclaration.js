@@ -1,5 +1,26 @@
 // Common entity metadata, independent of executable layer fulfillment.
 export class EntityDeclaration {
+    static declaration = {
+        "identity": {
+            "id": "EntityDeclaration",
+            "name": "EntityDeclaration",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Validate common entity metadata",
+            "description": "Checks identity, semantic sections, property definitions and relation references; concepts cannot declare executable layers."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "entity",
+                "identity",
+                "property",
+                "relation"
+            ]
+        }
+    }
+
     static validate(declaration, {concept = false} = {}) {
         const record = value => value !== null && typeof value === "object" && !Array.isArray(value)
         const fail = message => { throw new Error("EntityDeclaration | " + message) }
