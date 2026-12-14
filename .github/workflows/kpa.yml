@@ -59,7 +59,7 @@ jobs:
       - name: Verify runtime explorer source and authorized projection
         if: always()
         run: |
-          for source in public/domains/demo/runtimeExplorer/{orchestrators,interactionComponents}/*.js public/domains/demo/runtimeExplorer/authorizedProjection.js public/domains/demo/runtimeExplorer/declaredOwnershipLayout.js public/domains/demo/runtimeExplorer/domainModelLayout.js; do
+          for source in public/domains/runtimeExplorer/{orchestrators,interactionComponents}/*.js public/domains/runtimeExplorer/*.js; do
             node --check "$source"
           done
           node --experimental-default-type=module --test tests/RuntimeExplorerProjection.test.mjs tests/RuntimeExplorerLayout.test.mjs tests/DomainModelProjection.test.mjs
