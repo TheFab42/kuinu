@@ -72,6 +72,14 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     })
     await domainLayoutModule.link(() => {throw new Error("Unexpected domain layout import")})
     await domainLayoutModule.evaluate()
+    const additionalModules = new Map()
+    for (const name of ["ownershipTreeLayout", "semanticConstellationLayout"]) {
+        const path = resolve(root, "../" + name + ".js")
+        const module = new SourceTextModule(readFileSync(path, "utf8"), {context, identifier:path})
+        await module.link(specifier => {throw new Error("Unexpected layout import: " + specifier)})
+        await module.evaluate()
+        additionalModules.set("../" + name + ".js", module)
+    }
     const constructors = {}
     for (const name of ["GraphControlsIC", "RuntimeGraphIC", "NodeInspectorIC", "ExplorerPageIC"]) {
         const path = resolve(root, name + ".js")
@@ -81,6 +89,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
             if (specifier === "../../webPage/frameworkDocumentation/interactionComponents/componentAppearance.js") return appearanceModule
             if (specifier === "../declaredOwnershipLayout.js") return layoutModule
             if (specifier === "../domainModelLayout.js") return domainLayoutModule
+            if (additionalModules.has(specifier)) return additionalModules.get(specifier)
             throw new Error("Unexpected Explorer import: " + specifier)
         })
         await module.evaluate()
