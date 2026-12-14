@@ -308,7 +308,22 @@ export class KnowledgeResolver {
         })
     }
 
-    async discover(context, {kind, limit = 50} = {}) {
+    async discover(context, {kind, limit = 50, projection = false} = {}) {
+        if (projection === true) {
+            if (!Number.isInteger(limit) || limit < 1 || limit > 2000) throw new Error("Invalid projection limit")
+            const graph = await this.#visible(context)
+            const eligible = graph.nodes.filter(node => kind === undefined || node.kind === kind)
+            const nodes = eligible.slice(0, limit).map(node => Object.freeze({
+                id: node.id, kind: node.kind,
+                label: node.name ?? node.entityId ?? node.qualifiedId ?? node.id,
+                ...(node.name ? {name: node.name} : {}),
+                ...(node.qualifiedId ? {classId: node.qualifiedId} : {}),
+                ...(node.componentType ? {componentType: node.componentType} : {})
+            }))
+            const ids = new Set(nodes.map(node => node.id))
+            const edges = graph.edges.filter(edge => ids.has(edge.from) && ids.has(edge.to))
+            return Object.freeze({nodes: Object.freeze(nodes), edges: Object.freeze(edges.slice(0, 12000).map(edge => Object.freeze({from: edge.from, to: edge.to, type: edge.type}))), total: eligible.length, truncated: eligible.length > limit || edges.length > 12000})
+        }
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid discovery limit")
         const graph = await this.#visible(context)
         const nodes = graph.nodes.filter(node => kind === undefined || node.kind === kind).slice(0, limit)

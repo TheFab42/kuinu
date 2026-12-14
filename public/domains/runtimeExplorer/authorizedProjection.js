@@ -6,7 +6,7 @@
  */
 export function buildAuthorizedProjection(discovered, descriptions, {limit = 100} = {}) {
     if (!Array.isArray(discovered) || !Array.isArray(descriptions) || discovered.length > limit ||
-        descriptions.length !== discovered.length || limit < 1 || limit > 700) {
+        descriptions.length !== discovered.length || limit < 1 || limit > 2000) {
         throw new Error("Invalid authorized projection response")
     }
     const supported = new Set(["domain", "concept", "domainCapability", "class", "layer", "layerCapability", "instance", "entity"])
@@ -24,13 +24,13 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         const label = typeof description.node.label === "string" ?
             description.node.label : typeof description.node.purpose === "string" ?
             description.node.purpose : node.id
-        const componentType = ["orchestrator", "interactionComponent", "workspace"].includes(description.node.componentType) ?
+        const componentType = ["orchestrator", "interactionComponent", "workspace", "api"].includes(description.node.componentType) ?
             description.node.componentType : null
         nodes.push(Object.freeze({id: node.id, kind: node.kind, label: label.slice(0, 120),
             ...(componentType ? {componentType} : {}),
             ...(node.kind === "class" && typeof description.node.classId === "string" ?
                 {classId: description.node.classId.slice(0, 160)} : {}),
-            ...(node.kind === "instance" && typeof description.node.name === "string" ?
+            ...(["instance", "entity"].includes(node.kind) && typeof description.node.name === "string" ?
                 {name: description.node.name.slice(0, 120)} : {}),
             provenance: "authorized resolver"}))
     }
@@ -53,7 +53,7 @@ export function buildAuthorizedProjection(discovered, descriptions, {limit = 100
         limitations: Object.freeze([
             "Live instance identities may be visible; presentation status and current behavioral state are not exposed by this adapter.",
             "Consumer-visible revision, subscription and protocol-activity feeds are unavailable.",
-            "This view is bounded to 100 discovered nodes per semantic kind and 3500 typed relationships."
+            "This view is bounded to 2000 authorized nodes and 3500 typed relationships."
         ])
     })
 }

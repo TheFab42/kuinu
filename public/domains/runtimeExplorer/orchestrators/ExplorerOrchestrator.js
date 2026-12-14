@@ -117,37 +117,15 @@ export class ExplorerOrchestrator extends Orchestrator {
 
         const [semantic, structural, domainModel] = await Promise.allSettled([
             (async () => {
-                const kinds = ["domain","concept","domainCapability","class","layer","layerCapability","instance","entity"]
-                console.time("Explorer discovery")
+                console.time("Explorer authorized graph")
+                const graph = await this.discoverKnowledge({projection: true, limit: 2000})
+                console.timeEnd("Explorer authorized graph")
+                const descriptions = graph.nodes.map(node => ({status: "resolved", node, edges: []}))
+                const byId = new Map(descriptions.map(description => [description.node.id, description]))
+                for (const edge of graph.edges) byId.get(edge.from)?.edges.push(edge)
+                const result = buildAuthorizedProjection(graph.nodes, descriptions, {limit: 2000})
+                return {...result, truncated: result.truncated || graph.truncated}
 
-                const batches = await Promise.all(
-                    kinds.map(kind => this.discoverKnowledge({kind, limit: 100}))
-                )
-
-                console.timeEnd("Explorer discovery")
-
-                const nodes = batches.flat()
-                console.log("Discovered nodes:", nodes.length)
-
-                const descriptions = []
-                for (let i = 0; i < nodes.length; i += 20) {
-                    console.log("Describing batch:", i, "/", nodes.length)
-
-                    descriptions.push(...(await Promise.all(
-                        nodes.slice(i, i + 20).map(node =>
-                            this.describeKnowledge({semanticId: node.id})
-                        )
-                    )))
-                }                
-
-                console.log("[Explorer] Projection input", {
-                    discovered: nodes.length,
-                    descriptions: descriptions.length,
-                    discoveredIsArray: Array.isArray(nodes),
-                    descriptionsIsArray: Array.isArray(descriptions)
-                })
-                const result = buildAuthorizedProjection(nodes, descriptions, {limit:700})
-                return {...result,truncated:result.truncated || batches.some(batch=>batch.length===100)}
             })(),
             this.discoverStructure({limit: 2000}).then(buildStructuralProjection),
             this.discoverDomainModel({limit: 2000}).then(buildDomainModelProjection)

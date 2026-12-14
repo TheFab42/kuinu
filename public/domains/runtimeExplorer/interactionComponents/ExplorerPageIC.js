@@ -93,7 +93,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
                     " authorized nodes · " + this.#snapshot.edges.length + " typed relationships")},
-                style: [{when: {}, style: {display: "none", fontSize: "12px", color: "#596158"}}]},
+                style: [{when: {}, style: {display: "block", fontSize: "12px", color: "#596158"}}]},
             content: {parent: "shell", className: "BasicInteractionComponent",
                 style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(240px, 300px)", backgroundColor: "#151719", margin: "0", borderRadius: "0 0 10px 10px", padding: "8px", boxSizing: "border-box", gap: "10px", minWidth: "0", minHeight: "0", overflow: "hidden"}}]},
             RuntimeGraphIC: {parent: "content", className: "RuntimeGraphIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {height: "100%", minHeight: "0", minWidth: "0", overflow: "hidden"}}],

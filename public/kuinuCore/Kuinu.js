@@ -655,7 +655,7 @@ export class Kuinu {
                     discoverSemantics: (args, caller) => this.#semanticResolver.discover({requester: caller}, {kind: args?.kind, limit: args?.limit}),
                     describeSemantics: (args, caller) => this.#semanticResolver.describe({requester: caller}, {semanticId: args?.semanticId}),
                     resolveSemantics: (args, caller) => this.#semanticResolver.resolve({requester: caller}, {capabilityId: args?.capabilityId}),
-                    discoverKnowledge: (args, caller) => this.#semanticResolver.discoverKnowledge({requester: caller}, {kind: args?.kind, limit: args?.limit}),
+                    discoverKnowledge: (args, caller) => this.#semanticResolver.discoverKnowledge({requester: caller}, {kind: args?.kind, limit: args?.limit, projection: args?.projection}),
                     describeKnowledge: (args, caller) => this.#semanticResolver.describeKnowledge({requester: caller}, {semanticId: args?.semanticId}),
                     resolveKnowledge: (args, caller) => this.#semanticResolver.resolveKnowledge({requester: caller}, {
                         entityId: args?.entityId, property: args?.property, context: args?.context
