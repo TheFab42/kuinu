@@ -93,13 +93,14 @@ export class ProtocolAnalyzer {
             if (target) addInheritance(id, "class:" + targetSource.file + "#" + target.name)
             else unknown("KPA-INHERITANCE", "Superclass not resolved: " + declaration.superclass, declaration.location)
         }
-        const semanticCoverage = await new SemanticReferenceAnalyzer().analyze({graph, catalog, loader, diagnostics})
+        const knowledgeEntries = []
+        const semanticCoverage = await new SemanticReferenceAnalyzer().analyze({graph, catalog, loader, diagnostics, knowledgeEntries})
         const relationshipCoverage = new ArchitecturalRelationshipExtractor().extract({graph, diagnostics, catalog})
         const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
         const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
         const fulfillmentCoverage = new FulfillmentAnalyzer().analyze({graph, contracts, diagnostics})
         const intentCoverage = new IntentAnalyzer().analyze({graph, contracts, diagnostics})
         const authorizationCoverage = new DomainAuthorizationAnalyzer().analyze({graph, catalog, diagnostics})
-        return {schemaVersion: 1, catalog, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        return {schemaVersion: 1, catalog, knowledgeEntries, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
     }
 }

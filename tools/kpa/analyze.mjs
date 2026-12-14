@@ -2,13 +2,22 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id>) [--dependencies] [--format text|json] [--root <path>]"
+import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
+
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity>) [--dependencies] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},describe:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
-        if (Boolean(values.all) === Boolean(values.class) || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if ([values.all, values.class, values.discover, values.describe].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
         const report = await new ProtocolAnalyzer().analyze({root:values.root ?? fileURLToPath(new URL("../../",import.meta.url))})
+        if (values.discover || values.describe) {
+            const knowledge = new KnowledgeCatalog(report)
+            const result = values.discover ? knowledge.discover(values.discover) : knowledge.describe(values.describe)
+            const output = {schemaVersion:1, mode:values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}
+            console.log(JSON.stringify(output,null,2))
+            process.exitCode = result.status!=="resolved" ? 2 : output.semanticDiagnostics.some(f=>f.status==="incompatible") ? 1 : 0
+        } else {
         const selected = new Set()
         if (values.class) {
             if (!report.catalog.modules.some(module => module.id === values.class)) throw new Error("Unknown registered class: " + values.class)
@@ -41,6 +50,7 @@ try {
             }
         }
         process.exitCode = summary.incompatible ? 1 : 0
+        }
     }
 } catch (error) {
     console.error("KPA | " + error.message)

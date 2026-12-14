@@ -85,3 +85,7 @@ Local maintainer baseline: 973 semantic references, 487 vocabulary checks, 285 i
 ## Package 16.2 verification and fixture reconciliation
 
 Maintainer local execution at 06f6a8f: 34/37 tests passed; 1467 compatible, 0 incompatible, 14 indeterminate findings; 979 semantic references, 493 vocabulary checks, catalog incomplete false. Remaining three failures assert obsolete PizzaSelector authorization or Collection declaration/provider structure. Updated assertions to current explicit authorization, static data model and named action, retaining private UI provider resolution coverage. Awaiting rerun; browser smoke test outstanding. Remaining indeterminate sites: three UI, seven fulfillment types, four subscription arguments. No analyzer or runtime changes in this fixture correction.
+
+## Package 17 — knowledge query increment
+
+Maintainer verified d3cb3b6: 37/37 tests, 1467 compatible, zero incompatible, 14 indeterminate. Added shared semantic catalog output and deterministic lexical Discover and exact Describe commands, with direct relationship resolution, contracts and source evidence. Query output JSON in both format modes for this increment. No runtime changes. Revision provenance, richer reverse traversal and CLI regression verification remain outstanding. Existing Analyze output unchanged by design; rerun required.

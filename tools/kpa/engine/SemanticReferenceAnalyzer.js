@@ -2,18 +2,18 @@ import { EntityDeclaration } from "../../../public/kuinuCore/EntityDeclaration.j
 
 // Static semantic catalog; never execute application modules.
 export class SemanticReferenceAnalyzer {
-    async analyze({graph, catalog, loader, diagnostics}) {
+    async analyze({graph, catalog, loader, diagnostics, knowledgeEntries}) {
         const entities = new Map()
         const registrations = new Map()
         let incomplete = false
         let semanticReferenceChecks = 0
         const report = (status, message, evidence) =>
             diagnostics.add({code: "KPA-SEMANTIC-REFERENCE", status, message, evidence})
-        const register = (identity, relations, source, registration, evidence, properties = {}) => {
+        const register = (identity, relations, source, registration, evidence, properties = {}, semantics = {}) => {
             if (!identity || typeof identity.id !== "string") return
             let entry = entities.get(identity.id)
             if (!entry) entities.set(identity.id, entry = new Map())
-            if (!entry.has(source)) entry.set(source, {identity, relations, evidence, properties})
+            if (!entry.has(source)) entry.set(source, {identity, relations, evidence, properties, semantics})
             if (!registrations.has(registration)) registrations.set(registration, new Set())
             registrations.get(registration).add(source)
         }
@@ -32,7 +32,7 @@ export class SemanticReferenceAnalyzer {
                         incomplete = true
                         continue
                     }
-                    register(loaded.model.identity, loaded.model.relations, registration, registration, {file: loaded.file, domainId: domain.id}, loaded.model.properties)
+                    register(loaded.model.identity, loaded.model.relations, registration, registration, {file: loaded.file, domainId: domain.id}, loaded.model.properties, loaded.model.semantics)
                 } catch (error) {
                     incomplete = true
                     report("incompatible", error.message, {file: domain.file, domainId: domain.id})
@@ -65,7 +65,7 @@ export class SemanticReferenceAnalyzer {
                     if (matches.length > 1) throw new Error("Ambiguous semantic declaration")
                     return matches.length ? decode(matches[0].value) : undefined
                 }
-                register(read("identity"), read("relations"), module.classId, module.id, {...fields[0].location, moduleId: module.id})
+                register(read("identity"), read("relations"), module.classId, module.id, {...fields[0].location, moduleId: module.id}, read("properties"), read("semantics"))
             } catch (error) {
                 incomplete = true
                 report("indeterminate", error.message, {file: module.file, moduleId: module.id})
@@ -118,6 +118,11 @@ export class SemanticReferenceAnalyzer {
                             id + "." + relation + " -> " + target, entry.evidence)
                     }
                 }
+            }
+        }
+        if (knowledgeEntries) {
+            for (const entries of entities.values()) for (const [source, entry] of entries) {
+                knowledgeEntries.push({...entry, source, registrations: [...registrations].filter(([, sources]) => sources.has(source)).map(([id]) => id).sort()})
             }
         }
         return {semanticReferenceChecks, semanticVocabularyChecks, semanticCatalogIncomplete: incomplete}
