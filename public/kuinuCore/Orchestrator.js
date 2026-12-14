@@ -190,6 +190,14 @@ export class Orchestrator {
             requestPresentation: async (args)=> {return await this.#requestPresentation({...args, layer})},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
+            intent2Owner: async ({type, intent, async, targetLayer}) => await this.#sendIntent({
+                recipient: this.#owner,
+                intentType: type,
+                intent,
+                sourceLayer: layer,
+                targetLayer,
+                async
+            }),
             subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient, name, declaration}) => {
                 if (name !== undefined || declaration !== undefined) {
                     if (typeof name !== "string" || declaration === undefined) throw new Error("Invalid declarative subscription")

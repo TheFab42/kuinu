@@ -111,12 +111,31 @@ export class ExplorerOrchestrator extends Orchestrator {
         const generation = ++this.#generation
         // Independent Gate-authorized views. Semantic failure must not erase the
         // structurally authorized Ownership Tree.
+
         const [semantic, structural, domainModel] = await Promise.allSettled([
             (async () => {
                 const kinds = ["domain","concept","domainCapability","class","layer","layerCapability","instance","entity"]
-                const batches = await Promise.all(kinds.map(kind => this.discoverKnowledge({kind,limit:100})))
+                console.time("Explorer discovery")
+
+                const batches = await Promise.all(
+                    kinds.map(kind => this.discoverKnowledge({kind, limit: 100}))
+                )
+
+                console.timeEnd("Explorer discovery")
+
                 const nodes = batches.flat()
+                console.log("Discovered nodes:", nodes.length)
+
                 const descriptions = []
+                for (let i = 0; i < nodes.length; i += 20) {
+                    console.log("Describing batch:", i, "/", nodes.length)
+
+                    descriptions.push(...(await Promise.all(
+                        nodes.slice(i, i + 20).map(node =>
+                            this.describeKnowledge({semanticId: node.id})
+                        )
+                    )))
+                }                
                 // Bound concurrent resolver work while retaining all discovered kinds.
                 for (let i=0;i<nodes.length;i+=20) descriptions.push(...(await Promise.all(nodes.slice(i,i+20).map(node =>
                     this.describeKnowledge({semanticId:node.id})))))

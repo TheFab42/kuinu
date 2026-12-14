@@ -37,9 +37,8 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
                 await this.#present()
             },
             Active_activate: async () => await this.#present(),
-            Active_documentationNavigate: async ({id}) => await this.#orchestrator.sendIntent({
-                recipient: this.owner,
-                intentType: "documentationNavigate",
+            Active_documentationNavigate: async ({id}) => await this.#orchestrator.intent2Owner({
+                type: "documentationNavigate",
                 intent: {id}
             })
         }

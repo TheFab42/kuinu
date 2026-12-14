@@ -150,8 +150,13 @@ export class Messenger {
         if (!runtimeId) throw new Error("Messenger | runtime subscription identity unavailable")
         for (const [index, declarationGroup] of Object.entries(resolved)) {
             const group = declarationGroup?.subscriptions ? declarationGroup : {layer: undefined, subscriptions: declarationGroup}
-            for (const [name, raw] of Object.entries(group.subscriptions ?? {})) {
+            const normalizedSubscriptions = SubscriptionDeclaration.normalize(
+            group.subscriptions ?? {}
+        )
+
+            for (const [name, raw] of Object.entries(normalizedSubscriptions)) {
                 const source = "application:" + runtimeId + ":" + name + ":" + index + ":" + (group.layer ?? "default")
+                console.log("[Subscription]", declarer.id, name, raw)
                 this.#declaredSubscriptions.set(source, {
                     source, declarer, layer: group.layer, name,
                     declaration: raw, provenance: "application-declared"
