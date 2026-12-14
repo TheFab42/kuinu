@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Establish repository, revision, scope and authorization. Select the development approach. Discover relevant authoritative concepts, rules, declarations and playbooks through KPA when supported; inspect actual source and expand only necessary dependencies. Fall back to current mandatory document bootstrap until semantic coverage and tooling are verified. Never assume proposed commands exist."
+        "description": "Establish repository, revision, scope and authorization. Select the development approach. Discover relevant knowledge through KPA; inspect actual source and necessary dependencies. Consult relevant normative documents, which retain authority during transition. Fall back to targeted document and source discovery when tooling is unavailable."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed; existing AGENTS.md instructions remain in force"
+            "value": "Adopted operational bootstrap in AGENTS.md; Copilot experiment and normative consolidation pending."
         }
     },
     "relations": {

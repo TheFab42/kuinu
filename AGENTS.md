@@ -1,9 +1,32 @@
 # Kuinu — Agent Instructions
 
-Before designing, implementing, modifying or reviewing Kuinu-related code, read [docs/AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) and follow its mandatory bootstrap, task-specific discovery, implementation and verification procedures.
+Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks.
 
-Use the current repository revision as the knowledge baseline. Do not rely on prior conversations, archived documentation or assumptions about framework APIs. Report discrepancies, inaccessible sources and verification limits explicitly.
+## Semantic-first bootstrap
 
-For changes affecting Kuinu declarations or architectural relationships, use the development-only [Kuinu Protocol Analyzer](docs/KPA_ARCHITECTURE.md) before implementation (baseline), after skeleton changes and before delivery. Follow AI_DEVELOPMENT.md for commands, scope, unresolved findings and unavailable tooling. Never treat a successful exit as complete protocol verification.
+Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (five maturity phases), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
 
-For application development follow [docs/DEVELOPMENT_METHODOLOGY.md](docs/DEVELOPMENT_METHODOLOGY.md): requirements engineering, architectural design, executable architecture, functional completion and visual refinement. Reuse agreed earlier phases; obtain agreement on consequential architecture before executing the coherent skeleton.
+From the repository root, install the isolated development dependency if needed: `npm --prefix tools/kpa install`. Use:
+
+- `node tools/kpa/analyze.mjs --discover "intent not subscribed" --kind diagnosticPlaybook --limit 3` (replace query with the task).
+- `node tools/kpa/analyze.mjs --describe diagnoseIntent` (or actual registered class/concept identity).
+- `node tools/kpa/analyze.mjs --schema InteractionComponent` (structural allowlists, not complete validation).
+- `node tools/kpa/analyze.mjs --explain KPA-INTENT` (actual diagnostic code; guidance, not root cause).
+
+Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
+
+## Execution and evidence
+
+Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
+
+For declaration or relationship changes, capture full baseline and candidate JSON reports, run KPA tests independently, and compare:
+
+```sh
+node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-baseline.json
+# Implement the authorized change, then:
+npm --prefix tools/kpa test
+node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-candidate.json
+node tools/kpa/analyze.mjs --compare /tmp/kpa-baseline.json --candidate /tmp/kpa-candidate.json
+```
+
+Use unique report paths for concurrent assignments. Exit 1 from Analyze means incompatibility evidence, not invocation failure; exit 2 means execution failure. Indeterminate means unknown, not invalid or compatible. A removed finding is not proof of correction. Inspect coverage changes, actual source, relevant tests and runtime behavior. Never suppress findings or weaken contracts merely to improve counts. Use exact-revision remote workflow evidence when local execution is unavailable, as described in AI_DEVELOPMENT.md. Report actual changes, evidence, limitations and material assumptions.

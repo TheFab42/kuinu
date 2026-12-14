@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Return extracted entity, layers, contracts, relationships and provenance without executing application modules."
+        "description": "Describe registered entities, outgoing and incoming semantic relationships, source evidence and available contracts."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed dedicated interface; existing engine catalog and contracts are inputs."
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
         }
     },
     "relations": {

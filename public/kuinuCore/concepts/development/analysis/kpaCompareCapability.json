@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Compare baseline and candidate diagnostic identities, evidence and coverage; distinguish introduced, resolved and unchanged findings."
+        "description": "Compare same-scope Analyze reports using heuristic identities; report added, removed, changed, ambiguous findings and coverage. Removal is not proof of correction."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed automated interface; manual comparison already documented."
+            "value": "Implemented; verified at 64a2dc7 with 43 passing tests and identical-report CLI demonstration."
         }
     },
     "relations": {

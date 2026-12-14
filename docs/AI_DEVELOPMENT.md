@@ -1,14 +1,12 @@
 # Kuinu — AI Development Instructions
 
-Status: initial operational baseline for Nadira. Applies to AI-assisted design, implementation, review and maintenance. No prior knowledge of Kuinu is assumed.
+Status: semantic-first operational bootstrap for Nadira; normative source consolidation remains pending. Applies to AI-assisted design, implementation, review and maintenance. No prior knowledge of Kuinu is assumed.
 
 ## 01 — Bootstrap (mandatory)
 
-1. Establish repository, branch, revision and task scope. Inspect the current working tree; preserve unrelated changes.
-2. Read ARCHITECTURE.md, PROTOCOL.md, CODING_GUIDELINES.md, DEVELOPMENT_METHODOLOGY.md and CURRENT_STATE.md before designing or changing Kuinu code.
-3. Resolve these documents in docs/. Report missing or conflicting sources; do not silently select historical alternatives.
-4. Inspect RUNTIME.md and IMPLEMENTATION_PATTERNS.md for the relevant mechanisms; consult REQUIREMENTS.md to distinguish planned capabilities from implemented ones.
-5. Use the checked-out revision, not prior conversations or assumptions about other frameworks. If required sources cannot be accessed, disclose the limitation before making unsupported architectural decisions.
+Establish repository, branch, revision, working-tree state, scope and authorization. Select Correction, Refinement, Development, Architecture or Investigation. Use AGENTS.md commands to describe the selected approach, discover relevant knowledge, inspect actual declarations and expand dependencies only as needed. Read relevant normative sections and contribution rules, not every document indiscriminately. If semantic tooling is unavailable or coverage is insufficient, discover the same relevant knowledge directly in docs/ and source. Report contradictions and missing sources. Existing normative documents retain authority during transition.
+
+Correction uses diagnose/correct/verify; Refinement inspect/modify/verify; Development retains the five maturity phases; Architecture investigates/designs/decides/migrates/verifies; Investigation discovers/traces/establishes evidence. Authorization is independent of approach. Substantial work retains section 09 issue governance. Do not impose five phases on a localized correction.
 
 ## 02 — Authority and interpretation
 
@@ -50,7 +48,7 @@ Inspect existing examples under public/domains/demo/ and relevant tests under te
 
 ## 05 — Implementation workflow
 
-Follow DEVELOPMENT_METHODOLOGY.md and CG-13/CG-14. The five maturity phases apply to human and AI contributors; the following instructions operationalize them for AI.
+Follow applicable contribution rules and the selected approach. The following five-phase instructions apply to substantial Development and relevant Architecture assignments, not every correction or refinement.
 
 For unstructured requests, actively facilitate requirements engineering: clarify purpose, actors, main flows, information, shared versus specific elements, reuse, suitable patterns, layout, integrations, failure paths and acceptance criteria. Separate explicit requirements from assumptions and proposals; ask only consequential questions. Do not repeat already agreed requirements.
 
@@ -98,7 +96,7 @@ Distinguish verified compatible, verified incompatible and not statically verifi
 
 ### KPA verification workflow (mandatory for architectural changes)
 
-Read KPA_ARCHITECTURE.md for supported checks and limitations. From the repository root, install the isolated development dependency if necessary:
+Use KPA Discover/Describe/Explain for relevant knowledge and Schema for structural allowlists. Consult KPA_ARCHITECTURE.md for relevant coverage limitations. From the repository root, install the isolated development dependency if necessary:
 
 ```sh
 npm --prefix tools/kpa install
@@ -109,7 +107,7 @@ npm --prefix tools/kpa test
 
 Replace the example class ID with the actual registered identity. Establish a baseline before changing declarations, repeat after the coherent skeleton is established, and repeat before delivery. Use scoped analysis for fast feedback and full analysis for final cross-component comparison. Scoped reports currently filter findings from a full analysis; dependency traversal covers symbolic composition and Collection members, not all transitive communication or imperative dependencies. Inspect affected counterpart classes manually and use full analysis when in doubt.
 
-Compare findings by code, endpoints, layer, attribute or intent and source evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
+Use --compare baseline.json --candidate candidate.json on same-scope Analyze JSON reports. Inspect added, removed, changed and ambiguous findings and coverage differences; removed findings do not establish correction. Compare uses heuristic identities. Inspect actual evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
 
 If the execution environment cannot install dependencies or run Node against the checkout, use the remote GitHub Actions procedure below before declaring execution unavailable. If neither route works, disclose the limitation, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.
 
@@ -138,7 +136,7 @@ Keep documentation and implementation aligned. Record adopted architectural deci
 
 Do not promote historical notes or proposed capabilities to current guarantees. Maintain this bootstrap as a discovery and workflow guide, not a duplicate specification. Update its paths and verification instructions when the repository structure or tooling changes.
 
-## 08 — Cold-start experiment observations (2026-12-12)
+## 08 — Historical cold-start experiment observations (2026-12-12)
 
 Use case: continuation of the interactive component documentation page, with Phase 1 requirements already agreed and a separate conversation instructed to read AGENTS.md and perform Phase 2. Maintainer-reported observations: the AI produced a methodology-aligned assessment and identified two consequential design questions. A deliberate request to proceed without answering them was refused, as intended. After clarification, the AI nevertheless continued to request individual implementation approvals and sometimes announced work rather than executing the full package. An explicit execution-mode handoff as above successfully changed the observed behavior and the maintainer reported that implementation proceeded.
 

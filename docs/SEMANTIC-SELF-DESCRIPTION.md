@@ -105,3 +105,7 @@ Extracted existing EntityDeclaration and LayerDeclaration key allowlists into im
 ## Package 18.3 — Compare
 
 Maintainer verified 1bc273d: 41/41 tests, 1467 compatible, zero incompatible, 14 indeterminate, both Schema queries demonstrated. Compare reconciles Analyze JSON reports of identical scope using heuristic context identities excluding source coordinates, retains added/removed/status changes and ambiguous repeated sites, reports coverage differences. Removed findings are not proof of correction. CLI --compare baseline.json --candidate candidate.json; exit 1 for candidate incompatibility, 2 for invalid input, otherwise 0. Existing Analyze report provenance remains optional. Tests pending. No runtime changes. Extended Schema and semantic-first bootstrap remain pending.
+
+## Package 19 — semantic-first operational bootstrap
+
+Maintainer verified 64a2dc7: 43/43 tests, 1467 compatible, zero incompatible, 14 indeterminate; identical reports reconcile all 1481 findings without coverage changes. AGENTS.md now selects a task approach and uses KPA discovery before targeted normative/source reading. AI_DEVELOPMENT.md reconciled for targeted bootstrap; substantial-work issue governance and approval boundaries retained. Updated capability status and Analyze revision metadata. Original normative documents remain authoritative; no claim of complete semantic consolidation. Copilot experiment, browser checks and candidate regression verification pending.

@@ -28,14 +28,15 @@ try {
         } else {
         const root = values.root ?? fileURLToPath(new URL("../../",import.meta.url))
         const report = await new ProtocolAnalyzer().analyze({root})
+        let revision = {status:"unavailable",commit:null,dirty:null}
+        try {
+            const git = args => execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim()
+            revision = {status:"resolved",commit:git(["rev-parse","HEAD"]),dirty:git(["status","--porcelain","--untracked-files=normal"]).length>0}
+        } catch {}
+
         if (values.discover || values.describe || values.explain) {
             const knowledge = new KnowledgeCatalog(report)
             const result = values.explain ? explainDiagnostic(report,values.explain) : values.discover ? knowledge.discover(values.discover, values.limit === undefined ? 20 : Number(values.limit), values.kind) : knowledge.describe(values.describe)
-            let revision = {status:"unavailable",commit:null,dirty:null}
-            try {
-                const git = args => execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim()
-                revision = {status:"resolved",commit:git(["rev-parse","HEAD"]),dirty:git(["status","--porcelain","--untracked-files=normal"]).length>0}
-            } catch {}
             const output = {schemaVersion:1, revision, mode:values.explain?"explain":values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}
             console.log(JSON.stringify(output,null,2))
             process.exitCode = result.status!=="resolved" ? 2 : output.semanticDiagnostics.some(f=>f.status==="incompatible") ? 1 : 0
@@ -60,7 +61,7 @@ try {
         const findings = report.diagnostics.findings.filter(finding => !values.class || selected.has(finding.provider ?? finding.evidence?.moduleId ?? finding.consumer) || finding.consumer === values.class)
         const summary = {compatible:0,incompatible:0,indeterminate:0}
         for (const finding of findings) summary[finding.status]++
-        const output = {schemaVersion:report.schemaVersion,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId))}
+        const output = {schemaVersion:report.schemaVersion,revision,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId))}
         if (values.format === "json") console.log(JSON.stringify(output,null,2))
         else {
             console.log("Kuinu Protocol Analyzer | " + (values.class ?? "all registered classes"))

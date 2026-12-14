@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Expose supported declaration structure from authoritative validators, distinguishing unsupported and unresolved syntax."
+        "description": "Expose shared validator structural allowlists by entity type."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed interface."
+            "value": "Implemented structural allowlists; verified locally. Procedural constraints remain outside current coverage."
         }
     },
     "relations": {

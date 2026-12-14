@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Resolve a diagnostic to applicable rules, architectural decisions, implementation authority and relevant playbook."
+        "description": "Map actual diagnostic codes to investigation playbooks; preserve findings without inferring root causes."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed interface; no command implemented by this migration."
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
         }
     },
     "relations": {

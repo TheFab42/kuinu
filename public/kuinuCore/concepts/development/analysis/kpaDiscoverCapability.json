@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Resolve relevant registered framework and development knowledge by identity, topic or diagnostic context."
+        "description": "Discover registered semantic knowledge using deterministic lexical ranking, kind filtering and bounded summaries."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,7 +18,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed interface."
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
         }
     },
     "relations": {
