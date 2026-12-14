@@ -11,6 +11,10 @@ export class DeclarationExtractor {
             if (node.type === "Literal" && (node.value === null || ["string", "number", "boolean"].includes(typeof node.value)) && !(node.regex) && !(node.bigint)) {
                 return {kind: "literal", value: node.value, location}
             }
+            if (node.type === "UnaryExpression" && ["-", "+"].includes(node.operator) &&
+                node.argument.type === "Literal" && typeof node.argument.value === "number") {
+                return {kind: "literal", value: node.operator === "-" ? -node.argument.value : +node.argument.value, location}
+            }
             if (node.type === "ObjectExpression") {
                 return {kind: "object", location, entries: node.properties.map(property => {
                     if (property.type !== "Property" || property.computed || property.kind !== "init" || key(property.key) === null) {

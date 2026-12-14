@@ -77,3 +77,7 @@ Migrated all 48 ARCH rules and nine supplemental protocol sections. Added five t
 ## Package 16 — catalog integrity increment
 
 Extended existing SemanticReferenceAnalyzer with shared concept declaration validation, registration identity checks, missing concept file diagnostics, relation vocabulary and reciprocal inverse checks, and explicit incomplete coverage. Added focused regression fixtures. Existing foundational fallback vocabulary is retained for compatibility. No runtime changes. Full catalog execution, correction of actual findings, source coverage and relationship refinement remain outstanding until evidence is obtained.
+
+## Package 16.1 correction
+
+Local maintainer baseline: 973 semantic references, 487 vocabulary checks, 285 indeterminate findings, three failing tests. Corrected entity-only ancestor handling using shared entity validation and deterministic signed numeric literal extraction (state priority -1). Updated outdated concept fixture identities. Legacy declarations remain explicitly unresolved; no runtime changes. Awaiting test and full analysis rerun.

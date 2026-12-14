@@ -5,8 +5,8 @@ import {SemanticReferenceAnalyzer} from "../../tools/kpa/engine/SemanticReferenc
 test("semantic references distinguish registered and missing concepts", async () => {
     const findings = []
     const catalog = {domains: [{id: "kuinu.demo", file: "model.json", concepts: {
-        source: {identity: {id: "Source", type: "Concept"}, relations: {represents: ["kuinu.demo:target", "kuinu.demo:missing"]}},
-        target: {identity: {id: "Target", type: "Concept"}}
+        source: {identity: {id: "source", name: "Source", type: "Concept"}, relations: {represents: ["kuinu.demo:target", "kuinu.demo:missing"]}},
+        target: {identity: {id: "target", name: "Target", type: "Concept"}}
     }}]}
     const coverage = await new SemanticReferenceAnalyzer().analyze({
         graph: {toJSON: () => ({nodes: [{id: "unresolved", type: "registeredClass"}]})},
@@ -15,5 +15,5 @@ test("semantic references distinguish registered and missing concepts", async ()
     assert.equal(coverage.semanticReferenceChecks, 2)
     assert.equal(findings[0].status, "compatible")
     assert.equal(findings[1].status, "incompatible")
-    assert.match(findings[1].message, /Source.represents -> kuinu.demo:missing/)
+    assert.match(findings[1].message, /source.represents -> kuinu.demo:missing/)
 })

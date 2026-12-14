@@ -1,3 +1,4 @@
+import { EntityDeclaration } from "../../../public/kuinuCore/EntityDeclaration.js"
 import { LayerDeclaration } from "../../../public/kuinuCore/LayerDeclaration.js"
 
 // Preserve autonomous layers in base-to-derived order.
@@ -54,7 +55,15 @@ export class InheritedContractResolver {
                     if (fields.length !== 1) throw new Error("Ambiguous static declaration")
                     const declaration = decode(fields[0].value)
                     const name = declaration?.identity?.id
-                    if (typeof name !== "string" || !name.trim() || !declaration.layer || typeof declaration.layer !== "object" || Array.isArray(declaration.layer)) throw new Error("Missing entity identity or functional layer")
+                    if (!declaration?.identity) throw new Error("Legacy or missing entity identity")
+                    try {
+                        EntityDeclaration.validate(declaration)
+                    } catch (error) {
+                        diagnostics.add({code: "KPA-DECLARATION", status: "incompatible", message: error.message, evidence: {...fields[0].location, moduleId: module.id}})
+                        issues.push(node.declaration.name + ": invalid entity declaration")
+                        continue
+                    }
+                    if (!Object.hasOwn(declaration, "layer")) continue
                     if (names.has(name)) throw new Error("Duplicate declaration layer: " + name)
                     names.add(name)
                     layers.push({name, classId: node.id, location: fields[0].location, declaration: declaration.layer})
