@@ -35,7 +35,7 @@ export class PizzaMenuIC extends InteractionComponent {
         layer: PizzaMenuIC.declaration.identity.id,
         outerShellStyle: () => ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint},
-            style: {display: "block", width: "100%", minWidth: "0", boxSizing: "border-box"}
+            style: {display: "block", width: "100%", maxWidth: "1000px", margin: "0 auto", minWidth: "0", boxSizing: "border-box"}
         })),
         UIdefinition: () => ({default: {
             menu: {
