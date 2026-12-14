@@ -21,6 +21,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                     setPresentationContext: {parameters: {context: {dataType: "string"}}},
                     languageSelected: {parameters: {language: {dataType: "string", enum: ["en", "ja"]}}},
                     foodPreferenceSelected: {parameters: {foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]}}},
+                    waitressSelected: {parameters: {favoriteWaitress: {dataType: "string", enum: ["Nadira", "Dania", "Kay", "Mika", "Monique"]}}},
                     tokyoLanguageOverride: {parameters: {enabled: {dataType: "boolean"}}}
                 },
                 outbound: {
@@ -41,7 +42,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
             subscriptions: {
                 languageEvents: {target: {composition: "languageSettings"}, scope: "instance", direction: "inbound", intents: ["languageSelected"]},
                 foodEvents: {target: {composition: "foodPreference"}, scope: "instance", direction: "inbound", intents: ["foodPreferenceSelected"]},
-                menuEvents: {target: {composition: "menuProposal"}, scope: "instance", direction: "inbound", intents: ["tokyoLanguageOverride"]},
+                menuEvents: {target: {composition: "menuProposal"}, scope: "instance", direction: "inbound", intents: ["tokyoLanguageOverride", "waitressSelected"]},
                 languageSettingsRefresh: {target: {composition: "languageSettings"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]},
                 foodPreferenceSettingsRefresh: {target: {composition: "foodPreference"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]},
                 menuProposalSettingsRefresh: {target: {composition: "menuProposal"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]}
@@ -53,6 +54,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                     setPresentationContext: [{action: "setPresentationContext"}],
                     languageSelected: [{action: "languageSelected"}],
                     foodPreferenceSelected: [{action: "foodPreferenceSelected"}],
+                    waitressSelected: [{action: "waitressSelected"}],
                     tokyoLanguageOverride: [{action: "tokyoLanguageOverride"}]
                 }
             },
@@ -75,6 +77,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                             setPresentationContext: {action: "setPresentationContext"},
                             languageSelected: {action: "languageSelected"},
                             foodPreferenceSelected: {action: "foodPreferenceSelected"},
+                            waitressSelected: {action: "waitressSelected"},
                             tokyoLanguageOverride: {action: "tokyoLanguageOverride"}
                         }
                     }
@@ -129,6 +132,12 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 await this.#refreshSettingsConsumers("foodPreference")
                 return {outcome: "executed", context: {foodPreference}}
             },
+            waitressSelected: async ({favoriteWaitress}) => {
+                if (!["Nadira", "Dania", "Kay", "Mika", "Monique"].includes(favoriteWaitress)) return {outcome: "ignored", context: {reason: "invalidWaitress"}}
+                await this.#orchestrator.updateWorkspaceSettings({targetWorkspace: this.#tokyoWorkspace, settings: {favoriteWaitress}})
+                await this.#refreshSettingsConsumers("override")
+                return {outcome: "executed", context: {favoriteWaitress}}
+            },
             tokyoLanguageOverride: async ({enabled}) => {
                 if (typeof enabled !== "boolean") return {outcome: "ignored", context: {reason: "invalidOverride"}}
                 if (enabled) {
@@ -153,7 +162,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 settingsContract: {
                     language: {dataType: "string", enum: ["en", "ja"]},
                     foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]},
-                    favoriteWaitress: {dataType: "string"}
+                    favoriteWaitress: {dataType: "string", enum: ["Nadira", "Dania", "Kay", "Mika", "Monique"]}
                 },
                 slots: {
                     language: {gridArea: "language", capacity: 1},
@@ -171,7 +180,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 settingsContract: {
                     language: {dataType: "string", enum: ["en", "ja"]},
                     foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]},
-                    favoriteWaitress: {dataType: "string"}
+                    favoriteWaitress: {dataType: "string", enum: ["Nadira", "Dania", "Kay", "Mika", "Monique"]}
                 },
                 slots: {
                     food: {gridArea: "food", capacity: 1},
@@ -189,7 +198,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 settingsContract: {
                     language: {dataType: "string", enum: ["en", "ja"]},
                     foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]},
-                    favoriteWaitress: {dataType: "string"}
+                    favoriteWaitress: {dataType: "string", enum: ["Nadira", "Dania", "Kay", "Mika", "Monique"]}
                 },
                 slots: {menu: {gridArea: "menu", capacity: 1}},
                 style: this.#workspaceStyle("menu")
@@ -276,8 +285,8 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 minWidth: "0",
                 border: "1px solid #DED7C8",
                 borderRadius: "12px",
-                background: "#F4EFE4",
-                padding: breakpoint === "mobile" ? "10px" : "14px"
+                background: templateAreas === "language restaurant" && breakpoint !== "mobile" ? `url("${new URL("../resources/kuinuWaiting.png", import.meta.url).href}") right 12px bottom 24px / 180px auto no-repeat #F4EFE4` : "#F4EFE4",
+                padding: breakpoint === "mobile" ? "10px" : templateAreas === "language restaurant" ? "14px 210px 14px 14px" : "14px"
             }
         }))
     }
