@@ -56,6 +56,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
     }
     #snapshot = {nodes: [], edges: []}
+    #selectedDomains = new Set(["kuinu"])
+    #expandedDomains = new Set(["kuinu"])
+    #domainPanelCollapsed = false
     #perspective = "Semantics"
     #filter = ""
     #zoom = 1
@@ -94,6 +97,20 @@ export class RuntimeGraphIC extends InteractionComponent {
                     {event: "pointercancel", function: event => this.#endPan(event)},
                     {event: "lostpointercapture", function: event => this.#endPan(event)},
                     {event: "click", function: async event => {
+                        const domainControl = event.target.closest("[data-domain-action]")
+                        if (domainControl) {
+                            const {domainAction, domainPath} = domainControl.dataset
+                            if (domainAction === "collapse") this.#domainPanelCollapsed = !this.#domainPanelCollapsed
+                            if (domainAction === "expand") this.#expandedDomains.has(domainPath) ? this.#expandedDomains.delete(domainPath) : this.#expandedDomains.add(domainPath)
+                            if (domainAction === "select") {
+                                this.#selectedDomains.has(domainPath) ? this.#selectedDomains.delete(domainPath) : this.#selectedDomains.add(domainPath)
+                                this.#selected = null
+                                this.#semanticLayoutCache = null
+                            }
+                            this.#pendingFit = true
+                            await this.#interactionComponent.refreshInteractionComponent("graph")
+                            return
+                        }
                         const branch = event.target.closest("[data-explorer-expand]")
                         if (branch) {
                             await this.#interactionComponent.stateChange({action: "toggleBranch",
@@ -116,7 +133,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                         }
                     }},
                     {event: "keydown", function: async event => {
-                        if (!["Enter", " "].includes(event.key)) return
+                        if (!["Enter", " "].includes(event.key) || event.target.closest("[data-domain-action]")) return
                         const branch = event.target.closest("[data-explorer-expand]")
                         if (branch) {
                             event.preventDefault()
@@ -275,12 +292,32 @@ export class RuntimeGraphIC extends InteractionComponent {
         const {x, y, scale} = this.#camera
         return "translate(" + x + "px," + y + "px) scale(" + scale + ")"
     }
+    #domainSelectorMarkup() {
+        if (this.#perspective !== "Semantics") return ""
+        const nodes = (this.#snapshot.domainModel?.nodes ?? []).filter(node => node.kind === "domain")
+        const ids = new Set(nodes.map(node => node.id))
+        const children = new Map()
+        for (const node of nodes) {
+            const parent = ids.has(node.parentId) ? node.parentId : null
+            if (!children.has(parent)) children.set(parent, [])
+            children.get(parent).push(node)
+        }
+        const button = (action, path, label, style, extra = "") => '<button type="button" data-domain-action="' + action + '" data-domain-path="' + this.#escape(path) + '" style="border:0;cursor:pointer;font-size:13px;' + style + '" ' + extra + '>' + this.#escape(label) + '</button>'
+        const render = (parent, depth) => (children.get(parent) ?? []).sort((a,b)=>a.domain.localeCompare(b.domain)).map(node => {
+            const path = node.domain, branch = children.has(node.id), expanded = this.#expandedDomains.has(path), selected = this.#selectedDomains.has(path)
+            return '<div style="display:flex;gap:3px;align-items:center;margin:3px 0;padding-left:' + Math.min(depth*10,60) + 'px">' +
+                (branch ? button("expand",path,expanded?"⌄":"›","width:20px;flex:none;background:transparent;color:#A9B6BA", 'aria-label="Toggle subdomains" aria-expanded="'+expanded+'"') : '<span style="width:20px;flex:none"></span>') +
+                button("select",path,path.split(".").at(-1),"flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;padding:6px;border-radius:4px;background:"+(selected?"#CBD2D3;color:#252923":"#30383B;color:#D6DFE1"),'aria-pressed="'+selected+'" title="'+this.#escape(path)+'"') +
+                '</div>' + (branch && expanded ? render(node.id,depth+1) : "")
+        }).join("")
+        return '<aside data-domain-selector style="position:absolute;left:8px;top:8px;bottom:8px;width:'+(this.#domainPanelCollapsed?"32px":"210px")+';z-index:3;background:#242A2C;border-radius:7px;padding:8px;box-sizing:border-box;overflow:auto;touch-action:pan-y;cursor:default"><div style="display:flex;align-items:center;justify-content:space-between;color:#D6DFE1;font-size:13px;font-weight:600">'+(this.#domainPanelCollapsed?"":"Domains")+button("collapse","",this.#domainPanelCollapsed?"›":"‹","background:transparent;color:#D6DFE1;padding:2px",'aria-label="Toggle domain panel"')+'</div>'+(this.#domainPanelCollapsed?"":render(null,0)||'<p>Domain discovery unavailable.</p>')+'</aside>'
+    }
     #cameraMarkup() {
         const markup=this.#markup().replace(/(<svg viewBox=[\s\S]*?<\/svg>)/, svg =>
-            '<div data-explorer-viewport style="position:absolute;inset:0;overflow:hidden"><div data-explorer-camera style="position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;transform:' +
+            '<div data-explorer-viewport style="position:absolute;inset:0;left:' + (this.#perspective === "Semantics" ? (this.#domainPanelCollapsed ? "48px" : "226px") : "0") + ';overflow:hidden"><div data-explorer-camera style="position:absolute;left:0;top:0;width:max-content;transform-origin:0 0;transform:' +
             this.#cameraTransform() + '">' + svg + '</div></div>')
         if(this.#pendingFit) requestAnimationFrame(()=>this.#fitVisibleGraph())
-        return '<style>[data-explorer-overlay]>[role=status]{position:absolute;bottom:8px;right:10px;margin:0!important;color:#A9B6BA!important;font-size:11px!important;max-width:95%;text-align:right}</style><div data-explorer-overlay style="position:absolute;inset:0;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>';
+        return '<style>[data-explorer-overlay]>[role=status]{position:absolute;bottom:8px;right:10px;margin:0!important;color:#A9B6BA!important;font-size:11px!important;max-width:95%;text-align:right}</style><div data-explorer-overlay style="position:absolute;inset:0;z-index:1;pointer-events:none">'+markup.replace(/(<div data-explorer-viewport[\s\S]*?<\/svg><\/div><\/div>)/,'</div>$1<div>')+'</div>'+this.#domainSelectorMarkup();
     }
     #fitVisibleGraph() {
         if(!this.#pendingFit)return
@@ -300,6 +337,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         if (layer) layer.style.transform = this.#cameraTransform()
     }
     #wheel(event) {
+        if (event.target.closest("[data-domain-selector]")) return
         const surface = event.currentTarget
         const layer = surface.querySelector("[data-explorer-camera]")
         if (!layer) return
@@ -315,7 +353,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         this.#updateCamera(surface)
     }
     #startPan(event) {
-        if (event.button !== 0 || this.#drag || event.target.closest("[data-explorer-node],button,[data-explorer-expand]")) return
+        if (event.button !== 0 || this.#drag || event.target.closest("[data-explorer-node],button,[data-explorer-expand],[data-domain-selector]")) return
         const surface = event.currentTarget
         if (!surface.querySelector("[data-explorer-camera]")) return
         event.preventDefault()
@@ -550,7 +588,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         // Live adds runtime instances to the declared knowledge landscape; inactive
         // classes remain valid knowledge and must not disappear on navigation.
-        const eligible = source.filter(node => this.#mode !== "Declared" || node.kind !== "instance")
+        const eligible = source.filter(node => (this.#mode !== "Declared" || node.kind !== "instance") && (this.#perspective !== "Semantics" || this.#selectedDomains.has("kuinu") || [...this.#selectedDomains].some(path => { const owner = node.domain || domain(node); return owner === path || owner.startsWith(path + ".") })))
         const search = this.#filter.trim().toLocaleLowerCase()
         const matches = new Set(eligible.filter(node => !search || (node.id + " " + node.label + " " + semanticLabel(node)).toLocaleLowerCase().includes(search)).map(node => node.id))
         const relations = edges.filter(edge => edge.kind !== "relationType" && (kinds.has(edge.kind) || edge.kind === "instanceOf" ||
