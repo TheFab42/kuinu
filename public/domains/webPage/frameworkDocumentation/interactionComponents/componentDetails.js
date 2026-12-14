@@ -251,6 +251,13 @@ export const componentDetails = {
     ]
   },
   "AIAgent": {
+    "responsibilities": [
+      "Interpret user goals and application context",
+      "Discover and reason about exposed application capabilities using declared semantics",
+      "Formulate action requests through the agentic interface",
+      "Interpret execution results and adapt subsequent requests",
+      "Operate within the same contracts, authorization and behavioral boundaries as human participants"
+    ],
     "reference": "Agentic interaction is a modality, not a fifth fundamental role. The future generalized Interface may subsume Workspace's broader responsibility; this is an architectural direction, not an implemented replacement.\n\n- ARCH-041 — Presentation is not inherently visual. Visual, conversational and agentic interaction are modalities of the same application architecture.\n\n- ARCH-042 — Human and agentic participants are architecturally equivalent with respect to authority and behavioral boundaries. They MAY reason, formulate objectives and request actions independently.\n\n- ARCH-043 — Contracts, authorization and permitted behavior MUST be enforced regardless of request origin. Safeguards are a safety net against unintended or impermissible operations, not a judgment about participant competence or trustworthiness.\n\n- ARCH-044 — Agentic intelligence operates outside deterministic framework execution. Its requests MUST remain subject to that execution boundary. The agent reasons; an agentic interface exposes capabilities and translates interaction.",
     "file": "docs/ARCHITECTURE.md",
     "components": []
