@@ -123,7 +123,7 @@ export class DemosPageIC extends InteractionComponent {
         {id: "dataBinding", headerId: "applicationArchitecture", label: "Inheritance & Derivation"},
         {id: "nestedCollections", headerId: "applicationArchitecture", label: "Composition & Collections"},
 
-        {id: "settingsLocalization", headerId: "applicationArchitecture", label: "Settings & Localization"},
+        {id: "settingsLocalization", headerId: "applicationArchitecture", label: "Workspace Settings Inheritance"},
         {id: "backendIntegration", headerId: "applicationArchitecture", label: "Backend Integration"},
         {id: "authenticationRecovery", headerId: "applicationArchitecture", label: "Authentication & Recovery"},
         {id: "semanticDiscovery", headerId: "agenticArchitecture", label: "Semantic Discovery"},
@@ -137,7 +137,7 @@ export class DemosPageIC extends InteractionComponent {
         dataBinding: {title: "Inheritance & Derivation", subtitle: "Reuse existing capabilities and extend them without duplication.", description: "Derived InteractionComponents reuse existing component layers while introducing additional declarations, presentation and behavior. Each layer remains identifiable, independently fulfilled and architecturally transparent.", kind: "PoC", live: true},
         nestedCollections: {title: "Composition & Collections", subtitle: "Compose independent components into a reactive application.", description: "InteractionComponents compose independent child components and fulfill their declared contracts. Collections dynamically instantiate components from data, while bindings and callbacks connect behavior without introducing dependencies between sibling components.", kind: "PoC", live: true},
         responsiveLayouts: {title: "Responsive Layouts", subtitle: "Breakpoint composition PoC", description: "Resize the browser to observe responsive placement and preserved component composition.", kind: "PoC", live: true},
-        settingsLocalization: {title: "Settings & Localization", subtitle: "Nested contextual settings", description: "Change local settings and watch one orchestrator present three nested Workspaces with framework-resolved inherited and overridden values.", kind: "Demo", live: true},
+        settingsLocalization: {title: "Workspace Settings Inheritance", subtitle: "Contextual settings and localization through nested Workspaces", description: "Change local settings and watch one orchestrator present three nested Workspaces with framework-resolved inherited and overridden values.", kind: "Demo", live: true},
         backendIntegration: {title: "Backend Integration", subtitle: "End-to-end API PoC", description: "Review the real API declaration and service lifecycle. Backend availability determines whether live execution can be exercised.", kind: "PoC"},
         authenticationRecovery: {title: "Authentication & Recovery", subtitle: "Access and recovery PoC", description: "Review the existing authentication orchestration and access-denied recovery workflow.", kind: "PoC"},
         semanticDiscovery: {title: "Semantic Discovery", subtitle: "Agent and pizza selection", description: "See how current agent integration relates provider-produced selections to declared application knowledge.", kind: "Demo", live: true},
