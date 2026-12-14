@@ -319,7 +319,6 @@ export class EntryOrchestrator extends Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #settingsDemoVisible = false
     #landingPageOrchestrator
     #explorerOrchestrator
     #aiAndKuinuOrchestrator
@@ -394,12 +393,16 @@ export class EntryOrchestrator extends Orchestrator {
         if (id === "agentPrompt") id = "agent"
         if (!["demos", "pizzaFactory", "agent"].includes(id)) await this.#deactivateDemos()
         if (id === "settingsDemo") {
-            await this.#orchestrator.requestPresentation({presentation: "settingsDemo"})
-            this.#settingsDemoVisible = true
-            return
-        }
-        if (this.#settingsDemoVisible) {
-            this.#settingsDemoVisible = false
+            const activation = await this.#activateDemos()
+            if (activation.outcome !== "executed") throw new Error("EntryOrchestrator | Demos page activation was not executed")
+            const response = await this.#orchestrator.sendIntent({
+                recipient: this.#demosOrchestrator,
+                intentType: "itemClick",
+                intent: {id: "settingsLocalization"},
+                async: true
+            })
+            if (response.outcome !== "executed") throw new Error("EntryOrchestrator | Settings demonstration navigation was not executed")
+            return response
         }
         if (id === "aiAndKuinu") {
             if (!this.#aiAndKuinuOrchestrator) {

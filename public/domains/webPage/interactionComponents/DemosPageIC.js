@@ -355,7 +355,7 @@ export class DemosPageIC extends InteractionComponent {
             dataBinding: "interactionComponents/PizzaCardComparisonIC.js\ninteractionComponents/PizzaCardIC.js\ninteractionComponents/PremiumPizzaCardIC.js",
             nestedCollections: "interactionComponents/PizzaMenuIC.js\ninteractionComponents/PizzaListIC.js\ninteractionComponents/PizzaItemIC.js\ninteractionComponents/PizzaDetailIC.js",
             responsiveLayouts: "interactionComponents/LayoutComponent.js\nconcepts/responsiveLayout.json",
-            settingsLocalization: "orchestrators/SettingsDemoOrchestrator.js\ninteractionComponents/LanguageSettingsIC.js\ninteractionComponents/FoodPreferenceIC.js\ninteractionComponents/MenuProposalIC.js",
+            settingsLocalization: "orchestrators/SettingsDemoOrchestrator.js\ninteractionComponents/LanguageSettingsIC.js\ninteractionComponents/FoodPreferenceIC.js\ninteractionComponents/MenuProposalIC.js\nresources/SettingsPresentation.js",
             backendIntegration: "backend/domains/demo/services.php\nbackend/domains/demo/apis/pizza.php",
             authenticationRecovery: "orchestrators/AuthOrchestrator.js\napis/TestAPI.js",
             semanticDiscovery: "orchestrators/AgentDemoOrchestrator.js\ninteractionComponents/AgentDemoPage.js",

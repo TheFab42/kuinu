@@ -10,7 +10,7 @@
     "properties": {},
     "relations": {
         "associatedWith": [
-            "kuinu", "kuinu.characters.nadira"
+            "kuinu", "kuinu.characters:nadira"
         ]
     }
 }

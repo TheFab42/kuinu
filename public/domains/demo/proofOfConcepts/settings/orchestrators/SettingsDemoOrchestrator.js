@@ -199,17 +199,17 @@ export class SettingsDemoOrchestrator extends Orchestrator {
         this.#languageSettings = await this.#orchestrator.instantiate({
             component: "languageSettings",
             id: "LanguageSettingsIC",
-            contract: {value: {embedded: false}, binding: {}, callback: {}}
+            contract: {value: {}, binding: {}, callback: {}}
         })
         this.#foodPreference = await this.#orchestrator.instantiate({
             component: "foodPreference",
             id: "FoodPreferenceIC",
-            contract: {value: {embedded: false}, binding: {}, callback: {}}
+            contract: {value: {}, binding: {}, callback: {}}
         })
         this.#menuProposal = await this.#orchestrator.instantiate({
             component: "menuProposal",
             id: "MenuProposalIC",
-            contract: {value: {embedded: false}, binding: {}, callback: {}}
+            contract: {value: {}, binding: {}, callback: {}}
         })
 
         await this.#orchestrator.requestPresentation({
