@@ -159,7 +159,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                     language: {gridArea: "language", capacity: 1},
                     restaurant: {gridArea: "restaurant", capacity: 1}
                 },
-                style: this.#workspaceStyle("language restaurant", "1fr 1fr")
+                style: this.#workspaceStyle("language restaurant")
             }
         })
         this.#restaurantWorkspace = await this.#orchestrator.instantiate({
@@ -177,7 +177,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                     food: {gridArea: "food", capacity: 1},
                     tokyo: {gridArea: "tokyo", capacity: 1}
                 },
-                style: this.#workspaceStyle("food tokyo", "1fr 1fr")
+                style: this.#workspaceStyle("food tokyo")
             }
         })
         this.#tokyoWorkspace = await this.#orchestrator.instantiate({
@@ -192,7 +192,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                     favoriteWaitress: {dataType: "string"}
                 },
                 slots: {menu: {gridArea: "menu", capacity: 1}},
-                style: this.#workspaceStyle("menu", "1fr")
+                style: this.#workspaceStyle("menu")
             }
         })
 
@@ -260,13 +260,17 @@ export class SettingsDemoOrchestrator extends Orchestrator {
         }
     }
 
-    #workspaceStyle(templateAreas, templateColumns) {
+    #workspaceStyle(templateAreas) {
         return ["screen", "laptop", "mobile"].map(breakpoint => ({
             when: {breakpoint},
             style: {
                 display: "grid",
-                gridTemplateColumns: breakpoint === "mobile" ? "1fr" : templateColumns,
-                gridTemplateAreas: breakpoint === "mobile" ? templateAreas.split(" ").map(value => `"${value}"`).join(" ") : `"${templateAreas}"`,
+                gridTemplateColumns: "minmax(0, 1fr)",
+                gridTemplateAreas: templateAreas.split(" ").map(value => `"${value}"`).join(" "),
+                gap: "12px",
+                alignContent: "start",
+                maxWidth: "1000px",
+                margin: "0",
                 boxSizing: "border-box",
                 width: "100%",
                 minWidth: "0",
