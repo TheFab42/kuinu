@@ -459,5 +459,9 @@ their actual presentation Workspace, not from Orchestrator ownership.
 EntryOrchestrator declares named presentation relationships and migrates its
 main entry, navigation, loading, landing and documentation presentations to
 `requestPresentation({presentation: "name"})`. LandingPageOrchestrator uses the
-same declaration mechanism. SettingsDemo and LanguageContent demonstrate local
-language updates through an authorized ordinary intent and Workspace service.
+same declaration mechanism. SettingsDemoOrchestrator owns one application,
+restaurant and Tokyo Workspace plus their three presentation components.
+Underlying Workspaces provide cumulative effective settings; local updates and
+override removal flow through authorized ordinary intents and Workspace setting
+services. Individual components consume the resulting context through declared
+settings contracts.

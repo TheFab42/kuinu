@@ -182,7 +182,7 @@ stateMachine: {
 - PROT-025 — Settings are contextual configuration, not an alternative application-data or behavioral command channel.
 - PROT-026 — Consumed settings MUST be explicitly declared and resolved transparently. Settings MUST NOT implicitly override contracts, authorization or permitted behavior.
 
-Current settingsContract declares consumed settings; setting(name) reads contextual Workspace settings. Cumulative inherited settings and semantic context are future REQ-001; precedence and merge rules remain open.
+Current settingsContract declarations expose consumed settings to components; setting(name) and settingsContext() read resolved Workspace settings. Explicit underlying Workspaces provide cumulative effective settings with nearest-local precedence, and updateWorkspaceSettings/removeWorkspaceSettings authorize local changes or removal. Provenance is exposed only by the authoritative Workspace settings context.
 
 ## 8. Presentation
 
