@@ -47,8 +47,8 @@ export class ProtocolPage extends InteractionComponent {
                 parent: this,
                 className: "BasicInteractionComponent",
                 style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,57fr) minmax(340px,43fr)", alignItems: "start", gap: "32px", width: "100%", maxWidth: "1600px", margin: "0 auto", padding: "24px", boxSizing: "border-box"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,57fr) minmax(300px,43fr)", alignItems: "start", gap: "20px", width: "100%", margin: "0 auto", padding: "16px", boxSizing: "border-box"}},
+                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) fit-content(60%)", alignItems: "start", gap: "32px", width: "100%", maxWidth: "1600px", margin: "0 auto", padding: "24px", boxSizing: "border-box"}},
+                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) fit-content(60%)", alignItems: "start", gap: "20px", width: "100%", margin: "0 auto", padding: "16px", boxSizing: "border-box"}},
                     {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", alignItems: "start", gap: "24px", width: "100%", padding: "12px", boxSizing: "border-box"}}
                 ]
             },
@@ -119,15 +119,15 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "shell",
                 className: "BasicInteractionComponent",
                 style: [
-                    {when: {breakpoint: "screen"}, style: {position: "sticky", top: "24px", minWidth: "0", height: "calc(100dvh - 48px)", maxHeight: "820px"}},
-                    {when: {breakpoint: "laptop"}, style: {position: "sticky", top: "16px", minWidth: "0", height: "calc(100dvh - 32px)", maxHeight: "760px"}},
-                    {when: {breakpoint: "mobile"}, style: {position: "static", minWidth: "0", height: "68vh", maxHeight: "640px"}}
+                    {when: {breakpoint: "screen"}, style: {position: "sticky", top: "24px", minWidth: "0", width: "max-content", maxWidth: "100%", height: "auto", maxHeight: "calc(100dvh - 96px)"}},
+                    {when: {breakpoint: "laptop"}, style: {position: "sticky", top: "16px", minWidth: "0", width: "max-content", maxWidth: "100%", height: "auto", maxHeight: "calc(100dvh - 80px)"}},
+                    {when: {breakpoint: "mobile"}, style: {position: "static", minWidth: "0", width: "max-content", maxWidth: "100%", height: "auto", maxHeight: "calc(100dvh - 24px)"}}
                 ]
             },
             readerPanel: {
                 parent: "readerSlot",
                 className: "BasicInteractionComponent",
-                style: [{when: {}, style: {display: "grid", gridTemplateRows: "auto auto auto minmax(0,1fr)", gap: "8px", width: "100%", height: "100%", minWidth: "0", minHeight: "0", overflow: "hidden", boxSizing: "border-box", backgroundColor: "#101010", color: "#F5F5F5", border: "1px solid #3a3d38", borderRadius: "10px", padding: "16px"}}]
+                style: [{when: {}, style: {display: "grid", gridTemplateRows: "auto auto auto minmax(0,1fr)", gap: "8px", width: "max-content", maxWidth: "100%", height: "auto", maxHeight: "inherit", minWidth: "0", minHeight: "0", overflow: "hidden", boxSizing: "border-box", backgroundColor: "#101010", color: "#F5F5F5", border: "1px solid #3a3d38", borderRadius: "10px", padding: "16px"}}]
             },
             readerTitle: {
                 parent: "readerPanel",
@@ -158,7 +158,7 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "readerPanel",
                 className: "FabElement",
                 parameters: {tag: "pre", innerHTML: () => this.#highlightSource(playbookSources[this.#selectedTopic].source)},
-                style: [{when: {}, style: {display: "block", width: "100%", minWidth: "0", minHeight: "0", height: "100%", margin: "0", overflow: "auto", boxSizing: "border-box", padding: "12px 10px 16px", whiteSpace: "pre", fontFamily: "ui-monospace,SFMono-Regular,Consolas,monospace", fontSize: "12px", lineHeight: "1.55", color: "#d6d6d6", borderTop: "1px solid #333", tabSize: "4"}}]
+                style: [{when: {}, style: {display: "block", width: "100%", minWidth: "0", minHeight: "0", height: "auto", margin: "0", overflow: "auto", boxSizing: "border-box", padding: "12px 10px 16px", whiteSpace: "pre", fontFamily: "ui-monospace,SFMono-Regular,Consolas,monospace", fontSize: "12px", lineHeight: "1.55", color: "#d6d6d6", borderTop: "1px solid #333", tabSize: "4"}}]
             }
         }})
     })
