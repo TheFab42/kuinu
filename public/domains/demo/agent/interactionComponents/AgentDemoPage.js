@@ -64,8 +64,8 @@ export class AgentDemoPage extends InteractionComponent {
                 shell: {
                     parent: this, className: "BasicInteractionComponent", 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({
-                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: this.#embedded ? "0" : breakpoint === "mobile" ? "12px" : "40px", width: "100%", minWidth: "0", maxWidth: this.#embedded ? "1000px" : "1200px", boxSizing: "border-box", margin: this.#embedded ? "0" : "auto", justifySelf: this.#embedded ? "start" : "center", alignItems: "start",
-                        gridTemplateAreas: this.#embedded
+                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: () => this.#embedded ? "0" : breakpoint === "mobile" ? "12px" : "40px", width: "100%", minWidth: "0", maxWidth: () => this.#embedded ? "1000px" : "1200px", boxSizing: "border-box", margin: () => this.#embedded ? "0" : "auto", justifySelf: () => this.#embedded ? "start" : "center", alignItems: "start",
+                        gridTemplateAreas: () => this.#embedded
                             ? breakpoint === "mobile" ? '"selector" "prompt" "response" "result"' : '"selector prompt" "selector response" "result result"'
                             : breakpoint === "mobile" ? '"eyebrow" "title" "intro" "selector" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "selector prompt" "selector response" "result result"'}}))
                 },
