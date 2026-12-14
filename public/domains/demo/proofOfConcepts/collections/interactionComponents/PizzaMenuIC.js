@@ -11,6 +11,7 @@ export class PizzaMenuIC extends InteractionComponent {
                 output: {value: {}, binding: {}, callback: {}}
             },
             intentContract: {inbound: {}, outbound: {refreshItems: {}}},
+            subscriptions: {refreshChildren: {target: {entity: "PizzaListIC"}, scope: "owned", outbound: ["refreshItems"]}},
             intentMapping: {inbound: {}},
             dataModel: {
                 embedded: {dataType: "boolean", resolve: [{method: "value", source: "embedded"}]}
