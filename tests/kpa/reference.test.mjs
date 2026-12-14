@@ -13,8 +13,8 @@ test("resolves real Collection layer and private definition structures", () => {
     const layer = new StaticReferenceResolver().resolveLayerDefinitions({declaration, classes: result.classes})[0]
     const properties = new Map(layer.properties.map(item => [item.name, item]))
     assert.equal(properties.get("layer").value.value, "Collection")
-    assert.equal(properties.get("dataModel").value.kind, "object")
-    assert.equal(properties.get("dataModel").mode, "providerReturnStructure")
+    assert.equal(properties.get("UIdefinition").value.kind, "object")
+    assert.equal(properties.get("UIdefinition").mode, "providerReturnStructure")
     assert.equal(properties.get("onRender").value.kind, "callable")
 })
 test("cycles and unknown references remain indeterminate", () => {

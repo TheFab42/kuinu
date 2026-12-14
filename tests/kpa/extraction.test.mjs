@@ -12,12 +12,14 @@ test("extracts real Collection declarations and component documentation", () => 
     const result = extract(source)
     const component = result.classes.find(item => item.name === "Collection")
     assert.equal(component.superclass, "InteractionComponent")
-    assert.equal(property(component.declarations[0].value, "layer").value, "Collection")
+    assert.equal(property(property(component.declarations[0].value, "identity"), "id").value, "Collection")
+    const layer = property(component.declarations[0].value, "layer")
+    assert.equal(property(property(property(layer, "dataModel"), "items"), "dataType").value, "array")
     assert.equal(component.layerDefinitions[0].method, "defineInteractionComponent")
     assert.equal(result.componentDocumentation[0].sections.find(section => section.tag === "name").lines[0], "Collection")
     const definition = component.layerDefinitions[0].arguments[0]
-    assert.equal(property(definition, "dataModel").kind, "callable")
-    assert.equal(property(definition, "dataModel").returnExpression.source, "this.#dataModel")
+    assert.equal(property(property(definition, "actions"), "render").kind, "callable")
+    assert.equal(property(definition, "UIdefinition").returnExpression.source, "this.#UIdefinition")
 })
 test("preserves dynamic values, spread and duplicate keys without executing code", () => {
     const result = extract("export class Example { static declaration = {a: null, a: 1, b: unknown(), ...other, [key]: 2, c: () => 3}; } throw new Error('never execute')")

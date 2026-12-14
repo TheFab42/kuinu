@@ -81,3 +81,7 @@ Extended existing SemanticReferenceAnalyzer with shared concept declaration vali
 ## Package 16.1 correction
 
 Local maintainer baseline: 973 semantic references, 487 vocabulary checks, 285 indeterminate findings, three failing tests. Corrected entity-only ancestor handling using shared entity validation and deterministic signed numeric literal extraction (state priority -1). Updated outdated concept fixture identities. Legacy declarations remain explicitly unresolved; no runtime changes. Awaiting test and full analysis rerun.
+
+## Package 16.2 verification and fixture reconciliation
+
+Maintainer local execution at 06f6a8f: 34/37 tests passed; 1467 compatible, 0 incompatible, 14 indeterminate findings; 979 semantic references, 493 vocabulary checks, catalog incomplete false. Remaining three failures assert obsolete PizzaSelector authorization or Collection declaration/provider structure. Updated assertions to current explicit authorization, static data model and named action, retaining private UI provider resolution coverage. Awaiting rerun; browser smoke test outstanding. Remaining indeterminate sites: three UI, seven fulfillment types, four subscription arguments. No analyzer or runtime changes in this fixture correction.

@@ -12,7 +12,7 @@ test("resolves real domain models without merging registered identities", async 
     assert.ok(modules.get("kuinu.demo.proofOfConcepts.authentication.AuthOrchestrator").file)
     assert.equal(modules.get("kuinu.widgets.TextElement").file, modules.get("kuinu.widgets.PicElement").file)
     assert.equal(modules.get("kuinu.Collection").access.receiveIntents, "descendants")
-    assert.equal(modules.get("kuinu.demo.agent.PizzaSelector").access.instantiate, "self")
+    assert.deepEqual(modules.get("kuinu.demo.agent.PizzaSelector").access.instantiate, {scope: "explicit", domains: ["kuinu.demo.agent", "kuinu.demo.pizzaFactory"]})
     assert.equal(result.domains.find(domain => domain.id === "kuinu.widgets.navigation").parent, "kuinu.widgets")
     const loaded = await loader.load(modules.get("kuinu.Collection").file)
     assert.match(loaded.source, /class Collection/)
