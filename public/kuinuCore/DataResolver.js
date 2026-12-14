@@ -33,6 +33,27 @@
 import { ContractHandler } from "./ContractHandler.js"
 
 export class DataResolver {
+    static declaration = {
+        "identity": {
+            "id": "DataResolver",
+            "name": "DataResolver",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Resolve declared internal data",
+            "description": "Evaluates declared sources in order, detects circular derivations, validates resolved values and uses declared defaults when no source resolves. Does not fetch external services."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "dataResolution"
+            ],
+            "uses": [
+                "ContractHandler"
+            ]
+        }
+    }
+
 
     #model
     #parent

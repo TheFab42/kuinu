@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "intendedSubscription",
+        "name": "Intended Subscription",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declared intended communication with a target, scope, direction and intent set; not itself authorization."
+    },
+    "properties": {},
+    "relations": {}
+}

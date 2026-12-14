@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "contractFulfillment",
+        "name": "Contract Fulfillment",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Provision of declared values, bindings or callbacks by a responsible fulfiller."
+    },
+    "properties": {},
+    "relations": {
+        "specializes": [
+            "fulfillment"
+        ]
+    }
+}

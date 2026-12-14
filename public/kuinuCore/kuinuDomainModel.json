@@ -548,6 +548,99 @@
                             }
                         }
                     }
+                },
+                "communication": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "intentCommunication": {
+                                "path": "./concepts/communication/intentCommunication.json"
+                            },
+                            "frameworkService": {
+                                "path": "./concepts/communication/frameworkService.json"
+                            },
+                            "intendedSubscription": {
+                                "path": "./concepts/communication/intendedSubscription.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "Messenger": {
+                            "path": "./Messenger.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "Gate": {
+                            "path": "./Gate.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "data": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "contractFulfillment": {
+                                "path": "./concepts/data/contractFulfillment.json"
+                            },
+                            "dataResolution": {
+                                "path": "./concepts/data/dataResolution.json"
+                            },
+                            "runtimeConstraintUtility": {
+                                "path": "./concepts/data/runtimeConstraintUtility.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "ContractHandler": {
+                            "path": "./ContractHandler.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "DataResolver": {
+                            "path": "./DataResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "behavior": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "behavioralExecution": {
+                                "path": "./concepts/behavior/behavioralExecution.json"
+                            },
+                            "instanceLifetime": {
+                                "path": "./concepts/behavior/instanceLifetime.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "StateMachine": {
+                            "path": "./StateMachine.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "InstanceLifecycle": {
+                            "path": "./InstanceLifecycle.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
                 }
             }
         }

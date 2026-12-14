@@ -35,6 +35,27 @@ const lifecycleGuards = new WeakMap()
 const executionTrackers = new WeakMap()
 
 export class StateMachine {
+    static declaration = {
+        "identity": {
+            "id": "StateMachine",
+            "name": "StateMachine",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Execute declared state-dependent actions",
+            "description": "Validates state and action declarations, evaluates guards, tracks execution and prevents stale completion. Failed actions do not implicitly roll back intermediate states."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "behavioralExecution"
+            ],
+            "uses": [
+                "instanceLifetime"
+            ]
+        }
+    }
+
     static bindLifecycle(entity, assertAlive, beginExecution) {
         if (lifecycleGuards.has(entity) || typeof assertAlive !== "function") throw new Error("StateMachine | invalid lifecycle binding")
         lifecycleGuards.set(entity, assertAlive)

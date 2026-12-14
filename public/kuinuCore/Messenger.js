@@ -38,6 +38,28 @@ import { ContractHandler } from "./ContractHandler.js"
 import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"
 
 export class Messenger {
+    static declaration = {
+        "identity": {
+            "id": "Messenger",
+            "name": "Messenger",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Govern application intent exchange",
+            "description": "Registers contracts and subscriptions, validates authorization and compatibility, resolves recipients and dispatches intents with argument and result validation. Does not own business behavior or framework service invocation."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "intentCommunication"
+            ],
+            "uses": [
+                "intendedSubscription",
+                "authorization"
+            ]
+        }
+    }
+
     static type = "Messenger"
     #kuinu
     #masterToken

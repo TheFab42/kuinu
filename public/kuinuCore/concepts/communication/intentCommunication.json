@@ -1,0 +1,20 @@
+{
+    "identity": {
+        "id": "intentCommunication",
+        "name": "Intent Communication",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Application intent exchange governed by domain permission, subscriptions, contract compatibility and recipient behavior."
+    },
+    "properties": {},
+    "relations": {
+        "requires": [
+            "authorization",
+            "intendedSubscription"
+        ],
+        "distinguishesFrom": [
+            "frameworkService"
+        ]
+    }
+}

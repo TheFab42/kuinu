@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "behavioralExecution",
+        "name": "Behavioral Execution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Execution of declared state-dependent actions with guards and recipient-controlled transitions."
+    },
+    "properties": {},
+    "relations": {
+        "distinguishesFrom": [
+            "instanceLifetime"
+        ],
+        "requires": [
+            "sovereignty"
+        ]
+    }
+}

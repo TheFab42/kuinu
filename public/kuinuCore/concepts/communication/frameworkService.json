@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "frameworkService",
+        "name": "Framework Service",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Protected named framework operation invoked through a capability connection, distinct from application intent exchange."
+    },
+    "properties": {},
+    "relations": {}
+}

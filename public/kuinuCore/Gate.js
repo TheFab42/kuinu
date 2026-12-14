@@ -38,6 +38,27 @@ const incomingGates = new WeakMap();
 const releasedEntities = new WeakSet();
 
 export class Gate {
+    static declaration = {
+        "identity": {
+            "id": "Gate",
+            "name": "Gate",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Connect protected framework services",
+            "description": "Establishes token-checked connections and invokes named services with caller identity and lifecycle admission; cleanup uses a restricted path."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "frameworkService"
+            ],
+            "uses": [
+                "instanceLifetime"
+            ]
+        }
+    }
+
 
     #debug = false
     #accessToken

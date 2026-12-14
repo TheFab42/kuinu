@@ -32,6 +32,30 @@
  */
 
 export class InstanceLifecycle {
+    static declaration = {
+        "identity": {
+            "id": "InstanceLifecycle",
+            "name": "InstanceLifecycle",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Govern instance lifetime",
+            "description": "Tracks ownership, admission and execution settlement; coordinates owner-authorized permanent destruction with delegated descendant-first cleanup."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "instanceLifetime"
+            ],
+            "uses": [
+                "ownership"
+            ],
+            "distinguishesFrom": [
+                "behavioralExecution"
+            ]
+        }
+    }
+
     #instances = new WeakMap()
 
     register(entity, owner) {

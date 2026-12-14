@@ -36,6 +36,27 @@
 import { ValueDeclaration } from "./ValueDeclaration.js"
 
 export class ContractHandler {
+    static declaration = {
+        "identity": {
+            "id": "ContractHandler",
+            "name": "ContractHandler",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Register and resolve contract fulfillment",
+            "description": "Registers consumers and fulfillers, validates compatibility, resolves values, bindings and callbacks and protects callable fulfillment with lifecycle tracking."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "contractFulfillment"
+            ],
+            "uses": [
+                "instanceLifetime"
+            ]
+        }
+    }
+
     
     #parent
     static #handlersByEntity = new WeakMap()
