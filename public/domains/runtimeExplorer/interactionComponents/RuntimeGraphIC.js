@@ -275,7 +275,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         if(!svg||!surface.clientWidth||!surface.clientHeight)return
         const w=svg.width.baseVal.value,h=svg.height.baseVal.value
         if(!w||!h)return
-        const scale=this.#perspective === "Semantics" && this.#readableInitialZoom ? 1.2*svg.viewBox.baseVal.width/w : Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
+        const scale=this.#perspective === "Semantics" && this.#readableInitialZoom ? Math.min(.85*svg.viewBox.baseVal.width/w, Math.max(.02, Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h))*1.35) : Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
         this.#camera={scale,x:(surface.clientWidth-w*scale)/2,y:(surface.clientHeight-h*scale)/2}
         this.#pendingFit=false
         this.#updateCamera(surface)
@@ -538,8 +538,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         const eligible = source.filter(node => this.#mode !== "Declared" || node.kind !== "instance")
         const search = this.#filter.trim().toLocaleLowerCase()
         const matches = new Set(eligible.filter(node => !search || (node.id + " " + node.label + " " + semanticLabel(node)).toLocaleLowerCase().includes(search)).map(node => node.id))
-        const relations = edges.filter(edge => kinds.has(edge.kind) || edge.kind === "instanceOf" ||
-            (["concept","entity"].includes(byId.get(edge.from)?.kind) && ["concept","entity"].includes(byId.get(edge.to)?.kind)) || edge.kind === "registeredAs")
+        const relations = edges.filter(edge => edge.kind !== "relationType" && (kinds.has(edge.kind) || edge.kind === "instanceOf" ||
+            (["concept","entity"].includes(byId.get(edge.from)?.kind) && ["concept","entity"].includes(byId.get(edge.to)?.kind)) || edge.kind === "registeredAs"))
+        const vocabularyEdges = edges.filter(edge => edge.kind === "relationType")
         const eligibleIds = new Set(eligible.map(node => node.id))
         if (search) for (const edge of relations) {
             if (matches.has(edge.from) || matches.has(edge.to)) {
@@ -558,7 +559,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         const {positions,size}=this.#semanticLayoutCache
         const width=0,height=0,y=size
         const backgrounds=[]
-        const visibleEdges = relations.filter(edge => positions.has(edge.from) && positions.has(edge.to))
+        const visibleEdges = [...relations, ...vocabularyEdges.filter(edge => edge.from === this.#selected || edge.to === this.#selected || this.#agentEdges.has(edge.id))].filter(edge => positions.has(edge.from) && positions.has(edge.to))
         const focused = positions.has(this.#selected)
         // Traverse only the authorized, mode-eligible graph; direction is retained in rendering.
         const adjacency = new Map(eligible.map(node => [node.id, new Set()]))
@@ -586,10 +587,10 @@ export class RuntimeGraphIC extends InteractionComponent {
             const agent = this.#agentEdges.has(edge.id)
             const active=agent || edge.from===this.#selected || edge.to===this.#selected
             const hops = Math.min(distance(edge.from),distance(edge.to))+1
-            const reachable = Number.isFinite(hops)
+            const reachable = Number.isFinite(hops) || (edge.kind === "relationType" && active)
             const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
             const ax=a.x+dx/d*8,ay=a.y+dy/d*8,bx=b.x-dx/d*10,by=b.y-dy/d*10
-            return '<g class="'+(agent?"agent-evidence":"")+'" opacity="'+(agent?1:focused?opacity(hops,.035):edge.kind==="contains"?.035:.28)+'"><path d="M'+ax+' '+ay+' L'+bx+' '+by+'" fill="none" stroke="'+(agent||focused&&reachable?"#C7F000":"#81949D")+'" stroke-width="'+(agent?3:1.5)+'" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
+            return '<g class="'+(agent?"agent-evidence":"")+'" opacity="'+(agent||edge.kind==="relationType"&&active?1:focused?opacity(hops,.035):edge.kind==="contains"?.035:.28)+'"><path d="M'+ax+' '+ay+' L'+bx+' '+by+'" fill="none" stroke="'+(agent||focused&&reachable?"#C7F000":"#81949D")+'" stroke-width="'+(agent?3:1.5)+'" marker-end="url(#semantic-arrow)"/>'+(active?'<text x="'+((ax+bx)/2)+'" y="'+((ay+by)/2)+'" fill="#C7F000" font-size="10" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(edge.kind)+'</text>':"")+'</g>'
         }).join("")
         const cards = [...positions].map(([id,p]) => {
             const node=byId.get(id), selected=id===this.#selected, agent=this.#agentNodes.has(id)
