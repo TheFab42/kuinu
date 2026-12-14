@@ -11,9 +11,9 @@ import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity[,identity...]> | --locate <identity> | --trace <error> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity[,identity...]> | --locate <identity> | --trace <error> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--timing] [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},locate:{type:"string"},trace:{type:"string"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},timing:{type:"boolean"},locate:{type:"string"},trace:{type:"string"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
@@ -22,6 +22,7 @@ try {
         const view = values.summary || values.status !== undefined || values.code !== undefined
         if (view && !(values.all || values.class || values.report)) throw new Error("Report filters require --all, --class or --report")
         if (values.brief && !(values.describe || values.explain)) throw new Error("--brief requires --describe or --explain")
+        if (values.timing && (values.report || values.compare || values.schema)) throw new Error("--timing requires a live analysis or knowledge query")
         if (values.report) {
             if (values.root) throw new Error("--root is unsupported for saved reports")
             const report=JSON.parse(readFileSync(values.report,"utf8"))
@@ -37,7 +38,8 @@ try {
             console.log(JSON.stringify(describeSchema(values.schema),null,2))
         } else {
         const root = values.root ?? fileURLToPath(new URL("../../",import.meta.url))
-        const report = await new ProtocolAnalyzer().analyze({root})
+        const knowledgeOnly=Boolean(values.describe||values.discover||values.locate||values.trace)
+        const report = await new ProtocolAnalyzer().analyze({root,knowledgeOnly,onTiming:values.timing?timing=>console.error("KPA timing: "+JSON.stringify(timing)):undefined})
         let revision = {status:"unavailable",commit:null,dirty:null}
         try {
             const git = args => execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim()

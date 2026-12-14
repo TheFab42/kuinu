@@ -1,3 +1,4 @@
+import { performance } from "node:perf_hooks"
 import { SemanticReferenceAnalyzer } from "./SemanticReferenceAnalyzer.js"
 import { DomainAuthorizationAnalyzer } from "./DomainAuthorizationAnalyzer.js"
 import { IntentAnalyzer } from "./IntentAnalyzer.js"
@@ -14,7 +15,16 @@ import { InheritedContractResolver } from "./InheritedContractResolver.js"
 import { FulfillmentAnalyzer } from "./FulfillmentAnalyzer.js"
 
 export class ProtocolAnalyzer {
-    async analyze({root, frameworkFile, applicationFile}) {
+    async analyze({root, frameworkFile, applicationFile, knowledgeOnly=false, onTiming}) {
+        const started=performance.now()
+        let previous=started
+        const timings={}
+        const mark=name=>{
+            if (!onTiming) return
+            const now=performance.now()
+            timings[name]=Number((now-previous).toFixed(3))
+            previous=now
+        }
         const loader = new SourceLoader({root})
         const parser = new SourceParser()
         const extractor = new DeclarationExtractor()
@@ -22,6 +32,7 @@ export class ProtocolAnalyzer {
         const graph = new ProtocolGraph()
         const diagnostics = new DiagnosticReport()
         const catalog = await new DomainModelResolver({loader}).resolve({frameworkFile, applicationFile})
+        mark("domainResolution")
         const sources = new Map()
         const classes = new Map()
         const relationships = new Set()
@@ -93,14 +104,31 @@ export class ProtocolAnalyzer {
             if (target) addInheritance(id, "class:" + targetSource.file + "#" + target.name)
             else unknown("KPA-INHERITANCE", "Superclass not resolved: " + declaration.superclass, declaration.location)
         }
+        mark("sourceParsingAndInheritance")
         const knowledgeEntries = []
         const semanticCoverage = await new SemanticReferenceAnalyzer().analyze({graph, catalog, loader, diagnostics, knowledgeEntries})
+        mark("semanticResolution")
+        if (knowledgeOnly) {
+            // Describe retains normalized contracts, but skips behavioral compatibility checks.
+            const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
+            mark("contractResolution")
+            const result={schemaVersion:1,catalog,knowledgeEntries,contracts,graph:graph.toJSON(),diagnostics:diagnostics.toJSON(),coverage:{phase:"knowledge",...semanticCoverage,parsedFiles:new Set([...sources.values()].filter(Boolean)).size,javascriptClasses:classes.size,registeredClasses:catalog.modules.length}}
+            mark("reportAssembly")
+            onTiming?.({mode:"knowledge",stages:timings,totalMs:Number((performance.now()-started).toFixed(3))})
+            return result
+        }
         const relationshipCoverage = new ArchitecturalRelationshipExtractor().extract({graph, diagnostics, catalog})
         const collectionCoverage = new CollectionMemberResolver().extract({graph, diagnostics, catalog})
+        mark("relationshipExtraction")
         const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
+        mark("contractResolution")
         const fulfillmentCoverage = new FulfillmentAnalyzer().analyze({graph, contracts, diagnostics})
         const intentCoverage = new IntentAnalyzer().analyze({graph, contracts, diagnostics})
         const authorizationCoverage = new DomainAuthorizationAnalyzer().analyze({graph, catalog, diagnostics})
-        return {schemaVersion: 1, catalog, knowledgeEntries, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        mark("compatibilityValidation")
+        const result = {schemaVersion: 1, catalog, knowledgeEntries, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        mark("reportAssembly")
+        onTiming?.({mode:"full",stages:timings,totalMs:Number((performance.now()-started).toFixed(3))})
+        return result
     }
 }

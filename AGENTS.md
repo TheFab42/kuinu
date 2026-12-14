@@ -17,6 +17,8 @@ Use `--all --summary`, `--all --status indeterminate`, `--all --code KPA-INTENT`
 
 For runtime errors use `--trace "<exception message>"` to find literal source candidates (not proven root causes). Use `--locate Workspace` for registered source locations and `--describe Workspace,Orchestrator,Gate --brief` to batch knowledge queries in one analysis.
 
+Describe, Discover, Locate and Trace use the knowledge path; they do not establish full compatibility. Explain and Analyze use full analysis. Add `--timing` to a live query to measure analyzer stages on stderr without changing JSON stdout.
+
 Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
 
 ## Correction: blocker first
