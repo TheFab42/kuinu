@@ -17,7 +17,7 @@ export class DemosPageIC extends InteractionComponent {
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
             dataContract: {
-                input: {value: {}, binding: {}, callback: {}},
+                input: {value: {region: {dataType: "string", defaultValue: "content"}}, binding: {}, callback: {}},
                 output: {value: {}, binding: {}, callback: {}}
             },
             intentContract: {
@@ -40,7 +40,7 @@ export class DemosPageIC extends InteractionComponent {
                     selectPage: [{action: "selectPage"}]
                 }
             },
-            dataModel: {},
+            dataModel: {region: {dataType: "string", resolve: [{method: "value", source: "region"}]}},
             stateMachine: {
                 defaultState: "Available",
                 rules: {
@@ -102,12 +102,13 @@ export class DemosPageIC extends InteractionComponent {
                     parent: this,
                     className: "BasicInteractionComponent",
                     style: [
-                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "240px minmax(0,1fr)", alignItems: "start", gap: "24px", padding: "24px", width: "100%", boxSizing: "border-box"}},
-                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "200px minmax(0,1fr)", alignItems: "start", gap: "16px", padding: "16px", width: "100%", boxSizing: "border-box"}},
-                        {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", alignItems: "start", gap: "12px", padding: "8px", width: "100%", boxSizing: "border-box"}}
+                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", alignItems: "start", gap: "24px", padding: "0", width: "100%", boxSizing: "border-box"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", alignItems: "start", gap: "16px", padding: "0", width: "100%", boxSizing: "border-box"}},
+                        {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", alignItems: "start", gap: "12px", padding: "0", width: "100%", boxSizing: "border-box"}}
                     ]
                 },
                 sidebar: {
+                    condition: async () => (await this.#interactionComponent.data("region")) === "sidebar",
                     parent: "innerShell",
                     className: "FabElement",
                     parameters: {tag: "span", innerHTML: () => this.#sidebarMarkup()},
@@ -122,6 +123,7 @@ export class DemosPageIC extends InteractionComponent {
                     style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
                 },
                 content: {
+                    condition: async () => (await this.#interactionComponent.data("region")) !== "sidebar",
                     parent: "innerShell",
                     className: "BasicInteractionComponent",
                     style: [{when: {}, style: {display: "grid", gap: "16px", minWidth: "0", width: "100%"}}]
@@ -181,7 +183,10 @@ export class DemosPageIC extends InteractionComponent {
     })
 
     async #refreshContent() {
-        await this.#interactionComponent.refreshInteractionComponent("sidebar")
+        if ((await this.#interactionComponent.data("region")) === "sidebar") {
+            await this.#interactionComponent.refreshInteractionComponent("sidebar")
+            return
+        }
         await this.#interactionComponent.refreshInteractionComponent("heading")
         await this.#interactionComponent.refreshInteractionComponent("perspectives")
         await this.#interactionComponent.refreshInteractionComponent("body")
