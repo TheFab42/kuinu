@@ -27,14 +27,27 @@ export class ProtocolReaderIC extends InteractionComponent {
                 input: {value: {expandable: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}},
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
-            intentMapping: {inbound: {}},
+            exposure: {
+                selectOrchestrator: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "Orchestrator"}},
+                selectInteractionComponent: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "InteractionComponent"}},
+                selectWorkspace: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "Workspace"}},
+                selectAPI: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "API"}},
+                selectAIAgent: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "AIAgent"}},
+                selectCollection: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "Collection"}},
+                selectFabElement: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "FabElement"}},
+                selectWidgets: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "Widgets"}},
+                selectDomainModel: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "DomainModel"}},
+                selectConcept: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "Concept"}},
+                selectKuinuProtocol: {visual: true, agentic: true, intent: "selectTopic", arguments: {topic: "KuinuProtocol"}}
+            },
+            intentContract: {inbound: {selectTopic: {parameters: {topic: {dataType: "string"}}}}, outbound: {}},
+            intentMapping: {inbound: {selectTopic: [{action: "selectTopic"}]}},
             dataModel: {
                 expandable: {dataType: "boolean", resolve: [{method: "value", source: "expandable"}]}
             },
             stateMachine: {
                 defaultState: "Default",
-                rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}
+                rules: {Default: {definition: {id: 0, priority: -1}, actions: {selectTopic: {action: "Default_selectTopic"}}}}
             }
         }
     }
@@ -43,6 +56,8 @@ export class ProtocolReaderIC extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: ProtocolReaderIC.declaration.identity.id,
+
+        actions: {Default_selectTopic: async ({topic}) => await this.#selectTopic(topic)},
 
         UIdefinition: () => ({default: {
             readerPanel: {
@@ -78,12 +93,7 @@ export class ProtocolReaderIC extends InteractionComponent {
                 className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#readerControlsMarkup()},
                 events: [{event: "change", function: async event => {
-                    if (!readerTopics.includes(event.target.value)) return
-                    this.#selectedTopic = event.target.value
-                    await this.#interactionComponent.refreshInteractionComponent("readerFilename")
-                    const sourceComponent = (await this.#expandable()) ? "readerSections" : "readerSource"
-                    await this.#interactionComponent.refreshInteractionComponent(sourceComponent)
-                    await this.#interactionComponent.refreshInteractionComponent("readerControls")
+                    await this.#selectTopic(event.target.value)
                 }}],
                 style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "6px", minWidth: "0"}}]
             },
@@ -119,6 +129,16 @@ export class ProtocolReaderIC extends InteractionComponent {
             }
         }})
     })
+
+    async #selectTopic(topic) {
+        if (!readerTopics.includes(topic)) throw new Error("ProtocolReaderIC | unknown topic")
+        this.#selectedTopic = topic
+        await this.#interactionComponent.refreshInteractionComponent("readerFilename")
+        const sourceComponent = (await this.#expandable()) ? "readerSections" : "readerSource"
+        await this.#interactionComponent.refreshInteractionComponent(sourceComponent)
+        await this.#interactionComponent.refreshInteractionComponent("readerControls")
+        return {outcome: "executed", context: {topic}}
+    }
 
     #readerControlsMarkup() {
         const playbook = playbookSources[this.#selectedTopic]
