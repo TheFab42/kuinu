@@ -83,7 +83,7 @@ export class ExplorerPageIC extends InteractionComponent {
             introduction: {parent: "top", className: "BasicInteractionComponent", style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "flex", flexDirection: "column", minWidth: "0", alignSelf: "start", paddingBottom: breakpoint === "screen" ? "60px" : "0"}}))},
             title: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: 'Kuinu Runtime Explorer<span class="kuinu-title-accent" aria-hidden="true"></span>'},
-                style: [{when: {}, style: {display: "block", fontFamily: "var(--kuinu-page-font)", fontWeight: "700", fontSize: "var(--kuinu-page-title-size)", margin: "0", color: "var(--kuinu-page-heading-color)"}}]},
+                style: [{when: {}, style: {display: "block", fontFamily: "var(--kuinu-page-font)", fontWeight: "700", fontSize: "var(--kuinu-page-title-size)", paddingTop: "14px", margin: "0", color: "var(--kuinu-page-heading-color)"}}]},
             description: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
