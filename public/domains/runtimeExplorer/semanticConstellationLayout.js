@@ -9,6 +9,16 @@ export function buildSemanticConstellation(nodes, edges, domainOf) {
         return [n.id,{x:c.x+Math.cos(angle)*(25+Math.sqrt(i)*13),y:c.y+Math.sin(angle)*(25+Math.sqrt(i)*13)}]
     }))
     const links=edges.filter(e=>positions.has(e.from)&&positions.has(e.to)).sort((a,b)=>JSON.stringify([a.from,a.to,a.kind]).localeCompare(JSON.stringify([b.from,b.to,b.kind])))
+    // Layout weights are presentation policy, never semantic importance or authorization.
+    const degree = new Map(ordered.map(node => [node.id, 0]))
+    for (const edge of links) {
+        degree.set(edge.from, degree.get(edge.from) + 1)
+        degree.set(edge.to, degree.get(edge.to) + 1)
+    }
+    const weightedLinks = links.map(edge => ({
+        ...edge,
+        attraction: semanticAttraction(edge.kind, degree.get(edge.from), degree.get(edge.to))
+    }))
     for(let step=0;step<100;step++){
         const forces=new Map(ordered.map(n=>[n.id,{x:0,y:0}]))
         for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){
@@ -18,9 +28,9 @@ export function buildSemanticConstellation(nodes, edges, domainOf) {
             const u=forces.get(ordered[i].id),v=forces.get(ordered[j].id)
             u.x-=dx/dist*f;u.y-=dy/dist*f;v.x+=dx/dist*f;v.y+=dy/dist*f
         }
-        for(const e of links){
+        for(const e of weightedLinks){
             const a=positions.get(e.from),b=positions.get(e.to),dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy))
-            const f=(d-85)*(e.kind==="contains"?.004:.065)
+            const f=(d-85)*.065*e.attraction
             const u=forces.get(e.from),v=forces.get(e.to)
             u.x+=dx/d*f;u.y+=dy/d*f;v.x-=dx/d*f;v.y-=dy/d*f
         }
@@ -31,4 +41,13 @@ export function buildSemanticConstellation(nodes, edges, domainOf) {
         }
     }
     return {positions,size}
+}
+
+/** Symmetric hub normalization, with especially weak vocabulary links. */
+export function semanticAttraction(kind, fromDegree, toDegree) {
+    const weight = kind === "relationType" ? .05 :
+        kind === "refersTo" || kind === "referredTo" ? .2 :
+        kind === "contains" ? .06 :
+        kind === "registeredAs" || kind === "represents" ? .8 : 1
+    return weight / Math.sqrt(Math.max(1, fromDegree, toDegree))
 }
