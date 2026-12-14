@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "knowledgeSovereignty",
+        "name": "Knowledge Sovereignty",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authority depends on the question: concept meaning from concepts, normative guarantees from decisions and rules, declared structure from declarations, actual implementation from source, static findings from KPA, observed behavior from runtime evidence, scope from approved requirements.",
+        "guidance": "Report contradictions; never silently resolve them in favor of convenient implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "authoritativeSource",
+            "declaration",
+            "provenance"
+        ]
+    }
+}

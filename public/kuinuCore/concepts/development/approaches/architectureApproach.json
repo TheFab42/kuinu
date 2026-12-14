@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "architectureApproach",
+        "name": "Architecture Approach",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Change architectural concepts or guarantees.",
+        "guidance": "Investigate; design; decide; migrate; verify."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {}
+}

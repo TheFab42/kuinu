@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "developmentEscalation",
+        "name": "Development Escalation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Request human decisions when scope, architecture, risk or unresolved evidence materially exceeds authorization.",
+        "guidance": "Record the question, evidence and options; continue independent authorized work where possible."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "executionAuthorization"
+        ]
+    }
+}

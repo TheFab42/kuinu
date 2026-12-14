@@ -1019,6 +1019,120 @@
                     }
                 }
             }
+        },
+        "development": {
+            "discovery": {
+                "read": "global"
+            },
+            "domains": {
+                "approaches": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "correctionApproach": {
+                                "path": "./concepts/development/approaches/correctionApproach.json"
+                            },
+                            "refinementApproach": {
+                                "path": "./concepts/development/approaches/refinementApproach.json"
+                            },
+                            "developmentApproach": {
+                                "path": "./concepts/development/approaches/developmentApproach.json"
+                            },
+                            "architectureApproach": {
+                                "path": "./concepts/development/approaches/architectureApproach.json"
+                            },
+                            "investigationApproach": {
+                                "path": "./concepts/development/approaches/investigationApproach.json"
+                            }
+                        }
+                    }
+                },
+                "diagnosis": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "diagnosticWorkflow": {
+                                "path": "./concepts/development/diagnosis/diagnosticWorkflow.json"
+                            },
+                            "rootCauseTrace": {
+                                "path": "./concepts/development/diagnosis/rootCauseTrace.json"
+                            }
+                        }
+                    }
+                },
+                "principles": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "knowledgeSovereignty": {
+                                "path": "./concepts/development/principles/knowledgeSovereignty.json"
+                            },
+                            "developmentEfficiency": {
+                                "path": "./concepts/development/principles/developmentEfficiency.json"
+                            },
+                            "sharedDevelopmentKnowledge": {
+                                "path": "./concepts/development/principles/sharedDevelopmentKnowledge.json"
+                            }
+                        }
+                    }
+                },
+                "collaboration": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "executionAuthorization": {
+                                "path": "./concepts/development/collaboration/executionAuthorization.json"
+                            },
+                            "developmentEscalation": {
+                                "path": "./concepts/development/collaboration/developmentEscalation.json"
+                            }
+                        }
+                    }
+                },
+                "verification": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "developmentEvidence": {
+                                "path": "./concepts/development/verification/developmentEvidence.json"
+                            },
+                            "regressionComparison": {
+                                "path": "./concepts/development/verification/regressionComparison.json"
+                            }
+                        }
+                    }
+                },
+                "methodology": {
+                    "discovery": {
+                        "read": "global"
+                    }
+                },
+                "patterns": {
+                    "discovery": {
+                        "read": "global"
+                    }
+                },
+                "antiPatterns": {
+                    "discovery": {
+                        "read": "global"
+                    }
+                },
+                "analysis": {
+                    "discovery": {
+                        "read": "global"
+                    }
+                }
+            }
         }
     },
     "discovery": {

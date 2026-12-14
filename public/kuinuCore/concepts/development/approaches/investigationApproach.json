@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "investigationApproach",
+        "name": "Investigation Approach",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Establish evidence without necessarily modifying implementation.",
+        "guidance": "Discover; trace; establish evidence; report uncertainty."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {}
+}

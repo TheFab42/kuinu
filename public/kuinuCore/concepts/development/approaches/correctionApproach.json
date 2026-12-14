@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "correctionApproach",
+        "name": "Correction Approach",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Restore intended functionality without changing approved architecture.",
+        "guidance": "Diagnose; correct authoritative cause; verify."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow"
+        ]
+    }
+}

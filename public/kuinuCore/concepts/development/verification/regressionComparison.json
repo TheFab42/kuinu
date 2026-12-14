@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "regressionComparison",
+        "name": "Regression Comparison",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Compare baseline and candidate diagnostic identities and relevant tests.",
+        "guidance": "Investigate introduced incompatibilities and relevant unknowns; do not weaken validation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEvidence"
+        ]
+    }
+}

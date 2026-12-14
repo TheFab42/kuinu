@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "developmentEfficiency",
+        "name": "Development Efficiency",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reuse authoritative knowledge, scope investigation, prefer deterministic tools, group independent verification, and measure progress by resolved problems and evidence.",
+        "guidance": "Avoid redundant discovery and approval requests; efficiency never waives correctness."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "deterministicResolution"
+        ]
+    }
+}

@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "diagnosticWorkflow",
+        "name": "Diagnostic Workflow",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Resolve the affected entity and layer, consult authoritative knowledge, obtain KPA and runtime evidence, trace the first divergence, correct the cause and verify.",
+        "guidance": "Do not guess framework syntax or patch downstream symptoms."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "authoritativeSource",
+            "deterministicResolution"
+        ]
+    }
+}

@@ -53,3 +53,7 @@ AD-01–AD-15 are represented in `kuinu.framework.decisions` as `protoDecision01
 ## Numbered protocol rules
 
 All 46 PROT-001–PROT-046 statements are registered under `kuinu.framework.rules` in 12 topic domains. Indented normative qualifications are retained. Topic-level decision and implementation references are investigation pointers, not verified enforcement mappings. Unnumbered normative prose, examples, conflicts with target decisions, and diagnostic-level KPA mappings remain to be reconciled. Original PROTOCOL.md remains authoritative pending review.
+
+## Development knowledge foundation
+
+The maintainer approved five development approaches, shared human/AI knowledge, diagnostic workflow, knowledge sovereignty, efficiency, independent execution authorization and evidence-based verification. Initial entities are registered under `kuinu.development`. Existing five-phase methodology and issue lifecycle remain applicable to substantial development; detailed migration, playbooks, anti-patterns and KPA capabilities are pending. No tool capabilities or verification are implied.

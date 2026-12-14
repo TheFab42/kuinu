@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "rootCauseTrace",
+        "name": "Root Cause Trace",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Locate the first authoritative boundary at which expected and observed behavior diverge.",
+        "guidance": "Distinguish evidence from hypotheses; stop when evidence is insufficient."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "provenance"
+        ]
+    }
+}

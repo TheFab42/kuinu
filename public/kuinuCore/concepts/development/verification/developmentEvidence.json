@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "developmentEvidence",
+        "name": "Development Evidence",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Distinguish implementation, static assessment, runtime execution and maintainer acceptance.",
+        "guidance": "Record exact revision, scope, commands, outcomes and limitations; missing evidence is not success."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "provenance"
+        ]
+    }
+}

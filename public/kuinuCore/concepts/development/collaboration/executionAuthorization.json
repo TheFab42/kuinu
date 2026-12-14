@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "executionAuthorization",
+        "name": "Execution Authorization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authorization is independent of development approach and maturity phase.",
+        "guidance": "Proceed within explicit approved boundaries; escalate consequential changes or genuine blockers; do not treat phase checkpoints as new approval gates."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "authorization"
+        ]
+    }
+}
