@@ -22,7 +22,7 @@ test("projects declarations and distinct live incarnations without executing com
 })
 
  test("projects directed cross-domain concept relations", () => {
-    const graph = new SemanticGraph({domains:[{id:"kuinu.pizza",metadata:{knowledge:{concepts:{pizza:{description:"Pizza"}}}}},{id:"kuinu.demo",metadata:{knowledge:{concepts:{factory:{relations:[{type:"produces",target:"kuinu.pizza:pizza"}]}}}}}],classes:[],instances:[]}).snapshot()
-    assert.ok(graph.edges.some(edge => edge.from === id.concept("kuinu.demo","factory") && edge.type === "produces" && edge.to === id.concept("kuinu.pizza","pizza")))
-    assert.ok(!graph.edges.some(edge => edge.from === id.concept("kuinu.pizza","pizza") && edge.type === "produces"))
+    const graph = new SemanticGraph({domains:[{id:"kuinu.pizza",metadata:{knowledge:{concepts:{pizza:{description:"Pizza"}}}}},{id:"kuinu.demo",metadata:{knowledge:{concepts:{factory:{relations:[{type:"produces",target:"kuinu.pizza:pizza"}]}}}}}],classes:[],instances:[],entities:[{declaration:{identity:{id:"pizza",name:"Pizza",type:"Concept"}},registrations:["kuinu.pizza:pizza"]},{declaration:{identity:{id:"factory",name:"Factory",type:"Concept"},relations:{produces:["kuinu.pizza:pizza"]}},registrations:["kuinu.demo:factory"]}]}).snapshot()
+    assert.ok(graph.edges.some(edge => edge.from === id.entity("factory") && edge.type === "produces" && edge.to === id.entity("pizza")))
+    assert.ok(!graph.edges.some(edge => edge.from === id.entity("pizza") && edge.type === "produces"))
 })
