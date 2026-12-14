@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "provenance",
+        "name": "Provenance",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Evidence of the origin, dependencies, context and revision of resolved knowledge."
+    },
+    "properties": {},
+    "relations": {}
+}

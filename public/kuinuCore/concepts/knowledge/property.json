@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "property",
+        "name": "Property",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Structured fact or resolvable attribute of an entity."
+    },
+    "properties": {},
+    "relations": {}
+}

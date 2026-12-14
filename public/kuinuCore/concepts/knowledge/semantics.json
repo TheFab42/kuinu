@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "semantics",
+        "name": "Semantics",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Descriptive meaning and guidance; does not grant authority or change behavior."
+    },
+    "properties": {},
+    "relations": {}
+}

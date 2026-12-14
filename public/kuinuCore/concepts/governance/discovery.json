@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "discovery",
+        "name": "Discovery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authorized access to a bounded knowledge or structural projection; not execution permission."
+    },
+    "properties": {},
+    "relations": {}
+}

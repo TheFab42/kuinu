@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "instance",
+        "name": "Instance",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Runtime realization with its own runtime identity."
+    },
+    "properties": {},
+    "relations": {}
+}

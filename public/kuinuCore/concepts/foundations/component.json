@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "component",
+        "name": "Component",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Executable entity with explicitly declared functional responsibilities."
+    },
+    "properties": {},
+    "relations": {}
+}

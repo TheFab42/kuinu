@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "registration",
+        "name": "Registration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Association of an entity or class with a domain-qualified registration identity."
+    },
+    "properties": {},
+    "relations": {}
+}

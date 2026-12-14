@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "authorization",
+        "name": "Authorization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Permission evaluated independently of intended communication and discovery."
+    },
+    "properties": {},
+    "relations": {}
+}

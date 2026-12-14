@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "contextualEvolution",
+        "name": "Contextual Evolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authorized contextual knowledge and runtime evidence evolving from a declarative baseline without silently changing identity or contracts."
+    },
+    "properties": {},
+    "relations": {}
+}

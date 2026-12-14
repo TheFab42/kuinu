@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "exposure",
+        "name": "Exposure",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declared modality-specific discoverability of an authoritative capability, independent of authorization and availability."
+    },
+    "properties": {},
+    "relations": {}
+}

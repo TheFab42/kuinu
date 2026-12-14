@@ -306,6 +306,124 @@
                     ]
                 }
             }
+        },
+        "framework": {
+            "discovery": {
+                "read": "global"
+            },
+            "domains": {
+                "foundations": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "entity": {
+                                "path": "./concepts/foundations/entity.json"
+                            },
+                            "concept": {
+                                "path": "./concepts/foundations/concept.json"
+                            },
+                            "component": {
+                                "path": "./concepts/foundations/component.json"
+                            },
+                            "identity": {
+                                "path": "./concepts/foundations/identity.json"
+                            },
+                            "declaration": {
+                                "path": "./concepts/foundations/declaration.json"
+                            },
+                            "fulfillment": {
+                                "path": "./concepts/foundations/fulfillment.json"
+                            }
+                        }
+                    }
+                },
+                "knowledge": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "semantics": {
+                                "path": "./concepts/knowledge/semantics.json"
+                            },
+                            "property": {
+                                "path": "./concepts/knowledge/property.json"
+                            },
+                            "relation": {
+                                "path": "./concepts/knowledge/relation.json"
+                            },
+                            "provenance": {
+                                "path": "./concepts/knowledge/provenance.json"
+                            },
+                            "authoritativeSource": {
+                                "path": "./concepts/knowledge/authoritativeSource.json"
+                            },
+                            "deterministicResolution": {
+                                "path": "./concepts/knowledge/deterministicResolution.json"
+                            },
+                            "declarativeBaseline": {
+                                "path": "./concepts/knowledge/declarativeBaseline.json"
+                            },
+                            "contextualEvolution": {
+                                "path": "./concepts/knowledge/contextualEvolution.json"
+                            }
+                        }
+                    }
+                },
+                "structure": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "domain": {
+                                "path": "./concepts/structure/domain.json"
+                            },
+                            "registration": {
+                                "path": "./concepts/structure/registration.json"
+                            },
+                            "instance": {
+                                "path": "./concepts/structure/instance.json"
+                            },
+                            "layer": {
+                                "path": "./concepts/structure/layer.json"
+                            },
+                            "composition": {
+                                "path": "./concepts/structure/composition.json"
+                            },
+                            "ownership": {
+                                "path": "./concepts/structure/ownership.json"
+                            },
+                            "cardinality": {
+                                "path": "./concepts/structure/cardinality.json"
+                            }
+                        }
+                    }
+                },
+                "governance": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "authorization": {
+                                "path": "./concepts/governance/authorization.json"
+                            },
+                            "discovery": {
+                                "path": "./concepts/governance/discovery.json"
+                            },
+                            "sovereignty": {
+                                "path": "./concepts/governance/sovereignty.json"
+                            },
+                            "exposure": {
+                                "path": "./concepts/governance/exposure.json"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "discovery": {

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "entity",
+        "name": "Entity",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Common abstraction for identifiable knowledge; does not imply executable behavior."
+    },
+    "properties": {},
+    "relations": {}
+}

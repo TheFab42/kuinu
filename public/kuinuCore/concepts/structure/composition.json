@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "composition",
+        "name": "Composition",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declared possible structural membership constraining instantiation."
+    },
+    "properties": {},
+    "relations": {}
+}
