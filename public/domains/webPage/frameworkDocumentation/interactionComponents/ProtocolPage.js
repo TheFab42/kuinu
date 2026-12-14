@@ -61,7 +61,7 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "narrative",
                 className: "FabElement",
                 parameters: {tag: "h1", innerHTML: "The kuinu. Protocol"},
-                style: [{when: {}, style: {margin: "0", fontSize: "clamp(30px,4vw,48px)", lineHeight: "1.1", letterSpacing: "-0.02em"}}]
+                style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.1", letterSpacing: "-0.02em"}}]
             },
             introduction: {
                 parent: "narrative",
@@ -72,13 +72,13 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "introduction",
                 className: "FabElement",
                 parameters: {tag: "h2", innerHTML: "Different actors. One shared language."},
-                style: [{when: {}, style: {margin: "0", fontSize: "clamp(24px,3vw,38px)", lineHeight: "1.2", letterSpacing: "-0.01em"}}]
+                style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.2", letterSpacing: "-0.01em"}}]
             },
             introStatement: {
                 parent: "introduction",
                 className: "FabElement",
                 parameters: {tag: "p", innerHTML: "Explicit declarations describe identity, knowledge, capabilities, relationships and behavior — understandable by humans, interpretable by AI and deterministically fulfilled by the framework."},
-                style: [{when: {}, style: {margin: "0", fontSize: "18px", lineHeight: "1.65", color: "#3f443d"}}]
+                style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", lineHeight: "1.65"}}]
             },
             participants: {
                 parent: "narrative",
@@ -95,7 +95,7 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "structureSection",
                 className: "FabElement",
                 parameters: {tag: "h2", innerHTML: "One protocol. Two complementary aspects."},
-                style: [{when: {}, style: {margin: "0", fontSize: "clamp(22px,2.5vw,32px)", lineHeight: "1.25"}}]
+                style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.25"}}]
             },
             structureImage: {
                 parent: "structureSection",
@@ -107,13 +107,13 @@ export class ProtocolPage extends InteractionComponent {
                 parent: "structureSection",
                 className: "FabElement",
                 parameters: {tag: "p", innerHTML: "<strong>Discoverable before instantiation. Fulfilled at runtime.</strong><br>Not every component requires every protocol section."},
-                style: [{when: {}, style: {margin: "0", fontSize: "17px", lineHeight: "1.6", color: "#3f443d"}}]
+                style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", lineHeight: "1.6"}}]
             },
             guarantees: {
                 parent: "narrative",
                 className: "FabElement",
-                parameters: {tag: "section", innerHTML: "<h2 style=\"margin:0 0 10px;font-size:clamp(22px,2.5vw,32px);line-height:1.25\">What the protocol guarantees</h2><ul style=\"margin:0;padding-left:22px;line-height:1.8\"><li>Explicit architectural knowledge</li><li>Deterministic execution</li><li>Contract-governed interaction</li><li>Human and AI discoverability</li></ul>"},
-                style: [{when: {}, style: {fontSize: "17px", color: "#252923", marginBottom: "8px"}}]
+                parameters: {tag: "section", innerHTML: "<h2 style=\"margin:0 0 10px;font-family:var(--kuinu-page-font);font-size:var(--kuinu-page-subtitle-size);font-weight:700;color:var(--kuinu-page-heading-color);line-height:1.35\">What the protocol guarantees</h2><ul style=\"margin:0;padding-left:22px;line-height:1.8;font-family:var(--kuinu-page-font);font-size:var(--kuinu-page-flow-size);color:var(--kuinu-page-flow-color)\"><li>Explicit architectural knowledge</li><li>Deterministic execution</li><li>Contract-governed interaction</li><li>Human and AI discoverability</li></ul>"},
+                style: [{when: {}, style: {fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", marginBottom: "8px"}}]
             },
             readerSlot: {
                 parent: "shell",
