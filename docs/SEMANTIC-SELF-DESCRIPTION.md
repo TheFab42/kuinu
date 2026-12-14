@@ -93,3 +93,7 @@ Maintainer verified d3cb3b6: 37/37 tests, 1467 compatible, zero incompatible, 14
 ## Package 17.2 — semantic navigation
 
 Discover returns bounded 240-character summaries, knowledge kinds, source evidence and deterministic lexical ranking with symptom and identity phrase weighting. Optional --kind and --limit filters; available kinds derived from catalog. Describe includes incoming declared edges only when target resolves uniquely; no synthetic inverse declarations. Query reports Git HEAD and working-tree dirty status when available (not a content snapshot or per-file provenance). JSON output retained. Added targeted regression fixture; execution pending. No runtime or Analyze changes.
+
+## Package 18.1 — Explain
+
+Maintainer verified 7647fb5: 39/39 tests, 1467 compatible, zero incompatible, 14 indeterminate, clean revision and knowledge navigation demonstrated. Added explicit mappings from emitted diagnostic codes to registered diagnostic playbooks, with original non-compatible findings, counts, semantic guidance and direct related knowledge. Mappings are operational guidance, not root-cause inference. Unknown codes remain unresolved. Schema and Compare remain pending; no runtime changes. New tests not yet executed.

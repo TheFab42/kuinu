@@ -3,26 +3,27 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 
+import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
-        if ([values.all, values.class, values.discover, values.describe].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if ([values.all, values.class, values.discover, values.describe, values.explain].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
         const root = values.root ?? fileURLToPath(new URL("../../",import.meta.url))
         const report = await new ProtocolAnalyzer().analyze({root})
-        if (values.discover || values.describe) {
+        if (values.discover || values.describe || values.explain) {
             const knowledge = new KnowledgeCatalog(report)
-            const result = values.discover ? knowledge.discover(values.discover, values.limit === undefined ? 20 : Number(values.limit), values.kind) : knowledge.describe(values.describe)
+            const result = values.explain ? explainDiagnostic(report,values.explain) : values.discover ? knowledge.discover(values.discover, values.limit === undefined ? 20 : Number(values.limit), values.kind) : knowledge.describe(values.describe)
             let revision = {status:"unavailable",commit:null,dirty:null}
             try {
                 const git = args => execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim()
                 revision = {status:"resolved",commit:git(["rev-parse","HEAD"]),dirty:git(["status","--porcelain","--untracked-files=normal"]).length>0}
             } catch {}
-            const output = {schemaVersion:1, revision, mode:values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}
+            const output = {schemaVersion:1, revision, mode:values.explain?"explain":values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}
             console.log(JSON.stringify(output,null,2))
             process.exitCode = result.status!=="resolved" ? 2 : output.semanticDiagnostics.some(f=>f.status==="incompatible") ? 1 : 0
         } else {
