@@ -283,7 +283,7 @@ export class DemosPageIC extends InteractionComponent {
     }
 
     async #bodyMarkup() {
-        if (this.#selectedItemId === "overview") return this.#overviewMarkup()
+        if (this.#selectedItemId === "overview") return ""
         const entry = this.#definitions[this.#selectedItemId]
         if (this.#perspective === "protocol") {
             return await this.#protocolMarkup()
@@ -305,22 +305,6 @@ export class DemosPageIC extends InteractionComponent {
             "</section>"
     }
 
-    #overviewMarkup() {
-        const groups = [
-            ["Application Architecture", ["componentOrchestration", "dataBinding", "nestedCollections", "responsiveLayouts", "settingsLocalization", "backendIntegration", "authenticationRecovery"]],
-            ["Agentic Architecture", ["semanticDiscovery"]],
-            ["Architectural Guarantees", ["protocolEnforcement", "runtimeTransparency"]]
-        ]
-        return groups.map(([label, ids]) => "<section style='margin-bottom:18px'><h2 class='kuinu-page-subtitle' style='margin:0 0 12px'>" + label + "</h2>" +
-            "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px'>" + ids.map(id => {
-                const entry = this.#definitions[id]
-                return "<article style='border:1px solid #d9ddd4;border-radius:6px;padding:16px;background:#FAFAF7;display:grid;gap:8px'>" +
-                    "<div style='font-weight:700;color:#252923'>" + this.#escape(entry.title) + "</div>" +
-                    "<div style='font-size:13px;color:#718900'>" + this.#escape(entry.kind) + "</div>" +
-                    "<div style='color:#555'>" + this.#escape(entry.description) + "</div>" +
-                    "</article>"
-            }).join("") + "</div></section>").join("")
-    }
 
     async #protocolMarkup() {
         const sources = this.#protocolSources[this.#selectedItemId] ?? []
