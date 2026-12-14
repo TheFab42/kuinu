@@ -269,12 +269,14 @@ export class KnowledgeResolver {
     }
 
     #summary(node, graph, context) {
-        const purpose = node.kind === "domain" ? node.metadata?.semantics?.purpose :
-            node.kind === "layer" ? node.declaration?.semantics?.purpose :
-            node.kind === "entity" ? node.declaration?.semantics?.purpose : node.declaration?.purpose
+        // Registration nodes resolve knowledge from their authorized canonical entity.
+        const canonical = node.kind === "concept" ? graph.nodes.find(candidate =>
+            candidate.kind === "entity" && graph.edges.some(edge =>
+                edge.type === "registeredAs" && edge.from === candidate.id && edge.to === node.id)) : null
+        const declaration = canonical?.declaration ?? node.declaration
         const semantics = node.kind === "domain" ? node.metadata?.semantics :
-            node.kind === "layer" ? node.declaration?.semantics :
-            node.kind === "entity" ? node.declaration?.semantics : node.declaration
+            declaration?.semantics ?? declaration
+        const purpose = semantics?.purpose
         const properties = node.kind === "entity" ?
             Object.freeze(Object.fromEntries(Object.keys(node.declaration?.properties ?? {}).map(name =>
                 [name, this.#resolveProperty(node, name, graph, context)]))) : undefined
