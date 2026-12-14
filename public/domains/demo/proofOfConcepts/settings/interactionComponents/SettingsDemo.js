@@ -59,15 +59,15 @@ export class SettingsDemo extends InteractionComponent {
             default: {
                 label: {
                     parent: this,
-                    className: "TextElement",
-                    contractFulfillment: {binding: {value: async () => {
+                    className: "FabElement",
+                    parameters: {tag: "span", innerHTML: async () => {
                         const color = this.#interactionComponent.setting("color")
                         const fontSize = this.#interactionComponent.setting("fontSize")
                         const language = this.#interactionComponent.setting("language")
                         const options = await this.#interactionComponent.enumOptions({direction: "output", name: "bondType"})
                         await this.#interactionComponent.validateEnum({direction: "output", name: "bondType", value: "parent"})
                         return `Settings: color=${color}, fontSize=${fontSize}, language=${language}; enum: ${options.join(", ")}`
-                    }}},
+                    }},
                     style: [{when: {breakpoint: "screen"}, style: {fontSize: "18px", color: "#333333"}}]
                 },
                 english: {
@@ -88,11 +88,12 @@ export class SettingsDemo extends InteractionComponent {
         })
     })
     async #selectLanguage(language) {
-        await this.#interactionComponent.sendIntent({
-            recipient: this.owner,
-            intentType: "languageSelected",
-            intent: {language}
+        const response = await this.#interactionComponent.intent2Owner({
+            type: "languageSelected",
+            intent: {language},
+            async: true
         })
+        if (response.outcome !== "executed") throw new Error("SettingsDemo | language selection was not executed")
         await this.#interactionComponent.refreshInteractionComponent("label")
     }
 }

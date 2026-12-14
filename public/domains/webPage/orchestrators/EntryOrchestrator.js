@@ -73,6 +73,7 @@ export class EntryOrchestrator extends Orchestrator {
                 },
                 outbound: {
                     activate: {},
+                    languageChanged: {parameters: {language: {dataType: "string"}}},
                 }
             },
 
@@ -191,6 +192,11 @@ export class EntryOrchestrator extends Orchestrator {
                     direction: "inbound",
                     intents: ["languageSelected"]
                 })
+                await this.#orchestrator.subscribe({
+                    target: this.#orchestrator.InteractionComponents("LanguageContent"),
+                    direction: "outbound",
+                    intents: ["languageChanged"]
+                })
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
@@ -271,10 +277,20 @@ export class EntryOrchestrator extends Orchestrator {
             },
 
             Started_navigate: async args => await this.#navigate(args),
-            Started_languageSelected: async ({language}) => await this.#orchestrator.updateWorkspaceSettings({
-                targetWorkspace: "EntryWorkspace",
-                settings: {language}
-            })
+            Started_languageSelected: async ({language}) => {
+                await this.#orchestrator.updateWorkspaceSettings({
+                    targetWorkspace: "EntryWorkspace",
+                    settings: {language}
+                })
+                const response = await this.#orchestrator.sendIntent({
+                    recipient: this.#orchestrator.InteractionComponents("LanguageContent"),
+                    intentType: "languageChanged",
+                    intent: {language},
+                    async: true
+                })
+                if (response.outcome !== "executed") throw new Error("EntryOrchestrator | language content refresh was not executed")
+                return response
+            }
         }
     });
 

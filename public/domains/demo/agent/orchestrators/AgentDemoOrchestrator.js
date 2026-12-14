@@ -16,6 +16,9 @@ export class AgentDemoOrchestrator extends Orchestrator {
             composition: {
                 page: {entity: "AgentDemoPage", cardinality: "1"}
             },
+            presentation: {
+                page: {component: "AgentDemoPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0}
+            },
 
             intentContract: {
                 inbound: {
@@ -65,6 +68,6 @@ export class AgentDemoOrchestrator extends Orchestrator {
         }
     })
     async #present() {
-        return await this.#orchestrator.requestPresentation({claims: [{id: "AgentDemoPage", slot: "main", policy: "Replace"}]})
+        return await this.#orchestrator.requestPresentation({presentation: "page"})
     }
 }

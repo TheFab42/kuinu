@@ -2061,6 +2061,10 @@
                                     "instantiate": {
                                         "scope": "explicit",
                                         "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
+                                    },
+                                    "receiveIntents": {
+                                        "scope": "explicit",
+                                        "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
                                     }
                                 },
                                 "discovery": {

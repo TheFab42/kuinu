@@ -35,6 +35,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 consumer: {entity: "ConsumerOrchestrator", cardinality: "1"},
                 page: {entity: "PizzaFactoryPage", cardinality: "1"}
             },
+            presentation: {
+                page: {component: "PizzaFactoryPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0}
+            },
             subscriptions: {
                 supplier: {target: {composition: "supplier"}, outbound: ["activate", "start", "orderPizza", "createPizza", "bakePizza", "initializeDelivery", "deliveryAccepted", "deliveryRejected"]},
                 consumer: {target: {composition: "consumer"}, outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted", "getCurrentPizza"]}
@@ -139,9 +142,9 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                                 }
                             }
                         })
-                        await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]})
+                        await this.#orchestrator.requestPresentation({presentation: "page"})
                     },
-            Ready_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Ready_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
             Ready_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Ready_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
@@ -169,7 +172,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     },
             Ready_deliveryAttempt: async () => false,
             Ready_start: async () => {},
-            Running_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Running_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
             Running_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Running_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
@@ -237,7 +240,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         this.#availablePizza = null
                         return {accepted: true, pizza: {...this.#deliveredPizza}}
                     },
-            Paused_activate: async () => await this.#orchestrator.requestPresentation({claims: [{id: "PizzaFactoryPage", slot: "main", policy: "Replace"}]}),
+            Paused_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
             Paused_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Paused_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),

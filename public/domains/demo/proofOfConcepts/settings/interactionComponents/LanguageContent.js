@@ -16,22 +16,28 @@ export class LanguageContent extends InteractionComponent {
             settingsContract: {
                 language: {dataType: "string", defaultValue: "en"}
             },
-            intentContract: {inbound: {}, outbound: {}},
+            intentContract: {inbound: {languageChanged: {parameters: {language: {dataType: "string"}}}}, outbound: {}},
+            intentMapping: {inbound: {languageChanged: [{action: "languageChanged"}]}},
             stateMachine: {
                 defaultState: "Default",
-                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {
+                    languageChanged: {interState: "Default", target: "Default", action: "languageChanged"}
+                }}}
             }
         }
     }
 
     #interactionComponent = this.defineInteractionComponent({
         layer: LanguageContent.declaration.identity.id,
+        actions: {
+            languageChanged: async () => await this.#interactionComponent.refreshInteractionComponent("content")
+        },
         UIdefinition: () => ({
             default: {
                 content: {
                     parent: this,
-                    className: "TextElement",
-                    contractFulfillment: {binding: {value: () => {
+                    className: "FabElement",
+                    parameters: {tag: "span", innerHTML: () => {
                         const context = this.#interactionComponent.settingsContext()
                         const language = context.effective.language
                             ?? this.#interactionComponent.setting("language")
@@ -39,7 +45,7 @@ export class LanguageContent extends InteractionComponent {
                         return language === "ja"
                             ? "選択された言語: 日本語"
                             : "Selected language: English"
-                    }}},
+                    }},
                     style: [{when: {}, style: {display: "block", padding: "12px"}}]
                 }
             }
