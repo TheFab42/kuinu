@@ -63,13 +63,13 @@ export class AgentDemoPage extends InteractionComponent {
                     },
                 title: {
                     parent: "shell", className: "FabElement",
-                    parameters: {tag: "span", innerHTML: "One protocol. Multiple ways to interact."}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "title", fontSize: breakpoint === "mobile" ? "24px" : "30px", fontWeight: "bold", margin: "6px", color: "#252923"}}))
+                    parameters: {tag: "span", innerHTML: 'One protocol. Multiple ways to interact.<span class="kuinu-title-accent" aria-hidden="true"></span>'}, 
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
                 },
                 intro: {
                     parent: "shell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontSize: "16px", color: "#666b62", margin: "0 6px 18px"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
                 },
                 prompt: {
                     parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the pizza agent", compact: true, fillHeight: false, guidance: "Ask about available pizzas or request a selection."}, binding: {}, callback: {}}, 
