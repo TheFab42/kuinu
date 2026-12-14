@@ -89,3 +89,7 @@ Maintainer local execution at 06f6a8f: 34/37 tests passed; 1467 compatible, 0 in
 ## Package 17 — knowledge query increment
 
 Maintainer verified d3cb3b6: 37/37 tests, 1467 compatible, zero incompatible, 14 indeterminate. Added shared semantic catalog output and deterministic lexical Discover and exact Describe commands, with direct relationship resolution, contracts and source evidence. Query output JSON in both format modes for this increment. No runtime changes. Revision provenance, richer reverse traversal and CLI regression verification remain outstanding. Existing Analyze output unchanged by design; rerun required.
+
+## Package 17.2 — semantic navigation
+
+Discover returns bounded 240-character summaries, knowledge kinds, source evidence and deterministic lexical ranking with symptom and identity phrase weighting. Optional --kind and --limit filters; available kinds derived from catalog. Describe includes incoming declared edges only when target resolves uniquely; no synthetic inverse declarations. Query reports Git HEAD and working-tree dirty status when available (not a content snapshot or per-file provenance). JSON output retained. Added targeted regression fixture; execution pending. No runtime or Analyze changes.

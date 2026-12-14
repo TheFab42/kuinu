@@ -18,3 +18,18 @@ test("discovers registered knowledge and describes classes and playbooks",async(
     assert.ok(collection.contracts.length)
     assert.equal(catalog.describe("notRegistered").status,"unresolved")
 })
+
+test("discovery is concise, classified and bounded; incoming edges preserve direction",()=>{
+    const entry=(id,kind,description,relations={},properties={})=>({identity:{id,name:id,type:"Concept"},source:id,registrations:["test:"+id],semantics:{description},properties:{knowledgeKind:{value:kind},...properties},relations,evidence:{file:id+".json"}})
+    const target=entry("subscription","concept","Subscription")
+    const playbook=entry("diagnoseIntent","diagnosticPlaybook","x".repeat(500),{refersTo:["test:subscription"]},{symptoms:{value:["Intent not subscribed"]}})
+    const catalog=new KnowledgeCatalog({knowledgeEntries:[target,playbook],contracts:[]})
+    const found=catalog.discover("intent not subscribed",1,"diagnosticPlaybook")
+    assert.equal(found.matches[0].identity.id,"diagnoseIntent")
+    assert.equal(found.matches[0].summary.length,240)
+    assert.equal(found.matches[0].semantics,undefined)
+    assert.equal(catalog.describe("subscription").incomingRelationships[0].source.identity.id,"diagnoseIntent")
+    assert.equal(catalog.describe("diagnoseIntent").relationships[0].target,"test:subscription")
+    assert.throws(()=>catalog.discover("intent",0))
+    assert.throws(()=>catalog.discover("intent",20,"unknown"))
+})
