@@ -7,7 +7,7 @@ const domainModelURL = new URL("../../../../config/domainModel.json", import.met
 
 const readerTopics = [
     "Orchestrator", "InteractionComponent", "Workspace", "API", "AIAgent",
-    "Collection", "FabElement", "Widgets", "DomainModel", "KuinuProtocol"
+    "Collection", "FabElement", "Widgets", "DomainModel", "Concept", "KuinuProtocol"
 ]
 
 export class ProtocolPage extends InteractionComponent {
@@ -166,7 +166,7 @@ export class ProtocolPage extends InteractionComponent {
     #readerControlsMarkup() {
         const playbook = playbookSources[this.#selectedTopic]
         const options = readerTopics.map(topic => '<option value="' + topic + '"' + (topic === this.#selectedTopic ? " selected" : "") + ">" + topic + "</option>").join("")
-        return '<label style="display:flex;align-items:center;gap:8px;color:#f5f5f5"><span style="font-size:12px">Component</span><select data-protocol-topic style="min-width:0;flex:1;font:14px system-ui,sans-serif;padding:7px 8px;background:#242724;color:#f5f5f5;border:1px solid #555;border-radius:5px">' + options + "</select></label>" +
+        return '<label style="display:flex;align-items:center;gap:8px;color:#f5f5f5"><span style="font-size:12px">Entity</span><select data-protocol-topic style="min-width:0;flex:1;font:14px system-ui,sans-serif;padding:7px 8px;background:#242724;color:#f5f5f5;border:1px solid #555;border-radius:5px">' + options + "</select></label>" +
             '<a href="' + this.#sourceURL(playbook).href + '" target="_blank" rel="noopener" style="color:#C7F000;font-size:12px;text-decoration:none">View source</a>'
     }
 
