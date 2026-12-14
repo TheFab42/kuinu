@@ -45,7 +45,7 @@ export class Collection extends InteractionComponent {
             "purpose": "Reconcile repeated child instances",
             "description": "Reconciles child identities against supplied items and scopes bindings and callbacks to each item identifier.",
             "concepts": [
-                "kuinu.webPage.frameworkDocumentation:collection"
+                "kuinu.framework.architecture:collectionRole"
             ],
             "guidance": "Does not own application data or automatically refresh retained children."
         },

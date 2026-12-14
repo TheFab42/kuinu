@@ -36,6 +36,23 @@ import { ContractHandler } from "./ContractHandler.js"
 import { LayerDeclaration } from "./LayerDeclaration.js"
 
 export class API {
+    static declaration = {
+        "identity": {
+            "id": "API",
+            "name": "API",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Base class for external HTTP service fulfillment, parameter and result handling, and outbound intents."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "apiRole"
+            ]
+        }
+    }
+
 
     get id() {
         return this.#id

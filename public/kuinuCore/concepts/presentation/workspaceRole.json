@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "workspaceRole",
+        "name": "Workspace Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Presentation context with slots, admission, priority, capacity and settings; withdrawal is not destruction."
+    },
+    "properties": {},
+    "relations": {}
+}

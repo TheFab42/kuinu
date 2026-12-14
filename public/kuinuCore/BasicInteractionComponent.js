@@ -37,7 +37,7 @@ export class BasicInteractionComponent extends InteractionComponent {
             "purpose": "Provide a minimal concrete interaction layer",
             "description": "Supplies empty contracts, data and UI definitions with a basic activation sequence.",
             "concepts": [
-                "kuinu.webPage.frameworkDocumentation:interaction"
+                "kuinu.framework.architecture:interactionRole"
             ]
         },
         dataContract: {input: {value: {}, binding: {}, callback: {}}},

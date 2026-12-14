@@ -641,6 +641,75 @@
                             }
                         }
                     }
+                },
+                "architecture": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "frameworkBootstrap": {
+                                "path": "./concepts/architecture/frameworkBootstrap.json"
+                            },
+                            "orchestratorRole": {
+                                "path": "./concepts/architecture/orchestratorRole.json"
+                            },
+                            "interactionRole": {
+                                "path": "./concepts/architecture/interactionRole.json"
+                            },
+                            "apiRole": {
+                                "path": "./concepts/architecture/apiRole.json"
+                            },
+                            "collectionRole": {
+                                "path": "./concepts/architecture/collectionRole.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "Kuinu": {
+                            "path": "./Kuinu.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "Orchestrator": {
+                            "path": "./Orchestrator.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "InteractionComponent": {
+                            "path": "./InteractionComponent.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "API": {
+                            "path": "./API.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "presentation": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "workspaceRole": {
+                                "path": "./concepts/presentation/workspaceRole.json"
+                            },
+                            "visualElementRole": {
+                                "path": "./concepts/presentation/visualElementRole.json"
+                            },
+                            "presentationResolution": {
+                                "path": "./concepts/presentation/presentationResolution.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {}
                 }
             }
         }

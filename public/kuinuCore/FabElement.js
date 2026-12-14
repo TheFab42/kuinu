@@ -40,6 +40,23 @@ import { Gate } from "./Gate.js";
 
 
 export class FabElement {
+    static declaration = {
+        "identity": {
+            "id": "FabElement",
+            "name": "FabElement",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Materializes visual shells and manages responsive layout and styling; visual parentage is distinct from ownership."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "visualElementRole"
+            ]
+        }
+    }
+
     static #executionTrackers = new WeakMap()
 
     static bindLifecycle(entity, beginExecution) {

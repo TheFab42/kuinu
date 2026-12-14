@@ -53,7 +53,7 @@ export class Workspace extends FabElement{
             "guidance": "Presentation withdrawal does not destroy an instance."
         },
         relations: {
-            represents: ["kuinu.webPage.frameworkDocumentation:workspace"]
+            represents: ["kuinu.framework.presentation:workspaceRole"]
         },
         layer: {
             serviceContract: {

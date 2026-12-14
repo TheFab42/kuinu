@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "frameworkBootstrap",
+        "name": "Framework Bootstrap",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Coordinates framework initialization, registration, entry orchestration and runtime infrastructure."
+    },
+    "properties": {},
+    "relations": {}
+}

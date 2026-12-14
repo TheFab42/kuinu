@@ -42,6 +42,23 @@ import { readSetting, resolveEnum, validateEnum } from "./RuntimeConstraints.js"
 import { StateMachine } from "./StateMachine.js"
 
 export class InteractionComponent extends FabElement {
+    static declaration = {
+        "identity": {
+            "id": "InteractionComponent",
+            "name": "InteractionComponent",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Base class for local interaction behavior, declared contracts, UI composition and intents; structural parent is distinct from owner."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "interactionRole"
+            ]
+        }
+    }
+
 
     static type = "interactionComponent"
 

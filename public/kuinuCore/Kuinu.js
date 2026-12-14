@@ -46,6 +46,23 @@ import { StateMachine } from "./StateMachine.js";
 import { InstanceLifecycle } from "./InstanceLifecycle.js";
 
 export class Kuinu {
+    static declaration = {
+        "identity": {
+            "id": "Kuinu",
+            "name": "Kuinu",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Coordinates bootstrap, registry, runtime services, entry orchestration and presentation; does not implement application business logic."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "frameworkBootstrap"
+            ]
+        }
+    }
+
 
     static type = "Kuinu"
     static get version() { return "5.0.0-rc.1"; }

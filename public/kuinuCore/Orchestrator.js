@@ -43,6 +43,23 @@ import { ContractHandler } from "./ContractHandler.js";
 
 
 export class Orchestrator {
+    static declaration = {
+        "identity": {
+            "id": "Orchestrator",
+            "name": "Orchestrator",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Base class for headless workflow coordination, owned component creation and declared service, contract and presentation requests."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "orchestratorRole"
+            ]
+        }
+    }
+
 
     static type = "Orchestrator";
     static baseType = "Orchestrator";
