@@ -85,7 +85,7 @@ export class NodeInspectorIC extends InteractionComponent {
         const properties=Object.entries(knowledge.properties ?? {}).map(([name,result])=>{
             const value=result?.status==="resolved"?String(result.value):"Unresolved"
             const origin=result?.provenance?.origin??"unknown"
-            return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #394245"><span>'+esc(name)+'</span><span style="color:#C7F000">'+esc(value)+' · '+esc(origin)+'</span></div>'
+            return '<div style="display:grid;grid-template-columns:minmax(0, 1fr);gap:4px;padding:9px 0;border-bottom:1px solid #394245;align-items:start"><span style="color:#D6DFE1!important;font-size:13px!important;font-weight:600;overflow-wrap:anywhere">'+esc(name)+'</span><span style="color:#C7F000!important;font-size:13px!important;line-height:1.45;overflow-wrap:anywhere">'+esc(value)+' <span style="color:#A9B6BA!important;font-size:13px!important">· '+esc(origin)+'</span></span></div>'
         }).join("")
         const capabilities=knowledge.capabilities
         const capabilityList=capabilities?.declared?.map(capability =>
