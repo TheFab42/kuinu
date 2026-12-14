@@ -48,7 +48,7 @@ jobs:
       - name: Verify orchestrator demo syntax and source invariants
         if: always()
         run: |
-          for source in public/domains/demo/frameworkComponents/interactionComponents/{OrchestratorDemoUI,OrchestratorExampleIC,BakeryWorkflowIC,OrderProcessingIC,OrdersAPIIC,OrdersIC,PizzaProductionIC,PizzaConsumerIC,DocumentationPageIC,exampleSources}.js; do
+          for source in public/domains/webPage/frameworkDocumentation/interactionComponents/{OrchestratorDemoUI,OrchestratorExampleIC,BakeryWorkflowIC,OrderProcessingIC,OrdersAPIIC,OrdersIC,PizzaProductionIC,PizzaConsumerIC,DocumentationPageIC,exampleSources}.js; do
             node --check "$source"
           done
           node --test tests/OrchestratorDemo.test.mjs
