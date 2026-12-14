@@ -66,7 +66,8 @@ export class RuntimeGraphIC extends InteractionComponent {
     #ownershipFit = false
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
-    #semanticDecay = 0.15 + 2.05 * (1 - 0.77)
+    #semanticDecay = 0.15 + 2.05 * (1 - 0.65)
+    #nodeSpacing = 1.2
     #semanticLayoutCache = null
     #selected = null
     #collapsed = new Set()
@@ -141,7 +142,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 await this.#interactionComponent.refreshInteractionComponent("graph")
             },
 
-            Available_setView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
+            Available_setView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, nodeSpacing, focusNodeId}) => {
                 if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
                     this.#selected=focusNodeId
                     if (this.#perspective === "Semantics") {
@@ -156,6 +157,10 @@ export class RuntimeGraphIC extends InteractionComponent {
                         if (node && this.#selected === focusNodeId) this.#centerSemanticNode(surface,node)
                     })
                     return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
+                }
+                if (Number.isFinite(nodeSpacing) && this.#nodeSpacing !== nodeSpacing) {
+                    this.#nodeSpacing = Math.max(.8,Math.min(2,nodeSpacing))
+                    this.#semanticLayoutCache = null
                 }
                 if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
                 if (typeof allAuthorization === "boolean") this.#allAuthorization = allAuthorization
@@ -285,7 +290,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         if(!svg||!surface.clientWidth||!surface.clientHeight)return
         const w=svg.width.baseVal.value,h=svg.height.baseVal.value
         if(!w||!h)return
-        const scale=this.#perspective === "Semantics" && this.#readableInitialZoom ? Math.min(.85*svg.viewBox.baseVal.width/w, Math.max(.02, Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h))*1.35) : Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
+        const scale=this.#perspective === "Semantics" && this.#readableInitialZoom ? Math.max(.02, Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h))*.5 + Math.max(Math.max(.02, Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)), 1.2*svg.viewBox.baseVal.width/w)*.5 : Math.min(1,Math.max(.02,Math.min((surface.clientWidth-24)/w,(surface.clientHeight-24)/h)))
         this.#camera={scale,x:(surface.clientWidth-w*scale)/2,y:(surface.clientHeight-h*scale)/2}
         this.#pendingFit=false
         this.#updateCamera(surface)
@@ -565,7 +570,7 @@ export class RuntimeGraphIC extends InteractionComponent {
         }
         const members=eligible.filter(node=>matches.has(node.id))
         const key=JSON.stringify([members.map(n=>n.id).sort(),relations.map(e=>[e.from,e.to,e.kind]).sort()])
-        if(this.#semanticLayoutCache?.key!==key) this.#semanticLayoutCache={key,...buildSemanticConstellation(members,relations,domain)}
+        if(this.#semanticLayoutCache?.key!==key) this.#semanticLayoutCache={key,...buildSemanticConstellation(members,relations,domain,this.#nodeSpacing)}
         const {positions,size}=this.#semanticLayoutCache
         const width=0,height=0,y=size
         const backgrounds=[]

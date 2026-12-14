@@ -50,7 +50,8 @@ export class GraphControlsIC extends InteractionComponent {
     #searchResults = []
     #mode = "Live"
     #zoom = 1
-    #semanticDecay = 0.15 + 2.05 * (1 - 0.77)
+    #semanticDecay = 0.15 + 2.05 * (1 - 0.65)
+    #nodeSpacing = 1.2
     #allAuthorization = false
     #authorizationOperation = "receiveIntents"
     #interactionComponent = this.defineInteractionComponent({
@@ -88,6 +89,9 @@ export class GraphControlsIC extends InteractionComponent {
                         if (zoom) await this.#interactionComponent.stateChange({action: "changeView",
                             args: {zoom: Number(zoom.dataset.explorerZoom)}})
                     }},
+                    {event: "change", function: async event => {
+                        if (event.target.matches("[data-node-spacing]")) await this.#interactionComponent.stateChange({action:"changeView",args:{nodeSpacing:Number(event.target.value)/100}})
+                    }},
                     {event: "input", function: async event => {
                         if (event.target.matches("[data-semantic-reach]")) {
                             await this.#interactionComponent.stateChange({action: "changeView", args: {semanticDecay: 0.15 + 2.05 * (1-Number(event.target.value)/100)}})
@@ -123,6 +127,7 @@ export class GraphControlsIC extends InteractionComponent {
                 if (["receiveIntents", "instantiate"].includes(args.authorizationOperation)) {
                     this.#authorizationOperation = args.authorizationOperation
                 }
+                if (Number.isFinite(args.nodeSpacing)) this.#nodeSpacing = Math.max(.8,Math.min(2,args.nodeSpacing))
                 if (Number.isFinite(args.semanticDecay)) this.#semanticDecay = Math.max(.15,Math.min(2.2,args.semanticDecay))
                 if (args.fit === true) this.#zoom = 1
                 if (typeof args.zoom === "number" && Number.isFinite(args.zoom)) {
@@ -131,7 +136,7 @@ export class GraphControlsIC extends InteractionComponent {
                 if (!Number.isFinite(args.semanticDecay) && typeof args.filter !== "string") await this.#interactionComponent.refreshInteractionComponent("controls")
                 return this.#interactionComponent.intent2Owner({type: "changeView",
                     intent: {perspective: this.#perspective, filter: this.#perspective === "Semantics" ? "" : this.#filter, zoom: this.#zoom, fit: args.fit === true, mode: this.#mode,
-                        allAuthorization: this.#allAuthorization, authorizationOperation: this.#authorizationOperation, semanticDecay: this.#semanticDecay}})
+                        allAuthorization: this.#allAuthorization, authorizationOperation: this.#authorizationOperation, semanticDecay: this.#semanticDecay, nodeSpacing: this.#nodeSpacing}})
             },
 
             Available_refreshRequested: async () =>
@@ -178,7 +183,7 @@ export class GraphControlsIC extends InteractionComponent {
                     (operation === this.#authorizationOperation) + '" style="border:0;border-radius:6px;padding:4px;background:' +
                     (operation === this.#authorizationOperation ? '#C7F000' : '#394245') + '">' +
                     (operation === 'receiveIntents' ? 'Intent access' : 'Instantiation access') + '</button>').join('') : '') +
-            (this.#perspective === "Semantics" ? '<label style="display:flex;align-items:center;gap:6px">Semantic Reach <input data-semantic-reach type="range" min="0" max="100" step="1" value="' + Math.round(100*(1-(this.#semanticDecay-.15)/2.05)) + '" aria-label="Semantic reach (right extends reach)"></label>' : "") +
+            (this.#perspective === "Semantics" ? '<label style="display:flex;align-items:center;gap:6px">Semantic Reach <input data-semantic-reach type="range" min="0" max="100" step="1" value="' + Math.round(100*(1-(this.#semanticDecay-.15)/2.05)) + '" aria-label="Semantic reach (right extends reach)"></label><label style="display:flex;align-items:center;gap:6px">Node Spacing <input data-node-spacing type="range" min="80" max="200" step="10" value="' + Math.round(this.#nodeSpacing*100) + '" aria-label="Node spacing"></label>' : "") +
             '<span style="position:relative;z-index:20"><input aria-label="Search authorized semantic nodes" data-explorer-filter placeholder="Search knowledge" value="' +
             this.#escape(this.#perspective === "Semantics" ? "" : this.#filter) +
             '" style="padding:4px;max-width:175px;border:1px solid #aaa;border-radius:6px"><span hidden data-search-suggestions style="position:absolute;top:100%;left:0;width:340px;max-height:320px;overflow:auto;background:#2C3235;padding:6px;border-radius:6px;box-shadow:0 5px 15px #0008"></span></span>' +

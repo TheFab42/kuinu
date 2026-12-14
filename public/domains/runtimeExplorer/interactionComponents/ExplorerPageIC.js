@@ -144,9 +144,9 @@ export class ExplorerPageIC extends InteractionComponent {
                 await this.#send("RuntimeGraphIC", "highlightReferences", {references: references ?? []})
             },
 
-            Available_changeView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay}) => {
+            Available_changeView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, nodeSpacing}) => {
                 if (mode) this.#mode = mode
-                return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay})
+                return this.#send("RuntimeGraphIC", "setView", {perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, nodeSpacing})
             },
 
             Available_inspectNeighbor: async ({nodeId}) => {
