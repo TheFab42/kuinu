@@ -2,6 +2,8 @@
 
 Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks. Establish the environment and application startup approach once; reuse verified facts unless new evidence contradicts them.
 
+Use the verified repository root explicitly for every terminal call; cwd may not persist. For this demo's startup and smoke checks, see [DEMO_OPERATIONS.md](docs/DEMO_OPERATIONS.md) or KPA `--describe demoOperations`.
+
 ## Semantic-first bootstrap
 
 Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (five maturity phases), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
@@ -30,6 +32,8 @@ For a broken runtime flow, reproduce it early. Capture the first blocking except
 A rejected value does not prove the contract is wrong. Trace it to its provider; prefer correcting the invalid value or fulfillment when the declared contract expresses approved intent. Change a contract only with evidence that it misrepresents intended behavior. Do not remove capabilities or alter types, defaults or constraints merely to silence an exception. Obtain authorization for consequential architectural changes. Once sufficient evidence exists, make the smallest justified correction and reproduce the failing flow before expanding investigation.
 
 Before changing shared framework behavior, identify affected guarantees and consumers and verify their preservation with targeted regression tests. Scale investigation to impact.
+
+After edits, reproduce with fresh browser modules and fresh error observations. Manage persistent servers independently of finite commands; check readiness, not termination. Stop assignment-owned processes or explicitly hand them over at completion.
 
 ## Execution and evidence
 

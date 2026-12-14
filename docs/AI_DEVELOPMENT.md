@@ -199,3 +199,13 @@ Before changing shared framework behavior, identify the affected architectural g
 Establish repository root, revision, working-tree state, execution environment, application entry point and verification approach once. Use KPA Doctor for environment checks and targeted knowledge queries for actual questions. Reuse established facts unless contradicted by new evidence. Application-specific operational knowledge should describe verified startup commands, backend dependencies, successful startup criteria and recoverable versus blocking failures; distinguish temporary test setups from supported environments.
 
 Verify progressively: targeted defect check, reproduction of the previously blocked runtime flow, preservation of affected capabilities and guarantees, then applicable comprehensive regression tests and full KPA comparison at the completion boundary. Retain required baseline evidence. Avoid repeating full regression suites after every small correction unless impact warrants it. Successful startup alone is not complete verification.
+
+### Operational correction loop
+
+Correction loop with exit criteria: (1) establish environment once, with root, revision, scope and startup method known; (2) reproduce the first blocking exception in a fresh runtime, with exact evidence; (3) trace to the authoritative divergence, with intended behavior and authorized correction established; (4) implement the smallest correction preserving guarantees; (5) verify the defect and reproduce the same flow on current source. If another blocker appears return to step 2. Once acceptance criteria are met, perform applicable final regression, manage infrastructure and report completion; do not expand scope without authorization.
+
+Terminal calls may start in independent working directories. Retain the verified repository root and explicitly set cwd or prefix commands with cd to that root. Do not assume a previous cd persists. Use KPA Doctor once and select targeted queries based on the next unresolved question.
+
+After a source change, verify that the browser executes the changed source before diagnosing a repeated exception: reload with cache disabled or use a fresh browser context, clear prior error observations, and reproduce the same flow. If freshness is uncertain, check the served module against the edited source.
+
+Distinguish finite commands from persistent infrastructure. Start servers in a managed background process, verify readiness with a bounded check, and continue without waiting for termination. At completion stop only processes started for the assignment or explicitly hand them over, reporting their status. Use bounded waits for finite commands and investigate timeouts rather than repeating them blindly.

@@ -1142,6 +1142,9 @@
                 },
                 "website": {
                     "path": "../domains/webPage/concepts/website.json"
+                },
+                "demoOperations": {
+                    "path": "../domains/webPage/concepts/demoOperations.json"
                 }
             }
         }
