@@ -1014,6 +1014,10 @@
                             }
                         },
                         "access": {
+                            "receiveIntents": {
+                                "scope": "explicit",
+                                "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]
+                            },
                             "instantiate": {
                                 "scope": "explicit",
                                 "domains": [
