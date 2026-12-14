@@ -27,10 +27,13 @@ export class LanguageContent extends InteractionComponent {
         }
     }
 
+    #language = null
+
     #interactionComponent = this.defineInteractionComponent({
         layer: LanguageContent.declaration.identity.id,
         actions: {
-            languageChanged: async () => {
+            languageChanged: async ({language}) => {
+                this.#language = language ?? null
                 await this.#interactionComponent.refreshInteractionComponent("content")
             }
         },
@@ -41,7 +44,8 @@ export class LanguageContent extends InteractionComponent {
                     className: "FabElement",
                     parameters: {tag: "span", innerHTML: () => {
                         const context = this.#interactionComponent.settingsContext()
-                        const language = context.effective.language
+                        const language = this.#language
+                            ?? context.effective.language
                             ?? this.#interactionComponent.setting("language")
                             ?? "en"
                         if (language === "ja") {
