@@ -40,6 +40,18 @@ export class PizzaCardComparisonIC extends InteractionComponent {
             comparison: {
                 parent: this,
                 className: "FabElement",
+                parameters: {tag: "div"},
+                events: [{event: "click", function: async event => {
+                    if (event.target.closest("[data-card-action=extra]")) {
+                        this.#extraCheese = !this.#extraCheese
+                        await this.#refreshCards()
+                    }
+                }}],
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", alignItems: "start", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0 auto", boxSizing: "border-box"}}))
+            },
+            controls: {
+                parent: "comparison",
+                className: "FabElement",
                 parameters: {tag: "div", innerHTML: () => this.#controlsMarkup()},
                 events: [{event: "change", function: async event => {
                     if (event.target.dataset.pizzaSelector) {
@@ -52,19 +64,12 @@ export class PizzaCardComparisonIC extends InteractionComponent {
                     if (action.dataset.cardAction === "quantity") {
                         this.#quantity = Math.max(1, Math.min(9, this.#quantity + Number(action.dataset.delta)))
                         await this.#refreshCards()
-                    } else if (action.dataset.cardAction === "extra") {
-                        this.#extraCheese = !this.#extraCheese
-                        await this.#refreshCards()
                     } else if (action.dataset.cardAction === "architecture") {
                         this.#architecture = !this.#architecture
                         await this.#refreshCards()
                     }
                 }}],
-                style: [
-                    {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "14px", width: "100%", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)", gap: "14px", width: "100%", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}},
-                    {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: "14px", width: "100%", color: "#252923", fontFamily: "var(--kuinu-page-font)", boxSizing: "border-box"}}
-                ]
+                style: [{when: {}, style: {gridColumn: "1 / -1", width: "100%"}}]
             },
             baseCard: {
                 parent: "comparison",
@@ -125,7 +130,7 @@ export class PizzaCardComparisonIC extends InteractionComponent {
     }
 
     async #refreshCards() {
-        await this.#interactionComponent.refreshInteractionComponent("comparison")
+        await this.#interactionComponent.refreshInteractionComponent("controls")
         await this.#interactionComponent.refreshInteractionComponent("baseCard")
         await this.#interactionComponent.refreshInteractionComponent("premiumCard")
         await this.#interactionComponent.refreshInteractionComponent("inspector")
@@ -140,12 +145,8 @@ export class PizzaCardComparisonIC extends InteractionComponent {
             this.#pizzas.map(item => "<option value='" + item.id + "'" + (item.id === this.#selectedId ? " selected" : "") + ">" + item.name + "</option>").join("") +
             "</select></label>" +
             "<div style='display:flex;align-items:center;gap:6px'><span>Quantity</span><button type='button' data-card-action='quantity' data-delta='-1' style='width:32px;height:32px;border:1px solid #ccd1c7;border-radius:6px;background:#fff'>−</button><strong>" + this.#quantity + "</strong><button type='button' data-card-action='quantity' data-delta='1' style='width:32px;height:32px;border:1px solid #ccd1c7;border-radius:6px;background:#fff'>+</button></div>" +
-            "<button type='button' data-card-action='extra' aria-pressed='" + this.#extraCheese + "' style='border:1px solid #ccd1c7;border-radius:6px;padding:8px 12px;background:" + (this.#extraCheese ? "#C7F000" : "#fff") + "'>Extra cheese</button>" +
             "<button type='button' data-card-action='architecture' aria-pressed='" + this.#architecture + "' style='border:1px solid #ccd1c7;border-radius:6px;padding:8px 12px;background:" + (this.#architecture ? "#E7F0F8" : "#fff") + "'>Show Architecture</button>" +
-            "</div><div style='display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px'>" +
-            "<div style='" + (this.#architecture ? "border:1px solid #E7F0F8;padding:8px;" : "") + "'><strong>Standard Pizza</strong></div>" +
-            "<div style='" + (this.#architecture ? "border:1px solid #C7F000;padding:8px;" : "") + "'><strong>Premium Pizza</strong></div></div>" +
-            "<div style='display:none'>Standard " + standard + " Premium " + premium + "</div>"
+            "</div>"
     }
 
     #inspectorMarkup() {
