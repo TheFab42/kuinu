@@ -1060,6 +1060,30 @@
                             },
                             "rootCauseTrace": {
                                 "path": "./concepts/development/diagnosis/rootCauseTrace.json"
+                            },
+                            "diagnoseDeclaration": {
+                                "path": "./concepts/development/diagnosis/diagnoseDeclaration.json"
+                            },
+                            "diagnoseIntent": {
+                                "path": "./concepts/development/diagnosis/diagnoseIntent.json"
+                            },
+                            "diagnoseState": {
+                                "path": "./concepts/development/diagnosis/diagnoseState.json"
+                            },
+                            "diagnoseData": {
+                                "path": "./concepts/development/diagnosis/diagnoseData.json"
+                            },
+                            "diagnoseComponent": {
+                                "path": "./concepts/development/diagnosis/diagnoseComponent.json"
+                            },
+                            "diagnosePresentation": {
+                                "path": "./concepts/development/diagnosis/diagnosePresentation.json"
+                            },
+                            "diagnoseAPI": {
+                                "path": "./concepts/development/diagnosis/diagnoseAPI.json"
+                            },
+                            "diagnoseKnowledge": {
+                                "path": "./concepts/development/diagnosis/diagnoseKnowledge.json"
                             }
                         }
                     }

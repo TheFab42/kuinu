@@ -1,0 +1,69 @@
+{
+    "identity": {
+        "id": "diagnoseComponent",
+        "name": "Missing component or ownership",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of missing component or ownership.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Class not registered",
+                "Child missing from ownership tree",
+                "Instantiation rejected"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Distinguish registered class, declared composition, actual instance and visual shell.",
+                "Check registration identity, path, authorization and composition cardinality.",
+                "Trace owner-authorized instantiation, required fulfillment and lifecycle admission.",
+                "For explorer issues check caller-authorized projection and endpoint visibility before rendering; never infer ownership from DOM."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Check class and live ownership independently; verify authorized creation, rejection and destruction where relevant."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "ModuleRegistry",
+            "CompositionDeclaration",
+            "InstanceLifecycle",
+            "Kuinu",
+            "InteractionComponent",
+            "Orchestrator",
+            "protocolRule028",
+            "protocolRule035",
+            "protocolRule036",
+            "protocolRule042",
+            "protoDecision03",
+            "protoDecision09",
+            "symptomPatching",
+            "architecturalBypass"
+        ]
+    }
+}

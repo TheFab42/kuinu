@@ -1,0 +1,72 @@
+{
+    "identity": {
+        "id": "diagnoseKnowledge",
+        "name": "Missing or contradictory knowledge",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of missing or contradictory knowledge.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Unresolved concept",
+                "Missing semantic relation",
+                "Unauthorized discovery"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify stable entity ID, registration and requested context.",
+                "Check domain registration, entity declaration, relationship type and target references.",
+                "Check caller discovery authorization and visible endpoints; distinguish missing from inaccessible.",
+                "Trace authoritative source, provenance and deterministic resolution; report contradiction or unresolved evidence without inventing facts."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Verify authorized discovery and denied access, stable references and deterministic resolution; distinguish static and runtime evidence."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "ModuleRegistry",
+            "EntityDeclaration",
+            "KnowledgeResolver",
+            "SemanticGraph",
+            "SemanticResolver",
+            "protocolRule005",
+            "protocolRule006",
+            "protocolRule007",
+            "protocolRule035",
+            "protocolRule046",
+            "protoDecision01",
+            "protoDecision03",
+            "protoDecision04",
+            "protoDecision05",
+            "protoDecision06",
+            "knowledgeDuplication",
+            "declarationGuessing"
+        ]
+    }
+}

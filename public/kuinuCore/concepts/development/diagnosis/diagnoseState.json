@@ -1,0 +1,68 @@
+{
+    "identity": {
+        "id": "diagnoseState",
+        "name": "Unexpected behavioral state",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of unexpected behavioral state.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Action unavailable",
+                "Unexpected intermediate state",
+                "Stale transition"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify the declaring layer, current state and requested action.",
+                "Check declared machine, mapping, guard and named action fulfillment.",
+                "Trace execution outcome, intermediate and target transitions, concurrent actions and revision checks.",
+                "Correct the declared behavior or fulfillment; do not invent implicit rollback."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Exercise permitted and rejected actions, failure and relevant concurrent completion; verify state and outcome independently."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "StateMachine",
+            "LayerDeclaration",
+            "protocolRule017",
+            "protocolRule019",
+            "protocolRule020",
+            "protocolRule021",
+            "protocolRule022",
+            "protocolRule023",
+            "protocolRule024",
+            "protoDecision07",
+            "protoDecision14",
+            "implicitBehavior",
+            "symptomPatching"
+        ]
+    }
+}

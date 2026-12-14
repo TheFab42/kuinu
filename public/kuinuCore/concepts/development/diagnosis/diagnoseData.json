@@ -1,0 +1,73 @@
+{
+    "identity": {
+        "id": "diagnoseData",
+        "name": "Missing or incorrect data",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of missing or incorrect data.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Undefined value",
+                "Binding failure",
+                "Invalid enum or callback result"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify consuming layer, attribute and authoritative source.",
+                "Check input/output contract category, name, type, optionality and fulfillment.",
+                "Trace declared resolution order, source dependencies, modifiers and default; distinguish omission, null and unresolved.",
+                "Check contextual enum/settings constraints where applicable; correct source or resolution without duplicating data authority."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Check valid, missing and invalid values; exercise binding/callback behavior and affected consumers."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "ContractHandler",
+            "DataResolver",
+            "ValueDeclaration",
+            "runtimeConstraintUtility",
+            "protocolRule008",
+            "protocolRule009",
+            "protocolRule010",
+            "protocolRule011",
+            "protocolRule012",
+            "protocolRule013",
+            "protocolRule014",
+            "protocolRule015",
+            "protocolRule026",
+            "protoDecision04",
+            "protoDecision08",
+            "protoDecision12",
+            "knowledgeDuplication",
+            "architecturalBypass"
+        ]
+    }
+}
