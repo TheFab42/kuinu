@@ -23,8 +23,9 @@ export class RuntimeGraphIC extends InteractionComponent {
         relations: {represents: ["kuinu.runtimeExplorer:semanticNetwork","kuinu.runtimeExplorer:ownershipTree"],},
 
         layer: {
+            exposure: {inspectNode: {visual: true, agentic: true, intent: "selectNode"}},
             intentContract: {
-                inbound: {applyProjection: {}, setView: {}, highlightReferences: {}},
+                inbound: {applyProjection: {}, setView: {}, highlightReferences: {}, selectNode: {parameters: {nodeId: {dataType: "string"}}}},
                 outbound: {selectionChanged: {}}
             },
 
@@ -32,7 +33,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                 inbound: {
                     applyProjection: [{action: "applyProjection"}],
                     setView: [{action: "setView"}],
-                    highlightReferences: [{action: "highlightReferences"}]
+                    highlightReferences: [{action: "highlightReferences"}],
+                    selectNode: [{action: "selectNode"}]
                 }
             }),
 
@@ -259,7 +261,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             },
 
             Available_selectNode: async ({nodeId}) => {
-                if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return
+                if (!this.#snapshot.nodes.some(node => node.id === nodeId)) return {outcome: "ignored", context: {reason: "nodeUnavailable"}}
                 this.#selected = nodeId
                 await this.#interactionComponent.refreshInteractionComponent("graph")
                 return this.#interactionComponent.intent2Owner({type: "selectionChanged",
