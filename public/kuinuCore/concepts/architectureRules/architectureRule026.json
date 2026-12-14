@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule026",
+        "name": "ARCH-026",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "All externally triggered behavioral actions of Orchestrators and ICs MUST be routed through their declared state machines. The state machine is the authoritative behavioral execution boundary."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-026"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "behavioralExecution",
+            "StateMachine"
+        ]
+    }
+}

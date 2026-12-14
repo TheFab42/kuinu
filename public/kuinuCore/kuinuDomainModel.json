@@ -1017,6 +1017,195 @@
                             }
                         }
                     }
+                },
+                "architectureRules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "architectureRule001": {
+                                "path": "./concepts/architectureRules/architectureRule001.json"
+                            },
+                            "architectureRule002": {
+                                "path": "./concepts/architectureRules/architectureRule002.json"
+                            },
+                            "architectureRule003": {
+                                "path": "./concepts/architectureRules/architectureRule003.json"
+                            },
+                            "architectureRule004": {
+                                "path": "./concepts/architectureRules/architectureRule004.json"
+                            },
+                            "architectureRule005": {
+                                "path": "./concepts/architectureRules/architectureRule005.json"
+                            },
+                            "architectureRule006": {
+                                "path": "./concepts/architectureRules/architectureRule006.json"
+                            },
+                            "architectureRule007": {
+                                "path": "./concepts/architectureRules/architectureRule007.json"
+                            },
+                            "architectureRule008": {
+                                "path": "./concepts/architectureRules/architectureRule008.json"
+                            },
+                            "architectureRule009": {
+                                "path": "./concepts/architectureRules/architectureRule009.json"
+                            },
+                            "architectureRule010": {
+                                "path": "./concepts/architectureRules/architectureRule010.json"
+                            },
+                            "architectureRule011": {
+                                "path": "./concepts/architectureRules/architectureRule011.json"
+                            },
+                            "architectureRule012": {
+                                "path": "./concepts/architectureRules/architectureRule012.json"
+                            },
+                            "architectureRule017": {
+                                "path": "./concepts/architectureRules/architectureRule017.json"
+                            },
+                            "architectureRule018": {
+                                "path": "./concepts/architectureRules/architectureRule018.json"
+                            },
+                            "architectureRule019": {
+                                "path": "./concepts/architectureRules/architectureRule019.json"
+                            },
+                            "architectureRule020": {
+                                "path": "./concepts/architectureRules/architectureRule020.json"
+                            },
+                            "architectureRule021": {
+                                "path": "./concepts/architectureRules/architectureRule021.json"
+                            },
+                            "architectureRule022": {
+                                "path": "./concepts/architectureRules/architectureRule022.json"
+                            },
+                            "architectureRule023": {
+                                "path": "./concepts/architectureRules/architectureRule023.json"
+                            },
+                            "architectureRule024": {
+                                "path": "./concepts/architectureRules/architectureRule024.json"
+                            },
+                            "architectureRule025": {
+                                "path": "./concepts/architectureRules/architectureRule025.json"
+                            },
+                            "architectureRule026": {
+                                "path": "./concepts/architectureRules/architectureRule026.json"
+                            },
+                            "architectureRule027": {
+                                "path": "./concepts/architectureRules/architectureRule027.json"
+                            },
+                            "architectureRule028": {
+                                "path": "./concepts/architectureRules/architectureRule028.json"
+                            },
+                            "architectureRule029": {
+                                "path": "./concepts/architectureRules/architectureRule029.json"
+                            },
+                            "architectureRule030": {
+                                "path": "./concepts/architectureRules/architectureRule030.json"
+                            },
+                            "architectureRule031": {
+                                "path": "./concepts/architectureRules/architectureRule031.json"
+                            },
+                            "architectureRule032": {
+                                "path": "./concepts/architectureRules/architectureRule032.json"
+                            },
+                            "architectureRule033": {
+                                "path": "./concepts/architectureRules/architectureRule033.json"
+                            },
+                            "architectureRule034": {
+                                "path": "./concepts/architectureRules/architectureRule034.json"
+                            },
+                            "architectureRule035": {
+                                "path": "./concepts/architectureRules/architectureRule035.json"
+                            },
+                            "architectureRule036": {
+                                "path": "./concepts/architectureRules/architectureRule036.json"
+                            },
+                            "architectureRule037": {
+                                "path": "./concepts/architectureRules/architectureRule037.json"
+                            },
+                            "architectureRule038": {
+                                "path": "./concepts/architectureRules/architectureRule038.json"
+                            },
+                            "architectureRule039": {
+                                "path": "./concepts/architectureRules/architectureRule039.json"
+                            },
+                            "architectureRule040": {
+                                "path": "./concepts/architectureRules/architectureRule040.json"
+                            },
+                            "architectureRule041": {
+                                "path": "./concepts/architectureRules/architectureRule041.json"
+                            },
+                            "architectureRule042": {
+                                "path": "./concepts/architectureRules/architectureRule042.json"
+                            },
+                            "architectureRule043": {
+                                "path": "./concepts/architectureRules/architectureRule043.json"
+                            },
+                            "architectureRule044": {
+                                "path": "./concepts/architectureRules/architectureRule044.json"
+                            },
+                            "architectureRule045": {
+                                "path": "./concepts/architectureRules/architectureRule045.json"
+                            },
+                            "architectureRule046": {
+                                "path": "./concepts/architectureRules/architectureRule046.json"
+                            },
+                            "architectureRule047": {
+                                "path": "./concepts/architectureRules/architectureRule047.json"
+                            },
+                            "architectureRule048": {
+                                "path": "./concepts/architectureRules/architectureRule048.json"
+                            },
+                            "architectureRule013": {
+                                "path": "./concepts/architectureRules/architectureRule013.json"
+                            },
+                            "architectureRule014": {
+                                "path": "./concepts/architectureRules/architectureRule014.json"
+                            },
+                            "architectureRule015": {
+                                "path": "./concepts/architectureRules/architectureRule015.json"
+                            },
+                            "architectureRule016": {
+                                "path": "./concepts/architectureRules/architectureRule016.json"
+                            }
+                        }
+                    }
+                },
+                "supplementalRules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "subscriptionProtocol": {
+                                "path": "./concepts/supplementalRules/subscriptionProtocol.json"
+                            },
+                            "exposureProtocol": {
+                                "path": "./concepts/supplementalRules/exposureProtocol.json"
+                            },
+                            "structuralDiscoveryProtocol": {
+                                "path": "./concepts/supplementalRules/structuralDiscoveryProtocol.json"
+                            },
+                            "domainProjectionProtocol": {
+                                "path": "./concepts/supplementalRules/domainProjectionProtocol.json"
+                            },
+                            "declaredOwnershipProtocol": {
+                                "path": "./concepts/supplementalRules/declaredOwnershipProtocol.json"
+                            },
+                            "destructionProtocol": {
+                                "path": "./concepts/supplementalRules/destructionProtocol.json"
+                            },
+                            "stylesetProtocol": {
+                                "path": "./concepts/supplementalRules/stylesetProtocol.json"
+                            },
+                            "backendResponseProtocol": {
+                                "path": "./concepts/supplementalRules/backendResponseProtocol.json"
+                            },
+                            "packageSixProtocol": {
+                                "path": "./concepts/supplementalRules/packageSixProtocol.json"
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -1369,6 +1558,21 @@
                             },
                             "kpaVerifyCapability": {
                                 "path": "./concepts/development/analysis/kpaVerifyCapability.json"
+                            },
+                            "semanticAuthorityTransition": {
+                                "path": "./concepts/development/analysis/semanticAuthorityTransition.json"
+                            },
+                            "componentDocumentationTransition": {
+                                "path": "./concepts/development/analysis/componentDocumentationTransition.json"
+                            },
+                            "kpaKnowledgeConsumptionContract": {
+                                "path": "./concepts/development/analysis/kpaKnowledgeConsumptionContract.json"
+                            },
+                            "diagnosticKnowledgeMapping": {
+                                "path": "./concepts/development/analysis/diagnosticKnowledgeMapping.json"
+                            },
+                            "semanticConsolidationChecks": {
+                                "path": "./concepts/development/analysis/semanticConsolidationChecks.json"
                             }
                         }
                     }

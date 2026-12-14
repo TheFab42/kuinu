@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule038",
+        "name": "ARCH-038",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Components explicitly declare semantics. Semantic knowledge SHOULD be maintained at its source rather than duplicated in separate descriptions."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-038"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeResolution",
+            "contextualEvolution"
+        ]
+    }
+}

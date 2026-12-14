@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule040",
+        "name": "ARCH-040",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Semantic discovery MUST NOT implicitly grant data access, communication rights, mutation authority or action execution rights."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-040"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeResolution",
+            "contextualEvolution"
+        ]
+    }
+}

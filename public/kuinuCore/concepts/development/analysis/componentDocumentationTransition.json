@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "componentDocumentationTransition",
+        "name": "Component documentation transition",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "CG-11.1 currently mandates structured source comments. Target: entity declarations own class purpose, responsibility and semantic relationships; comments retain algorithm rationale, internal structure and implementation limitations not represented elsewhere. Do not remove required comments or change extractor until replacement coverage and consumer migration are verified."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved semantic consolidation direction"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetDesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed implementation contract; not yet executable"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline11_1",
+            "semanticAuthorityTransition"
+        ]
+    }
+}

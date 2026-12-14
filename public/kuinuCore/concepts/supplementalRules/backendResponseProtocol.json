@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "backendResponseProtocol",
+        "name": "Backend response semantics",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Backend scalar parameter declarations are required unless `optional: true` with explicit `defaultValue`; omission uses that default, while explicit null is a value and must match its declared type. Defaults are checked when used. Backend policy denial bodies require a nonempty string `error`. In frontend API configured response handling, matching response rules may emit intents but do not convert non-success HTTP responses into successful service results; the rejection exposes status and parsed body if rule execution and parsing complete. Successful results are transformed and validated against the service contract. HTTP status and Kuinu intent/action outcomes are distinct."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "API",
+            "ValueDeclaration"
+        ]
+    }
+}

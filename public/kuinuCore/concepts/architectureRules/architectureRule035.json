@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule035",
+        "name": "ARCH-035",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Application workflows with dynamically presented steps belong to Orchestrators coordinating ICs through Workspace presentation mechanisms."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-035"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "composition",
+            "presentationResolution"
+        ]
+    }
+}

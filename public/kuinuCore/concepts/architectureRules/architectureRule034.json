@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule034",
+        "name": "ARCH-034",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declarative IC composition is appropriate for coherent interaction groups, such as a selector, chart and summary. A dedicated Orchestrator is not required merely because several widgets interact."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-034"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "composition",
+            "presentationResolution"
+        ]
+    }
+}

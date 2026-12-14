@@ -1,0 +1,32 @@
+{
+    "identity": {
+        "id": "kpaKnowledgeConsumptionContract",
+        "name": "KPA knowledge consumption contract",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Read registered concept JSON and statically extract class entity declarations without importing application modules. Preserve stable identity, domain, source path, revision, relationship type, knowledge kind and status. Resolve exact references deterministically; report missing, ambiguous or unsupported references. Return relevant bounded knowledge and provenance, not inferred authority. Development discovery operates on repository files available to the developer, not runtime caller authorization. Do not change runtime permissions."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved semantic consolidation direction"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetDesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed implementation contract; not yet executable"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaDiscoverCapability",
+            "kpaDescribeCapability",
+            "kpaExplainCapability",
+            "kpaBoundaries"
+        ]
+    }
+}

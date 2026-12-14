@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "diagnosticKnowledgeMapping",
+        "name": "Diagnostic knowledge mapping",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Maintain explicit mappings from actual diagnostic codes and, where necessary, check context to relevant rules, implementation authorities and playbooks. Unknown mappings remain unknown. Topic references are not proof of validator enforcement. Include mapping tests and preserve original diagnostic evidence."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved semantic consolidation direction"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetDesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed implementation contract; not yet executable"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaExplainCapability",
+            "diagnosticWorkflow",
+            "developmentEvidence"
+        ]
+    }
+}

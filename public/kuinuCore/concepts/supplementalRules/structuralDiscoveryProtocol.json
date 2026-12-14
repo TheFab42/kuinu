@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "structuralDiscoveryProtocol",
+        "name": "Independent structural discovery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "`discovery.structure` is an authorization policy distinct from `discovery.read`, accepted on registered components and domains. Its value has the existing domain-access shape: `\"self\"`, `\"descendants\"`, `\"ancestors\"`, `\"branch\"`, `\"global\"`, or `{\"scope\":\"explicit\",\"domains\":[\"kuinu.demo\"]}`. An explicit component structural policy supersedes inherited domain policy. Otherwise the nearest enclosing domain structural policy takes precedence, then deny by default. The scope is evaluated with the authenticated caller's domain and the target component's registered domain. Existing semantic read policies, capabilities, and execution authority are unchanged."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ModuleRegistry",
+            "discovery"
+        ]
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "stylesetProtocol",
+        "name": "Explicit styleset resolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A style declaration is an array of `{when, style}` records. Zero matches resolves to an empty set; exactly one match selects that complete set; multiple matches reject. No implicit precedence or cumulative merge. Resolve dynamic style values and visibility before synchronously applying declaration-owned properties; remove obsolete properties. Framework presentation visibility is independent of declared appearance."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "FabElement",
+            "deterministicResolution"
+        ]
+    }
+}

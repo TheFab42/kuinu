@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule010",
+        "name": "ARCH-010",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Developer sovereignty: the framework provides mechanisms and enforces boundaries; developers define application semantics."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-010"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule019",
+        "name": "ARCH-019",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ownership does not imply exclusive communication rights. Authorized subscriptions, including class-based subscriptions, allow communication independently of ownership. Ownership transfer is not required to establish communication."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-019"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ownership",
+            "instanceLifetime"
+        ]
+    }
+}

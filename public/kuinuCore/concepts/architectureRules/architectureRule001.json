@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule001",
+        "name": "ARCH-001",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Explicitness: responsibilities, dependencies, contracts and communication MUST be declared. The framework MUST NOT introduce hidden behavior or authority."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-001"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

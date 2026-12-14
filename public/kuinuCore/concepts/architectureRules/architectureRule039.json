@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule039",
+        "name": "ARCH-039",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Contextual settings may accumulate through explicitly defined composition and presentation hierarchies. Resolution MUST be transparent and deterministic. Settings MUST NOT become an implicit channel for business data, behavioral dependencies or authority."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-039"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeResolution",
+            "contextualEvolution"
+        ]
+    }
+}

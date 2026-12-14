@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule045",
+        "name": "ARCH-045",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Architecture is defined by responsibilities, contracts, semantics and behavior, not implementation language or rendering technology. Alternative implementations MUST preserve architectural guarantees."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-045"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sovereignty",
+            "exposure"
+        ]
+    }
+}

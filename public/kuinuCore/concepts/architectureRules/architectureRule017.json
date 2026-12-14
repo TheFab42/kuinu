@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule017",
+        "name": "ARCH-017",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Every application component instance has exactly one authoritative owner established at instantiation, immutable throughout its lifetime. The runtime root is the lifecycle anchor, not an owned application instance."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-017"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ownership",
+            "instanceLifetime"
+        ]
+    }
+}

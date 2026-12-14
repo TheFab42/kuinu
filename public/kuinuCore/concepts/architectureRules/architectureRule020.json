@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule020",
+        "name": "ARCH-020",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Structural accommodation MUST NOT confer ownership or additional communication authority. Direct communication across composition boundaries uses authorized instance-specific or class-based subscriptions; no separate proxy abstraction is required."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-020"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ownership",
+            "instanceLifetime"
+        ]
+    }
+}

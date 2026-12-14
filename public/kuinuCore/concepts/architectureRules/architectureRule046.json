@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule046",
+        "name": "ARCH-046",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The Kuinu backend is an optional reference implementation. Applications MAY operate locally without a backend, use existing services or implement alternative backends. The API is the architectural abstraction for external capability access."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-046"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sovereignty",
+            "exposure"
+        ]
+    }
+}

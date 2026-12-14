@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule021",
+        "name": "ARCH-021",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The Domain Model defines permitted architectural relationships and communication. Reuse across domains MUST NOT implicitly extend authority."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-021"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "intentCommunication",
+            "intendedSubscription",
+            "authorization"
+        ]
+    }
+}

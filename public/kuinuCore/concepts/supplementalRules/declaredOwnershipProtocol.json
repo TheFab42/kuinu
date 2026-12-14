@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "declaredOwnershipProtocol",
+        "name": "Class-declared ownership",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A component's static class declaration MAY include `ownership: {children: [\"kuinu.demo.ChildClass\", ...]}`. Each child is a registered, fully qualified Orchestrator, InteractionComponent or Workspace class, not a runtime instance name or domain grouping. This declaration expresses **possible intended ownership**, never an instruction to instantiate, a communication subscription or proof that a runtime child currently exists. The registry validates the plain-data declaration and rejects malformed, duplicated or unresolved class references during application domain-model loading. References may cross domains when registered; both endpoints must still be independently authorized for structural discovery. Several declaring classes may name the same child, and class recursion is allowed (runtime ownership cycles remain invalid). Only classes with authoritative declarations produce class-level edges; missing/static-unresolvable UI composition is not inferred.\n\nThe authorized structural DTO distinguishes `declaredOwns` (class→class) from `owns` (actual live instance→instance) and `instanceOf` (live instance→registered class). Authorized class edges can be returned without instantiating a child. The registry filters both endpoints with the caller-bound `discovery.structure` policy, and each mode consumes only its corresponding edge kind. The Explorer renders a class once per distinct authorized ownership path, terminates repeated ancestor classes and explicitly reports its 1000-path display bound; structural discovery itself remains bounded independently. This does not expand semantic `discovery.read`, subscriptions, execution, or access to private objects.\n\nCurrent native JavaScript implementation exposes `Orchestrator.discoverStructure({limit})` through Kuinu's caller-bound Gate to the trusted Module Registry. The returned read-only structural DTO has `revision`, `nodes`, `edges`, `total`, `limit`, `truncated`, `complete`. Nodes are registered component classes and currently Alive instances; relationships are explicit `instanceOf` and `owns` with both endpoints authorized. Defaults: 500 records; maximum 2000 records; excess is explicitly incomplete. No raw registry records, contract payloads, semantic descriptions, instance references or execution capabilities are returned. This is observation, not behavioral intent or semantic discovery.\n\n\n- PROT-035 — Identity, ownership, domain authorization, subscription and contract compatibility are independent concepts.\n- PROT-036 — Identity MUST be verified; domain authorization defines permitted communication; subscriptions establish intended communication.\n- PROT-037 — Compatibility is intent-specific and layer-aware. Convenience mechanisms MUST resolve to explicit intent sets without bypassing authorization or compatibility. REQ-007 tracks consolidation and inspection.\n- PROT-038 — Automatic owner subscriptions do not grant unrestricted communication. Class subscriptions do not transfer ownership.\n- PROT-039 — Class and instance subscriptions MUST preserve recipient sovereignty and explicit recipient resolution.\n\nCurrent Messenger uses instance identity/token verification, registry declarations, domain authorization, instance subscriptions and class subscriptions. Class subscription declarations require explicit intents and endpoint authority. Automatic instantiation connections are constrained to owned endpoints. Exact matching, lifecycle and compatibility edge cases require further runtime audit."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ownership",
+            "ModuleRegistry",
+            "protoDecision09"
+        ]
+    }
+}

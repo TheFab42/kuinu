@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule036",
+        "name": "ARCH-036",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Structural arrangement and application orchestration are independent. An Orchestrator MAY coordinate ICs sharing a structural parent without delegating application authority to that parent."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-036"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "composition",
+            "presentationResolution"
+        ]
+    }
+}

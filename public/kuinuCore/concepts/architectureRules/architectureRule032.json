@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule032",
+        "name": "ARCH-032",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Components MAY maintain independently owned local copies, editable drafts and derived information within their responsibility."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-032"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "dataResolution",
+            "contractFulfillment"
+        ]
+    }
+}

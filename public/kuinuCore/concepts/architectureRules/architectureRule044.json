@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule044",
+        "name": "ARCH-044",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Agentic intelligence operates outside deterministic framework execution. Its requests MUST remain subject to that execution boundary. The agent reasons; an agentic interface exposes capabilities and translates interaction."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-044"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sovereignty",
+            "exposure"
+        ]
+    }
+}

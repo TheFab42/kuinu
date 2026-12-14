@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "semanticConsolidationChecks",
+        "name": "Semantic consolidation checks",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Check registered paths, identity uniqueness across core and application, relationship target resolution, relation vocabulary and inverse consistency, source coverage and conflicting normative statements. Reconcile stale examples and target/current discrepancies before replacing documents. KPA and runtime verification remain separate."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved semantic consolidation direction"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetDesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed implementation contract; not yet executable"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "semanticAuthorityTransition",
+            "regressionComparison"
+        ]
+    }
+}

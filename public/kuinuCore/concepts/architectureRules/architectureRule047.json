@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule047",
+        "name": "ARCH-047",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authentication workflow belongs to application orchestration; credential interaction belongs to ICs; service invocation belongs to APIs. Backend session validation, persistence and server-side authorization remain backend responsibilities. Client-side enforcement MUST NOT substitute for server-side security."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-047"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sovereignty",
+            "exposure"
+        ]
+    }
+}

@@ -69,3 +69,7 @@ Eight structured problem-specific playbooks under `kuinu.development.diagnosis` 
 ## KPA and AI development knowledge
 
 Migrated six documented KPA topics, seven capability descriptions (existing versus proposed distinguished), eight AI operational sections, semantic-first bootstrap target and independent analysis/test guidance. Historical experiment evidence remains in original documents, not current verification. Existing AGENTS.md bootstrap remains authoritative until semantic consumption is implemented and verified. No new KPA commands or runtime changes introduced.
+
+## Consolidation increment
+
+Migrated all 48 ARCH rules and nine supplemental protocol sections. Added five target design entities for authority transition, CG-11.1 reconciliation, KPA consumption, diagnostic mapping and consolidation checks. Known discrepancies: older protocol describes cumulative settings as future while Package 6 defines effective settings; older generic functional-layer state-machine wording must be reconciled with AD-14 behavioral-only requirement; legacy ownership and subscription examples require source review. No source authority switched. Generic refersTo links are intentionally retained until relation vocabulary and catalog checks can be performed. Remaining unnumbered architecture/protocol prose, full catalog collision checks, relationship precision, runtime and KPA execution remain outstanding. This is a partial consolidation, not completion of verification.
