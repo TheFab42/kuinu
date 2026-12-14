@@ -122,6 +122,18 @@
                 "nadira": {
                     "path": "../domains/characters/concepts/nadira.json"
                 },
+                "kay": {
+                    "path": "../domains/characters/concepts/kay.json"
+                },  
+                "dania": {
+                    "path": "../domains/characters/concepts/dania.json"
+                },  
+                "mika": {
+                    "path": "../domains/characters/concepts/mika.json"
+                },          
+                "monique": {
+                    "path": "../domains/characters/concepts/monique.json"
+                },                                                          
                 "fau": {
                     "path": "../domains/characters/concepts/fau.json"
                 },          

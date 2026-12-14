@@ -8,5 +8,10 @@
         "description": "The name of the Kuinu framework release, based on a fictional character with the same name."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "likes": [
+            "kuinu.characters:whiteKuinu",
+            "kuinu.characters:blackKuinu"
+        ]      
+    }
 }
