@@ -164,7 +164,7 @@ export class AIContentPageIC extends InteractionComponent {
                 parent: this, className: "BasicInteractionComponent",
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid", gridTemplateColumns: breakpoint === "screen" ? "240px minmax(0, 1fr)" : breakpoint === "laptop" ? "200px minmax(0, 1fr)" : "minmax(0, 1fr)",
-                    alignItems: "start", gap: breakpoint === "mobile" ? "12px" : "24px", width: "100%", padding: breakpoint === "mobile" ? "8px" : "24px", boxSizing: "border-box"
+                    alignItems: "start", gap: breakpoint === "mobile" ? "12px" : breakpoint === "laptop" ? "16px" : "24px", width: "100%", padding: breakpoint === "mobile" ? "8px" : breakpoint === "laptop" ? "16px" : "24px", boxSizing: "border-box"
                 }}))
             },
             sidebar: {
