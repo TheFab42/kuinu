@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaCorrectionWorkflow",
+        "name": "KPA-driven correction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Install dependencies once, then run tests and analysis independently. Do not chain analysis behind a successful test exit using `&&`: failing regression tests must not prevent collection of application diagnostics.\n\n```sh\nnpm --prefix tools/kpa test\nnode tools/kpa/analyze.mjs --all --format json > /tmp/kpa-report.json\n```\n\nAn analyzer exit code of 1 is an expected diagnostic outcome when incompatibilities exist; the JSON report remains usable. Exit code 2 indicates an invocation or analysis failure and requires investigation before relying on the report. Test-suite failures are a separate verification result, not an analyzer exit status.\n\nFor application migration, prioritize source parsing errors, declaration validation errors, remaining legacy declarations, then fulfillment and communication violations. Group repeated findings by root cause. Investigate indeterminate findings rather than assuming they are defects or successes. Rerun analysis after meaningful correction batches and verify application startup independently.\n\nCorrect application declarations against the authoritative protocol. Do not weaken framework validation, suppress diagnostics, or change KPA to accommodate invalid application code. Report suspected framework defects and analyzer limitations separately; changes to those mechanisms require their own authorization. Preserve intended functionality and regression tests.\n\nThe historical baseline below is not a current green-test claim. During Nadira migration, run #446 (commit cd4b55e) reported five failing KPA tests while analysis still produced actionable diagnostics, including the same SettingsDemo enum declaration error reported by runtime validation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "documentedAnalyzerKnowledge"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Documented implementation baseline; current revision not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "correctionApproach",
+            "diagnosticWorkflow",
+            "validationWeakening"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule025",
+        "name": "ARCH-025",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Behavioral requests MUST pass through declared communication and execution boundaries. Outcomes and failures MUST be explicit; implementation exceptions and expected rejection are distinct concepts. Exact response semantics belong in the protocol specification."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-025"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "intentCommunication",
+            "intendedSubscription",
+            "authorization"
+        ]
+    }
+}

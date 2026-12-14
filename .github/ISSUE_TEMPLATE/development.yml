@@ -1,0 +1,44 @@
+name: Development specification
+description: Persistent specification and execution ledger for substantial development
+title: "[Development] "
+body:
+  - type: textarea
+    id: status
+    attributes:
+      label: Phase, branch and execution authorization
+      value: |
+        Phase: Requirements Engineering
+        Branch:
+        Execution authorization: not yet granted
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective and requirements
+      description: Include stable requirement IDs and observable acceptance criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: architecture
+    attributes:
+      label: Architecture, protocol and decisions
+      description: Ownership, composition, presentation, contracts, intents, states, decisions and approval.
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Implementation checklist
+      value: |
+        - [ ] Requirements agreed
+        - [ ] Architecture approved and execution authorized
+        - [ ] Baseline verification
+        - [ ] Executable architecture and KPA checkpoint
+        - [ ] Functional completion and tests
+        - [ ] Visual refinement and documentation
+        - [ ] Final verification and committed delivery
+        - [ ] Maintainer acceptance
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Acceptance criteria, evidence and limitations
+      description: Record exact commit and workflow references; use comments for chronological history.

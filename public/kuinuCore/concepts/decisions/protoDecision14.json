@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision14",
+        "name": "AD-14 — Mandatory behavioral state machine",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Every behavioral layer explicitly declares a state machine with a valid default state. All behavioral actions belong to that machine. No implicit machines, states or actions.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-14"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "behavioralExecution",
+            "layer"
+        ]
+    }
+}

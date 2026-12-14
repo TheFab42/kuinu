@@ -1,0 +1,17 @@
+{
+    "identity": {
+        "id": "identity",
+        "name": "Identity",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Stable intrinsic entity identifier, distinct from registration and instance identity."
+    },
+    "properties": {},
+    "relations": {
+        "distinguishesFrom": [
+            "registration",
+            "instance"
+        ]
+    }
+}

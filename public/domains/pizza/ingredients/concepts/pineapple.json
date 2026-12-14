@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "pineapple",
+        "name": "Pineapple",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Plant-derived fruit; vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:veganCompatible"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule024",
+        "name": "ARCH-024",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Values provide information; bindings provide access to information maintained by a fulfiller; callbacks expose explicit callable capabilities. Intents communicate declared requests, events or outcomes. None grants authority beyond its declared scope."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-024"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "intentCommunication",
+            "intendedSubscription",
+            "authorization"
+        ]
+    }
+}

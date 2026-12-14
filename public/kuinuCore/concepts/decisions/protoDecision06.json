@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protoDecision06",
+        "name": "AD-06 — Capability discovery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Capabilities are discoverable from authoritative contracts and behavioral declarations, not a duplicate semantic catalog. Distinguish declared, authorized and currently available capabilities. Discovery is not execution authority.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-06"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "discovery",
+            "authorization",
+            "exposure"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "sovereignty",
+        "name": "Sovereignty",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Recipient control over its declared behavioral execution and state."
+    },
+    "properties": {},
+    "relations": {}
+}

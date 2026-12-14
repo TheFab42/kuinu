@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "architectureRule015",
+        "name": "ARCH-015",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Workspace: A Workspace accommodates presentation requests according to declared targets and policies. An Orchestrator determines what should be presented and why; the Workspace determines how and where it is accommodated within its supported modality. An IC defines its internal interaction behavior and representation. Workspaces MUST NOT own application business decisions."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-015"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole"
+        ]
+    }
+}

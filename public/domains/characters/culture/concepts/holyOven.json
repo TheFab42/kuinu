@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "holyOven",
+        "name": "Holy Oven",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The source of pizza by playful convention."
+    },
+    "properties": {},
+    "relations": {
+        "refersTo": [
+            "kuinu.pizza.pizzaBakery:pizzaOven"
+        ]
+    }
+}

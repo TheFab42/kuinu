@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "interactionRole",
+        "name": "Interaction Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Local interaction behavior and composition, independent of external API access."
+    },
+    "properties": {},
+    "relations": {}
+}

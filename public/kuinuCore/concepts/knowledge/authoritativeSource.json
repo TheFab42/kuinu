@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "authoritativeSource",
+        "name": "Authoritative Source",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Source responsible for a definition or fact from which knowledge is derived."
+    },
+    "properties": {},
+    "relations": {}
+}

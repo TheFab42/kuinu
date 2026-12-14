@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule039",
+        "name": "PROT-039",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Class and instance subscriptions MUST preserve recipient sovereignty and explicit recipient resolution.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-039"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision03",
+            "protoDecision09",
+            "protoDecision10",
+            "ModuleRegistry",
+            "Messenger"
+        ]
+    }
+}

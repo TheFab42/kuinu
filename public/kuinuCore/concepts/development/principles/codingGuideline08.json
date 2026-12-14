@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline08",
+        "name": "CG-08 — Asynchrony and concurrency",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Controlled execution, not necessarily sequential execution. MUST preserve application-relevant dependencies and behavioral constraints, handle asynchronous failures, and prevent background work from unintentionally outliving its responsible component. Dispatch order is not completion order. Fire-and-forget is appropriate only where completion is not required by subsequent behavior. Prevent unintended races. Prefer readable async/await for sequential workflows and explicit concurrency for independent operations. Promises, queues, cancellation, workers and parallelism remain legitimate."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-08"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "aiDependencyExpansion",
+        "name": "Task-specific dependency expansion",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Follow relevant relationships transitively until the proposed change can be evaluated. Keep composition, ownership, presentation and communication graphs distinct.\n\nFor UI and nested collections inspect InteractionComponent, Collection, relevant widgets, ContractHandler, DataResolver, Messenger, domain declarations and actual owner/ancestor classes as applicable. Inspect FabElement and Workspace when layout, styling or presentation is affected.\n\nFor orchestration inspect Orchestrator, state-machine execution, Messenger, Gate, API and presentation mechanisms as applicable. For backend changes inspect the actual service contracts, dispatch implementation, response semantics and database migration conventions.\n\nFor every affected relationship identify source and target class/layer, actual ownership scope, authorization, subscription, required inputs, fulfillment mode and intent direction. Follow collection member creation and class-based subscriptions across nesting boundaries; do not assume visual ancestry grants communication authority or that collections relay arbitrary intents.\n\nInspect existing examples under public/domains/demo/ and relevant tests under tests/. Discover exact paths from the repository. Prefer maintained examples over historical snippets. Expand context only as needed, but do not omit dependencies that determine compatibility."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEfficiency"
+        ]
+    }
+}

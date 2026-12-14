@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule045",
+        "name": "PROT-045",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Human and agent interaction are subject to the same declared contracts, authorization and permitted behavior.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-045"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision06",
+            "protoDecision13",
+            "protoDecision15"
+        ]
+    }
+}

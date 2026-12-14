@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision07",
+        "name": "AD-07 — Declarative behavior",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "State machine structure and intent mappings are declarative; action and guard functions fulfill them at instance level. Preserve recipient sovereignty and existing execution guarantees.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-07"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "behavioralExecution",
+            "sovereignty"
+        ]
+    }
+}

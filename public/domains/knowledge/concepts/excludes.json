@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "excludes",
+        "name": "Excludes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'excludes' with explicitly declared inverse 'excludedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "excludedBy"
+        ]
+    }
+}

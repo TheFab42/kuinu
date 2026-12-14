@@ -1,0 +1,67 @@
+{
+    "identity": {
+        "id": "diagnosePresentation",
+        "name": "Presentation or layout failure",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of presentation or layout failure.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Unknown workspace",
+                "Missing slot",
+                "Component hidden or parked"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify actual Workspace instance, requesting owner, component and target slot.",
+                "Check declared presentation or explicit claim, supported policy and service contract.",
+                "Trace authorization, lifecycle, visibility, priority, sequence and capacity; distinguish admission from materialization.",
+                "Inspect structural parent and styles only after verifying presentation resolution; do not transfer ownership or invent fallback."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Verify target resolution, admission, withdrawal and ownership preservation; browser checks required for visual behavior."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "Workspace",
+            "Orchestrator",
+            "presentationResolution",
+            "FabElement",
+            "protocolRule027",
+            "protocolRule028",
+            "protocolRule029",
+            "protocolRule030",
+            "protoDecision09",
+            "protoDecision12",
+            "symptomPatching",
+            "architecturalBypass"
+        ]
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule043",
+        "name": "PROT-043",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The protocol defines declarations, semantics and behavioral guarantees independently of implementation language.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-043"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision06",
+            "protoDecision13",
+            "protoDecision15"
+        ]
+    }
+}

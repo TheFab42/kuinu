@@ -1,20 +1,90 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | FabElement   v4.0
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-// - 'enhanced' DOM elements
-// - handles DOM representation of all Kuinu classes
-// - definition of consistent stylesets (protects single style properties of bring impacted) with a default / main / override concept,
-//   including convenience functionality like conditional formatting (e.g. stylesets for purposes like "is active, is hovered")
-// - taking care of responsive layout
-// - can be combined to widgets and leightweight frontends (InteractionComponents are based on FabElement class)
-//
+/**
+ * @kuinuComponent
+ * @name FabElement
+ * @file public/kuinuCore/FabElement.js
+ *
+ * @purpose
+ * Base visual representation for Kuinu elements, InteractionComponents and Workspaces, managing their DOM shells and responsive styling.
+ *
+ * @responsibilities
+ * - Materialize a DOM shell and preserve it during refresh
+ * - Resolve conditional stylesets and reconcile applied properties
+ * - Serialize refresh and presentation visibility changes
+ * - Manage structural parentage and shell ordering
+ * - Register responsive and DOM event callbacks
+ * - Release visual resources during destruction
+ *
+ * @interfaces
+ * - Kuinu via Gate: materialization, responsive registration, structural movement and cleanup
+ * - InteractionComponent and Workspace: inherited visual representation
+ * - StateMachine: internal rendering lifecycle
+ * - ModuleRegistry: lifecycle callback binding
+ * - Browser DOM: shell, attributes, events and native dialogs
+ *
+ * @architecturalContext
+ * Visual representation is separate from ownership and application behavior. Refresh is not rematerialization. Stylesets are exclusive rather than cumulative. Recovery does not guarantee DOM rollback; reusable dematerialization is deferred.
+ *
+ * @internalStructure
+ * - Identity, owner and structural parent
+ * - Internal rendering state machine
+ * - Gate capabilities
+ * - Shell and presentation parking state
+ * - Serialized refresh queue
+ * - Style resolution and reconciliation
+ * - Responsive and event handling
+ * - Resource release
+ */
 
 import { StateMachine } from './StateMachine.js';
 import { Gate } from "./Gate.js";
 
 
 export class FabElement {
+    static declaration = {
+        "identity": {
+            "id": "FabElement",
+            "name": "FabElement",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Materializes visual shells and manages responsive layout and styling; visual parentage is distinct from ownership."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "visualElementRole"
+            ]
+        }
+    }
+
+    static #executionTrackers = new WeakMap()
+
+    static bindLifecycle(entity, beginExecution) {
+        if (this.#executionTrackers.has(entity) || typeof beginExecution !== "function") throw new Error("FabElement | invalid lifecycle binding")
+        this.#executionTrackers.set(entity, beginExecution)
+    }
+
+    #runCallback(callback) {
+        if (this.#resourceReleaseRequested) return
+        const track = FabElement.#executionTrackers.get(this)
+        let finish
+        try {
+            finish = track ? track([this]) : () => {}
+        } catch (error) {
+            console.warn("FabElement | callback admission rejected", error)
+            return
+        }
+        try {
+            const result = callback()
+            if (result && typeof result.then === "function") return Promise.resolve(result).finally(finish)
+            finish()
+            return result
+        } catch (error) {
+            finish()
+            throw error
+        }
+    }
+
 
     static type = "FabElement"
 
@@ -39,11 +109,17 @@ export class FabElement {
         
     #setParent(parent){
         if (!parent) {
-            console.error(`[${this.id}] set parent | parent is not defined.`)
-            return
+            throw new Error(`[${this.id}] set parent | parent is not defined.`)
+        }
+        const visited = new Set([this])
+        let ancestor = parent
+        while (ancestor) {
+            if (visited.has(ancestor)) throw new Error("FabElement | circular structural parentage")
+            visited.add(ancestor)
+            ancestor = ancestor.parent
         }
         this.#parent = parent
-        this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
+        //this.#gate.expose({entity: parent, exposeSelf: ()=>{return this}, service: 'connectFabelement2parent', accessToken: this.#gateToken})
     }
 
     // ------------------------------------------------------------------------------------------
@@ -70,6 +146,21 @@ export class FabElement {
     #initializeInteractionComponent = null
     
     #shell = null
+    #resourceReleaseRequested = false
+    #eventController = new AbortController()
+    #presentationParking = null
+    #presentationPending = false
+
+    #applyPresentationPending(shell) {
+        if (!shell) return
+        if (this.#presentationPending) {
+            shell.inert = true
+            shell.style.setProperty("opacity", "0", "important")
+        } else {
+            shell.inert = false
+            shell.style.removeProperty("opacity")
+        }
+    }
     #runtimeContext
     #style = []
     #defaultStyle 
@@ -125,7 +216,7 @@ export class FabElement {
                         })
                         this. #setBaseListeners()
                         await this.#setupEvents();
-                        await this.#refresh()
+                        await this.#enqueueRefresh(()=>this.#refreshElement())
                         await this.#renderContent()
                     }},
                 },               
@@ -134,8 +225,8 @@ export class FabElement {
             Materialized: {
                 definition: {id: 0, priority: 0},
                 actions: {
-                    refresh: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
-                    renderContent: {interState: "Rendering", target: "Rendered", action: async (parameters)=>{await this.#renderContent(parameters)}},
+                    refresh: {interState: "Refreshing", target: "Materialized", action: async ()=>{await this.#refreshElement()}},
+                    renderContent: {interState: "Refreshing", target: "Materialized", action: async (parameters)=>{await this.#renderContent(parameters)}},
                     dematerialize: {interState: "Dematerializing", target: "Dematerialized", action: async (parameters)=>{
 
                     }},
@@ -144,6 +235,7 @@ export class FabElement {
             Refreshing: {
                 definition: {id: 0, priority: 0},
                 actions: {
+                    refreshFailed: {target: "Materialized"},
                     materialize: {interState: "Materializing", target: "Materialized", action: async (parameters)=>{
                         //await this.#materialize()
                     }},
@@ -160,6 +252,7 @@ export class FabElement {
             },  
             Rendering: {definition: {id: 0, priority: 0}, actions: {}},
             Dematerializing: {definition: {id: 0, priority: 0}, actions: {}},
+            Dematerialized: {definition: {id: 0, priority: 0}, actions: {}},
             Rendered: {
                 definition: {id: 0, priority: 0},
                 actions: {},  
@@ -199,8 +292,73 @@ export class FabElement {
             parentClass: "FabElement",
             expose: {
                 'connectFabelement2Kuinu': {
+                    reorderChildren: ({children, owner}, caller) => {
+                        if (caller !== kuinu || this.owner !== owner) throw new Error("FabElement | unauthorized child ordering")
+                        return this.#enqueueRefresh(() => {
+                            if (!this.#shell || children.some(child => !(child instanceof FabElement) || child.owner !== owner || child.#parent !== this || child.#shell?.parentNode !== this.#shell)) {
+                                throw new Error("FabElement | invalid structural children")
+                            }
+                            for (const child of children) this.#shell.appendChild(child.#shell)
+                        })
+                    },
+                    detachStructure: ({expectedParent}, caller) => {
+                        if (caller !== kuinu) throw new Error("FabElement | unauthorized structural detachment")
+                        return this.#enqueueRefresh(() => {
+                            if (this.#parent !== expectedParent) return false
+                            if (this.#shell) {
+                                if (this.#shell instanceof HTMLDialogElement && this.#shell.open) this.#shell.close()
+                                this.#shell.remove()
+                            }
+                            this.#parent = null
+                            return true
+                        })
+                    },
+                    releaseResources: (args, caller) => {
+                        if (caller !== kuinu) throw new Error("FabElement | unauthorized resource cleanup")
+                        return this.#releaseResources()
+                    },
                     stateTransition: async (args)=>{
-                        await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: {}})
+                        if (args.action === "refresh" || args.action === "renderContent") {
+                            return await this.#refresh(args.action, args.parameters ?? {})
+                        }
+                        return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: args.action, parameters: args.parameters ?? {}})
+                    },
+                    setPresentationPending: ({pending})=>this.#enqueueRefresh(async () => {
+                        if (this.#presentationPending === pending) return
+                        if (!pending && this.#shell) {
+                            await this.#applyResolvedStyles(true)
+                        } else {
+                            this.#presentationPending = pending
+                            this.#applyPresentationPending(this.#shell)
+                        }
+                    }),
+                    setModalActive: ({active})=>{
+                        const dialog = this.#shell
+                        if (!(dialog instanceof HTMLDialogElement)) throw new Error("Invalid modal shell")
+                        if (active) {
+                            dialog.hidden = false
+                            dialog.style.removeProperty("display")
+                            if (!dialog.open) dialog.showModal()
+                            else if (!dialog.contains(document.activeElement)) dialog.focus()
+                        } else {
+                            if (dialog.open) dialog.close()
+                            dialog.hidden = true
+                            dialog.style.setProperty("display", "none", "important")
+                        }
+                    },
+                    movePresentation: ({workspace, parked})=>{
+                        if (!this.#shell || !this.#parent.#shell || !workspace.#shell) {
+                            throw new Error("Presentation shell is not materialized")
+                        }
+                        if (parked && !workspace.#presentationParking) {
+                            const parking = document.createElement("div")
+                            parking.hidden = true
+                            parking.style.display = "none"
+                            workspace.#shell.appendChild(parking)
+                            workspace.#presentationParking = parking
+                        }
+                        const destination = parked ? workspace.#presentationParking : this.#parent.#shell
+                        if (this.#shell.parentNode !== destination) destination.appendChild(this.#shell)
                     },
                     setParent: (args)=>{
                         this.#setParent(args)
@@ -221,11 +379,15 @@ export class FabElement {
                     },
                 },
                 'connectFabelement2owner': {
+                    getGeometry: () => {
+                        const rect = this.#shell.getBoundingClientRect()
+                        return {x: rect.x, y: rect.y, width: rect.width, height: rect.height, coordinateSystem: "viewport"}
+                    },
                     getShell: ()=>{
                         return this.#shell
                     },
-                    refresh: ()=>{
-                        this.#refresh()
+                    refresh: async ()=>{
+                        await this.#refresh()
                     }
                 }
             },  
@@ -300,7 +462,7 @@ export class FabElement {
         this.#propertiesDynamic.disableSelect = this.#parameters?.disableSelect || false
         this.#propertiesDynamic.readonly = this.#parameters?.readonly || false
         this.#propertiesDynamic.disabled = this.#parameters?.disabled || false
-        this.#propertiesDynamic.visible = this.#parameters?.visible || true
+        this.#propertiesDynamic.visible = this.#parameters?.visible ?? true
         this.#propertiesDynamic.addClass = this.#parameters?.addClass || null      
         this.#propertiesDynamic.binding = this.#parameters?.binding || null
     
@@ -316,68 +478,105 @@ export class FabElement {
     //            Rendering
     // ------------------------------------------------------------------------------------------
 
-    async #refresh() {
-       // await this.updateValue()
-        //this.#refreshText();
-        this.#setElementAttributes();
-        await this.#setStyleAttributes();
-        //console.log(`⬜️ [${this.id}] refresh | fabElement has been refreshed.`)
-        if (this.disableSelect) this.#disableSelectActivate();
+    #releaseResources() {
+        this.#resourceReleaseRequested = true
+        this.#eventController.abort()
+        return this.#enqueueRefresh(() => {
+            const shell = this.#shell
+            if (shell) {
+                if (shell instanceof HTMLDialogElement && shell.open) shell.close()
+                shell.remove()
+            }
+            this.#shell = null
+            this.#presentationParking = null
+            this.#appliedStyles.clear()
+        })
+    }
+
+    #refreshQueue = Promise.resolve()
+    #appliedStyles = new Set()
+
+    #enqueueRefresh(operation) {
+        const request = this.#refreshQueue.then(operation)
+        this.#refreshQueue = request.catch(() => {})
+        return request
+    }
+
+    async #refresh(action = "refresh", parameters = {}) {
+        return this.#enqueueRefresh(async () => {
+            try {
+                return await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action, parameters, strict: true})
+            } catch (error) {
+                if (this.state === "Refreshing") {
+                    try {
+                        await this.#internalStatemachine.transition({requestor: this, token: this.#internalStatemachineToken, action: "refreshFailed", strict: true})
+                    } catch (recoveryError) {
+                        console.error(`[${this.id}] refresh | lifecycle recovery failed`, recoveryError)
+                    }
+                }
+                throw error
+            }
+        })
+    }
+
+    async #refreshElement() {
+        await this.#setElementAttributes()
+        await this.#applyResolvedStyles()
     }
 
     async #valueOf(input) {
-        if (typeof(input) === 'function') {return await input()}
-        else return input
+        return typeof input === "function" ? await input() : await input
     }
 
     async #setElementAttributes() {
-        if (!this.#shell) {
-            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
-            return
-        }
-        if (this.#propertiesDynamic.innerHTML && this.#propertiesStatic.tag === 'span') {
+        if (!this.#shell) throw new Error(`[${this.id}] refresh | missing shell`)
+        if (this.#propertiesDynamic.innerHTML) {
             this.#shell.innerHTML = await this.#valueOf(this.#propertiesDynamic.innerHTML)
         }
-    }    
-      
+    }
 
     async #setStyleAttributes() {
-        if (!this.#shell) {
-            console.error(`[${this.#id}] set element properties | CRITICAL ERROR: shell is missing`)
-            return
+        return this.#enqueueRefresh(() => this.#applyResolvedStyles())
+    }
+
+    async #applyResolvedStyles(revealPresentation = false) {
+        if (!this.#shell) throw new Error(`[${this.id}] style | missing shell`)
+        const styles = await this.validStyle()
+        const resolved = new Map()
+        for (const [key, value] of Object.entries(styles)) {
+            const property = key.startsWith("--") ? key : key.replace(/[A-Z]/g, letter => "-" + letter.toLowerCase()).replace(/^ms-/, "-ms-")
+            resolved.set(property, await this.#valueOf(value))
         }
-        const styles = await this.validStyle();
-        const myShell = this.#shell
-        
-        if (!!myShell && this.#activeStyle != styles && Object.keys(styles).length > 0) {
-            
-            for (let key in styles) {
-                if (key !== "display") {
-                    if (typeof(styles[key]) == "function") {
-                        myShell.style[key] = await styles[key]();
-                    }
-                    else {
-                        //console.log(key, styles[key])
-                        myShell.style[key] = await styles[key];
-                    }                    
-                }
+        const visible = await this.#visible
+        const disableSelect = await this.#dynResolve(this.#propertiesDynamic.disableSelect)
+        if (disableSelect) {
+            for (const property of ["-webkit-touch-callout", "-webkit-user-select", "-khtml-user-select", "-moz-user-select", "-ms-user-select", "user-select"]) {
+                resolved.set(property, "none")
             }
-            this.#shell.style.display = this.#visible ? await styles?.display ?? "initial" : "none";
         }
-        this.#activeStyle = styles
-    }    
+        const shell = this.#shell
+        if (revealPresentation) {
+            this.#presentationPending = false
+            this.#applyPresentationPending(shell)
+        }
+        const protectedProperty = key => (key === "display" && shell instanceof HTMLDialogElement) ||
+            (key === "opacity" && this.#presentationPending)
+        // Rebuild only the declaration-owned properties, synchronously.
+        // Reapplying the full set also handles CSS shorthand/longhand interactions.
+        for (const key of this.#appliedStyles) {
+            if (!protectedProperty(key)) shell.style.removeProperty(key)
+        }
+        for (const [key, value] of resolved) {
+            if (key !== "display" && !protectedProperty(key) && value != null) {
+                shell.style.setProperty(key, String(value))
+            }
+        }
+        if (!(shell instanceof HTMLDialogElement)) {
+            shell.style.display = visible ? (resolved.get("display") ?? "") : "none"
+        }
+        this.#appliedStyles = new Set(resolved.keys())
+    }
 
-    #disableSelectActivate() {
-        const style = this.#shell.style;
-        style['-webkit-touch-callout'] = "none";
-        style['-webkit-user-select'] = "none";
-        style['-khtml-user-select'] = "none";
-        style['-moz-user-select'] = "none";
-        style['-ms-user-select'] = "none";
-        style['user-select'] = "none";
-    }    
-
-    #activeStyle
     async validStyle() {
         const validStyle = await this.getValidSet(this.#style)
         return validStyle.style
@@ -387,9 +586,7 @@ export class FabElement {
         //console.log(this.id)
         const validSets = []
         if (!this.isArray(style)) {
-            console.error(`[${this.id}] style | styleset is not valid (array expected. owner: ${this.#owner.id}`)
-            console.error(this)
-            return {}
+            throw new Error(`[${this.id}] style | expected styleset array`)
         }        
         for (const styleset of style) {
             if (!styleset?.when) continue
@@ -417,12 +614,7 @@ export class FabElement {
         }
 
         if (validSets.length > 1) {
-            console.warn(`${this.id} active styleset | multiple valid stylesets found`)
-            return {
-                when: validSets[0].when,
-                style: validSets[0].style,
-                check: "multiple valid stylesets found, returning first one."
-            }
+            throw new Error(`[${this.id}] style | ${validSets.length} matching stylesets`)
         }
 
         return validSets[0]
@@ -442,18 +634,21 @@ export class FabElement {
     }
 
     async #onBreakpointChange({breakpoint, width}) {
+        return await this.#runCallback(async () => {
 
+        if (this.#resourceReleaseRequested) return
         // Remember the current global breakpoint.
         this.#activeBreakpoint = breakpoint;
 
         // Only refresh elements that are already materialized.
-        if (this.state !== "Rendered" &&
+        if (this.state !== "Refreshing" &&
             this.state !== "Materialized") {
             return;
         }
 
         await this.#refresh();
         await this.#breakpointFunction();
+        })
     }
 
 
@@ -467,7 +662,7 @@ export class FabElement {
     #calcBreakpoint() {
         const width = window.innerWidth;
 
-        return this.#layout
+        return [...this.#layout]
             .sort((a, b) => b.breakpoint - a.breakpoint)
             .find(item => width >= item.breakpoint)
             ?.layout;        
@@ -476,7 +671,7 @@ export class FabElement {
     
     async #breakpointFunction() {
         const base = this.#style;
-        if (typeof base.function === "function") base.function();
+        if (typeof base.function === "function") await base.function();
     }    
 
 
@@ -494,11 +689,17 @@ export class FabElement {
         const parentShell = this.#parent ? this.#parent.#shell : document.body
 
         if (!parentShell) {
-            console.error(`⬜️ [${this.id}] create DOM shell | CRITICAL ERROR: DOM shell could not be created for [${this.id}], parent [${this.#parent.id}]`, this.#parent)
-            return
+            throw new Error(`[${this.id}] DOM shell could not be created: parent [${this.#parent?.id}] has no shell`)
         }
         const myNewElement = document.createElement(this.#tag);
             myNewElement.id = `[${this.#id}]`;
+            if (myNewElement instanceof HTMLDialogElement) {
+                myNewElement.hidden = true
+                myNewElement.style.setProperty("display", "none", "important")
+                myNewElement.addEventListener("cancel", event => event.preventDefault(), {signal: this.#eventController.signal})
+                myNewElement.setAttribute("aria-label", this.#parameters?.accessibleLabel ?? "Dialog")
+            }
+            if (this.#presentationPending) this.#applyPresentationPending(myNewElement)
             parentShell.appendChild(myNewElement); 
             //console.log(`⬜️ [${this.id}] create DOM element | fabElement has been materialized.`)        
     
@@ -507,16 +708,16 @@ export class FabElement {
     }    
 
     #setBaseListeners() {
-        this.#shell.addEventListener('mouseover', ()=>{
+        this.#shell.addEventListener('mouseover', ()=>this.#runCallback(()=>{
             this.#properties.fabElement.isHovered = true
             //console.log(this.id, "hover ON")
             //this.#refresh()
-        })
-        this.#shell.addEventListener('mouseout', ()=>{
+        }), {signal: this.#eventController.signal})
+        this.#shell.addEventListener('mouseout', ()=>this.#runCallback(()=>{
             this.#properties.fabElement.isHovered = false
             //console.log(this.id, "hover OFF")
             //this.#refresh()
-        })
+        }), {signal: this.#eventController.signal})
     }
 
 
@@ -527,8 +728,15 @@ export class FabElement {
         if (this.id === "homeButton") {
         }
         for (let myEvent of this.#events) {
-            const options = ["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? { passive: false } : false;
-            this.#shell.addEventListener(myEvent.event, e => myEvent.function(e, this), options);
+            const options = {signal: this.#eventController.signal, ...(["touchmove", "touchstart", "touchend"].includes(myEvent.event) ? {passive: false} : {})};
+            this.#shell.addEventListener(myEvent.event, e => {
+                try {
+                    const result = this.#runCallback(() => myEvent.function(e, this))
+                    if (result && typeof result.then === "function") result.catch(error => console.error("FabElement | event callback failed", error))
+                } catch (error) {
+                    console.error("FabElement | event callback failed", error)
+                }
+            }, options);
         }
     }
 

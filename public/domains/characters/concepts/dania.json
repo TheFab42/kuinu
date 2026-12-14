@@ -1,0 +1,17 @@
+{
+    "identity": {
+        "id": "dania",
+        "name": "Dania",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The name of the Kuinu framework release, based on a fictional character with the same name."
+    },
+    "properties": {},
+    "relations": {
+        "likes": [
+            "kuinu.characters:whiteKuinu",
+            "kuinu.characters:blackKuinu"
+        ]      
+    }
+}

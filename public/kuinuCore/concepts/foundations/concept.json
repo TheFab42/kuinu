@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "concept",
+        "name": "Concept",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Non-executable entity describing meaning or structured knowledge."
+    },
+    "properties": {},
+    "relations": {
+        "specializes": [
+            "entity"
+        ],
+        "distinguishesFrom": [
+            "component"
+        ]
+    }
+}

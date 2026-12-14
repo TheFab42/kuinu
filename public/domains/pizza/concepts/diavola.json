@@ -1,0 +1,20 @@
+{
+    "identity": {
+        "id": "diavola",
+        "name": "Diavola",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Spicy salami pizza; not vegan."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:salami"
+        ]
+    }
+}

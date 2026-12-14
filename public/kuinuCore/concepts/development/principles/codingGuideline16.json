@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline16",
+        "name": "CG-16 — Refactoring and compatibility",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Private implementation is replaceable; architectural commitments are deliberate. Refactoring MUST preserve declared guarantees unless changes are explicitly agreed. Protocol changes require dependency analysis and migration of affected fulfillers, consumers, subscriptions, mappings, domain declarations, tests and documentation. Breaking changes MUST be intentional and documented with rationale, affected consumers, migration and appropriate versioning; backward compatibility is not absolute, especially during alpha development.\n\nKeep changes coherent, reviewable and scoped. Do not introduce unrelated renaming, reformatting, abstractions, dependency upgrades or replacement of working patterns. Record unrelated findings separately. Private restructuring remains free within agreed scope."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-16"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

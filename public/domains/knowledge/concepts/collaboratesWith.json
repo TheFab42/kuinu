@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "collaboratesWith",
+        "name": "Collaborates With",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'collaboratesWith' with explicitly declared inverse 'collaboratesWith'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "collaboratesWith"
+        ]
+    }
+}

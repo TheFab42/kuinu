@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "architecturalBypass",
+        "name": "Architectural bypass",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Do not circumvent declared interfaces, ownership, authorization or lifecycle."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline04"
+        ]
+    }
+}

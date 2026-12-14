@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule018",
+        "name": "PROT-018",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An inbound intent selects exactly one mapped action. Mapping alternatives are resolved by sender instance, then sender class, then unrestricted fallback; within each category the first matching declaration wins. An unmatched intent does not execute an action. Explicit action sequences belong to orchestration (such as executeActions), not inbound mapping. There is no implicit transaction, rollback or compensation.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-018"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision10",
+            "Messenger",
+            "StateMachine"
+        ]
+    }
+}

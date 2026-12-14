@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule042",
+        "name": "PROT-042",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Structural accommodation MUST NOT confer additional authority.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-042"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision09",
+            "protoDecision10",
+            "Messenger",
+            "ModuleRegistry"
+        ]
+    }
+}

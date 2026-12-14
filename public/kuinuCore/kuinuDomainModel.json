@@ -4,18 +4,75 @@
             "path": "../kuinuCore/FabElement.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
+                }
             }
         },
         "BasicInteractionComponent": {
             "path": "../kuinuCore/BasicInteractionComponent.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
+                }
             }
         },
         "Workspace": {
             "path": "../kuinuCore/Workspace.js",
             "access": {
                 "instantiate": "global"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
+                }
             }
         }
     },
@@ -24,7 +81,27 @@
         "Collection": {
             "path": "../kuinuCore/Collection.js",
             "access": {
-                "instantiate": "global"
+                "instantiate": "global",
+                "receiveIntents": "descendants"
+            },
+            "discovery": {
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
+                }
             }
         }
     },
@@ -38,12 +115,50 @@
                     "path": "./kuinuWidgets/BasicWidgets.js",
                     "access": {
                         "instantiate": "global"
+                    },
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
+                            ]
+                        }
                     }
                 },
                 "PicElement": {
                     "path": "./kuinuWidgets/BasicWidgets.js",
                     "access": {
                         "instantiate": "global"
+                    },
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
+                            ]
+                        }
                     }
                 }
             },
@@ -56,26 +171,1449 @@
                         "NavigationInteractionComponent": {
                             "path": "./kuinuWidgets/navigation/NavigationInteractionComponent.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
+                                    ]
+                                }
                             }
                         },
                         "NavItem": {
                             "path": "./kuinuWidgets/navigation/NavItem.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
+                                    ]
+                                }
                             }
                         },
                         "NavFafa": {
                             "path": "./kuinuWidgets/navigation/NavFafa.js",
                             "access": {
-                                "instantiate": "global"
+                                "instantiate": "global",
+                                "receiveIntents": "ancestors"
+                            },
+                            "discovery": {
+                                "read": {
+                                    "scope": "explicit",
+                                    "domains": [
+                                        "kuinu.demo",
+                                        "kuinu.webPage",
+                                        "kuinu.webPage.landingPage",
+                                        "kuinu.webPage.frameworkDocumentation",
+                                        "kuinu.demo.pizzaFactory",
+                                        "kuinu.demo.agent",
+                                        "kuinu.demo.proofOfConcepts",
+                                        "kuinu.demo.proofOfConcepts.collections",
+                                        "kuinu.demo.proofOfConcepts.authentication",
+                                        "kuinu.demo.proofOfConcepts.layouts",
+                                        "kuinu.demo.proofOfConcepts.settings",
+                                        "kuinu.runtimeExplorer"
+                                    ]
+                                }
                             }
                         }
                     },
                     "apis": {},
-                    "domains": {}
+                    "domains": {},
+                    "discovery": {
+                        "read": {
+                            "scope": "explicit",
+                            "domains": [
+                                "kuinu.demo",
+                                "kuinu.webPage",
+                                "kuinu.webPage.landingPage",
+                                "kuinu.webPage.frameworkDocumentation",
+                                "kuinu.demo.pizzaFactory",
+                                "kuinu.demo.agent",
+                                "kuinu.demo.proofOfConcepts",
+                                "kuinu.demo.proofOfConcepts.collections",
+                                "kuinu.demo.proofOfConcepts.authentication",
+                                "kuinu.demo.proofOfConcepts.layouts",
+                                "kuinu.demo.proofOfConcepts.settings",
+                                "kuinu.runtimeExplorer"
+                            ]
+                        }
+                    }
+                }
+            },
+            "discovery": {
+                "structure": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
+                },
+                "read": {
+                    "scope": "explicit",
+                    "domains": [
+                        "kuinu.demo",
+                        "kuinu.webPage",
+                        "kuinu.webPage.landingPage",
+                        "kuinu.webPage.frameworkDocumentation",
+                        "kuinu.demo.pizzaFactory",
+                        "kuinu.demo.agent",
+                        "kuinu.demo.proofOfConcepts",
+                        "kuinu.demo.proofOfConcepts.collections",
+                        "kuinu.demo.proofOfConcepts.authentication",
+                        "kuinu.demo.proofOfConcepts.layouts",
+                        "kuinu.demo.proofOfConcepts.settings",
+                        "kuinu.runtimeExplorer"
+                    ]
                 }
             }
+        },
+        "framework": {
+            "discovery": {
+                "read": "global"
+            },
+            "domains": {
+                "foundations": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "entity": {
+                                "path": "./concepts/foundations/entity.json"
+                            },
+                            "concept": {
+                                "path": "./concepts/foundations/concept.json"
+                            },
+                            "component": {
+                                "path": "./concepts/foundations/component.json"
+                            },
+                            "identity": {
+                                "path": "./concepts/foundations/identity.json"
+                            },
+                            "declaration": {
+                                "path": "./concepts/foundations/declaration.json"
+                            },
+                            "fulfillment": {
+                                "path": "./concepts/foundations/fulfillment.json"
+                            }
+                        }
+                    }
+                },
+                "knowledge": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "semantics": {
+                                "path": "./concepts/knowledge/semantics.json"
+                            },
+                            "property": {
+                                "path": "./concepts/knowledge/property.json"
+                            },
+                            "relation": {
+                                "path": "./concepts/knowledge/relation.json"
+                            },
+                            "provenance": {
+                                "path": "./concepts/knowledge/provenance.json"
+                            },
+                            "authoritativeSource": {
+                                "path": "./concepts/knowledge/authoritativeSource.json"
+                            },
+                            "deterministicResolution": {
+                                "path": "./concepts/knowledge/deterministicResolution.json"
+                            },
+                            "declarativeBaseline": {
+                                "path": "./concepts/knowledge/declarativeBaseline.json"
+                            },
+                            "contextualEvolution": {
+                                "path": "./concepts/knowledge/contextualEvolution.json"
+                            },
+                            "semanticIdentityUtility": {
+                                "path": "./concepts/knowledge/semanticIdentityUtility.json"
+                            },
+                            "semanticProjection": {
+                                "path": "./concepts/knowledge/semanticProjection.json"
+                            },
+                            "knowledgeResolution": {
+                                "path": "./concepts/knowledge/knowledgeResolution.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "KnowledgeResolver": {
+                            "path": "./KnowledgeResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SemanticResolver": {
+                            "path": "./SemanticResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SemanticGraph": {
+                            "path": "./SemanticGraph.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "ModuleRegistry": {
+                            "path": "./ModuleRegistry.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "structure": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "domain": {
+                                "path": "./concepts/structure/domain.json"
+                            },
+                            "registration": {
+                                "path": "./concepts/structure/registration.json"
+                            },
+                            "instance": {
+                                "path": "./concepts/structure/instance.json"
+                            },
+                            "layer": {
+                                "path": "./concepts/structure/layer.json"
+                            },
+                            "composition": {
+                                "path": "./concepts/structure/composition.json"
+                            },
+                            "ownership": {
+                                "path": "./concepts/structure/ownership.json"
+                            },
+                            "cardinality": {
+                                "path": "./concepts/structure/cardinality.json"
+                            }
+                        }
+                    }
+                },
+                "governance": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "authorization": {
+                                "path": "./concepts/governance/authorization.json"
+                            },
+                            "discovery": {
+                                "path": "./concepts/governance/discovery.json"
+                            },
+                            "sovereignty": {
+                                "path": "./concepts/governance/sovereignty.json"
+                            },
+                            "exposure": {
+                                "path": "./concepts/governance/exposure.json"
+                            }
+                        }
+                    }
+                },
+                "relationships": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "validates": {
+                                "path": "./concepts/relationships/validates.json"
+                            },
+                            "validatedBy": {
+                                "path": "./concepts/relationships/validatedBy.json"
+                            },
+                            "normalizes": {
+                                "path": "./concepts/relationships/normalizes.json"
+                            },
+                            "normalizedBy": {
+                                "path": "./concepts/relationships/normalizedBy.json"
+                            },
+                            "fulfills": {
+                                "path": "./concepts/relationships/fulfills.json"
+                            },
+                            "fulfilledBy": {
+                                "path": "./concepts/relationships/fulfilledBy.json"
+                            },
+                            "resolves": {
+                                "path": "./concepts/relationships/resolves.json"
+                            },
+                            "resolvedBy": {
+                                "path": "./concepts/relationships/resolvedBy.json"
+                            },
+                            "constrains": {
+                                "path": "./concepts/relationships/constrains.json"
+                            },
+                            "constrainedBy": {
+                                "path": "./concepts/relationships/constrainedBy.json"
+                            },
+                            "implements": {
+                                "path": "./concepts/relationships/implements.json"
+                            },
+                            "implementedBy": {
+                                "path": "./concepts/relationships/implementedBy.json"
+                            },
+                            "specializes": {
+                                "path": "./concepts/relationships/specializes.json"
+                            },
+                            "specializedBy": {
+                                "path": "./concepts/relationships/specializedBy.json"
+                            },
+                            "distinguishesFrom": {
+                                "path": "./concepts/relationships/distinguishesFrom.json"
+                            }
+                        }
+                    }
+                },
+                "protocol": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "infrastructure": {
+                        "EntityDeclaration": {
+                            "path": "./EntityDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "LayerDeclaration": {
+                            "path": "./LayerDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "ValueDeclaration": {
+                            "path": "./ValueDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "CompositionDeclaration": {
+                            "path": "./CompositionDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SubscriptionDeclaration": {
+                            "path": "./SubscriptionDeclaration.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "communication": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "intentCommunication": {
+                                "path": "./concepts/communication/intentCommunication.json"
+                            },
+                            "frameworkService": {
+                                "path": "./concepts/communication/frameworkService.json"
+                            },
+                            "intendedSubscription": {
+                                "path": "./concepts/communication/intendedSubscription.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "Messenger": {
+                            "path": "./Messenger.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "Gate": {
+                            "path": "./Gate.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "data": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "contractFulfillment": {
+                                "path": "./concepts/data/contractFulfillment.json"
+                            },
+                            "dataResolution": {
+                                "path": "./concepts/data/dataResolution.json"
+                            },
+                            "runtimeConstraintUtility": {
+                                "path": "./concepts/data/runtimeConstraintUtility.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "ContractHandler": {
+                            "path": "./ContractHandler.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "DataResolver": {
+                            "path": "./DataResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "behavior": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "behavioralExecution": {
+                                "path": "./concepts/behavior/behavioralExecution.json"
+                            },
+                            "instanceLifetime": {
+                                "path": "./concepts/behavior/instanceLifetime.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "StateMachine": {
+                            "path": "./StateMachine.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "InstanceLifecycle": {
+                            "path": "./InstanceLifecycle.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "architecture": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "frameworkBootstrap": {
+                                "path": "./concepts/architecture/frameworkBootstrap.json"
+                            },
+                            "orchestratorRole": {
+                                "path": "./concepts/architecture/orchestratorRole.json"
+                            },
+                            "interactionRole": {
+                                "path": "./concepts/architecture/interactionRole.json"
+                            },
+                            "apiRole": {
+                                "path": "./concepts/architecture/apiRole.json"
+                            },
+                            "collectionRole": {
+                                "path": "./concepts/architecture/collectionRole.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "Kuinu": {
+                            "path": "./Kuinu.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "Orchestrator": {
+                            "path": "./Orchestrator.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "InteractionComponent": {
+                            "path": "./InteractionComponent.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "API": {
+                            "path": "./API.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        }
+                    }
+                },
+                "presentation": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "workspaceRole": {
+                                "path": "./concepts/presentation/workspaceRole.json"
+                            },
+                            "visualElementRole": {
+                                "path": "./concepts/presentation/visualElementRole.json"
+                            },
+                            "presentationResolution": {
+                                "path": "./concepts/presentation/presentationResolution.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {}
+                },
+                "decisions": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "protoDecision01": {
+                                "path": "./concepts/decisions/protoDecision01.json"
+                            },
+                            "protoDecision02": {
+                                "path": "./concepts/decisions/protoDecision02.json"
+                            },
+                            "protoDecision03": {
+                                "path": "./concepts/decisions/protoDecision03.json"
+                            },
+                            "protoDecision04": {
+                                "path": "./concepts/decisions/protoDecision04.json"
+                            },
+                            "protoDecision05": {
+                                "path": "./concepts/decisions/protoDecision05.json"
+                            },
+                            "protoDecision06": {
+                                "path": "./concepts/decisions/protoDecision06.json"
+                            },
+                            "protoDecision07": {
+                                "path": "./concepts/decisions/protoDecision07.json"
+                            },
+                            "protoDecision08": {
+                                "path": "./concepts/decisions/protoDecision08.json"
+                            },
+                            "protoDecision09": {
+                                "path": "./concepts/decisions/protoDecision09.json"
+                            },
+                            "protoDecision10": {
+                                "path": "./concepts/decisions/protoDecision10.json"
+                            },
+                            "protoDecision11": {
+                                "path": "./concepts/decisions/protoDecision11.json"
+                            },
+                            "protoDecision12": {
+                                "path": "./concepts/decisions/protoDecision12.json"
+                            },
+                            "protoDecision13": {
+                                "path": "./concepts/decisions/protoDecision13.json"
+                            },
+                            "protoDecision14": {
+                                "path": "./concepts/decisions/protoDecision14.json"
+                            },
+                            "protoDecision15": {
+                                "path": "./concepts/decisions/protoDecision15.json"
+                            }
+                        }
+                    }
+                },
+                "rules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "domains": {
+                        "layers": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule001": {
+                                        "path": "./concepts/rules/layers/protocolRule001.json"
+                                    },
+                                    "protocolRule002": {
+                                        "path": "./concepts/rules/layers/protocolRule002.json"
+                                    },
+                                    "protocolRule003": {
+                                        "path": "./concepts/rules/layers/protocolRule003.json"
+                                    },
+                                    "protocolRule004": {
+                                        "path": "./concepts/rules/layers/protocolRule004.json"
+                                    }
+                                }
+                            }
+                        },
+                        "semantics": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule005": {
+                                        "path": "./concepts/rules/semantics/protocolRule005.json"
+                                    },
+                                    "protocolRule006": {
+                                        "path": "./concepts/rules/semantics/protocolRule006.json"
+                                    },
+                                    "protocolRule007": {
+                                        "path": "./concepts/rules/semantics/protocolRule007.json"
+                                    }
+                                }
+                            }
+                        },
+                        "dataContracts": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule008": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule008.json"
+                                    },
+                                    "protocolRule009": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule009.json"
+                                    },
+                                    "protocolRule010": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule010.json"
+                                    },
+                                    "protocolRule011": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule011.json"
+                                    },
+                                    "protocolRule012": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule012.json"
+                                    }
+                                }
+                            }
+                        },
+                        "internalData": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule013": {
+                                        "path": "./concepts/rules/internalData/protocolRule013.json"
+                                    },
+                                    "protocolRule014": {
+                                        "path": "./concepts/rules/internalData/protocolRule014.json"
+                                    },
+                                    "protocolRule015": {
+                                        "path": "./concepts/rules/internalData/protocolRule015.json"
+                                    }
+                                }
+                            }
+                        },
+                        "intents": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule016": {
+                                        "path": "./concepts/rules/intents/protocolRule016.json"
+                                    },
+                                    "protocolRule017": {
+                                        "path": "./concepts/rules/intents/protocolRule017.json"
+                                    },
+                                    "protocolRule018": {
+                                        "path": "./concepts/rules/intents/protocolRule018.json"
+                                    },
+                                    "protocolRule019": {
+                                        "path": "./concepts/rules/intents/protocolRule019.json"
+                                    },
+                                    "protocolRule020": {
+                                        "path": "./concepts/rules/intents/protocolRule020.json"
+                                    }
+                                }
+                            }
+                        },
+                        "stateMachines": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule021": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule021.json"
+                                    },
+                                    "protocolRule022": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule022.json"
+                                    },
+                                    "protocolRule023": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule023.json"
+                                    },
+                                    "protocolRule024": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule024.json"
+                                    }
+                                }
+                            }
+                        },
+                        "settings": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule025": {
+                                        "path": "./concepts/rules/settings/protocolRule025.json"
+                                    },
+                                    "protocolRule026": {
+                                        "path": "./concepts/rules/settings/protocolRule026.json"
+                                    }
+                                }
+                            }
+                        },
+                        "presentation": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule027": {
+                                        "path": "./concepts/rules/presentation/protocolRule027.json"
+                                    },
+                                    "protocolRule028": {
+                                        "path": "./concepts/rules/presentation/protocolRule028.json"
+                                    },
+                                    "protocolRule029": {
+                                        "path": "./concepts/rules/presentation/protocolRule029.json"
+                                    },
+                                    "protocolRule030": {
+                                        "path": "./concepts/rules/presentation/protocolRule030.json"
+                                    }
+                                }
+                            }
+                        },
+                        "apiServices": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule031": {
+                                        "path": "./concepts/rules/apiServices/protocolRule031.json"
+                                    },
+                                    "protocolRule032": {
+                                        "path": "./concepts/rules/apiServices/protocolRule032.json"
+                                    },
+                                    "protocolRule033": {
+                                        "path": "./concepts/rules/apiServices/protocolRule033.json"
+                                    },
+                                    "protocolRule034": {
+                                        "path": "./concepts/rules/apiServices/protocolRule034.json"
+                                    }
+                                }
+                            }
+                        },
+                        "governance": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule035": {
+                                        "path": "./concepts/rules/governance/protocolRule035.json"
+                                    },
+                                    "protocolRule036": {
+                                        "path": "./concepts/rules/governance/protocolRule036.json"
+                                    },
+                                    "protocolRule037": {
+                                        "path": "./concepts/rules/governance/protocolRule037.json"
+                                    },
+                                    "protocolRule038": {
+                                        "path": "./concepts/rules/governance/protocolRule038.json"
+                                    },
+                                    "protocolRule039": {
+                                        "path": "./concepts/rules/governance/protocolRule039.json"
+                                    }
+                                }
+                            }
+                        },
+                        "compositionBoundaries": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule040": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule040.json"
+                                    },
+                                    "protocolRule041": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule041.json"
+                                    },
+                                    "protocolRule042": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule042.json"
+                                    }
+                                }
+                            }
+                        },
+                        "conformance": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule043": {
+                                        "path": "./concepts/rules/conformance/protocolRule043.json"
+                                    },
+                                    "protocolRule044": {
+                                        "path": "./concepts/rules/conformance/protocolRule044.json"
+                                    },
+                                    "protocolRule045": {
+                                        "path": "./concepts/rules/conformance/protocolRule045.json"
+                                    },
+                                    "protocolRule046": {
+                                        "path": "./concepts/rules/conformance/protocolRule046.json"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "architectureRules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "architectureRule001": {
+                                "path": "./concepts/architectureRules/architectureRule001.json"
+                            },
+                            "architectureRule002": {
+                                "path": "./concepts/architectureRules/architectureRule002.json"
+                            },
+                            "architectureRule003": {
+                                "path": "./concepts/architectureRules/architectureRule003.json"
+                            },
+                            "architectureRule004": {
+                                "path": "./concepts/architectureRules/architectureRule004.json"
+                            },
+                            "architectureRule005": {
+                                "path": "./concepts/architectureRules/architectureRule005.json"
+                            },
+                            "architectureRule006": {
+                                "path": "./concepts/architectureRules/architectureRule006.json"
+                            },
+                            "architectureRule007": {
+                                "path": "./concepts/architectureRules/architectureRule007.json"
+                            },
+                            "architectureRule008": {
+                                "path": "./concepts/architectureRules/architectureRule008.json"
+                            },
+                            "architectureRule009": {
+                                "path": "./concepts/architectureRules/architectureRule009.json"
+                            },
+                            "architectureRule010": {
+                                "path": "./concepts/architectureRules/architectureRule010.json"
+                            },
+                            "architectureRule011": {
+                                "path": "./concepts/architectureRules/architectureRule011.json"
+                            },
+                            "architectureRule012": {
+                                "path": "./concepts/architectureRules/architectureRule012.json"
+                            },
+                            "architectureRule017": {
+                                "path": "./concepts/architectureRules/architectureRule017.json"
+                            },
+                            "architectureRule018": {
+                                "path": "./concepts/architectureRules/architectureRule018.json"
+                            },
+                            "architectureRule019": {
+                                "path": "./concepts/architectureRules/architectureRule019.json"
+                            },
+                            "architectureRule020": {
+                                "path": "./concepts/architectureRules/architectureRule020.json"
+                            },
+                            "architectureRule021": {
+                                "path": "./concepts/architectureRules/architectureRule021.json"
+                            },
+                            "architectureRule022": {
+                                "path": "./concepts/architectureRules/architectureRule022.json"
+                            },
+                            "architectureRule023": {
+                                "path": "./concepts/architectureRules/architectureRule023.json"
+                            },
+                            "architectureRule024": {
+                                "path": "./concepts/architectureRules/architectureRule024.json"
+                            },
+                            "architectureRule025": {
+                                "path": "./concepts/architectureRules/architectureRule025.json"
+                            },
+                            "architectureRule026": {
+                                "path": "./concepts/architectureRules/architectureRule026.json"
+                            },
+                            "architectureRule027": {
+                                "path": "./concepts/architectureRules/architectureRule027.json"
+                            },
+                            "architectureRule028": {
+                                "path": "./concepts/architectureRules/architectureRule028.json"
+                            },
+                            "architectureRule029": {
+                                "path": "./concepts/architectureRules/architectureRule029.json"
+                            },
+                            "architectureRule030": {
+                                "path": "./concepts/architectureRules/architectureRule030.json"
+                            },
+                            "architectureRule031": {
+                                "path": "./concepts/architectureRules/architectureRule031.json"
+                            },
+                            "architectureRule032": {
+                                "path": "./concepts/architectureRules/architectureRule032.json"
+                            },
+                            "architectureRule033": {
+                                "path": "./concepts/architectureRules/architectureRule033.json"
+                            },
+                            "architectureRule034": {
+                                "path": "./concepts/architectureRules/architectureRule034.json"
+                            },
+                            "architectureRule035": {
+                                "path": "./concepts/architectureRules/architectureRule035.json"
+                            },
+                            "architectureRule036": {
+                                "path": "./concepts/architectureRules/architectureRule036.json"
+                            },
+                            "architectureRule037": {
+                                "path": "./concepts/architectureRules/architectureRule037.json"
+                            },
+                            "architectureRule038": {
+                                "path": "./concepts/architectureRules/architectureRule038.json"
+                            },
+                            "architectureRule039": {
+                                "path": "./concepts/architectureRules/architectureRule039.json"
+                            },
+                            "architectureRule040": {
+                                "path": "./concepts/architectureRules/architectureRule040.json"
+                            },
+                            "architectureRule041": {
+                                "path": "./concepts/architectureRules/architectureRule041.json"
+                            },
+                            "architectureRule042": {
+                                "path": "./concepts/architectureRules/architectureRule042.json"
+                            },
+                            "architectureRule043": {
+                                "path": "./concepts/architectureRules/architectureRule043.json"
+                            },
+                            "architectureRule044": {
+                                "path": "./concepts/architectureRules/architectureRule044.json"
+                            },
+                            "architectureRule045": {
+                                "path": "./concepts/architectureRules/architectureRule045.json"
+                            },
+                            "architectureRule046": {
+                                "path": "./concepts/architectureRules/architectureRule046.json"
+                            },
+                            "architectureRule047": {
+                                "path": "./concepts/architectureRules/architectureRule047.json"
+                            },
+                            "architectureRule048": {
+                                "path": "./concepts/architectureRules/architectureRule048.json"
+                            },
+                            "architectureRule013": {
+                                "path": "./concepts/architectureRules/architectureRule013.json"
+                            },
+                            "architectureRule014": {
+                                "path": "./concepts/architectureRules/architectureRule014.json"
+                            },
+                            "architectureRule015": {
+                                "path": "./concepts/architectureRules/architectureRule015.json"
+                            },
+                            "architectureRule016": {
+                                "path": "./concepts/architectureRules/architectureRule016.json"
+                            }
+                        }
+                    }
+                },
+                "supplementalRules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "subscriptionProtocol": {
+                                "path": "./concepts/supplementalRules/subscriptionProtocol.json"
+                            },
+                            "exposureProtocol": {
+                                "path": "./concepts/supplementalRules/exposureProtocol.json"
+                            },
+                            "structuralDiscoveryProtocol": {
+                                "path": "./concepts/supplementalRules/structuralDiscoveryProtocol.json"
+                            },
+                            "domainProjectionProtocol": {
+                                "path": "./concepts/supplementalRules/domainProjectionProtocol.json"
+                            },
+                            "declaredOwnershipProtocol": {
+                                "path": "./concepts/supplementalRules/declaredOwnershipProtocol.json"
+                            },
+                            "destructionProtocol": {
+                                "path": "./concepts/supplementalRules/destructionProtocol.json"
+                            },
+                            "stylesetProtocol": {
+                                "path": "./concepts/supplementalRules/stylesetProtocol.json"
+                            },
+                            "backendResponseProtocol": {
+                                "path": "./concepts/supplementalRules/backendResponseProtocol.json"
+                            },
+                            "packageSixProtocol": {
+                                "path": "./concepts/supplementalRules/packageSixProtocol.json"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "development": {
+            "discovery": {
+                "read": "global"
+            },
+            "domains": {
+                "approaches": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "correctionApproach": {
+                                "path": "./concepts/development/approaches/correctionApproach.json"
+                            },
+                            "refinementApproach": {
+                                "path": "./concepts/development/approaches/refinementApproach.json"
+                            },
+                            "developmentApproach": {
+                                "path": "./concepts/development/approaches/developmentApproach.json"
+                            },
+                            "architectureApproach": {
+                                "path": "./concepts/development/approaches/architectureApproach.json"
+                            },
+                            "investigationApproach": {
+                                "path": "./concepts/development/approaches/investigationApproach.json"
+                            }
+                        }
+                    }
+                },
+                "diagnosis": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "diagnosticWorkflow": {
+                                "path": "./concepts/development/diagnosis/diagnosticWorkflow.json"
+                            },
+                            "rootCauseTrace": {
+                                "path": "./concepts/development/diagnosis/rootCauseTrace.json"
+                            },
+                            "diagnoseDeclaration": {
+                                "path": "./concepts/development/diagnosis/diagnoseDeclaration.json"
+                            },
+                            "diagnoseIntent": {
+                                "path": "./concepts/development/diagnosis/diagnoseIntent.json"
+                            },
+                            "diagnoseState": {
+                                "path": "./concepts/development/diagnosis/diagnoseState.json"
+                            },
+                            "diagnoseData": {
+                                "path": "./concepts/development/diagnosis/diagnoseData.json"
+                            },
+                            "diagnoseComponent": {
+                                "path": "./concepts/development/diagnosis/diagnoseComponent.json"
+                            },
+                            "diagnosePresentation": {
+                                "path": "./concepts/development/diagnosis/diagnosePresentation.json"
+                            },
+                            "diagnoseAPI": {
+                                "path": "./concepts/development/diagnosis/diagnoseAPI.json"
+                            },
+                            "diagnoseKnowledge": {
+                                "path": "./concepts/development/diagnosis/diagnoseKnowledge.json"
+                            }
+                        }
+                    }
+                },
+                "principles": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "knowledgeSovereignty": {
+                                "path": "./concepts/development/principles/knowledgeSovereignty.json"
+                            },
+                            "developmentEfficiency": {
+                                "path": "./concepts/development/principles/developmentEfficiency.json"
+                            },
+                            "sharedDevelopmentKnowledge": {
+                                "path": "./concepts/development/principles/sharedDevelopmentKnowledge.json"
+                            },
+                            "codingGuideline01": {
+                                "path": "./concepts/development/principles/codingGuideline01.json"
+                            },
+                            "codingGuideline02": {
+                                "path": "./concepts/development/principles/codingGuideline02.json"
+                            },
+                            "codingGuideline03": {
+                                "path": "./concepts/development/principles/codingGuideline03.json"
+                            },
+                            "codingGuideline04": {
+                                "path": "./concepts/development/principles/codingGuideline04.json"
+                            },
+                            "codingGuideline05": {
+                                "path": "./concepts/development/principles/codingGuideline05.json"
+                            },
+                            "codingGuideline06": {
+                                "path": "./concepts/development/principles/codingGuideline06.json"
+                            },
+                            "codingGuideline07": {
+                                "path": "./concepts/development/principles/codingGuideline07.json"
+                            },
+                            "codingGuideline08": {
+                                "path": "./concepts/development/principles/codingGuideline08.json"
+                            },
+                            "codingGuideline09": {
+                                "path": "./concepts/development/principles/codingGuideline09.json"
+                            },
+                            "codingGuideline10": {
+                                "path": "./concepts/development/principles/codingGuideline10.json"
+                            },
+                            "codingGuideline11": {
+                                "path": "./concepts/development/principles/codingGuideline11.json"
+                            },
+                            "codingGuideline11_1": {
+                                "path": "./concepts/development/principles/codingGuideline11_1.json"
+                            },
+                            "codingGuideline12": {
+                                "path": "./concepts/development/principles/codingGuideline12.json"
+                            },
+                            "codingGuideline13": {
+                                "path": "./concepts/development/principles/codingGuideline13.json"
+                            },
+                            "codingGuideline14": {
+                                "path": "./concepts/development/principles/codingGuideline14.json"
+                            },
+                            "codingGuideline15": {
+                                "path": "./concepts/development/principles/codingGuideline15.json"
+                            },
+                            "codingGuideline16": {
+                                "path": "./concepts/development/principles/codingGuideline16.json"
+                            }
+                        }
+                    }
+                },
+                "collaboration": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "executionAuthorization": {
+                                "path": "./concepts/development/collaboration/executionAuthorization.json"
+                            },
+                            "developmentEscalation": {
+                                "path": "./concepts/development/collaboration/developmentEscalation.json"
+                            },
+                            "aiBootstrap": {
+                                "path": "./concepts/development/collaboration/aiBootstrap.json"
+                            },
+                            "aiAuthority": {
+                                "path": "./concepts/development/collaboration/aiAuthority.json"
+                            },
+                            "aiComponentDiscovery": {
+                                "path": "./concepts/development/collaboration/aiComponentDiscovery.json"
+                            },
+                            "aiDependencyExpansion": {
+                                "path": "./concepts/development/collaboration/aiDependencyExpansion.json"
+                            },
+                            "aiImplementationWorkflow": {
+                                "path": "./concepts/development/collaboration/aiImplementationWorkflow.json"
+                            },
+                            "aiVerificationWorkflow": {
+                                "path": "./concepts/development/collaboration/aiVerificationWorkflow.json"
+                            },
+                            "aiKnowledgeMaintenance": {
+                                "path": "./concepts/development/collaboration/aiKnowledgeMaintenance.json"
+                            },
+                            "aiIssueExecution": {
+                                "path": "./concepts/development/collaboration/aiIssueExecution.json"
+                            },
+                            "semanticBootstrapTarget": {
+                                "path": "./concepts/development/collaboration/semanticBootstrapTarget.json"
+                            }
+                        }
+                    }
+                },
+                "verification": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "developmentEvidence": {
+                                "path": "./concepts/development/verification/developmentEvidence.json"
+                            },
+                            "regressionComparison": {
+                                "path": "./concepts/development/verification/regressionComparison.json"
+                            },
+                            "kpaIndependentExecution": {
+                                "path": "./concepts/development/verification/kpaIndependentExecution.json"
+                            }
+                        }
+                    }
+                },
+                "methodology": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "developmentPhase1": {
+                                "path": "./concepts/development/methodology/developmentPhase1.json"
+                            },
+                            "developmentPhase2": {
+                                "path": "./concepts/development/methodology/developmentPhase2.json"
+                            },
+                            "developmentPhase3": {
+                                "path": "./concepts/development/methodology/developmentPhase3.json"
+                            },
+                            "developmentPhase4": {
+                                "path": "./concepts/development/methodology/developmentPhase4.json"
+                            },
+                            "developmentPhase5": {
+                                "path": "./concepts/development/methodology/developmentPhase5.json"
+                            },
+                            "crossPhaseRules": {
+                                "path": "./concepts/development/methodology/crossPhaseRules.json"
+                            },
+                            "issueLifecycle": {
+                                "path": "./concepts/development/methodology/issueLifecycle.json"
+                            },
+                            "continuousRefinement": {
+                                "path": "./concepts/development/methodology/continuousRefinement.json"
+                            }
+                        }
+                    }
+                },
+                "patterns": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "implementationPattern01": {
+                                "path": "./concepts/development/patterns/implementationPattern01.json"
+                            },
+                            "implementationPattern02": {
+                                "path": "./concepts/development/patterns/implementationPattern02.json"
+                            },
+                            "implementationPattern03": {
+                                "path": "./concepts/development/patterns/implementationPattern03.json"
+                            },
+                            "implementationPattern04": {
+                                "path": "./concepts/development/patterns/implementationPattern04.json"
+                            },
+                            "implementationPattern05": {
+                                "path": "./concepts/development/patterns/implementationPattern05.json"
+                            },
+                            "implementationPattern06": {
+                                "path": "./concepts/development/patterns/implementationPattern06.json"
+                            },
+                            "implementationPattern07": {
+                                "path": "./concepts/development/patterns/implementationPattern07.json"
+                            },
+                            "implementationPattern08": {
+                                "path": "./concepts/development/patterns/implementationPattern08.json"
+                            },
+                            "implementationPattern09": {
+                                "path": "./concepts/development/patterns/implementationPattern09.json"
+                            },
+                            "patternDomainVisualization": {
+                                "path": "./concepts/development/patterns/patternDomainVisualization.json"
+                            }
+                        }
+                    }
+                },
+                "antiPatterns": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "symptomPatching": {
+                                "path": "./concepts/development/antiPatterns/symptomPatching.json"
+                            },
+                            "declarationGuessing": {
+                                "path": "./concepts/development/antiPatterns/declarationGuessing.json"
+                            },
+                            "validationWeakening": {
+                                "path": "./concepts/development/antiPatterns/validationWeakening.json"
+                            },
+                            "architecturalBypass": {
+                                "path": "./concepts/development/antiPatterns/architecturalBypass.json"
+                            },
+                            "implicitBehavior": {
+                                "path": "./concepts/development/antiPatterns/implicitBehavior.json"
+                            },
+                            "knowledgeDuplication": {
+                                "path": "./concepts/development/antiPatterns/knowledgeDuplication.json"
+                            },
+                            "unnecessaryAbstraction": {
+                                "path": "./concepts/development/antiPatterns/unnecessaryAbstraction.json"
+                            },
+                            "prematureCompletion": {
+                                "path": "./concepts/development/antiPatterns/prematureCompletion.json"
+                            },
+                            "excessiveInvestigation": {
+                                "path": "./concepts/development/antiPatterns/excessiveInvestigation.json"
+                            }
+                        }
+                    }
+                },
+                "analysis": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "kpaBoundaries": {
+                                "path": "./concepts/development/analysis/kpaBoundaries.json"
+                            },
+                            "kpaPipeline": {
+                                "path": "./concepts/development/analysis/kpaPipeline.json"
+                            },
+                            "kpaCLI": {
+                                "path": "./concepts/development/analysis/kpaCLI.json"
+                            },
+                            "kpaCorrectionWorkflow": {
+                                "path": "./concepts/development/analysis/kpaCorrectionWorkflow.json"
+                            },
+                            "kpaFindingSemantics": {
+                                "path": "./concepts/development/analysis/kpaFindingSemantics.json"
+                            },
+                            "kpaCoverageLimits": {
+                                "path": "./concepts/development/analysis/kpaCoverageLimits.json"
+                            },
+                            "kpaAnalyzeCapability": {
+                                "path": "./concepts/development/analysis/kpaAnalyzeCapability.json"
+                            },
+                            "kpaExplainCapability": {
+                                "path": "./concepts/development/analysis/kpaExplainCapability.json"
+                            },
+                            "kpaDescribeCapability": {
+                                "path": "./concepts/development/analysis/kpaDescribeCapability.json"
+                            },
+                            "kpaDiscoverCapability": {
+                                "path": "./concepts/development/analysis/kpaDiscoverCapability.json"
+                            },
+                            "kpaSchemaCapability": {
+                                "path": "./concepts/development/analysis/kpaSchemaCapability.json"
+                            },
+                            "kpaCompareCapability": {
+                                "path": "./concepts/development/analysis/kpaCompareCapability.json"
+                            },
+                            "kpaVerifyCapability": {
+                                "path": "./concepts/development/analysis/kpaVerifyCapability.json"
+                            },
+                            "semanticAuthorityTransition": {
+                                "path": "./concepts/development/analysis/semanticAuthorityTransition.json"
+                            },
+                            "componentDocumentationTransition": {
+                                "path": "./concepts/development/analysis/componentDocumentationTransition.json"
+                            },
+                            "kpaKnowledgeConsumptionContract": {
+                                "path": "./concepts/development/analysis/kpaKnowledgeConsumptionContract.json"
+                            },
+                            "diagnosticKnowledgeMapping": {
+                                "path": "./concepts/development/analysis/diagnosticKnowledgeMapping.json"
+                            },
+                            "semanticConsolidationChecks": {
+                                "path": "./concepts/development/analysis/semanticConsolidationChecks.json"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "discovery": {
+        "structure": {
+            "scope": "explicit",
+            "domains": [
+                "kuinu.demo",
+                "kuinu.webPage",
+                "kuinu.webPage.landingPage",
+                "kuinu.webPage.frameworkDocumentation",
+                "kuinu.demo.pizzaFactory",
+                "kuinu.demo.agent",
+                "kuinu.demo.proofOfConcepts",
+                "kuinu.demo.proofOfConcepts.collections",
+                "kuinu.demo.proofOfConcepts.authentication",
+                "kuinu.demo.proofOfConcepts.layouts",
+                "kuinu.demo.proofOfConcepts.settings",
+                "kuinu.runtimeExplorer"
+            ]
+        },
+        "read": {
+            "scope": "explicit",
+            "domains": [
+                "kuinu.demo",
+                "kuinu.webPage",
+                "kuinu.webPage.landingPage",
+                "kuinu.webPage.frameworkDocumentation",
+                "kuinu.demo.pizzaFactory",
+                "kuinu.demo.agent",
+                "kuinu.demo.proofOfConcepts",
+                "kuinu.demo.proofOfConcepts.collections",
+                "kuinu.demo.proofOfConcepts.authentication",
+                "kuinu.demo.proofOfConcepts.layouts",
+                "kuinu.demo.proofOfConcepts.settings",
+                "kuinu.runtimeExplorer"
+            ]
         }
     }
 }

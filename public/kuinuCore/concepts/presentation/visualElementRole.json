@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "visualElementRole",
+        "name": "Visual Element Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Visual materialization and responsive shell management, independent of application ownership."
+    },
+    "properties": {},
+    "relations": {}
+}

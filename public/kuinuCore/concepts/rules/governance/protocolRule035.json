@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule035",
+        "name": "PROT-035",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Identity, ownership, domain authorization, subscription and contract compatibility are independent concepts.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-035"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision03",
+            "protoDecision09",
+            "protoDecision10",
+            "ModuleRegistry",
+            "Messenger"
+        ]
+    }
+}

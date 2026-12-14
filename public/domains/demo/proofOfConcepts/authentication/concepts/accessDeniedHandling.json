@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "accessDeniedHandling",
+        "name": "Access Denied Handling",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Handling a denied service response through a declared response rule and orchestrator action."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.webPage.frameworkDocumentation:apiBoundary"
+        ]
+    }
+}

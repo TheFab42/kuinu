@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "manifestationOf",
+        "name": "Manifestation Of",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'manifestationOf' with explicitly declared inverse 'manifestedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "manifestedBy"
+        ]
+    }
+}

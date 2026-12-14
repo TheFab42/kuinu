@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "kuinu",
+        "name": "Kuinu",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A fictional pizza-loving character concept in the form of a naughty and somewhat mischievous dog, shared by WhiteKuinu and BlackKuinu."
+    },
+    "properties": {},
+    "relations": {
+        "likes": [
+            "kuinu.pizza:pizza"
+        ],
+        "recognizes": [
+            "kuinu.characters.culture:holyOven"
+        ]
+    }
+}

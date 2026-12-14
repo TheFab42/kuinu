@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule023",
+        "name": "PROT-023",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Failure after entering an intermediate state MUST NOT implicitly restore the source state or enter the success target. Explicit failure transitions are a future extension (REQ-004). Independent permitted concurrent actions may change state.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-023"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision14",
+            "StateMachine"
+        ]
+    }
+}

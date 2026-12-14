@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "ownership",
+        "name": "Ownership",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Lifecycle responsibility, independent of presentation and communication authorization."
+    },
+    "properties": {},
+    "relations": {}
+}

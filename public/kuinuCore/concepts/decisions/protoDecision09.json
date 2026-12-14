@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision09",
+        "name": "AD-09 — Composition and ownership",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Operational composition declarations establish possible ownership and constrain instantiation. Actual ownership is runtime evidence. Presentation, communication and authorization remain independent.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-09"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "composition",
+            "ownership"
+        ]
+    }
+}

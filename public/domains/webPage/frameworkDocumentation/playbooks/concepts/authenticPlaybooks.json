@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "authenticPlaybooks",
+        "name": "Authentic Component Playbooks",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Commented pizza examples grounded in registered Kuinu roles, runtime mechanisms, domain registration, and the current protocol."
+    },
+    "properties": {},
+    "relations": {}
+}

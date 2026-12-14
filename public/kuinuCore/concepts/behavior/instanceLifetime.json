@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "instanceLifetime",
+        "name": "Instance Lifetime",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Framework instance admission, ownership and permanent destruction, independent of application behavioral state."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "ownership"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "declaration",
+        "name": "Declaration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authoritative explicit definition of knowledge or functional obligations."
+    },
+    "properties": {},
+    "relations": {}
+}

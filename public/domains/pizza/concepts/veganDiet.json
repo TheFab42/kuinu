@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "veganDiet",
+        "name": "Vegan Diet",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A diet excluding animal-derived ingredients."
+    },
+    "properties": {},
+    "relations": {
+        "excludes": [
+            "kuinu.pizza:animalDerived"
+        ],
+        "allows": [
+            "kuinu.pizza:veganCompatible"
+        ]
+    }
+}

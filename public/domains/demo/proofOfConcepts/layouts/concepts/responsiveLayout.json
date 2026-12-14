@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "responsiveLayout",
+        "name": "Responsive Layout",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Presentation rules that adapt component arrangement to screen, laptop and mobile breakpoints."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.webPage.frameworkDocumentation:interaction"
+        ]
+    }
+}

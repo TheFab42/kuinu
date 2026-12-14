@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "prioritizes",
+        "name": "Prioritizes",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'prioritizes' with explicitly declared inverse 'prioritizedBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "prioritizedBy"
+        ]
+    }
+}

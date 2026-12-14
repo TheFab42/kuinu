@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule027",
+        "name": "ARCH-027",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "State machines define permitted actions, behavioral states and transitions. A single state MAY suffice when behavior does not require state-dependent differentiation."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-027"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "behavioralExecution",
+            "StateMachine"
+        ]
+    }
+}

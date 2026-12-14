@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "fabian",
+        "name": "Fabian",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The human creator and collaborator developing the Kuinu framework."
+    },
+    "properties": {},
+    "relations": {
+        "hasPersona": [
+            "kuinu.characters:faubi"
+        ],
+        "collaboratesWith": [
+            "kuinu.collaborators:chatGPT"
+        ],
+        "created": [
+            "kuinu.webPage.frameworkDocumentation:kuinuFramework"
+        ],
+        "recognizes": [
+            "kuinu.characters.culture:pizzaFirst"
+        ]
+    }
+}

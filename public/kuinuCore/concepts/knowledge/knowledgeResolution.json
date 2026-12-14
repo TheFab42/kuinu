@@ -1,0 +1,18 @@
+{
+    "identity": {
+        "id": "knowledgeResolution",
+        "name": "Knowledge Resolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authorized deterministic resolution of entity knowledge, preserving provenance, unresolved results and contextual evidence."
+    },
+    "properties": {},
+    "relations": {
+        "requires": [
+            "deterministicResolution",
+            "provenance",
+            "authorization"
+        ]
+    }
+}

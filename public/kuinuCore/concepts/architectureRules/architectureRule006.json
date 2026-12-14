@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule006",
+        "name": "ARCH-006",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Communication: authorization and subscription MUST remain distinct."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-006"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "unnecessaryAbstraction",
+        "name": "Unnecessary abstraction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Require tangible benefit from abstraction without concealing boundaries."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline01"
+        ]
+    }
+}

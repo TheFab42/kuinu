@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "architectureRule014",
+        "name": "ARCH-014",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "InteractionComponent: An IC owns a compact, coherent unit of interaction. It MAY implement local workflows, validation, calculations, derived data and declarative composition. The authority of a result, rather than the complexity of its calculation, determines whether it belongs in an IC.\n\nICs MUST NOT assume application-level business authority, directly access APIs, or become independent frontend applications. Their composition SHOULD be declarative and bounded; arbitrary creation of elements at runtime without an interaction need SHOULD be avoided. Dynamic composition driven by application context, external data sourcing or business decisions belongs to an Orchestrator."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-014"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole"
+        ]
+    }
+}

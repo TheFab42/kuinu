@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "developmentApproach",
+        "name": "Development Approach",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Introduce functional capabilities through the existing five maturity phases.",
+        "guidance": "Requirements; architecture; executable architecture; functional completion; visual refinement."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {}
+}

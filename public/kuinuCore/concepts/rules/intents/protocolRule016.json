@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule016",
+        "name": "PROT-016",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inbound and outbound intent contracts declare communication capabilities, parameters and results where applicable. An intent is distinct from its recipient's internal action.\n  - An omitted parameter declaration leaves parameters unconstrained by the framework; the component retains responsibility for their interpretation and validation.\n  - An explicit empty parameters: {} declaration accepts no parameters. A nonempty declaration constrains permitted names, types and declared constraints; parameters are mandatory unless explicitly optional.\n  - Each declared endpoint contract MUST be enforced at dispatch. Where both endpoints declare parameters, subscription MUST establish compatibility; an unconstrained endpoint does not invalidate a subscription.\n  - Result declarations are likewise optional constraints; any declared result guarantee MUST be enforced. Where both endpoints declare results, subscription MUST establish compatibility; otherwise enforce the declared endpoint at runtime.\n  - Dynamic intent parameter constraints require further runtime integration; static constraints are the current implementation baseline.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-016"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision10",
+            "Messenger",
+            "StateMachine"
+        ]
+    }
+}

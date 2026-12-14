@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "cardinality",
+        "name": "Cardinality",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declared bounds on composition membership; not an immediate creation requirement."
+    },
+    "properties": {},
+    "relations": {}
+}

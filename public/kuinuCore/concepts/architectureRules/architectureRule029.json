@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule029",
+        "name": "ARCH-029",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "External participants MAY request actions but MUST NOT directly manipulate another component's behavioral state. Private implementation functions MAY support actions but MUST NOT provide an alternative external behavioral interface. Disabled UI controls are conveniences, not authoritative enforcement."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-029"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "behavioralExecution",
+            "StateMachine"
+        ]
+    }
+}

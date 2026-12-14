@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline14",
+        "name": "CG-14 — Architecture-first, skeleton-first development",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "For substantial multi-component work, follow DEVELOPMENT_METHODOLOGY.md: requirements engineering, architectural design, executable architecture, functional completion and visual refinement. Prefer implementation maturity stages over arbitrary file-by-file decomposition:\n\n1. Establish agreed requirements, shared/specific elements, reuse, layout and acceptance criteria; agree on a compact architectural visualization of component inventory, composition, ownership, responsibilities, main contracts/intents, states and presentation relationships.\n2. Build the entire coherent protocol skeleton in one agreed delivery step: register components, instantiate them, declare contracts, subscriptions, mappings, state machines and presentation relationships.\n3. Validate the main flow using identifiable visual placeholders, test controls, state indicators and intent responses. Placeholder behavior must be clearly identified and must not disguise production failure.\n4. Complete all agreed flows, states, actions, contracts, intents, business logic and failure paths against the agreed architecture.\n5. Refine visualization, responsiveness, edge cases, recovery and regression tests.\n\nRun KPA after establishing the protocol skeleton and before implementing private functionality, where tooling is available. Resolve introduced incompatibilities and explicitly assess relevant indeterminate findings.\n\nThe skeleton is the actual application architecture, not disposable scaffolding. Components can subsequently be implemented independently against agreed contracts. For AI contributors, once architecture and scope are agreed, execute the coherent package rather than repeatedly requesting approval for individual files. Pause for genuine blockers, new architectural decisions or ambiguity. Report actual changes and verification; distinguish static review from runtime tests. AGENTS.md should reference this workflow."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-14"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

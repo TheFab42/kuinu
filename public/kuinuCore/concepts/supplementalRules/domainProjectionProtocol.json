@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "domainProjectionProtocol",
+        "name": "Caller-authorized domain projection",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "`Orchestrator.discoverDomainModel({limit})` is a read-only, caller-bound operation routed through Kuinu's protected Gate to the authoritative ModuleRegistry. The registry checks the requesting instance's authenticated identity and Alive lifecycle; the caller cannot supply a substituted requester. Default and maximum projection limit: 2000 records. The DTO contains `revision: null` (no unauthorized mutation information), `limit`, `total`, `truncated`, `complete`, `authorizationTruncated`, `nodes`, `edges`, and `authorization`.\n\nNodes are registered domain identities (`kind: \"domain\"`, qualified `domain`, authorized parent ID and directly visible class/instance counts), registered class identities (`kind: \"class\"`, qualified `classId`, `componentType` and `domain`), and currently Alive runtime identities (`kind: \"instance\"`, authorized identity/name/class/type/domain). Domain nodes include authorized empty subdomains. Membership is represented only by `domainContains` and `domainMember` typed edges; neither implies ownership or execution. Domain visibility follows nearest enclosing `discovery.structure` policy, and component metadata also requires independent structural authorization. Endpoints that cannot both be shown are not linked, and hidden component records do not contribute to counts. Class records do not depend on instantiation, and live records reflect registered Alive instances at the time of discovery.\n\nAuthorization records are `{from, to, operation}`, with `operation` independently being `receiveIntents` or `instantiate`. They represent *possible domain authorization between structurally visible class endpoints or between currently visible instance endpoints*, evaluated exclusively by ModuleRegistry's existing access predicate and the registered target's `access` policy. Direction is source → target. A `descendants` policy permits a source in the target domain or its descendants; `ancestors` permits a source in the target domain or its ancestors; `branch` permits a source in the target's parent subtree; `self`, `global`, and explicit allowlists retain the exact registry semantics. There is no inferred authorization from ownership, subscriptions or observed communication. The permission matrix does NOT establish an actual subscription, class contract compatibility, available recipient intent or executed event. Authorization projection is independently bounded at 12,000 records and marks truncation.\n\nThe Runtime Explorer consumes a validated, independently caller-authorized DTO and never independently implements permission rules. Declared Architecture shows the registered domain hierarchy and visible classes. Live Runtime retains the same hierarchy and shows visible Alive instances, refreshed on Explorer activation or explicit Refresh; **push-based automatic updates are not implemented**. The left-to-right tree uses compact component-type icons and separate domain nodes, without conflating permission overlays and hierarchical edges. Selected component authorization is directional; the all-permissions control aggregates permitted records by domain to reduce clutter."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "ModuleRegistry",
+            "authorization"
+        ]
+    }
+}

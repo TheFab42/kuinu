@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "mozzarella",
+        "name": "Mozzarella",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Conventional dairy cheese made from animal milk; not vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:animalDerived"
+        ]
+    }
+}

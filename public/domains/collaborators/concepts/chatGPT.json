@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "chatGPT",
+        "name": "Chat GPT",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The AI collaborator assisting Fabian with Kuinu's architecture, implementation and playful cultural conventions."
+    },
+    "properties": {},
+    "relations": {
+        "hasPersona": [
+            "kuinu.characters:fauGPT"
+        ],
+        "contributesTo": [
+            "kuinu.webPage.frameworkDocumentation:kuinuFramework"
+        ],
+        "recognizes": [
+            "kuinu.characters.culture:pizzaFirst"
+        ]
+    }
+}

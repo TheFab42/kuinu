@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protoDecision11",
+        "name": "AD-11 — Independent functional layers",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Entity declarations do not imply functional layers. Layers are explicit, independently fulfilled and resolved; inheritance does not implicitly merge or overwrite declarations.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-11"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "layer",
+            "fulfillment"
+        ]
+    }
+}

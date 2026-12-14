@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule007",
+        "name": "ARCH-007",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Identity: component identity MUST be independent of representation and placement."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-007"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

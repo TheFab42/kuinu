@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaExplainCapability",
+        "name": "Explain",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Map actual diagnostic codes to investigation playbooks; preserve findings without inferring root causes."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

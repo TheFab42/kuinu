@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule040",
+        "name": "PROT-040",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Structural composition and ownership do not determine the exclusive communication path. Authorized class-based and instance-specific subscriptions permit direct communication across composition boundaries.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-040"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision09",
+            "protoDecision10",
+            "Messenger",
+            "ModuleRegistry"
+        ]
+    }
+}

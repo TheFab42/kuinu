@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaCompareCapability",
+        "name": "Compare",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Compare same-scope Analyze reports using heuristic identities; report added, removed, changed, ambiguous findings and coverage. Removal is not proof of correction."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Implemented; verified at 64a2dc7 with 43 passing tests and identical-report CLI demonstration."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "companionOf",
+        "name": "Companion Of",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'companionOf' with explicitly declared inverse 'companionOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "companionOf"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "apiRole",
+        "name": "Api Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Adapter for external services through declared parameters, results and technical fulfillment."
+    },
+    "properties": {},
+    "relations": {}
+}

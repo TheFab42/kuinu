@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule041",
+        "name": "PROT-041",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "No separate proxy abstraction is required. Actual behavioral interpretation and emission of another intent remain ordinary component behavior.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-041"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision09",
+            "protoDecision10",
+            "Messenger",
+            "ModuleRegistry"
+        ]
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "identity": {
+        "id": "kay",
+        "name": "Kay",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The name of the Kuinu framework release, based on a fictional character with the same name."
+    },
+    "properties": {},
+    "relations": {
+        "likes": [
+            "kuinu.characters:whiteKuinu",
+            "kuinu.characters:blackKuinu",
+            "kuinu.characters.culture:npg"
+        ]      
+    }
+}

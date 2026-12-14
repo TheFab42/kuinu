@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "delivers",
+        "name": "Delivers",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'delivers' with explicitly declared inverse 'deliveredBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "deliveredBy"
+        ]
+    }
+}

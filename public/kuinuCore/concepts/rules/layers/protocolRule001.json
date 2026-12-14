@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule001",
+        "name": "PROT-001",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A layer is an independently declared functional unit within a component instance. It does not acquire independent identity or ownership.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-001"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision11",
+            "LayerDeclaration"
+        ]
+    }
+}

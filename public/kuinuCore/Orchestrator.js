@@ -1,24 +1,65 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | Orchestrator
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  Orchestrators:
-//      -   workflows that own the app logic and data flow ('orchestrator-applications')
-//      -   instantiate APIs and InteractionComponents (as allowed by the domain model), and tie them logically together
-//      -   request the workspace to dock/render InteractionComponents
-//      -   can receive intents from InteractionComponents and react on them (state-machine)
-//      -   can create own workspaces (within their existing workspace)
-//      -   can instantiate and start other orchestrators (as allowed by the domain model)
-//
-// -------------------------------------------------------------------------------------------------------------------------------------
+import { LayerDeclaration } from "./LayerDeclaration.js"
+/**
+ * @kuinuComponent
+ * @name Orchestrator
+ * @file public/kuinuCore/Orchestrator.js
+ *
+ * @purpose
+ * Headless workflow controller coordinating application behavior, data flow and owned components.
+ *
+ * @responsibilities
+ * - Define and validate layer-specific workflow declarations
+ * - Execute behavioral state machines and map inbound intents to actions
+ * - Instantiate owned Orchestrators, ICs, APIs and Workspaces
+ * - Coordinate API calls, contract fulfillment and presentation requests
+ * - Notify Workspaces of priority changes
+ *
+ * @interfaces
+ * - Kuinu via Gate: instance creation, registry lookup and destruction
+ * - Messenger: authorized intent dispatch and reception
+ * - StateMachine: behavioral execution
+ * - ContractHandler and DataResolver: contract fulfillment and data resolution
+ * - Workspace: presentation claims and priority refresh
+ * - API: service execution
+ * - RuntimeConstraints: settings and enum validation
+ *
+ * @architecturalContext
+ * Owns business workflow rather than DOM rendering. Workspace decides presentation admission; ICs own interaction behavior. Ownership and presentation remain distinct.
+ *
+ * @internalStructure
+ * - Layer definitions and protected capabilities
+ * - Instance and layer state machines
+ * - Messenger and contract initialization
+ * - Factory and lookup helpers
+ * - API data access and legacy cache
+ * - Presentation claim construction and priority notification
+ */
 
 import { StateMachine } from "./StateMachine.js";
 import { Gate } from "./Gate.js";
-import { DataResolver } from "./DataResolver.js" 
+import { DataResolver } from "./DataResolver.js"
+import { readSetting, resolveEnum, validateEnum } from "./RuntimeConstraints.js" 
 import { ContractHandler } from "./ContractHandler.js";
 
 
 export class Orchestrator {
+    static declaration = {
+        "identity": {
+            "id": "Orchestrator",
+            "name": "Orchestrator",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Base class for headless workflow coordination, owned component creation and declared service, contract and presentation requests."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "orchestratorRole"
+            ]
+        }
+    }
+
 
     static type = "Orchestrator";
     static baseType = "Orchestrator";
@@ -41,11 +82,22 @@ export class Orchestrator {
     defineOrchestrator(definition) {
         // NADIRA — LAYER MIGRATION: preserve each complete Orchestrator definition.
         // Determine the declaring layer once; do not merge inherited definitions.
-        const layer = (typeof definition?.registration === 'function'
-            ? definition.registration()?.layer : undefined) ?? this.id ?? 'default'
+        const layer = definition?.layer
+        if (typeof layer !== 'string' || layer.trim().length === 0) {
+            throw new Error(`[${this.id}] layer must be a non-empty string`)
+        }
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate Orchestrator layer '${layer}'`)
         }
+        if (!this.#classDeclaration(layer)) throw new Error(`[${this.id}] missing class declaration for layer '${layer}'`)
+        {
+            for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "settingsContract"]) {
+                if (Object.hasOwn(definition, property)) throw new Error(`[${this.id}] '${property}' belongs to class declaration '${layer}'`)
+            }
+        }
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition, {
+            component: this.id, layer, entityType: "Orchestrator"
+        })
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 
@@ -56,6 +108,38 @@ export class Orchestrator {
         this.#definition = this.#layers.get(layer)
         return Object.freeze({
             // NADIRA — LAYER MIGRATION: each protected API retains its declaring layer.
+        setting: name => {
+            const workspace = this.#workspace
+            return readSetting(workspace?.settings ?? {}, this.#classDeclaration(layer).settingsContract, name)
+        },
+        updateWorkspaceSettings: async ({targetWorkspace = this.#workspace, settings}) => {
+            if (typeof targetWorkspace === "string") targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+            if (!targetWorkspace) throw new Error(`[${this.id}] unknown settings workspace`)
+            return await this.#gate.invoke({
+                entity: targetWorkspace,
+                service: "accessWorkspace",
+                functionname: "updateSettings",
+                args: {settings}
+            })
+        },
+        removeWorkspaceSettings: async ({targetWorkspace = this.#workspace, names}) => {
+            if (typeof targetWorkspace === "string") targetWorkspace = this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+            if (!targetWorkspace) throw new Error(`[${this.id}] unknown settings workspace`)
+            return await this.#gate.invoke({
+                entity: targetWorkspace,
+                service: "accessWorkspace",
+                functionname: "removeSettings",
+                args: {names}
+            })
+        },
+        enumOptions: async ({direction = "input", type = "value", name, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await resolveEnum(rule, this.#layerDefinition(layer).enumResolvers, context)
+        },
+        validateEnum: async ({direction = "input", type = "value", name, value, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await validateEnum(rule, this.#layerDefinition(layer).enumResolvers, value, context)
+        },
             data: async(args, targetLayer = layer) => {
                 return await this.#dataResolver.resolveInputContract({
                     attribute: args,
@@ -75,7 +159,7 @@ export class Orchestrator {
             },   
             callContract: async(args) => {
                 if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-                else {
+                {
                     return await this.#dataResolver.resolveOutputContract({
                         attribute: args.name, 
                         type: args.type,
@@ -85,8 +169,7 @@ export class Orchestrator {
                                 type: type,
                                 name: attribute,
                                 fulfiller: args.fulfiller,
-                                layer: args.layer ?? layer,
-                                inputOutput: 'output'
+                                layer: args.layer
                             })
                             return fulfilmnent
                         },
@@ -97,17 +180,51 @@ export class Orchestrator {
             },                     
             callApi: async (args)=> {return await this.#callApi(args)},
             executeActions: sequence => this.#messenger.executeActions({sender: this, token: this.#messengerToken, sequence, sourceLayer: layer}),
+            destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "requestDestruction", args: {entity}}),
+            destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "destructionStatus", args: {entity}}),
+            instantiate: async (args) => this.#instantiateDeclared({...args, layer}),
             instantiateOrchestrator: async (args)=> {return await this.#instantiateOrchestrator(args)},
             instantiateAPI: async (args)=> {return await this.#instantiateAPI(args)},
             instantiateInteractionComponent: async (args)=> {return await this.#instantiateInteractionComponent(args)},
             instantiateWorkspace: async (args)=> {return await this.#instantiateWorkspace(args)},
-            requestPresentation: async (args)=> {return await this.#requestPresentation(args)},
+            requestPresentation: async (args)=> {return await this.#requestPresentation({...args, layer})},
             // NADIRA — LAYER MIGRATION: retain the declaring layer on outbound intents.
             sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: args.sourceLayer ?? layer})},
-            apis: (id)=>{return this.#registryGetByType({id: id, type: 'api'})},
-            InteractionComponents: (id)=>{return this.#registryGetByType({id: id, type: 'interactionComponent'})},
-            orchestrators: (id)=>{return this.#registryGetByType({id: id, type: 'orchestrator'})},
-            workspaces: (id)=>{return this.#registryGetByType({id: id, type: 'workspace'})}
+            intent2Owner: async ({type, intent, async, targetLayer}) => await this.#sendIntent({
+                recipient: this.#owner,
+                intentType: type,
+                intent,
+                sourceLayer: layer,
+                targetLayer,
+                async
+            }),
+            subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient, name, declaration}) => {
+                if (name !== undefined || declaration !== undefined) {
+                    if (typeof name !== "string" || declaration === undefined) throw new Error("Invalid declarative subscription")
+                    return await this.#messenger.subscribeDeclaration({subscriber: this, token: this.#messengerToken, name, declaration})
+                }
+                if (sender !== undefined || recipient !== undefined) {
+                    const isClass = endpoint => endpoint && Object.hasOwn(endpoint, "className") && Object.hasOwn(endpoint, "domain")
+                    if (isClass(sender) || isClass(recipient)) {
+                        if (!isClass(sender) || !isClass(recipient) || target !== undefined || mutual || reverseIntents !== undefined || direction !== undefined) {
+                            throw new Error("Invalid class subscription arguments")
+                        }
+                        return await this.#messenger.subscribeClasses({requestor: this, token: this.#messengerToken, sender, recipient, intents})
+                    }
+                }
+                if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
+                return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
+            },
+            unsubscribe: async ({target, name}) => {
+                if (name !== undefined) return await this.#messenger.unsubscribeDeclaration({subscriber: this, token: this.#messengerToken, name})
+                return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
+            },
+            apis: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'api', domain, layer})},
+            InteractionComponents: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'interactionComponent', domain, layer})},
+            orchestrators: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'orchestrator', domain, layer})},
+            workspaces: (id, {domain, layer} = {})=>{return this.#registryGetByType({id, type: 'workspace', domain, layer})},
+            getStateMachine: ()=>{return this.#layers.get(layer).stateMachine()},
+            getCurrentState: () => this.#stateMachineForLayer(layer).current,
         });  
     }  
 
@@ -136,6 +253,113 @@ export class Orchestrator {
     #messenger
     #messengerToken = {} 
 
+    // Independent structural observation; the Gate supplies the authenticated caller.
+    async discoverStructure({limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverStructure", args: {limit}})
+    }
+
+    // Domain membership and possible access, independently caller-authorized by the registry.
+    async discoverDomainModel({limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverDomainModel", args: {limit}})
+    }
+
+    // Read-only semantic queries use this orchestrator's authenticated Gate identity.
+    async discoverSemantics({kind, limit} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverSemantics", args: {kind, limit}})
+    }
+
+    async resolveSemantics({capabilityId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveSemantics", args: {capabilityId}})
+    }
+    async describeSemantics({semanticId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "describeSemantics", args: {semanticId}})
+    }
+
+    async discoverKnowledge({kind, limit, projection} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "discoverKnowledge", args: {kind, limit, projection}})
+    }
+
+    async resolveRuntimeEntity({runtimeId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveRuntimeEntity", args: {runtimeId, requester: this}})
+    }
+
+    async discoverAgenticCapabilities({runtimeId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveAgenticCapabilities", args: {runtimeId, requester: this}})
+    }
+
+    async executeAgenticCapability({runtimeId, capability, arguments: suppliedArguments} = {}) {
+        const resolution = await this.#gate.invoke({
+            entity: this.#kuinu,
+            service: "accessKuinu",
+            functionname: "resolveAgenticCapability",
+            args: {runtimeId, capability, requester: this}
+        })
+        const supplied = {}
+        if (Array.isArray(suppliedArguments)) {
+            for (const item of suppliedArguments) {
+                if (!item || typeof item !== "object" || typeof item.name !== "string" ||
+                    Object.hasOwn(supplied, item.name)) throw new Error("Orchestrator | invalid supplied capability arguments")
+                supplied[item.name] = item.value
+            }
+        } else if (suppliedArguments && typeof suppliedArguments === "object") {
+            Object.assign(supplied, suppliedArguments)
+        } else if (suppliedArguments !== undefined) {
+            throw new Error("Orchestrator | invalid supplied capability arguments")
+        }
+        for (const [name, value] of Object.entries(resolution.fixedArguments)) {
+            if (Object.hasOwn(supplied, name) && supplied[name] !== value) {
+                throw new Error("Orchestrator | conflicting fixed capability argument: " + name)
+            }
+        }
+        const intent = {...supplied, ...resolution.fixedArguments}
+        for (const name of Object.keys(intent)) {
+            if (!Object.hasOwn(resolution.parameterContract, name)) {
+                throw new Error("Orchestrator | unsupported capability argument: " + name)
+            }
+        }
+        const target = await this.resolveRuntimeEntity({runtimeId})
+        await this.#messenger.subscribeDeclaration({
+            subscriber: this,
+            token: this.#messengerToken,
+            name: "agentCapability_" + capability,
+            declaration: {
+                target: {instance: runtimeId},
+                scope: "instance",
+                direction: "outbound",
+                intents: [resolution.intent]
+            }
+        })
+        return await this.#sendIntent({
+            recipient: target,
+            intentType: resolution.intent,
+            intent,
+            sourceLayer: this.#defaultLayer
+        })
+    }
+
+    async describeKnowledge({semanticId} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "describeKnowledge", args: {semanticId}})
+    }
+
+    async resolveKnowledge({entityId, property, context} = {}) {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "resolveKnowledge", args: {entityId, property, context}})
+    }
+
+    async discoverSubscriptions() {
+        return this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu",
+            functionname: "subscriptionKnowledge", args: {}})
+    }
+
     #gate
     #gateToken = {} 
 
@@ -145,7 +369,6 @@ export class Orchestrator {
     #defined
     #definition       
 
-    #instanceRegistry = {}
 
     #consumerContractHandler
     #contractHandler
@@ -159,11 +382,6 @@ export class Orchestrator {
     #instanceStatemachineToken = {}   
     
     #defaults = {
-        registration: ()=>{return {
-            instantiationPolicy: {
-                scope: 'global', 
-                deny: []}
-            }},
         semantics: {
             purpose: ' ',
             userGoal: ' ',
@@ -182,7 +400,7 @@ export class Orchestrator {
             rules: { 
                 Default: {definition: {id: 0, priority: -1},
                     actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
+                        activate: {action: async ()=>{}},                     
                     },
                 },   
             }     
@@ -203,7 +421,7 @@ export class Orchestrator {
                     initialize: {interState: "Initializing", target: "Initialized", action: async () => {
                         if (this.#validateDefinition()) {                         
                             await this.#initInstanceStatemachine()
-                            this.#initMessenger()
+                            await this.#initMessenger()
                             this.#initContractHandling()
                             //this.#debugLog('log', `XXX`)
                             this.#debugLog('log', `▶️ [${this.id}] | orchestrator initialized.`)                     
@@ -326,6 +544,9 @@ export class Orchestrator {
     #validateDefinition() {
         //console.log(`▶️ [${this.id}] | activation | validating...`)  
         if (this.#layers.size === 0) return false
+        for (const layer of Object.keys(this.constructor.kuinuDeclarations ?? {})) {
+            if (!this.#layers.has(layer)) throw new Error(`[${this.id}] missing instance definition for declared layer '${layer}'`)
+        }
         let valid = true
         // NADIRA — LAYER MIGRATION: validate every independently declared layer.
         for (const [layer, definition] of this.#layers) {
@@ -336,17 +557,9 @@ export class Orchestrator {
             return false
         }
 
-        // Registration
-        if (definition?.registration && typeof(definition?.registration) == 'function') {
-            const myRegistrytion = definition.registration()
-            if (!myRegistrytion?.instantiationPolicy) {errors.push(`registration - instantiationPolicy missing!`)}
-            if (!myRegistrytion?.instantiationPolicy?.scope) {errors.push(`registration - instantiationPolicy scope missing!`)}
-        }
-        else {errors.push(`registration definition missing`)}
-
         // Semantics
-        if (definition?.semantics && typeof(definition?.semantics) === 'function') {
-            const semantics = definition.semantics()
+        if (this.#classDeclaration(layer)) {
+            const semantics = this.#classDeclaration(layer).semantics
             if (!semantics?.purpose) {errors.push(`semantics - purpose missing!`)}
             if (!semantics?.userGoal) {warnings.push(`semantics - userGoal missing!`)}
             if (!semantics?.guidance) {warnings.push(`semantics - guidance missing!`)}
@@ -371,8 +584,8 @@ export class Orchestrator {
 
 
         // Input Contract
-        if (definition?.inputContract && typeof(definition?.inputContract) === 'function') {
-            const inputContract = definition.inputContract()
+        if (this.#classDeclaration(layer)) {
+            const inputContract = this.#inputContract(layer)
             if (!inputContract?.value) {warnings.push(`inputContract - value missing!`)}
             if (!inputContract?.binding) {warnings.push(`inputContract - binding missing!`)}
             if (!inputContract?.callback) {warnings.push(`inputContract - callback missing!`)}
@@ -380,8 +593,8 @@ export class Orchestrator {
         else {errors.push(`inputContract definition missing`)}
 
         // Intent Contract
-        if (definition?.intentContract && typeof(definition?.intentContract) === 'function') {
-            const intentContract = definition.intentContract()
+        if (this.#classDeclaration(layer)) {
+            const intentContract = this.#declaredIntentContract(layer)
             if (!intentContract?.inbound) {errors.push(`intentContract - inbound missing!`)}
             if (!intentContract?.outbound) {errors.push(`intentContract - outbound missing!`)}
         }
@@ -419,6 +632,8 @@ export class Orchestrator {
                 parent: this,
                 token: this.#instanceStatemachineToken,
                 lifecycleDefinition: definition.stateMachine(),
+                layer,
+                onStateChanged: () => this.#refreshPresentationPriorities(),
             }))
         }
         // Compatibility for existing Kuinu Gate entry points without a layer.
@@ -433,20 +648,19 @@ export class Orchestrator {
         return stateMachine
     }
 
-    #initMessenger() {
-        this.#messenger.register({
-            entity: this, 
-            level: 'orchestrator', 
+    async #initMessenger() {
+        const intentContracts = Object.fromEntries(
+            [...this.#layers.keys()].map(layer => [layer, this.#declaredIntentContract(layer)])
+        )
+        await this.#messenger.register({
+            entity: this,
+            owner: this.#owner,
             token: this.#messengerToken,
-            // NADIRA — LAYER MIGRATION: Messenger registration remains entity-level,
-            // but resolves inbound/outbound intent contracts by their declared layers.
-            intentContract: this.#layers.get(this.#defaultLayer).intentContract(),
-            intentContracts: Object.fromEntries([...this.#layers].map(([layer, definition]) => [layer, definition.intentContract()])),
+            intentContract: intentContracts[this.#defaultLayer],
+            intentContracts,
             defaultLayer: this.#defaultLayer,
-            stateMachine: this.#instanceStatemachine,
-            receiveIntent: async(args)=>{return await this.#receiveIntent(args)}
+            receiveIntent: async args => await this.#receiveIntent(args)
         })
-        this.#messenger.subscribe({subscriber: this, target: this.#owner, token: this.#messengerToken})    
     }
 
     // NADIRA — LAYER MIGRATION: no implicit inheritance of data or contracts.
@@ -461,28 +675,56 @@ export class Orchestrator {
         return typeof definition.dataModel === 'function' ? definition.dataModel() : this.#defaults.dataModel
     }
 
+    #classDeclaration(layer = this.#defaultLayer) {
+        const declarations = this.constructor.kuinuDeclarations
+        return declarations && Object.hasOwn(declarations, layer) ? declarations[layer] : undefined
+    }
+
+    #declaredIntentContract(layer = this.#defaultLayer) {
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.intentContract, ...declaration.intentContract}
+    }
+
     #inputContract(layer = this.#defaultLayer) {
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
     }
 
     #outputContract(layer = this.#defaultLayer) {
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
+    }
+
+    #outputFulfillment(layer = this.#defaultLayer) {
+        const contract = this.#outputContract(layer)
+        const fulfillment = this.#layerDefinition(layer).outputFulfillment?.() ?? {}
+        for (const type of ["value", "binding", "callback"]) {
+            for (const name of Object.keys(contract[type])) {
+                if (!Object.hasOwn(fulfillment[type] ?? {}, name)) throw new Error(`[${this.id}] missing output fulfillment '${layer}.${type}.${name}'`)
+                if (type !== "value" && typeof fulfillment[type][name] !== "function") throw new Error(`[${this.id}] invalid output fulfillment '${layer}.${type}.${name}'`)
+            }
+            for (const name of Object.keys(fulfillment[type] ?? {})) {
+                if (!Object.hasOwn(contract[type], name)) throw new Error(`[${this.id}] undeclared output fulfillment '${layer}.${type}.${name}'`)
+            }
+        }
+        return fulfillment
     }
 
     #initContractHandling() {
         // NADIRA — LAYER MIGRATION: ContractHandler expects a map of layer
         // contracts and an explicit default layer, not a merged contract.
         const inputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#inputContract(layer)]))
-        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputContract(layer)]))
+        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)]))
         this.#consumerContractHandler.registerConsumer({requestor: this, entity: this, type: "orchestrator", contractDefinition: inputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
         this.#contractHandler.registerFulfiller({requestor: this, entity: this, type: "orchestrator", token: this.#contractToken})
         // The owner-side handler already knows this Orchestrator as a consumer;
         // output registration uses the same owner/child direction as ICs.
         this.#consumerContractHandler.registerFulfiller({requestor: this, entity: this, type: "orchestrator", token: this.#contractToken})
         if (this.#owner) {
-            this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.#owner, contract: this.#outputContract(), outputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
+            this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.#owner, contract: outputContracts[this.#defaultLayer], outputContracts, defaultLayer: this.#defaultLayer, token: this.#contractToken})
         }
 
         this.#dataResolver = new DataResolver({
@@ -492,11 +734,12 @@ export class Orchestrator {
         })
     }
 
-    async #callContract({type, name, inputOutput = 'input', fulfiller, layer = this.#defaultLayer}) {
-        this.#layerDefinition(layer)
+    async #callContract({type, name, inputOutput = 'input', fulfiller, layer}) {
         if (inputOutput === 'output') {
-            return await this.#consumerContractHandler.callContract2({consumer: this, fulfiller, type, name, layer, token: this.#contractToken})
+            return await this.#contractHandler.callContract2({consumer: this, fulfiller, type, name, layer, token: this.#contractToken})
         }
+        layer ??= this.#defaultLayer
+        this.#layerDefinition(layer)
         return await this.#consumerContractHandler.callContract({consumer: this, type, name, layer, token: this.#contractToken})
     }
 
@@ -504,13 +747,33 @@ export class Orchestrator {
     //         Internal Functions
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #receiveIntent({intent, args, targetLayer = this.#defaultLayer, strict = false}) {
+    #resolveInboundAction({mapping, intent, senderId, senderClass}) {
+        const rules = mapping?.inbound && Object.hasOwn(mapping.inbound, intent) ? mapping.inbound[intent] : []
+        if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
+        for (const rule of rules) {
+            if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
+            if (rule.instances !== undefined && !Array.isArray(rule.instances)) throw new Error("Invalid instance selector: " + intent)
+            if (rule.classes !== undefined && !Array.isArray(rule.classes)) throw new Error("Invalid class selector: " + intent)
+            if (rule.instances !== undefined && rule.classes !== undefined) throw new Error("Ambiguous intent selector: " + intent)
+        }
+        const instance = rules.find(rule => rule.instances?.includes(senderId) && senderId !== undefined)
+        const componentClass = rules.find(rule => rule.classes?.some(selector =>
+            senderClass !== undefined && senderClass === `${selector.domain}.${selector.className}`))
+        const generic = rules.find(rule => rule.instances === undefined && rule.classes === undefined)
+        return (instance ?? componentClass ?? generic)?.action
+    }
+
+    async #receiveIntent({intent, args, senderId, senderClass, targetLayer = this.#defaultLayer, strict = false}) {
+        const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
+        const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
+        if (action === undefined) return {outcome: "ignored", context: {reason: "intentNotMapped"}}
         // NADIRA — LAYER MIGRATION: an explicit target layer must exist;
         // never silently route an unknown layer to the default machine.
         return this.#stateMachineForLayer(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
+            response: true,
             parameters: args,
             token: this.#instanceStatemachineToken
         })
@@ -520,101 +783,126 @@ export class Orchestrator {
     //         Instance Factory
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #instantiateOrchestrator({id, className, domain}) {
+    async #instantiateDeclared({component, id = component, contract = {}, targetWorkspace, subscriptions, layer}) {
+        const invoke = (functionname, args) => this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname, args})
+        const reservation = await invoke("reserveComposition", {member: component, layer})
+        try {
+            const {className, domain, type, token: compositionToken, outbound} = reservation
+            if (outbound.length) {
+                const explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
+                subscriptions = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
+            }
+            if (type === "Orchestrator") return await this.#instantiateOrchestrator({id, className, domain, targetWorkspace, subscriptions, compositionToken})
+            if (type === "API") return await this.#instantiateAPI({
+                id, className, domain, subscriptions, compositionToken,
+                orchestrator: contract.orchestrator,
+                triggerIntent: contract.triggerIntent
+            })
+            if (type === "Workspace") return await this.#instantiateWorkspace({
+                id, subscriptions, compositionToken,
+                style: contract.style,
+                slots: contract.slots,
+                settings: contract.settings,
+                settingsContract: contract.settingsContract,
+                underlyingWorkspace: contract.underlyingWorkspace
+            })
+            return await this.#instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken})
+        } finally {
+            await invoke("releaseComposition", {token: reservation.token})
+        }
+    }
+
+    async #instantiateOrchestrator({id, className, domain, subscriptions, targetWorkspace, compositionToken}) {
+        const workspace = targetWorkspace === undefined ? this.#workspace : this.#registryGetByType({id: targetWorkspace, type: 'workspace'})
+        if (!workspace) throw new Error('Orchestrator | unknown target workspace: ' + targetWorkspace)
 
         const newOrchestrator = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
             functionname: 'createOrchestrator',
             args: {
+                subscriptions,
+                compositionToken,
                 requestor: this,
                 className: className,
                 domain,
                 id: id, 
                 owner: this,
-                workspace: this.#workspace, 
+                workspace: workspace, 
                 orchestrator: this,
                 parent: this,
+                contractHandler: this.#contractHandler,
                 parameters: {}
             }
         })
         
-        this.#registryAdd({
-            id: id,
-            type: 'orchestrator',
-            entity: newOrchestrator
-        })
         
         return newOrchestrator
     }
 
 
 
-    async #instantiateInteractionComponent({id, className, domain, contract}) {
+    async #instantiateInteractionComponent({id, className, domain, contract, subscriptions, compositionToken}) {
 
-        if (!id || !className || !contract) {
-            if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
-            if (!className) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | className is missing`)}
-            if (!contract) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | contract is missing`)}
-        }
+        if (!className || !contract) throw new Error(`[${this.id}] InteractionComponent className and contract required`)
 
         const newInteractionComponent = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
             functionname: 'createElement',
             args: {
+                subscriptions,
+                compositionToken,
                 requestor: this,
                 className: className,
                 domain,
                 id: id, 
                 owner: this,
                 contractHandler: this.#contractHandler,
+                registerInputContract: consumer => this.#contractHandler.registerContract({fulfiller: this, consumer, className, contract, token: this.#contractToken}),
                 parent: this.#workspace,
                 parameters: {}
             }
         })
 
-        this.#registryAdd({
-            id: id,
-            type: 'interactionComponent',
-            entity: newInteractionComponent
-        })
 
         const entityPromise = await newInteractionComponent
         if (entityPromise?.constructor?.type !== "interactionComponent" && entityPromise?.constructor?.type !== "Workspace") {
             console.error(`▶️ [${this.id}] requesting instance of entity [${className}], however the created instance is not a valid entity.`)
         }        
 
-        this.#messenger.subscribe({subscriber: this, target: entityPromise, token: this.#messengerToken, intentHandler: async(args)=>{await this.#intentHandler(args)}})
-        this.#contractHandler.registerContract({fulfiller: this, consumer: entityPromise, className, contract: contract, token: this.#contractToken})
+
         
         return entityPromise  
             
     }    
 
-    async #instantiateWorkspace({id, style, slots}) {
+    async #instantiateWorkspace({id, style, slots, settings, settingsContract, underlyingWorkspace, subscriptions, compositionToken}) {
+        if (typeof underlyingWorkspace === "string") {
+            underlyingWorkspace = this.#registryGetByType({id: underlyingWorkspace, type: "workspace"})
+        }
         const newWorkspace = await this.#gate.invoke({
             entity: this.#kuinu,
             service: 'accessKuinu',
             functionname: 'createWorkspace',
             args: {
                 requestor: this,
+                subscriptions,
+                compositionToken,
                 className: 'Workspace', 
                 id: id, 
                 style: style,
                 owner: this,
                 parent: this.#workspace,
                 parameters: {
-                    slots: slots
+                    slots: slots,
+                    settings,
+                    settingsContract,
+                    underlyingWorkspace
                 }
             }
         })
 
-        this.#registryAdd({
-            id: id,
-            type: 'workspace',
-            entity: newWorkspace
-        })
 
         await this.#gate.invoke({
             entity: this.#kuinu,
@@ -623,7 +911,6 @@ export class Orchestrator {
             args: {orchestrator: this, workspace: newWorkspace}
         })        
 
-        this.#messenger.subscribe({subscriber: this, target: newWorkspace, token: this.#messengerToken, intentHandler: async(args)=>{await this.#intentHandler(args)}})
 
         const entityPromise = await newWorkspace
         if (entityPromise?.constructor?.type !== "InteractionComponent" && entityPromise?.constructor?.type !== "Workspace") {
@@ -632,49 +919,24 @@ export class Orchestrator {
         return entityPromise          
     }    
 
-    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent}) {  
+    async #instantiateAPI({id, className, domain, orchestrator, triggerIntent, subscriptions, compositionToken}) {
 
-        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent}})
-        this.#registryAdd({id, type: "api", entity: myAPI})
+        const myAPI = await this.#gate.invoke({entity: this.#kuinu, service: "accessKuinu", functionname: "createAPI", args: {id, className, domain, parentWorkspace: this.#workspace, orchestrator, triggerIntent, subscriptions, compositionToken}})
         return myAPI
     }
 
     //         Instance Registry
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    #registryGet(id) {
-        if (!this.#instanceRegistry[id]) {
-            console.error(`▶️ [${this.id}] registry | no entity with the id ${id} exists!`)
-            return
-        }
-        else {
-            return this.#instanceRegistry[id]
-        }        
+    #registryGetByType({id, type, domain, layer}) {
+        const runtimeTypes = {api: "API", orchestrator: "Orchestrator", workspace: "Workspace", interactionComponent: "interactionComponent"}
+        return this.#gate.invokeSync({
+            entity: this.#kuinu,
+            service: "accessKuinu",
+            functionname: "lookupOwnedInstance",
+            args: {id, type: type === undefined ? undefined : runtimeTypes[type], domain, layer}
+        })
     }
-
-    #registryGetByType({id, type}) {
-        if (this.#instanceRegistry[id] && this.#instanceRegistry[id]?.type === type) {
-            return this.#instanceRegistry[id].entity
-        }
-        else {
-            console.error(`[${this.id}] get instance by type | no instance with the id ${id} and type ${type} exists`)
-        }
-    }
-
-    #registryAdd({id, type, entity}) {
-        if (this.#instanceRegistry[id]) {
-            console.error(`▶️ [${this.id}] registry | an entity with the id ${id} already exists!`)
-            return
-        }
-        else {
-            this.#instanceRegistry[id] = {
-                id: id,
-                type: type,
-                entity: entity
-            }
-        }
-
-    }    
 
     #debugLog(type, msg) {
         if (this.#debug) {
@@ -700,10 +962,7 @@ export class Orchestrator {
         })
     }
 
-    async #intentHandler(intent) {
-        console.warn(intent)
 
-    }
 
 
     //          Helper Functions
@@ -817,40 +1076,64 @@ export class Orchestrator {
 
 
 
-    async #requestPresentation({targetWorkspace = this.#workspace, claims = []}) { 
-        if (typeof(targetWorkspace) === "string") {
-           targetWorkspace = this.#instanceRegistry[targetWorkspace]?.entity
-        }
-        if (!targetWorkspace) {
-            console.error(`▶️ [${this.id}] requesting presentation, however the target workspace does not exist`, targetWorkspace)
-        }
-            if (this.isArray(claims)) {
-                const verifiedClaims = []
-                for (let myClaim of claims) {
-                //console.log(myClaim, this.#instanceRegistry)
-                    const myEntity = this.#registryGet(myClaim.id)?.entity
-                    if (myEntity) {
-                        myClaim.entity = myEntity
-                        verifiedClaims.push(myClaim)
-                    }
-                    else {
-                        console.error(`▶️ [${this.id}] requesting presentation of [${myClaim.id}] however there is no entity with this id`)
-                    }
+    #presentationWorkspaces = new Set()
 
-                }
-                const claim = new PresentationClaim({
-                        ownerOrchestrator: this,
-                    claims: verifiedClaims
-                })                
-                
-                const myResult = await this.#gate.invoke({
-                    entity: targetWorkspace,
+    async #refreshPresentationPriorities() {
+        await Promise.all([...this.#presentationWorkspaces].map(async workspace => {
+            try {
+                await this.#gate.invoke({
+                    entity: workspace,
                     service: 'accessWorkspace',
-                    functionname: 'requestPresentation',
-                    args: claim
-                })                   
-                return myResult
+                    functionname: 'refreshPresentations',
+                    args: {}
+                })
+            } catch (error) {
+                console.error(`[${this.id}] presentation priority refresh failed for Workspace '${workspace.id}'`, error)
             }
+        }))
+    }
+
+    async #requestPresentation({presentation, targetWorkspace, claims = [], layer = this.#defaultLayer}) {
+        if (presentation !== undefined) {
+            if (typeof presentation !== "string") throw new Error(`[${this.id}] presentation name required`)
+            const declaration = this.#classDeclaration(layer).presentation?.[presentation]
+            if (!declaration) throw new Error(`[${this.id}] unknown presentation declaration: ${presentation}`)
+            targetWorkspace ??= declaration.workspace
+            claims = [{
+                id: declaration.component,
+                slot: declaration.target,
+                action: declaration.intent,
+                policy: declaration.policy,
+                priority: declaration.priority,
+                reveal: declaration.reveal
+            }]
+        }
+        targetWorkspace ??= this.#workspace
+        if (typeof targetWorkspace === "string") {
+            // The assigned workspace is an existing presentation context, not an owned child.
+            targetWorkspace = targetWorkspace === this.#workspace?.id
+                ? this.#workspace
+                : this.#registryGetByType({id: targetWorkspace, type: "workspace"})
+        }
+        if (!targetWorkspace) throw new Error(`[${this.id}] unknown presentation workspace`)
+        if (!Array.isArray(claims)) throw new Error(`[${this.id}] presentation claims must be an array`)
+        const verifiedClaims = claims.map(claim => {
+            const entity = this.#registryGetByType({id: claim?.id, domain: claim?.domain, layer: claim?.layer})
+            if (!entity) throw new Error(`[${this.id}] unknown presentation instance: ${claim?.id}`)
+            return {...claim, entity}
+        })
+        const claim = new PresentationClaim({
+            ownerOrchestrator: this,
+            resolvePriority: () => this.#stateMachineForLayer(layer).priority,
+            claims: verifiedClaims
+        })
+        this.#presentationWorkspaces.add(targetWorkspace)
+        return await this.#gate.invoke({
+            entity: targetWorkspace,
+            service: 'accessWorkspace',
+            functionname: 'requestPresentation',
+            args: claim
+        })
     }
 
 
@@ -884,16 +1167,14 @@ export class PresentationClaim {
 
     id
     ownerOrchestrator
-    priority
-    orchestratorstate
+    resolvePriority
     claims
     createdAt
 
-    constructor({ ownerOrchestrator, claims }) {
+    constructor({ ownerOrchestrator, claims, resolvePriority }) {
         this.id = crypto.randomUUID()
         this.ownerOrchestrator = ownerOrchestrator
-        this.priority = ownerOrchestrator.state.priority || 0  // snapshot
-        this.orchestratorstate = ownerOrchestrator.state   // optional snapshot
+        this.resolvePriority = resolvePriority
         this.claims = claims
         this.createdAt = Date.now()
 

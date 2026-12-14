@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule003",
+        "name": "PROT-003",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Class declarations specify contracts and semantics; instance definitions implement their fulfillment and behavior. Contract structure MUST remain stable during an instance lifetime.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-003"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision11",
+            "LayerDeclaration"
+        ]
+    }
+}

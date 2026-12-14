@@ -2,64 +2,88 @@
 import { InteractionComponent } from "../../InteractionComponent.js"
 
 
+/**
+ * @kuinuComponent
+ * @name NavigationInteractionComponent
+ * @file public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js
+ *
+ * @purpose
+ * Compose application navigation destinations and forward user selection to the owner.
+ *
+ * @responsibilities
+ * - Resolve navigation items, home picture, height and marker colors
+ * - Compose home button and collection of NavItems
+ * - Subscribe to itemClick and selection intents
+ * - Activate selected item and inactivate others
+ * - Forward home and item click events to owner
+ *
+ * @interfaces
+ * - Owner: navigation data and outbound event
+ * - Collection: child reconciliation and collectionItems output
+ * - NavItem: itemClick, activate and inactivate
+ * - PicElement: home picture
+ * - BasicInteractionComponent: layout shells
+ * - InteractionComponent: layer and subscription APIs
+ *
+ * @architecturalContext
+ * Owns navigation interaction rather than destination routing. Owner decides workflow changes. Color inputs are scalar strings passed to NavItem; hover options are declared but not wired.
+ *
+ * @internalStructure
+ * - Static contracts and semantics
+ * - Data model
+ * - Default-state itemClick action
+ * - Class subscription initialization
+ * - Home button and responsive layout
+ * - Collection fulfillment
+ */
 export class NavigationInteractionComponent extends InteractionComponent {
 
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Initial Registration & Semantics
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    #registration = {
-        layer: 'NavigationInteractionComponent',
-        instantiationPolicy: {
-            scope: 'domain',
-            allow: [],
-            deny: []  
-        }
-    }
-
-    #interactionComponent = this.defineInteractionComponent({
-        registration: () => {return this.#registration},
-        semantics: () => {return this.#semantics},
-        stateMachine: () => {return this.#stateMachine},
-        inputContract: () => {return this.#inputContract},
-        intentContract: () => {return this.#intentContract},
-        dataModel: () => {return this.#dataModel},
-        UIdefinition: ()=>{return this.#UIdefinition},
-    }); 
-
-
-
-    #semantics = {
-    purpose: "Provides navigation between the primary destinations of the current application context.",
-    userGoal: "Allows the user to discover available destinations, select one, or return to the home context.",
-    guidance: "Use this capability when the user wants to move to another area rather than perform an operation within the current area."
-    }     
-
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Data Contract & Internal Data Model
-    // -------------------------------------------------------------------------------------------------------------------------------------
-
-    #inputContract = {
-        value: {
-            hasBar: {dataType: 'boolean', defaultValue: true},
-            barWidth: {dataType: 'number', defaultValue: 3},
-            barColor: {dataType: 'string', defaultValue: "#F50000"},
-            height: {dataType: 'number', defaultValue: 50},  
-            hasHomeButton: {dataType: 'boolean', defaultValue: true},      
+    static declaration = {
+        identity: {id: "NavigationInteractionComponent", name: "Navigation Interaction Component", type: "InteractionComponent"},
+        semantics: {
+            purpose: "Present navigation destinations",
+            description: "Composes home and navigation items, manages selection markers and forwards selection to the owner.",
+            guidance: "The owner decides destination routing."
         },
-        binding: {
-            homePicURL: {dataType: 'function', dataType: 'string', defaultValue: null},
-            items: {dataType: 'array', format: 'object', defaultValue: []},
-            active: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            inactive: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            activeHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
-            inactiveHover: {dataType: 'array', format: {breakpoint: 'string', color: 'string'}, defaultValue: [{breakpoint: 'screen', color: "#FFFFFF"}]},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:widget", "kuinu.webPage:navigation"]},
+        layer: {
+            ownership: {children: ["kuinu.Collection"]},
+        dataContract: {
+            input: {
+                value: {
+                    hasBar: {dataType: 'boolean', defaultValue: true},
+                    barWidth: {dataType: 'number', defaultValue: 3},
+                    barColor: {dataType: 'string', defaultValue: "#F50000"},
+                    height: {dataType: 'number', defaultValue: 50},  
+                    hasHomeButton: {dataType: 'boolean', defaultValue: true},      
+                },
+                binding: {
+                    homePicURL: {dataType: 'string', defaultValue: null},
+                    items: {dataType: 'array', format: 'object', defaultValue: []},
+                    active: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    inactive: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    activeHover: {dataType: 'string', defaultValue: "#FFFFFF"},
+                    inactiveHover: {dataType: 'string', defaultValue: "#FFFFFF"},
+                },
+                callback: {}        
+            }
         },
-        callback: {}        
-    }
+        intentContract: {
+            inbound: {
+                itemClick: {
     
-
-    #dataModel = {
+                },            
+            },
+            outbound: {
+                event: {parameters: {action: {dataType: 'string'}, element: {dataType: 'string'}, id: {dataType: 'string', optional: true}}},
+                activate: {},
+                inactivate: {},
+                pending: {},
+                cancelPending: {}
+            }
+        },
+            intentMapping: {inbound: {itemClick: [{action: "itemClick"}]}},
+            dataModel: {
         pictureURL: {dataType: 'string',defaultValue: "no value passed",
             resolve: [
               {method: 'binding', source: 'homePicURL'}
@@ -73,85 +97,95 @@ export class NavigationInteractionComponent extends InteractionComponent {
         height: {
             dataType: 'string', defaultValue: "65px",
             resolve: [
-                {method: 'derive', source: 'heightInteger', modifier: (input)=>{
-                    // access whatever needed via this.#interactionComponent.data, or
-                    // this.#interactionComponent.outputContract(interactionComponent)
-                    return input.toString() + "px"
-                }}
+                {method: 'derive', source: 'heightInteger', modifier: "heightToPixels"}
             ],
-        },     
-        navItems: {dataType: 'object', defaultValue: "no value passed",
+        },    
+        activeColor: {
+            dataType: 'string', defaultValue: "#FFFFFF",
+            resolve: [
+                {method: 'binding', source: 'active'}
+            ],
+        },           
+        inactiveColor: {
+            dataType: 'string', defaultValue: "#FFFFFF",
+            resolve: [
+                {method: 'binding', source: 'inactive'}
+            ],
+        },
+        navItems: {dataType: 'array', default: [],
             resolve: [
               {method: 'binding', source: 'items'}
             ],            
         }
-    }     
-    
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         Intent Contract
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    
-    #intentContract = {
-        inbound: {
-            itemClick: {
-
-            },            
-        },
-        outbound: {
-            event: {action: 'string', element: 'entity'},
-            activate: {},
-            inactivate: {}
+    },
+            stateMachine: {
+                defaultState: "Default",
+                rules: {
+                    Default: {definition: {id: 0, priority: -1}, actions: {
+                        itemClick: {interState: "Default", target: "Default", action: "navigate"}
+                    }}
+                }
+            }
         }
     }
 
-    // -------------------------------------------------------------------------------------------------------------------------------------
-    //         State Machine
-    // -------------------------------------------------------------------------------------------------------------------------------------
+    #interactionComponent = this.defineInteractionComponent({
+        layer: NavigationInteractionComponent.declaration.identity.id,
+        actions: {navigate: async args => await this.#navigate(args)},
+        modifiers: {heightToPixels: input => input.toString() + "px"},
+        UIdefinition: () => this.#UIdefinition,
+        onInitialize: async () => await this.#initialize()
+    })
 
 
-    #stateMachine = {
-        defaultState: "Default",
-        initialAction: null,
-        rules: {
-            Default: {
-                definition: {id: 0, priority: -1},
-                actions: {
-                    instantiate: {interState: "Default", target: "Instantiated", action: async ()=>{
-                        this.#initialize()
-                    }},
-                    itemClick: {interState: "Default", target: "Default", action: async (args)=>{
-                        const navItems = await this.#interactionComponent.callContract({
-                            fulfiller: this.#interactionComponent.getInteractionComponent('navItemCollection'),
-                            type: 'binding',
-                            name: 'collectionItems'
-                        })
+    #navigationPending = false
+    #activeItem = null
 
-                        this.#interactionComponent.sendIntent({
-                            recipient: args.interactionComponent, 
-                            intentType: 'activate',
-                            intent: {},
-                            async: true
-                        })     
-                        
-                        for (let component of navItems) {
-                            if (component.id != args.id) {
-                                this.#interactionComponent.sendIntent({
-                                    recipient: component, 
-                                    intentType: 'inactivate',
-                                    intent: {},
-                                    async: true
-                                })                                  
-                            }
-
-                        }
-                    }},          
-                },
-            },  
-        }         
-    }    
+    async #navigate(args) {
+        if (this.#navigationPending) return {outcome: "ignored", context: {reason: "navigationPending"}}
+        this.#navigationPending = true
+        const item = args.interactionComponent
+        const pending = item && item !== this.#activeItem
+        const send = (recipient, intentType) => this.#interactionComponent.sendIntent({
+            recipient, intentType, intent: {}, async: true
+        })
+        let committed = false
+        try {
+            if (pending) {
+                const response = await send(item, "pending")
+                if (response.outcome !== "executed") return response
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            }
+            const response = await this.#interactionComponent.intent2Owner({
+                type: "event", intent: {action: "click", element: args.element ?? "navItem", id: args.id}, async: true
+            })
+            if (response?.outcome !== "executed" || response.result?.outcome === "failed" ||
+                response.result?.outcome === "ignored") return response
+            if (item) await send(item, "activate")
+            if (this.#activeItem && this.#activeItem !== item) await send(this.#activeItem, "inactivate")
+            this.#activeItem = item ?? null
+            committed = true
+            return response
+        } finally {
+            try {
+                if (pending && !committed) await send(item, "cancelPending")
+            } finally {
+                this.#navigationPending = false
+            }
+        }
+    }
 
     async #initialize() {
-        console.warn(await this.#interactionComponent.data('height'))
+        await this.#interactionComponent.subscribe({
+            sender: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
+            recipient: {className: "NavItem", domain: "kuinu.widgets.navigation"},
+            intents: ["activate", "inactivate", "pending", "cancelPending"]
+        })
+        await this.#interactionComponent.subscribe({
+            sender: {className: "NavItem", domain: "kuinu.widgets.navigation"},
+            recipient: {className: "NavigationInteractionComponent", domain: "kuinu.widgets.navigation"},
+            intents: ["itemClick"]
+        })
     }  
 
     // -------------------------------------------------------------------------------------------------------------------------------------
@@ -168,7 +202,19 @@ export class NavigationInteractionComponent extends InteractionComponent {
     #UIdefinition = {
         default: {
             innerShell: {
-                parent: this, className: 'BasicInteractionComponent'
+                parent: this, className: 'BasicInteractionComponent',
+                style: [
+                    {
+                        when: {breakpoint: "screen", isHovered: false},  
+                        style: { display: "inline-block", clear: "none", float: "left", width: "100%", height: 'fit-content', marginLeft: "10px", marginTop: "10px"}},
+                    {
+                        when: {breakpoint: "laptop"},
+                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                    {
+                        when: {breakpoint: "mobile"},
+                        style: {display: "inline-block", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    }
+                ],                 
             },
             homeButton: {
                 parent: 'innerShell', className: 'PicElement', 
@@ -185,20 +231,20 @@ export class NavigationInteractionComponent extends InteractionComponent {
                         event: 'click', 
                         function: ()=>
                             {
-                                this.#interactionComponent.intent2Owner({type: 'event', intent: {action: 'click', element: 'homeButton'}})
+                                return this.#navigate({element: 'homeButton'})
                             }
                     }
                 ],            
                 style: [
                     {
                         when: {breakpoint: "screen", isHovered: false},  
-                        style: { display: "inline-block", clear: "none", float: "left", backgroundSize: "100% 100%", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline-block", clear: "none", float: "left", marginRight: "15px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "laptop"},
-                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "mobile"},
-                        style: {display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                        style: {cursor: "pointer", userSelect: "none", display: "inline", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     }
                 ],                
             },   
@@ -207,7 +253,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", width: "100%"}
+                    style: {display: "inline", width: "100%", height: async ()=>{return await this.#interactionComponent.data('height')}}
                     },
                     {
                     when: {breakpoint: "laptop"},
@@ -220,22 +266,21 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 ],
             },            
             navItemCollection: {
-                parent: 'navElements', className: 'Collection', 
+                parent: 'innerShell', className: 'Collection',
                 contractFulfillment: {
                     value: {
                         className: 'NavItem',
+                        compositionMember: '',
                         idField: 'id',         
                     },
                     binding: {
                         items: () => this.#interactionComponent.data('navItems'),
-                        contractFulfillment: () => {
+                        contractFulfillment: async () => {
                             return {
                                 value: {
                                     hasMarker: true,
                                     markerSize: 28,
-                                    markerColorActive: '#F70000',
-                                    markerColorInactive: '#808080',
-                                    itemHeight: 35,
+                                    itemHeight: await this.#interactionComponent.data('height')
                                 },
 
                                 binding: {
@@ -243,6 +288,12 @@ export class NavigationInteractionComponent extends InteractionComponent {
                                         const items = await this.#interactionComponent.data('navItems');
                                         return items.find(item => item.id === id)?.label;
                                     },
+                                    markerColorActive: async () => {
+                                        
+                                        const myStyle = await this.#interactionComponent.data('activeColor')
+                                        return this.#interactionComponent.data('activeColor')
+                                    },
+                                    markerColorInactive: () => this.#interactionComponent.data('inactiveColor'),
                                 },
                                 callback: {}
                             }
@@ -255,11 +306,11 @@ export class NavigationInteractionComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    style: {display: "inline", placeSelf: "center center", marginTop: "25px", width: "35px", height: async ()=>{return await this.#interactionComponent.data('height')}, backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "block", placeSelf: "left center", marginTop: "25px", width: "100%", height: "35px", backgroundColor: "transparent", backgroundSize: "100% 100%"},
+                    style: {display: "block", placeSelf: "left center", marginTop: "25px", width: "100%", height: async ()=>{return await this.#interactionComponent.data('height')}, backgroundColor: "transparent", backgroundSize: "100% 100%"},
                     },
                     {
                     when: {breakpoint: "mobile"},

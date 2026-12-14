@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "blackKuinu",
+        "name": "Black Kuinu",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An individual fictional black Kuinu, associated with ChatGPT in the project's own culture."
+    },
+    "properties": {},
+    "relations": {
+        "instanceOf": [
+            "kuinu.characters:kuinu"
+        ],
+        "associatedWith": [
+            "kuinu.collaborators:chatGPT"
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "bakedBy",
+        "name": "Baked By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'bakedBy' with explicitly declared inverse 'bakes'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "bakes"
+        ]
+    }
+}

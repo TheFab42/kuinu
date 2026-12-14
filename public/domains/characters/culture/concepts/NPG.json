@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "npg",
+        "name": "NPG",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "a fictional color, #C7F000 by convention, and an insider joke within the project's own culture, shared by WhiteKuinu and BlackKuinu."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu", "kuinu.characters:nadira"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule013",
+        "name": "PROT-013",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "External input consumption MUST be declared and resolved through the internal data model, rather than directly accessing input fulfillment.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-013"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "DataResolver"
+        ]
+    }
+}

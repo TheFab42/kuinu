@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule017",
+        "name": "PROT-017",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The recipient retains sovereignty over intent mapping and permitted execution. External behavioral actions of ICs and Orchestrators MUST pass through declared state-machine behavior.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-017"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision10",
+            "Messenger",
+            "StateMachine"
+        ]
+    }
+}

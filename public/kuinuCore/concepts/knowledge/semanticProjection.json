@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "semanticProjection",
+        "name": "Semantic Projection",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Derived representation of authoritative entity, registration and runtime evidence; a trusted internal projection does not itself authorize consumer discovery."
+    },
+    "properties": {},
+    "relations": {
+        "requires": [
+            "authoritativeSource"
+        ],
+        "distinguishesFrom": [
+            "authorization"
+        ]
+    }
+}

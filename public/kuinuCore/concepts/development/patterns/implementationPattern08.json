@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern08",
+        "name": "IP-08 — Owner-authorized destruction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Implemented Orchestrator and IC interfaces; isolated lifecycle tests passed; full runtime verification pending.\n\nUse destruction when an owned instance must permanently cease to exist, not to switch visibility or temporarily withdraw a presentation. Retain its reference, request destruction through the Orchestrator layer helper destroyOwnedInstance(entity), and inspect destructionStatus(entity) separately. Acceptance is not completion. Do not block an admitted action waiting for its own dependent cleanup. Application state machines do not declare destruction states. Do not manually unregister or remove another component's shell.\n\n**Reference:** [InstanceLifecycle.js](../public/kuinuCore/InstanceLifecycle.js), [Kuinu.js](../public/kuinuCore/Kuinu.js), [Orchestrator.js](../public/kuinuCore/Orchestrator.js). See RUNTIME.md section 9 and CURRENT_STATE.md Review 07 for limitations."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-08"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Implemented Orchestrator and IC interfaces; isolated lifecycle tests passed; full runtime verification pending."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

@@ -1,0 +1,75 @@
+{
+    "identity": {
+        "id": "diagnoseIntent",
+        "name": "Missing or rejected intent",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of missing or rejected intent.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Intent not subscribed",
+                "Unexpected ignored outcome",
+                "Invalid parameters or result"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify sender and recipient instance/class and layers, intent name and outcome.",
+                "Check outbound and inbound contracts, parameter/result constraints and compatibility.",
+                "Check domain authorization separately from subscription direction, target and scope.",
+                "Check recipient mapping, sender selectors, current state and guard; trace dispatch outcome."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Verify permitted dispatch and rejected cases; distinguish accepted, executed, ignored, failed and exceptions."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "Messenger",
+            "ModuleRegistry",
+            "SubscriptionDeclaration",
+            "StateMachine",
+            "protocolRule016",
+            "protocolRule017",
+            "protocolRule018",
+            "protocolRule019",
+            "protocolRule020",
+            "protocolRule035",
+            "protocolRule036",
+            "protocolRule037",
+            "protocolRule038",
+            "protocolRule039",
+            "protocolRule040",
+            "protoDecision07",
+            "protoDecision10",
+            "protoDecision15",
+            "architecturalBypass",
+            "symptomPatching"
+        ]
+    }
+}

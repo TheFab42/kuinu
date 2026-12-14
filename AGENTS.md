@@ -1,0 +1,54 @@
+# Kuinu — Agent Instructions
+
+Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks. Establish the environment and application startup approach once; reuse verified facts unless new evidence contradicts them.
+
+Use the verified repository root explicitly for every terminal call; cwd may not persist. For this demo's startup and smoke checks, see [DEMO_OPERATIONS.md](docs/DEMO_OPERATIONS.md) or KPA `--describe demoOperations`.
+
+## Semantic-first bootstrap
+
+Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (five maturity phases), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
+
+From the repository root, install the isolated development dependency if needed: `npm --prefix tools/kpa install`. Use:
+
+- `node tools/kpa/analyze.mjs --discover "intent not subscribed" --kind diagnosticPlaybook --limit 3` (replace query with the task).
+- `node tools/kpa/analyze.mjs --describe diagnoseIntent` (or actual registered class/concept identity).
+- `node tools/kpa/analyze.mjs --schema InteractionComponent` (structural allowlists, not complete validation).
+- `node tools/kpa/analyze.mjs --explain KPA-INTENT` (actual diagnostic code; guidance, not root cause).
+
+Use `--all --summary`, `--all --status indeterminate`, `--all --code KPA-INTENT`, or `--report <saved.json> --summary` for compact report views. Use `--describe correctionApproach --brief` or `--explain KPA-INTENT --brief` for concise knowledge. Filtered views are not full comparison reports; exit status still reflects the full analysis scope.
+
+For runtime errors use `--trace "<exception message>"` to find literal source candidates (not proven root causes). Use `--locate Workspace` for registered source locations and `--describe Workspace,Orchestrator,Gate --brief` to batch knowledge queries in one analysis.
+
+Describe, Discover, Locate and Trace use the knowledge path; they do not establish full compatibility. Explain and Analyze use full analysis. Add `--timing` to a live query to measure analyzer stages on stderr without changing JSON stdout.
+
+Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
+
+## Correction: blocker first
+
+For a broken runtime flow, reproduce it early. Capture the first blocking exception, trace the actual call and contract, classify the cause and correct the smallest authorized divergence. Reproduce the same flow immediately; repeat until unblocked. Do not investigate unrelated test failures or secondary findings before an actionable blocker. If blocked outside scope, report exact evidence and stop dependent work; continue only valuable independent checks. Do not bypass framework boundaries. Use `--describe correctionApproach` for the decision procedure. Keep required baseline and final verification, but avoid repeated full analyses between small runtime corrections.
+
+### Preserve contract sovereignty
+
+A rejected value does not prove the contract is wrong. Trace it to its provider; prefer correcting the invalid value or fulfillment when the declared contract expresses approved intent. Change a contract only with evidence that it misrepresents intended behavior. Do not remove capabilities or alter types, defaults or constraints merely to silence an exception. Obtain authorization for consequential architectural changes. Once sufficient evidence exists, make the smallest justified correction and reproduce the failing flow before expanding investigation.
+
+Before changing shared framework behavior, identify affected guarantees and consumers and verify their preservation with targeted regression tests. Scale investigation to impact.
+
+After edits, reproduce with fresh browser modules and fresh error observations. Manage persistent servers independently of finite commands; check readiness, not termination. Stop assignment-owned processes or explicitly hand them over at completion.
+
+## Execution and evidence
+
+Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
+
+For declaration or relationship changes, capture full baseline and candidate JSON reports, run KPA tests independently, and compare:
+
+```sh
+node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-baseline.json
+# Implement the authorized change, then:
+npm --prefix tools/kpa test
+node tools/kpa/analyze.mjs --all --format json > /tmp/kpa-candidate.json
+node tools/kpa/analyze.mjs --compare /tmp/kpa-baseline.json --candidate /tmp/kpa-candidate.json
+```
+
+Verify progressively: targeted correction, runtime reproduction, capability preservation, then final regression. Zero KPA incompatibilities establish neither architectural correctness nor runtime success. Use unique report paths for concurrent assignments. Exit 1 from Analyze means incompatibility evidence, not invocation failure; exit 2 means execution failure. Indeterminate means unknown, not invalid or compatible. A removed finding is not proof of correction. Inspect coverage changes, actual source, relevant tests and runtime behavior. Never suppress findings or weaken contracts merely to improve counts. Use exact-revision remote workflow evidence when local execution is unavailable, as described in AI_DEVELOPMENT.md. Report actual changes, evidence, limitations and material assumptions.
+
+Use `node tools/kpa/analyze.mjs --doctor` for lightweight environment checks and `--changed` for a focused view of working-tree changes relative to HEAD. Changed still performs full analysis and retains its global exit status; it is not a complete impact analysis or a replacement for final full verification.

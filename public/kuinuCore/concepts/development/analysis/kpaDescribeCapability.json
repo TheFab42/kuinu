@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaDescribeCapability",
+        "name": "Describe",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Describe registered entities, outgoing and incoming semantic relationships, source evidence and available contracts."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule022",
+        "name": "ARCH-022",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Subscriptions establish intended communication relationships. Permission alone does not establish a subscription. Communication MUST satisfy applicable authorization and contract compatibility checks."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-022"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "intentCommunication",
+            "intendedSubscription",
+            "authorization"
+        ]
+    }
+}

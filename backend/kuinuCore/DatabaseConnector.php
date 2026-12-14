@@ -1,4 +1,33 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name DatabaseConnector
+ * @file backend/kuinuCore/DatabaseConnector.php
+ *
+ * @purpose
+ * Lazy PDO connection provider for MySQL or MariaDB databases.
+ *
+ * @responsibilities
+ * - Validate database, charset and connection parameters
+ * - Build TCP or Unix socket DSN
+ * - Accept configured MySQL DSN
+ * - Create and reuse a PDO connection with native prepared statements and exception handling
+ *
+ * @interfaces
+ * - Backend and MigrationManager: connection configuration
+ * - ProcedureExecutor, SessionManager and RateLimiter: connection consumers
+ * - PHP PDO and MySQL driver: database connection
+ *
+ * @architecturalContext
+ * Handles connectivity rather than service authorization, SQL business logic or migration policy. Runtime and migration account selection belongs to callers.
+ *
+ * @internalStructure
+ * - Immutable configuration
+ * - DSN builder
+ * - Cached PDO connection
+ * - Connection options
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;

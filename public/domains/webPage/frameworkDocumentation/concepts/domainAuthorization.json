@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "domainAuthorization",
+        "name": "Domain Authorization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Domain policies governing permitted instantiation, communication and discovery."
+    },
+    "properties": {},
+    "relations": {}
+}

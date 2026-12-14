@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "architectureRule016",
+        "name": "ARCH-016",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "API: An API provides declared access to external capabilities and encapsulates service-specific invocation and response transformation. Orchestrators coordinate application use of these capabilities. API implementations MUST NOT bypass architectural authorization boundaries."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-016"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole"
+        ]
+    }
+}

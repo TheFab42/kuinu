@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "pizzaVariety",
+        "name": "Pizza Variety",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A named variation of pizza."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizza"
+        ]
+    }
+}

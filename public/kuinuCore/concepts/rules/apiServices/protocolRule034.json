@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule034",
+        "name": "PROT-034",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "External technology and backend implementation are independent of the protocol. Backend security remains independently required.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-034"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "protoDecision11",
+            "API",
+            "ValueDeclaration"
+        ]
+    }
+}

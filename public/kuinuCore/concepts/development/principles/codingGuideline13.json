@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline13",
+        "name": "CG-13 — Contract-first verification",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "AI contributors MUST verify statically detectable consistency before delivery; human contributors SHOULD do the same. Inspect actual declarations and runtime-supported syntax, not assumed examples. Check:\n\n- Registration: class, domain, path and identity.\n- Instantiation: required parameters and input fulfillment.\n- Data contracts: names, types, value/binding/callback categories, enums and fulfillment.\n- Intents: sender/recipient declarations, parameters, results and source/target layers.\n- Subscriptions: direction, scope, authorization and compatibility.\n- Mapping: referenced actions and sender selectors.\n- State machines: states, actions, transitions, guards and intended reachability.\n- Presentation: Workspace, slots and supported policies.\n- UI composition: element IDs, parent references and layout references.\n- Consumers: execution outcome handling and dependent result use.\n\nDeclarations make many inconsistencies detectable before runtime, but do not guarantee flawless code. Dynamic values, algorithms, concurrency and integration still need testing. Use KPA for supported static checks: AI contributors MUST follow the baseline, skeleton and final verification workflow in AI_DEVELOPMENT.md for architectural changes; human contributors SHOULD do likewise. KPA findings apply only to analyzed relationships. Unresolved findings require appropriate source inspection or tests; unavailable tooling must be reported. See KPA_ARCHITECTURE.md for scope and limitations."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-13"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

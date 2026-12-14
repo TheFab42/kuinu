@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "implicitBehavior",
+        "name": "Implicit behavior",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Do not introduce undeclared architectural behavior."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline09",
+            "protoDecision14"
+        ]
+    }
+}

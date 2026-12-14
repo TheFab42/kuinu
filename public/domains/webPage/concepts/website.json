@@ -1,0 +1,20 @@
+{
+    "identity": {
+        "id": "website",
+        "name": "Website",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The Kuinu demonstration website providing access to documentation, demonstrations and architecture exploration."
+    },
+    "properties": {},
+    "relations": {
+        "offers": [
+            "kuinu.webPage:navigation",
+            "kuinu.demo:demonstrations"
+        ],
+        "introduces": [
+            "kuinu.webPage.landingPage:frameworkIntroduction"
+        ]
+    }
+}

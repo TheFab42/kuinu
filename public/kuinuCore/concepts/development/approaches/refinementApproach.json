@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "refinementApproach",
+        "name": "Refinement Approach",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Improve existing functionality within approved architectural boundaries.",
+        "guidance": "Inspect; modify; verify affected behavior."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {}
+}

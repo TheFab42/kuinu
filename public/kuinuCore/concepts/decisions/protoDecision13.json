@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision13",
+        "name": "AD-13 — Independent version evolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Protocol version, framework version and knowledge revision evolve independently. Breaking changes require explicit migration; unsupported declarations must not be silently interpreted.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-13"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "declaration",
+            "identity"
+        ]
+    }
+}

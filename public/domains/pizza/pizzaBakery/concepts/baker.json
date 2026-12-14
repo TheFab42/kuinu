@@ -1,0 +1,19 @@
+{
+    "identity": {
+        "id": "baker",
+        "name": "Baker",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A person preparing and baking pizzas."
+    },
+    "properties": {},
+    "relations": {
+        "performs": [
+            "kuinu.pizza.pizzaBakery:baking"
+        ],
+        "prepares": [
+            "kuinu.pizza.pizzaBakery:dough"
+        ]
+    }
+}

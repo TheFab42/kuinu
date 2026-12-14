@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "faubi",
+        "name": "Faubi",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Fabian's manifestation of laziness."
+    },
+    "properties": {},
+    "relations": {
+        "manifestationOf": [
+            "kuinu.characters:fau"
+        ]
+    }
+}

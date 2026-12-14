@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule026",
+        "name": "PROT-026",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Consumed settings MUST be explicitly declared and resolved transparently. Settings MUST NOT implicitly override contracts, authorization or permitted behavior.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-026"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision12",
+            "Workspace",
+            "runtimeConstraintUtility"
+        ]
+    }
+}

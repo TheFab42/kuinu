@@ -1,0 +1,20 @@
+{
+    "identity": {
+        "id": "menu",
+        "name": "Menu",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A selection of available pizza varieties."
+    },
+    "properties": {},
+    "relations": {
+        "lists": [
+            "kuinu.pizza:pizzaVariety",
+            "kuinu.pizza:margherita",
+            "kuinu.pizza:diavola",
+            "kuinu.pizza:prosciutto",
+            "kuinu.pizza:hawaii"
+        ]
+    }
+}

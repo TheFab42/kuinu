@@ -1,0 +1,18 @@
+{
+    "identity": {
+        "id": "runtimeExploration",
+        "name": "Runtime Exploration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Read-only exploration of authorized declared architecture and live runtime evidence."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "kuinu.runtimeExplorer:semanticNetwork",
+            "kuinu.runtimeExplorer:ownershipTree",
+            "kuinu.webPage.frameworkDocumentation:domainAuthorization"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision01",
+        "name": "AD-01 — Pre-instantiation discovery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Everything knowable before instantiation is discoverable without executing application behavior. Derive knowledge deterministically from authoritative sources rather than duplicating it.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-01"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "discovery",
+            "authoritativeSource"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "semanticNetwork",
+        "name": "Semantic Network",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A graph of visible knowledge entities, component identities and typed semantic relationships."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "apiBoundary",
+        "name": "Api Boundary",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A service boundary through which application logic requests data or operations."
+    },
+    "properties": {},
+    "relations": {}
+}

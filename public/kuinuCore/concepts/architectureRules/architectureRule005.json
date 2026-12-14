@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule005",
+        "name": "ARCH-005",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Authority: composition, reuse and discovery MUST NOT implicitly grant additional authority."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-005"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

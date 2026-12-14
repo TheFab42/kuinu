@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "fedBy",
+        "name": "Fed By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'fedBy' with explicitly declared inverse 'feeds'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "feeds"
+        ]
+    }
+}

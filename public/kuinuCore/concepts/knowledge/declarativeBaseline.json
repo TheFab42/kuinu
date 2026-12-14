@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "declarativeBaseline",
+        "name": "Declarative Baseline",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Immutable declared knowledge for a particular revision, also called t0."
+    },
+    "properties": {},
+    "relations": {}
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule008",
+        "name": "ARCH-008",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Styling: structural parents control placement and outer-shell styling; components control their internal representation. Styling precedence MUST be explicit."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-008"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

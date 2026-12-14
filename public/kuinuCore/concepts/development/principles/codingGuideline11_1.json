@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline11_1",
+        "name": "CG-11.1 — Extractable framework component documentation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Every maintained framework component (including backend components and widgets) MUST have a structured source comment identified by `@kuinuComponent`. This is developer documentation, not runtime semantics or a new protocol declaration. Keep it synchronized with implementation changes.\n\nUse the following tags in this order, exactly once per block:\n\n- `@kuinuComponent`: marker without a value.\n- `@name`: component name on the same line.\n- `@file`: repository-relative source path on the same line.\n- `@purpose`: concise prose describing why the component exists.\n- `@responsibilities`: list of implemented responsibilities.\n- `@interfaces`: list naming counterpart components or external interfaces and the relationship.\n- `@architecturalContext`: prose describing boundaries, authority and relevant implementation limitations.\n- `@internalStructure`: list of major internal mechanisms.\n\nUse a JSDoc-style block (`/** ... */`) in JavaScript and PHP. Start each content line with an asterisk; use a hyphen and space for each list entry. Prose may span multiple lines. Place the block near the beginning of a single-component file, or immediately before each component declaration in a multi-component file. In PHP, keep the opening PHP tag first. Multiple blocks per file are supported; component names and paths must identify their actual declarations.\n\nDocument implemented behavior, not aspirational guarantees. Explicitly distinguish placeholders, limitations and unverified integration behavior. Do not add executable metadata merely to support documentation extraction. Preserve runtime semantics when editing comments.\n\nThe source comments are the canonical component catalog input. A development-only extractor may generate a deterministic JSON catalog for the documentation site; generated output must not become a second manually maintained source of truth or a runtime dependency. Validate required sections, duplicate component names and source paths during extraction. Keep secrets and environment-specific credentials out of documentation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-11.1"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Requires reconciliation with semantic self-description; existing extraction obligation retained"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

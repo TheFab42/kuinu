@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule038",
+        "name": "PROT-038",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Automatic owner subscriptions do not grant unrestricted communication. Class subscriptions do not transfer ownership.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-038"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision03",
+            "protoDecision09",
+            "protoDecision10",
+            "ModuleRegistry",
+            "Messenger"
+        ]
+    }
+}

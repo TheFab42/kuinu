@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "containedBy",
+        "name": "Contained By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'containedBy' with explicitly declared inverse 'contains'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": true
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "contains"
+        ]
+    }
+}

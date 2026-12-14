@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule011",
+        "name": "PROT-011",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The owner fulfills input contracts; the component explicitly fulfills output contracts. Consumption does not transfer data authority.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-011"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "ContractHandler",
+            "ValueDeclaration",
+            "runtimeConstraintUtility"
+        ]
+    }
+}

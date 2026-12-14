@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule004",
+        "name": "PROT-004",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-004"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision11",
+            "LayerDeclaration"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "runtimeConstraintUtility",
+        "name": "Runtime Constraint Utility",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Stateless helpers for immutable settings merge, declared settings access and contextual enum validation."
+    },
+    "properties": {},
+    "relations": {}
+}

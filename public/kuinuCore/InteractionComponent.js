@@ -1,25 +1,64 @@
-// -------------------------------------------------------------------------------------------------------------------------------------
-//         KUINU | InteractionComponent
-// -------------------------------------------------------------------------------------------------------------------------------------
-//
-//  InteractionComponents:
-//       - are the main screen components / UI building blocks...
-//       - ... but are designed in a way that they do not need a visual interpretation (e.g. for useage in agentic workflows, voice interfaces etc.)
-//       - are based on FabElements or other InteractionComponents (modularity & reusability)
-//       - should not contain any business logic, but only UI logic (presentation & interaction) - deterministic state machine renderers
-//       - are based on a data model, which is fulfilled by the parent InteractionComponent or Orchestrator via a contract. The InteractionComponent tells what data it needs and when. The owner decides how the data is provided (e.g. API calls, local storage)
-//       - are repeatable / can be instantiated n times
-//       - can be rendered in different versions (different UI, same data & logic) depending on the context (e.g. user role, device, etc.)
-// 
-// -------------------------------------------------------------------------------------------------------------------------------------
+import { LayerDeclaration } from "./LayerDeclaration.js"
+/**
+ * @kuinuComponent
+ * @name InteractionComponent
+ * @file public/kuinuCore/InteractionComponent.js
+ *
+ * @purpose
+ * Reusable interaction layer defining local behavior, data requirements and composition of visual or modality-independent interaction.
+ *
+ * @responsibilities
+ * - Declare layer-specific interaction behavior
+ * - Resolve input data and expose output fulfillment
+ * - Compose and refresh owned UI components
+ * - Map incoming intents to local actions and send outgoing intents
+ * - Expose owner-authorized child removal and ordering capabilities
+ *
+ * @interfaces
+ * - FabElement: inherited visual shell and rendering lifecycle
+ * - Kuinu via Gate: creation, lookup, destruction and ordering
+ * - Messenger: intent exchange
+ * - StateMachine: local behavior
+ * - ContractHandler and DataResolver: data and fulfillment
+ * - RuntimeConstraints: settings and enums
+ * - Owner: input fulfillment
+ *
+ * @architecturalContext
+ * Owns interaction logic, not application business workflow or direct API access. Structural parent and owner need not coincide. Visual implementation currently inherits FabElement.
+ *
+ * @internalStructure
+ * - Layer definitions and protected APIs
+ * - Class declaration and contract accessors
+ * - Child registration and lookup
+ * - Behavioral state machines and intent mapping
+ * - Versioned UI definitions and render pipeline
+ */
 
 import { FabElement } from "./FabElement.js"
 import { Gate } from "./Gate.js"
 import { ContractHandler } from "./ContractHandler.js"
-import { DataResolver } from "./DataResolver.js" 
+import { DataResolver } from "./DataResolver.js"
+import { readSetting, resolveEnum, validateEnum } from "./RuntimeConstraints.js" 
 import { StateMachine } from "./StateMachine.js"
 
 export class InteractionComponent extends FabElement {
+    static declaration = {
+        "identity": {
+            "id": "InteractionComponent",
+            "name": "InteractionComponent",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "description": "Base class for local interaction behavior, declared contracts, UI composition and intents; structural parent is distinct from owner."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "interactionRole"
+            ]
+        }
+    }
+
 
     static type = "interactionComponent"
 
@@ -45,20 +84,51 @@ export class InteractionComponent extends FabElement {
     get #layer() { return this.#defaultLayer }
 
     defineInteractionComponent(definition) {
-        const layer = (typeof definition?.registration === 'function'
-            ? definition.registration()?.layer : undefined) ?? this.id ?? 'default'
+        const layer = definition?.layer
+        if (typeof layer !== 'string' || layer.trim().length === 0) {
+            throw new Error(`[${this.id}] layer must be a non-empty string`)
+        }
         if (this.#layers.has(layer)) {
             throw new Error(`[${this.id}] duplicate layer '${layer}'`)
         }
+        if (!this.#classDeclaration(layer)) throw new Error(`[${this.id}] missing class declaration for layer '${layer}'`)
+        {
+            for (const property of ["semantics", "inputContract", "outputContract", "dataContract", "intentContract", "presentationContract", "settingsContract"]) {
+                if (Object.hasOwn(definition, property)) {
+                    throw new Error(`[${this.id}] layer '${layer}' declares '${property}' at class and instance level`)
+                }
+            }
+        }
+        definition = LayerDeclaration.fulfill(this.#classDeclaration(layer), definition, {
+            component: this.id, layer, entityType: "InteractionComponent"
+        })
         this.#layers.set(layer, Object.freeze({...definition}))
         this.#defaultLayer = layer
 
     // retain child's capabilities privately
     return Object.freeze({
+        settingsContext: () => {
+            let workspace = this.parent
+            while (workspace && workspace.constructor.type !== 'Workspace') workspace = workspace.parent
+            return workspace?.settingsContext ?? Object.freeze({effective: Object.freeze({}), provenance: Object.freeze({}), local: Object.freeze({}), declared: Object.freeze({})})
+        },
+        setting: name => {
+            let workspace = this.parent
+            while (workspace && workspace.constructor.type !== 'Workspace') workspace = workspace.parent
+            return readSetting(workspace?.settings ?? {}, this.#classDeclaration(layer).settingsContract, name)
+        },
+        enumOptions: async ({direction = "input", type = "value", name, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await resolveEnum(rule, this.#layerDefinition(layer).enumResolvers, context)
+        },
+        validateEnum: async ({direction = "input", type = "value", name, value, context = {}}) => {
+            const rule = this.#classDeclaration(layer).dataContract?.[direction]?.[type]?.[name]
+            return await validateEnum(rule, this.#layerDefinition(layer).enumResolvers, value, context)
+        },
         data: async(args, targetLayer = layer) => {
             
             if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-            else {
+            {
                 return await this.#dataResolver.resolveInputContract({
                     attribute: args,
                     layer: targetLayer,
@@ -79,7 +149,7 @@ export class InteractionComponent extends FabElement {
         },
         callContract: async(args) => {
             if (this.#debug) {console.warn(`✴️ [${this.id}] | InteractionComponent | data request for attribute '${args}'`)}
-            else {
+            {
                 return await this.#dataResolver.resolveOutputContract({
                     attribute: args.name, 
                     type: args.type,
@@ -99,25 +169,70 @@ export class InteractionComponent extends FabElement {
         },
 
         registerUIcomponents: async (args)=> {return await this.#registerUIcomponents(args, layer)},
+        instantiate: async (args)=> {return await this.#instantiateDeclared({...args, layer})},
+        reorderOwnedChildren: ({parent, children}) => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "reorderOwnedChildren", args: {parent: typeof parent === "string" ? this.#requireOwnedInstance(parent, layer) : parent, children}}),
+        removeUIcomponent: async ({version = "default", id}) => {
+            const entity = this.#requireOwnedInstance(id, layer)
+            const result = await this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "requestDestruction", args: {entity}})
+            delete this.#UIdefinition(layer)[version][id]
+            return result
+        },
+        destroyOwnedInstance: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "requestDestruction", args: {entity}}),
+        destructionStatus: entity => this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "destructionStatus", args: {entity}}),
         registerUIcomponent: async (args)=> {return await this.#registerUIcomponent({...args, layer: args.layer ?? layer})},
         sendIntent: async (args)=> {return await this.#sendIntent({...args, sourceLayer: layer})},
+        subscribe: async ({target, intents, mutual = false, reverseIntents, direction, sender, recipient, name, declaration}) => {
+                if (name !== undefined || declaration !== undefined) {
+                    if (typeof name !== "string" || declaration === undefined) throw new Error("Invalid declarative subscription")
+                    return await this.#messenger.subscribeDeclaration({subscriber: this, token: this.#messengerToken, name, declaration})
+                }
+                if (sender !== undefined || recipient !== undefined) {
+                    const isClass = endpoint => endpoint && Object.hasOwn(endpoint, "className") && Object.hasOwn(endpoint, "domain")
+                    if (isClass(sender) || isClass(recipient)) {
+                        if (!isClass(sender) || !isClass(recipient) || target !== undefined || mutual || reverseIntents !== undefined || direction !== undefined) {
+                            throw new Error("Invalid class subscription arguments")
+                        }
+                        return await this.#messenger.subscribeClasses({requestor: this, token: this.#messengerToken, sender, recipient, intents})
+                    }
+                }
+                if (sender !== undefined || recipient !== undefined) return await this.#messenger.connectOwned({owner: this, token: this.#messengerToken, sender, recipient, intents})
+            return await this.#messenger.subscribe({subscriber: this, target, token: this.#messengerToken, intents, mutual, reverseIntents, direction})
+        },
+        unsubscribe: async ({target, name}) => {
+            if (name !== undefined) return await this.#messenger.unsubscribeDeclaration({subscriber: this, token: this.#messengerToken, name})
+            return await this.#messenger.unsubscribe({subscriber: this, target, token: this.#messengerToken})
+        },
+        discoverSubscriptions: async () => this.#gate.invoke({
+            entity: this.#kuinu, service: "accessKuinu",
+            functionname: "subscriptionKnowledge", args: {}
+        }),
         intent2Owner: async (args) => {return await this.#intent2Owner({...args, sourceLayer: layer})},
         setBGPic: (args) => {return this.#setBGPic(args)},
+        getCurrentState: (targetLayer = layer) => this.#externalStatemachines.get(targetLayer).current,
+        getStateMachine: (targetLayer = layer) => this.#layerDefinition(targetLayer).stateMachine(),
         stateChange: async (args) => {return await this.#stateChange({...args, layer: args.layer ?? layer})},
-        getInteractionComponent: (args) => {return this.#getInteractionComponent(args, layer)},
+        getInteractionComponent: (id, {domain, targetLayer = layer} = {}) => {return this.#getInteractionComponent(id, targetLayer, domain)},
+        getGeometry: async (id, targetLayer = layer) => {
+            return await this.#gate.invoke({
+                entity: this.#requireOwnedInstance(id, targetLayer),
+                service: "connectOwnedFabelement",
+                functionname: "getGeometry",
+                args: {}
+            })
+        },
         refreshInteractionComponent: async (args) => {return await this.#refreshInteractionComponent(args, layer)},
     });
 }
 
 
-    #getInteractionComponent(id, layer = this.#layer) {
-        return this.#layerContent(layer)[id].entity
+    #getInteractionComponent(id, layer = this.#layer, domain) {
+        return this.#requireOwnedInstance(id, layer, domain)
     }
 
     async #refreshInteractionComponent(id, layer = this.#layer) {
         // trigger style refresh of owned component via Gate (protected API)
         await this.#gate.invoke({
-            entity: this.#layerContent(layer)[id].entity,
+            entity: this.#requireOwnedInstance(id, layer),
             service: 'connectOwnedFabelement',
             functionname: 'refresh',
             args: {}
@@ -132,7 +247,7 @@ export class InteractionComponent extends FabElement {
                 const definition = components[component]
                 let parent
                 if (typeof(definition.parent) === 'string') {
-                    parent = this.#layerContent(definition.parentLayer ?? layer)[definition.parent].entity
+                    parent = this.#requireOwnedInstance(definition.parent, definition.parentLayer ?? layer, definition.parentDomain)
                 }
                 else {
                     parent = definition.parent
@@ -142,13 +257,14 @@ export class InteractionComponent extends FabElement {
                     layer,
                     className: definition.className,
                     domain: definition.domain,
+                    subscriptions: definition.subscriptions,
                     parameters: {}, 
                     style: [],
                     parent: parent,
                     contractFulfillment: await definition.contractFulfillment,
                     outputContractFulfillment: await definition.outputContract,
                     id: component,
-                    owner: (this.#config(layer)?.messengerRegistration === 'proxy') ? this.owner : this
+                    owner: this
                 })
                 interactionComponents.push(collectionElement)
                 this.#UIdefinition(layer)[version][component] = definition
@@ -161,7 +277,7 @@ export class InteractionComponent extends FabElement {
 
         let parent
         if (typeof(definition.parent) === 'string') {
-            parent = this.#layerContent(definition.parentLayer ?? layer)[definition.parent].entity
+            parent = this.#requireOwnedInstance(definition.parent, definition.parentLayer ?? layer, definition.parentDomain)
         }
         else {
             parent = definition.parent
@@ -171,13 +287,14 @@ export class InteractionComponent extends FabElement {
             layer,
             className: definition.className,
                     domain: definition.domain,
+                    subscriptions: definition.subscriptions,
             parameters: {}, 
-            style: [],
+            style: definition.style || [],
             parent: parent,
             contractFulfillment: await definition.contractFulfillment,
             outputContractFulfillment: await definition.outputContract,
             id: id,
-            owner: (this.#config(layer)?.messengerRegistration === 'proxy') ? this.owner : this
+            owner: this
         })
         this.#UIdefinition(layer)[version][id] = definition
         
@@ -210,12 +327,6 @@ export class InteractionComponent extends FabElement {
 
     // fallback defaults
     #defaults = {
-        registration: ()=>{return {
-            layer: this.id, 
-            instantiationPolicy: {
-                scope: 'global', 
-                deny: []}
-            }},
         semantics: {
             purpose: ' ',
             userGoal: ' ',
@@ -234,7 +345,7 @@ export class InteractionComponent extends FabElement {
             rules: { 
                 Default: {definition: {id: 0, priority: -1},
                     actions: {
-                        activate: {interState: "Activating", target: "Activated", action: async ()=>{}},                     
+                        activate: {action: async ()=>{}},                     
                     },
                 },   
             }     
@@ -263,11 +374,19 @@ export class InteractionComponent extends FabElement {
         rules: {                    
             Instantiated: {definition: {id: 0, priority: 0},
                 actions: {
-                    activate: {interState: "Activating", target: "Activated", action: async () => {
+                    activate: {interState: "Activating", target: "Activated", action: async (parameters) => {
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activating`)}
+                        this.#validateDeclaredLayers()
                         this.#initializeChildStatemachine()
-                        this.#initializeChildMessenger()
-                        await this.#initializeContractHandling()  
+                        await this.#initializeChildMessenger()
+                        await this.#initializeContractHandling()
+                        await parameters.registerInputContract?.()
+                        for (const definition of this.#layers.values()) {
+                            if (definition.onInitialize !== undefined) {
+                                if (typeof definition.onInitialize !== "function") throw new Error("InteractionComponent | invalid onInitialize hook")
+                                await definition.onInitialize()
+                            }
+                        }
                         if (this.#debug) {console.log(`✴️ [${this.id}] | interactionComponent activated`)}
                         return true                     
                     }},    
@@ -278,20 +397,40 @@ export class InteractionComponent extends FabElement {
         }         
     }    
 
-    #content = new Map()
     #uiDefinitions = new Map()
     #layers = new Map()
     #defaultLayer
 
-    #layerContent(layer) {
+    #lookupOwnedInstance(id, layer, domain) {
         this.#layerDefinition(layer)
-        if (!this.#content.has(layer)) this.#content.set(layer, Object.create(null))
-        return this.#content.get(layer)
+        return this.#gate.invokeSync({
+            entity: this.#kuinu,
+            service: "connectKuinu",
+            functionname: "lookupOwnedInstance",
+            args: {id, layer, domain}
+        })
+    }
+
+    #requireOwnedInstance(id, layer, domain) {
+        const entity = this.#lookupOwnedInstance(id, layer, domain)
+        if (!entity) throw new Error(`[${this.id}] unknown child '${layer}.${id}'`)
+        return entity
     }
 
     #layerDefinition(layer = this.#layer) {
         if (!this.#layers.has(layer)) {throw new Error(`[${this.id}] unknown layer '${layer}'`)}
         return this.#layers.get(layer)
+    }
+
+    #classDeclaration(layer) {
+        const declarations = this.constructor.kuinuDeclarations
+        return declarations && Object.hasOwn(declarations, layer) ? declarations[layer] : undefined
+    }
+
+    #validateDeclaredLayers() {
+        for (const layer of Object.keys(this.constructor.kuinuDeclarations ?? {})) {
+            if (!this.#layers.has(layer)) throw new Error(`[${this.id}] missing instance definition for declared layer '${layer}'`)
+        }
     }
 
     #dataModel(layer = this.#layer) {
@@ -300,18 +439,42 @@ export class InteractionComponent extends FabElement {
     }
 
     #inputContract(layer = this.#layer) {
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.inputContract === 'function' ? definition.inputContract() : this.#defaults.inputContract
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.inputContract, ...declaration.dataContract?.input}
     }
 
     #outputContract(layer = this.#layer) {
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.outputContract, ...declaration.dataContract?.output}
+    }
+
+    // Output declarations describe the interface; fulfillment stays on the instance.
+    #outputFulfillment(layer = this.#layer) {
         const definition = this.#layerDefinition(layer)
-        return typeof definition.outputContract === 'function' ? definition.outputContract() : this.#defaults.outputContract
+        const contract = this.#outputContract(layer)
+        const fulfillment = definition.outputFulfillment?.() ?? {}
+        for (const type of ["value", "binding", "callback"]) {
+            for (const name of Object.keys(contract[type])) {
+                if (!Object.hasOwn(fulfillment[type] ?? {}, name)) {
+                    throw new Error(`[${this.id}] missing output fulfillment '${layer}.${type}.${name}'`)
+                }
+                if (type !== "value" && typeof fulfillment[type][name] !== "function") {
+                    throw new Error(`[${this.id}] invalid output fulfillment '${layer}.${type}.${name}'`)
+                }
+            }
+            for (const name of Object.keys(fulfillment[type] ?? {})) {
+                if (!Object.hasOwn(contract[type], name)) throw new Error(`[${this.id}] undeclared output fulfillment '${layer}.${type}.${name}'`)
+            }
+        }
+        return fulfillment
     }
 
     #intentContract(layer = this.#layer) {
-        const definition = this.#layerDefinition(layer)
-        return typeof definition.intentContract === 'function' ? definition.intentContract() : this.#defaults.intentContract
+        const declaration = this.#classDeclaration(layer)
+        if (!declaration) throw new Error("Missing class declaration: " + layer)
+        return {...this.#defaults.intentContract, ...declaration.intentContract}
     }
 
     #config(layer = this.#layer) {
@@ -360,9 +523,9 @@ export class InteractionComponent extends FabElement {
                     default: async (args)=>{
   
                     },
-                    activate: async ()=>{
+                    activate: async (parameters)=>{
                         // post-constructor activities (#definition requires complete construction of child classes)
-                        return await this.#internalStatemachine.transition({requestor: this, action: "activate", token: this.#internalStatemachineToken, parameters: {}})
+                        return await this.#internalStatemachine.transition({requestor: this, action: "activate", token: this.#internalStatemachineToken, parameters})
                     }                         
                 },
                 'connectChild': {
@@ -388,13 +551,14 @@ export class InteractionComponent extends FabElement {
     //         Child Class Initialization
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #stateChange({action, args, layer = this.#layer}) {
+    async #stateChange({action, args, response = false, layer = this.#layer}) {
         const machine = this.#externalStatemachines.get(layer)
         if (!machine) {throw new Error(`[${this.id}] unknown state machine layer '${layer}'`)}
         return await machine.transition({
             requestor: this,
             action: action,
             parameters: args,
+            response,
             token: this.#externalStatemachineToken
         })
     }
@@ -412,33 +576,29 @@ export class InteractionComponent extends FabElement {
         this.#externalStatemachine = this.#externalStatemachines.get(this.#layer)  
     }
 
-    #initializeChildMessenger() {
-        
-        this.#messenger.register({
-            entity: this, 
-            level: 'InteractionComponent', 
+    async #initializeChildMessenger() {
+        const intentContracts = Object.fromEntries(
+            [...this.#layers.keys()].map(layer => [layer, this.#intentContract(layer)])
+        )
+        await this.#messenger.register({
+            entity: this,
+            owner: this.#owner,
             token: this.#messengerToken,
-            intentContract: this.#intentContract(this.#layer),
-            intentContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#intentContract(layer)])),
+            intentContract: intentContracts[this.#layer],
+            intentContracts,
             defaultLayer: this.#layer,
-            stateMachine: this.#externalStatemachine,
-            mode: this.#config(this.#layer)?.messengerRegistration || 'default',
-            proxy: this.#config(this.#layer)?.messengerRegistration === 'proxy',
-            owner: this.owner,
-            receiveIntent: async(args)=>{
-                return await this.#receiveIntent(args)
-            }
+            receiveIntent: async args => await this.#receiveIntent(args)
         })
-        
-        this.#messenger.subscribe({subscriber: this, target: this.#owner, token: this.#messengerToken, mutual: true})           
     }
+
 
    async #initializeContractHandling() {
         
         this.#ownerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
         this.#consumerContractHandler.registerConsumer({requestor: this, entity: this, type: "interactionComponent", contractDefinition: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#inputContract(layer)])), defaultLayer: this.#layer, token: this.#contractToken})   
         this.#consumerContractHandler.registerFulfiller({requestor: this, entity: this, type: "interactionComponent", token: this.#contractToken})
-        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: this.#outputContract(this.#layer), outputContracts: Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputContract(layer)])), defaultLayer: this.#layer, token: this.#contractToken})
+        const outputContracts = Object.fromEntries([...this.#layers.keys()].map(layer => [layer, this.#outputFulfillment(layer)]))
+        this.#consumerContractHandler.registerOutputContract({fulfiller: this, consumer: this.owner, contract: outputContracts[this.#layer], outputContracts, defaultLayer: this.#layer, token: this.#contractToken})
 
         this.#dataResolver = new DataResolver({
             parent: this,
@@ -475,18 +635,38 @@ export class InteractionComponent extends FabElement {
         })        
     }
 
-    async #receiveIntent({intent, args, async, id, targetLayer = this.#layer, strict = false}) {
+    #resolveInboundAction({mapping, intent, senderId, senderClass}) {
+        const rules = mapping?.inbound && Object.hasOwn(mapping.inbound, intent) ? mapping.inbound[intent] : []
+        if (!Array.isArray(rules)) throw new Error("Invalid inbound intent mapping: " + intent)
+        for (const rule of rules) {
+            if (typeof rule.action !== "string" || !rule.action) throw new Error("Invalid mapped action: " + intent)
+            if (rule.instances !== undefined && !Array.isArray(rule.instances)) throw new Error("Invalid instance selector: " + intent)
+            if (rule.classes !== undefined && !Array.isArray(rule.classes)) throw new Error("Invalid class selector: " + intent)
+            if (rule.instances !== undefined && rule.classes !== undefined) throw new Error("Ambiguous intent selector: " + intent)
+        }
+        const instance = rules.find(rule => rule.instances?.includes(senderId) && senderId !== undefined)
+        const componentClass = rules.find(rule => rule.classes?.some(selector =>
+            senderClass !== undefined && senderClass === `${selector.domain}.${selector.className}`))
+        const generic = rules.find(rule => rule.instances === undefined && rule.classes === undefined)
+        return (instance ?? componentClass ?? generic)?.action
+    }
+
+    async #receiveIntent({intent, args, senderId, senderClass, async, id, targetLayer = this.#layer, strict = false}) {
+        const mapping = this.#layerDefinition(targetLayer).intentMapping?.()
+        const action = this.#resolveInboundAction({mapping, intent, senderId, senderClass})
+        if (action === undefined) return {outcome: "ignored", context: {reason: "intentNotMapped"}}
         if (!this.#externalStatemachines.has(targetLayer)) {
             console.error(`[${this.id}] unknown intent target layer '${targetLayer}'`)
-            return
+            throw new Error("InteractionComponent | unknown intent target layer: " + targetLayer)
         }
         if (intent === 'start') {
             console.log(`✴️ [${this.id}] | starting...`)
         }
         if (async) {return await this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
+            response: true,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async
@@ -494,8 +674,9 @@ export class InteractionComponent extends FabElement {
         {
         return this.#externalStatemachines.get(targetLayer).transition({
             requestor: this,
-            action: intent,
+            action,
             strict,
+            response: true,
             parameters: args,
             token: this.#externalStatemachineToken,
             async: async
@@ -504,26 +685,6 @@ export class InteractionComponent extends FabElement {
     }
 
 
-
-    #recursiveCheck(entity) {
-        // check if the 'to be created' InteractionComponent is actually one of its own parents, which would create a recursive pattern
-        if (!entity) {
-            console.error(`✴️ [${this.id}] recursiveCheck | entity does not exist`)
-            return
-        }
-        const lineage = {}
-        let check = false
-        let current = this
-
-        while (current) {
-            lineage[current.constructor._className] = current
-            current = current.owner
-        }
-
-        if (lineage[entity.constructor._className]) {check = true}
-
-        return check
-    }
 
     async #renderContent({version = 'default'}) {
         // render each declaration independently in registration order.
@@ -542,7 +703,7 @@ export class InteractionComponent extends FabElement {
         for (let elId in this.#UIdefinition(layer)[version]) {
             const elDefinition = this.#UIdefinition(layer)[version][elId]
 
-            if (!this.#layerContent(layer)[elId]) {
+            if (!this.#lookupOwnedInstance(elId, layer, elDefinition.domain)) {
 
                 // create element if not yet existing && condition is met
                 const condition = typeof elDefinition.condition === 'function' ? await elDefinition.condition() : (elDefinition.condition ?? true)
@@ -550,7 +711,7 @@ export class InteractionComponent extends FabElement {
 
                     let parent
                     if (typeof(elDefinition.parent) === 'string') {
-                        parent = this.#layerContent(elDefinition.parentLayer ?? layer)[elDefinition.parent].entity
+                        parent = this.#requireOwnedInstance(elDefinition.parent, elDefinition.parentLayer ?? layer, elDefinition.parentDomain)
                     }
                     else {
                         parent = elDefinition.parent
@@ -560,6 +721,7 @@ export class InteractionComponent extends FabElement {
                         layer,
                         className: elDefinition.className,
                         domain: elDefinition.domain,
+                        subscriptions: elDefinition.subscriptions,
                         parameters: elDefinition.parameters,
                         events: elDefinition.events,
                         style: elDefinition.style,
@@ -581,13 +743,68 @@ export class InteractionComponent extends FabElement {
 
 
 
-    async #createFabElement({className, domain, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
-
-        if (!id || !className || !contractFulfillment) {
-            if (!id) {console.error(`▶️ [${this.id}] instantiate InteractionComponent | id is missing`)}
-            if (!className) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | className is missing`)}
-            if (!contractFulfillment) {console.error(`▶️ [${this.id}] instantiate InteractionComponent [${id}] | contractFulfillment is missing`)}
+    async #instantiateDeclared({component, id = component, contract = {}, subscriptions, parent, layer = this.#layer}) {
+        if (typeof component !== "string" || !component.trim()) throw new Error(`[${this.id}] invalid composition member`)
+        const reserve = await this.#gate.invoke({
+            entity: this.#kuinu,
+            service: "connectKuinu",
+            functionname: "reserveComposition",
+            args: {member: component, layer}
+        })
+        try {
+            if (reserve.type !== "interactionComponent") throw new Error(`[${this.id}] interaction composition permits only InteractionComponents`)
+            const {className, domain, token: compositionToken, outbound} = reserve
+            let explicit = Array.isArray(subscriptions) ? {connections: subscriptions} : (subscriptions ?? {})
+            if (outbound.length) explicit = {...explicit, outbound: [...new Set([...outbound, ...(explicit.outbound ?? [])])]}
+            let structuralParent = parent ?? this
+            if (typeof structuralParent === "string") {
+                structuralParent = this.#requireOwnedInstance(structuralParent, layer)
+            }
+            if (!structuralParent) throw new Error(`[${this.id}] missing structural parent`)
+            const {style: contractStyle, ...contractFulfillment} = contract
+            const entity = await this.#gate.invoke({
+                entity: this.#kuinu,
+                service: "connectKuinu",
+                functionname: "createElement",
+                args: {
+                    requestor: this,
+                    owner: this,
+                    layer,
+                    className,
+                    domain,
+                    subscriptions: explicit,
+                    id,
+                    parent: structuralParent,
+                    parameters: {},
+                    style: contractStyle ?? [],
+                    contractHandler: this.#ownerContractHandler,
+                    registerInputContract: consumer => this.#ownerContractHandler.registerContract({
+                        fulfiller: this,
+                        consumer,
+                        className,
+                        contract: contractFulfillment,
+                        token: this.#contractToken
+                    }),
+                    compositionToken
+                }
+            })
+            if (entity) await this.#gate.invoke({entity: this.#kuinu, service: "connectKuinu", functionname: "materializeElement", args: entity})
+            return entity
+        } finally {
+            await this.#gate.invoke({
+                entity: this.#kuinu,
+                service: "connectKuinu",
+                functionname: "releaseComposition",
+                args: {token: reserve.token}
+            })
         }
+    }
+
+    async #createFabElement({className, domain, subscriptions, parameters, style, parent, owner = this, contractFulfillment = {}, outputContractFulfillment = {}, events, id, version, layer = this.#layer}) {
+
+        if (typeof id !== "string" || !id.trim() || typeof className !== "string" || !className.trim() || !contractFulfillment) throw new Error(`[${this.id}] invalid child creation arguments`)
+        if (this.#lookupOwnedInstance(id, layer, domain)) throw new Error(`[${this.id}] duplicate child id '${layer}.${id}'`)
+        if (!parent) throw new Error(`[${this.id}] missing structural parent for '${layer}.${id}'`)
 
         const newFabelement = await this.#gate.invoke({
             entity: this.#kuinu,
@@ -596,33 +813,26 @@ export class InteractionComponent extends FabElement {
             args: {
                 requestor: this,
                 owner: owner,
+                layer,
                 className: className,
                 domain,
+                subscriptions,
                 events: events,
                 id: id,
                 parent: parent,
                 parameters: parameters,
                 style: style,
-                contractHandler: this.#ownerContractHandler
+                contractHandler: this.#ownerContractHandler,
+                registerInputContract: consumer => this.#ownerContractHandler.registerContract({fulfiller: this, consumer, className, contract: contractFulfillment, token: this.#contractToken})
             }
         })
         
-        if (this.#recursiveCheck(newFabelement)) {
-            console.error(`✴️ [${this.id}] create InteractionComponent | Recursion detected when trying to create an InteractionComponent of class "${className}" (id: "${id}"). This class is a parent.`)
-            return
-        }
         if (!newFabelement) {
             console.error(`✴️ [${this.id}] InteractionComponent | tried to create entity ${id} but this did not work`)
         }
         else {
-            if (newFabelement.constructor.type === "interactionComponent") {
-                this.#ownerContractHandler.registerContract({fulfiller: this, consumer: newFabelement, className: className, contract: contractFulfillment, token: this.#contractToken})
-            }
+
             
-            this.#layerContent(layer)[id] = {
-                entity: newFabelement,
-                version: version
-            }
 
             if (this.#debug) {console.log(`✴️ [${this.id}] InteractionComponent | materializing ${newFabelement.id}`)}
             await this.#gate.invoke({
@@ -640,14 +850,15 @@ export class InteractionComponent extends FabElement {
     //         Intent Handling
     // -------------------------------------------------------------------------------------------------------------------------------------
 
-    async #sendIntent({recipient, intentType, intent, asynch, sourceLayer, targetLayer}) {
+    async #sendIntent({recipient, ancestor, intentType, intent, asynch, async: asynchronous, sourceLayer, targetLayer}) {
         return await this.#messenger.sendIntent({
             sender: this, 
-            recipient: recipient, 
+            recipient: recipient,
+            ancestor,
             intentType: intentType,
             intent: intent, 
             token: this.#messengerToken,
-            async: asynch,
+            async: asynchronous ?? asynch,
             sourceLayer,
             targetLayer
         })

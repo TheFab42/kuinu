@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "aiComponentDiscovery",
+        "name": "Component discovery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover the relevant classes through the actual module/domain registry and source tree. Start with public/kuinuCore/ and its subdirectories. Read component-level documentation embedded in the JavaScript files together with the corresponding declarations and executable definitions.\n\nFor each relevant component identify:\n- Purpose, responsibilities and architectural boundaries.\n- Public/protected interfaces, static declarations and executable instance definitions.\n- Dependencies, inherited layers, ownership and lifecycle.\n- Data and intent contracts, fulfillment, resolution, subscriptions and authorization.\n- Known limitations and relevant tests.\n\nUse source paths and registered class identities, not inferred naming conventions. Do not duplicate component documentation into this file."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaDescribeCapability"
+        ]
+    }
+}

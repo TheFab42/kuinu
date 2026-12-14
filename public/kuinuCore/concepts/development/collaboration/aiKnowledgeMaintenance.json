@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "aiKnowledgeMaintenance",
+        "name": "Knowledge maintenance",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Keep documentation and implementation aligned. Record adopted architectural decisions in the appropriate normative documents and rationale records where available; record implementation status and verification limits in CURRENT_STATE.md/RUNTIME.md. Track future capabilities in REQUIREMENTS.md or the agreed issue workflow. Update component-local descriptions when responsibilities or interfaces change.\n\nDo not promote historical notes or proposed capabilities to current guarantees. Maintain this bootstrap as a discovery and workflow guide, not a duplicate specification. Update its paths and verification instructions when the repository structure or tooling changes."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty"
+        ]
+    }
+}

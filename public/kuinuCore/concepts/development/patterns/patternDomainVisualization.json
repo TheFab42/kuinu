@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "patternDomainVisualization",
+        "name": "IP — Caller-authorized domain visualization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Domain Model perspective implemented; browser acceptance pending.\n\nUse the existing registry-bound `Orchestrator.discoverDomainModel({limit})`, not a copied domain-model JSON tree, raw registry snapshot, or independent policy interpreter. Compose the returned authenticated data through `buildDomainModelProjection` and `buildDomainTreeLayout`; the Explorer controller routes projections to `RuntimeGraphIC`. `domainContains` and `domainMember` are structural domain relationships only. Render directional `receiveIntents` or `instantiate` permissions separately; do not imply that an allowed class pair is subscribed, compatible for any particular intent, or communicating. Preserve registered empty authorized domains across Declared and Live modes, while keeping the instance population mode-specific.\n\n**Reference:** `public/kuinuCore/ModuleRegistry.js`, `public/domains/demo/runtimeExplorer/authorizedProjection.js`, `public/domains/demo/runtimeExplorer/domainModelLayout.js`, `public/domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js`, and `tests/DomainModelProjection.test.mjs`."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Domain Model perspective implemented; browser acceptance pending."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

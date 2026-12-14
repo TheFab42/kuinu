@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern05",
+        "name": "IP-05 — Responsive UI construction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Existing source pattern; example below is an excerpt, not a complete standalone IC.\n\n**Use case:** Maintainable responsive ICs whose appearance can be changed locally.\n\n    Outer shell (framework managed)\n      └─ innerShell (responsive grid)\n           ├─ header section\n           ├─ controls section\n           └─ content section\n                └─ declarative elements / collections\n\n**Implementation:** The outer shell is the framework presentation boundary. Declare an inner shell parented to the IC itself. Important: current JavaScript source uses the expression parent: this, not the string \"this\". Give it a grid appropriate to the layout, with explicit breakpoint styles. Declare named sections under innerShell; assign their grid positions and responsive internal grid/flex styles. Declare UI elements within their sections. Keep styles near the elements they configure.\n\nExcerpt adapted from ComponentsPageIC.js (screen and mobile entries shown; actual source also declares laptop):\n\n```javascript\ninnerShell: {\n    parent: this,\n    className: \"BasicInteractionComponent\",\n    style: [\n        {\n            when: {breakpoint: \"screen\"},\n            style: {\n                display: \"grid\",\n                gridTemplateColumns: \"240px minmax(0, 1fr)\",\n                alignItems: \"start\",\n                gap: \"24px\",\n                padding: \"24px\",\n                width: \"100%\",\n                boxSizing: \"border-box\"\n            }\n        },\n        {\n            when: {breakpoint: \"mobile\"},\n            style: {\n                display: \"grid\",\n                gridTemplateColumns: \"minmax(0, 1fr)\",\n                alignItems: \"start\",\n                gap: \"12px\",\n                padding: \"8px\",\n                width: \"100%\",\n                boxSizing: \"border-box\"\n            }\n        }\n    ]\n}\n```\n\nUse parent: \"innerShell\" for elements in that declared container. Explicit parentLayer may select a parent in another layer. Use collections for repeated data-driven elements; refresh affected existing elements instead of unnecessarily recreating them. Dynamic element creation is legitimate when explicitly necessary, not the default. Small widgets may use simpler structures and flexbox.\n\n**Reference:** [ComponentsPageIC.js](../public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js), [Bakery.js](../public/domains/demo/pizzaFactory/interactionComponents/Bakery.js). See CG-06/07/09/15.\n\n**Avoid:** Global document queries for layout, cross-component DOM mutation, scattering one element's style across unrelated helpers, arbitrary on-the-fly construction."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-05"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Existing source pattern; example below is an excerpt, not a complete standalone IC."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

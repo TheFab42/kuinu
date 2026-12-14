@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "evidenceInspection",
+        "name": "Evidence Inspection",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inspection of authorized metadata, relationships, provenance and known limitations."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.runtimeExplorer:semanticNetwork"
+        ]
+    }
+}

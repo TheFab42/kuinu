@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "marinara",
+        "name": "Marinara",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An illustrative vegan pizza recipe with tomato, olive oil and basil on basic vegan dough. Not currently offered by the demo PizzaSelector."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:tomato",
+            "kuinu.pizza.ingredients:oliveOil",
+            "kuinu.pizza.ingredients:basil"
+        ]
+    }
+}

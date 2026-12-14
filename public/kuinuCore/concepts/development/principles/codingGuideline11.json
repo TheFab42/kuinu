@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline11",
+        "name": "CG-11 — Comments and documentation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Code explains how; protocol declares what; comments explain why. Application-relevant semantics and constraints MUST be declared, not merely commented. Update affected documentation and remove misleading comments when changing behavior. Explain rationale, assumptions and non-obvious constraints; structural section comments are useful for navigation. Working comments and pseudocode are legitimate development scaffolding; review them before delivery and remove redundant residuals, conversational history and obsolete temporary notes. Existing comments are not automatically a style benchmark."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-11"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

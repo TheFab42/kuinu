@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "frameworkIntroduction",
+        "name": "Framework Introduction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An introductory presentation of Kuinu as a contract-driven, composable framework for deterministic, AI-ready applications."
+    },
+    "properties": {},
+    "relations": {}
+}

@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "distinguishesFrom",
+        "name": "Distinguishes From",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Identifies concepts whose meanings must not be conflated."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "distinguishesFrom"
+        ]
+    }
+}

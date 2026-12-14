@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "developmentEfficiency",
+        "name": "Development Efficiency",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reuse authoritative knowledge, scope investigation, prefer deterministic tools, group independent verification, and measure progress by resolved problems and evidence.",
+        "guidance": "Avoid redundant discovery and approval requests; efficiency never waives correctness. Investigation is a means to establish sufficient evidence for the next justified action, not an objective in itself. Once sufficient evidence exists, proceed; reopen conclusions only when new evidence contradicts them. Prefer a targeted provider or fulfillment correction over an unnecessary architectural redesign. Establish repository root, revision, working-tree state, execution environment, application entry point and verification approach once. Use KPA Doctor for environment checks and targeted knowledge queries for actual questions. Reuse established facts unless contradicted by new evidence. Application-specific operational knowledge should describe verified startup commands, backend dependencies, successful startup criteria and recoverable versus blocking failures; distinguish temporary test setups from supported environments. Terminal calls may start in independent working directories. Retain the verified repository root and explicitly set cwd or prefix commands with cd to that root. Do not assume a previous cd persists. Use KPA Doctor once and select targeted queries based on the next unresolved question. Distinguish finite commands from persistent infrastructure. Start servers in a managed background process, verify readiness with a bounded check, and continue without waiting for termination. At completion stop only processes started for the assignment or explicitly hand them over, reporting their status. Use bounded waits for finite commands and investigate timeouts rather than repeating them blindly."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "deterministicResolution"
+        ]
+    }
+}

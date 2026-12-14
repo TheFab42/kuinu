@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "fulfillment",
+        "name": "Fulfillment",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Implementation or supplied value satisfying a declared obligation."
+    },
+    "properties": {},
+    "relations": {
+        "fulfills": [
+            "declaration"
+        ]
+    }
+}

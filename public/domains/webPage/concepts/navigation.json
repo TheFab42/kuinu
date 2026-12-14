@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "navigation",
+        "name": "Navigation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Selecting and presenting a destination within the Kuinu demonstration website."
+    },
+    "properties": {},
+    "relations": {}
+}

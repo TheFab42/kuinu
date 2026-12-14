@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "presentationResolution",
+        "name": "Presentation Resolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Pure resolution of presentation claims by visibility, priority, sequence and capacity, without DOM changes."
+    },
+    "properties": {},
+    "relations": {}
+}

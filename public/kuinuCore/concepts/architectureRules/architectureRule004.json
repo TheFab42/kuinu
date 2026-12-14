@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule004",
+        "name": "ARCH-004",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Encapsulation: components MUST expose explicit contracts and retain control over their internal implementation."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-004"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

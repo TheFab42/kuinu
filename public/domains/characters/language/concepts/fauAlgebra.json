@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "fauAlgebra",
+        "name": "Fau Algebra",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A playful exploration of minimizing effort."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.characters:fau"
+        ]
+    }
+}

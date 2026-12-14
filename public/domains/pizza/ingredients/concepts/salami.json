@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "salami",
+        "name": "Salami",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Conventional meat sausage; not vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:animalDerived"
+        ]
+    }
+}

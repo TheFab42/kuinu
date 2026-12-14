@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "validatedBy",
+        "name": "Validated By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Inverse of validates: Checks conformance to a declared rule or definition."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "validates"
+        ]
+    }
+}

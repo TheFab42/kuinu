@@ -1,4 +1,35 @@
 <?php
+/**
+ * @kuinuComponent
+ * @name ProcedureExecutor
+ * @file backend/kuinuCore/ProcedureExecutor.php
+ *
+ * @purpose
+ * Executes server-selected stored procedures with bound arguments and collects result sets.
+ *
+ * @responsibilities
+ * - Validate procedure identifiers
+ * - Build positional placeholders
+ * - Bind supported scalar and null arguments
+ * - Execute stored procedure calls
+ * - Collect result-bearing rowsets and close cursors
+ *
+ * @interfaces
+ * - ServiceHandler: procedure name and mapped arguments
+ * - DatabaseConnector: PDO connection
+ * - MariaDB stored procedures: execution and result sets
+ *
+ * @architecturalContext
+ * Does not select services or authorize requests. Procedure identifiers must originate from server-owned definitions. Result transformation belongs to ServiceHandler.
+ *
+ * @internalStructure
+ * - Identifier validation
+ * - Prepared CALL statement
+ * - Argument binding
+ * - Rowset iteration
+ * - Cursor cleanup
+ */
+
 declare(strict_types=1);
 
 namespace Kuinu;

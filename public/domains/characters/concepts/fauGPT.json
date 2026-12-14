@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "fauGPT",
+        "name": "Fau GPT",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "ChatGPT's manifestation of laziness (Fau), especially when planning or explanations substitute for requested execution."
+    },
+    "properties": {},
+    "relations": {
+        "manifestationOf": [
+            "kuinu.characters:fau"
+        ]
+    }
+}

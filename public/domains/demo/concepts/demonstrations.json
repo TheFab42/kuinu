@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "demonstrations",
+        "name": "Demonstrations",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Interactive Kuinu demonstrations"
+    },
+    "properties": {},
+    "relations": {}
+}

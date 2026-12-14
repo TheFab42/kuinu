@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern03",
+        "name": "IP-03 — Collection composition and direct subscriptions",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Source-verified pattern; see worked example in PROTOCOL.md.\n\n**Use case:** Repeated data-driven child elements, with communication between an ancestor and item instances.\n\n    EntryOrchestrator\n      └─ NavigationInteractionComponent\n           └─ Collection\n                └─ NavItem instances\n\nOwnership follows the tree. Communication does not need to follow each intermediate edge.\n\n**Protocol and implementation:** Navigation declares direct class subscriptions to NavItem for activate/inactivate, and NavItem to Navigation for itemClick. Collection receives className and idField and creates items. NavItem addresses the Navigation ancestor. Navigation handles itemClick, coordinates selection and emits a new event to EntryOrchestrator. Collection has empty intent contracts; it does not forward these messages. Repeated render reconciles IDs using ordinary IC child registration, removal and ordering helpers. Retained instances preserve identity; removed IDs cannot be reused until destruction completes. Runtime integration remains to be verified. Authorization and contract compatibility still apply.\n\n**Reference:** [NavigationInteractionComponent.js](../public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js), [Collection.js](../public/kuinuCore/Collection.js), [EntryOrchestrator.js](../public/domains/demo/orchestrators/EntryOrchestrator.js). PROTOCOL.md contains the detailed source-derived communication example.\n\n**Avoid:** Introducing a separate proxy abstraction, transferring ownership for communication, or assuming a structural intermediary grants authority."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-03"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Source-verified pattern; see worked example in PROTOCOL.md."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

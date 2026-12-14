@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "packageSixProtocol",
+        "name": "Named presentation and settings",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "- Named presentation declarations associate a stable component reference, Workspace reference, named target and explicit intent with the declaring functional layer.\n- Workspace owns presentation admission. Supported policies are `coexist`, `replace` and `stay`; priority is a presentation parameter. Equal priorities resolve by newest presentation sequence.\n- Presentation does not instantiate, destroy, reinitialize or transfer ownership of components. Withdraw and relocation change presentation relationships only.\n- Workspace settings are authoritative and local to each Workspace instance. Effective settings combine explicitly established underlying Workspace layers by nearest-layer precedence. Values are complete setting values; objects are not recursively merged.\n- Runtime `updateSettings` and `removeSettings` services preserve unrelated local values and declarative baselines. Removal reveals an underlying value or removes the local override when none exists.\n- InteractionComponents access their effective presentation Workspace context on render through the protected `settingsContext()` and `setting(name)` APIs. Consumers may not mutate authoritative settings."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "mixedNormativeAndImplementationSource"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Preserved source; implementation examples and older statements require reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "Workspace",
+            "presentationResolution",
+            "protoDecision12"
+        ]
+    }
+}

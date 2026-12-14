@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule031",
+        "name": "ARCH-031",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Bindings MUST be read-only from the consumer's perspective, regardless of language-level mutability. Changes to externally owned data require explicitly exposed capabilities, such as intents or callbacks, subject to behavioral boundaries."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-031"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "dataResolution",
+            "contractFulfillment"
+        ]
+    }
+}

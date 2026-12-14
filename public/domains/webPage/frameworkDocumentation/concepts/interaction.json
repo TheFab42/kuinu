@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "interaction",
+        "name": "Interaction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "State-driven user interaction through declared component contracts."
+    },
+    "properties": {},
+    "relations": {}
+}

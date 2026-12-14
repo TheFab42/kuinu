@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "kpaBoundaries",
+        "name": "KPA boundaries",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "KPA is development-only, headless and deterministic. It parses source without importing or executing analyzed application modules. Acorn is an isolated development dependency; no application runtime dependency or build step is introduced. ProtocolAnalyzer coordinates ordinary JavaScript engine classes. Runtime validation remains authoritative. KPA reuses the pure LayerDeclaration validator for statically extracted Nadira layers. This provides shared declaration checks, not complete runtime parity."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "documentedAnalyzerKnowledge"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Documented implementation baseline; current revision not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "LayerDeclaration",
+            "deterministicResolution"
+        ]
+    }
+}

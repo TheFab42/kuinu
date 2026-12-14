@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "pizzaBakery",
+        "name": "Pizza Bakery",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A bakery preparing and baking pizzas."
+    },
+    "properties": {},
+    "relations": {
+        "produces": [
+            "kuinu.pizza:pizza"
+        ],
+        "uses": [
+            "kuinu.pizza.pizzaBakery:pizzaOven"
+        ],
+        "employs": [
+            "kuinu.pizza.pizzaBakery:baker"
+        ],
+        "performs": [
+            "kuinu.pizza.pizzaBakery:baking"
+        ]
+    }
+}

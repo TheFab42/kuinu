@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "layer",
+        "name": "Layer",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Explicit functional declaration with independent fulfillment obligations."
+    },
+    "properties": {},
+    "relations": {}
+}

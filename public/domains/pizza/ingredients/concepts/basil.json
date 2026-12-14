@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "basil",
+        "name": "Basil",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Plant-derived herb; vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:veganCompatible"
+        ]
+    }
+}

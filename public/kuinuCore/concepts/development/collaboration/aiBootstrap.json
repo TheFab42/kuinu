@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "aiBootstrap",
+        "name": "AI development bootstrap",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "1. Establish repository, branch, revision and task scope. Inspect the current working tree; preserve unrelated changes.\n2. Read ARCHITECTURE.md, PROTOCOL.md, CODING_GUIDELINES.md, DEVELOPMENT_METHODOLOGY.md and CURRENT_STATE.md before designing or changing Kuinu code.\n3. Resolve these documents in docs/. Report missing or conflicting sources; do not silently select historical alternatives.\n4. Inspect RUNTIME.md and IMPLEMENTATION_PATTERNS.md for the relevant mechanisms; consult REQUIREMENTS.md to distinguish planned capabilities from implemented ones.\n5. Use the checked-out revision, not prior conversations or assumptions about other frameworks. If required sources cannot be accessed, disclose the limitation before making unsupported architectural decisions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "operationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/AI_DEVELOPMENT.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Existing operational instructions preserved; reconcile with approved task approaches and future semantic bootstrap"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty",
+            "kpaDiscoverCapability"
+        ]
+    }
+}

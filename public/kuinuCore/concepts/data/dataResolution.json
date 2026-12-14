@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "dataResolution",
+        "name": "Data Resolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered resolution of internal data attributes from declared sources and defaults."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "contractFulfillment"
+        ]
+    }
+}

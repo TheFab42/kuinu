@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule006",
+        "name": "PROT-006",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Distinguish contextual meaning from changing application facts. Availability, prices and other facts belong in data, services, enums or state, not duplicated semantic descriptions.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-006"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision04",
+            "protoDecision05",
+            "KnowledgeResolver"
+        ]
+    }
+}

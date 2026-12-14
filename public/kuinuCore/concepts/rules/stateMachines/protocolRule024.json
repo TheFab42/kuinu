@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule024",
+        "name": "PROT-024",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "No implicit rollback of side effects. A valid negative business result does not trigger failure recovery.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-024"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision14",
+            "StateMachine"
+        ]
+    }
+}

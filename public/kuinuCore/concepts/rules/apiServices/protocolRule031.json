@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule031",
+        "name": "PROT-031",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Class service contracts declare service capabilities, parameters and results; instance service definitions implement external invocation and response processing.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-031"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "protoDecision11",
+            "API",
+            "ValueDeclaration"
+        ]
+    }
+}

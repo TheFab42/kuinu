@@ -1,0 +1,66 @@
+{
+    "identity": {
+        "id": "diagnoseDeclaration",
+        "name": "Invalid declaration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of invalid declaration.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Unsupported property",
+                "Missing layer",
+                "Invalid fulfillment reference"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify registered class and declaring layer; inspect the exact diagnostic and source location.",
+                "Check entity versus legacy layer syntax and supported normalization; do not mix formats.",
+                "Check declaration references, required behavioral machine and named fulfillment correspondence.",
+                "Correct the authoritative declaration or fulfillment; inspect affected consumers."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Scoped KPA findings resolved or explicitly assessed; full candidate comparison records no introduced incompatibilities."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "EntityDeclaration",
+            "LayerDeclaration",
+            "ValueDeclaration",
+            "protocolRule001",
+            "protocolRule002",
+            "protocolRule003",
+            "protocolRule004",
+            "protoDecision11",
+            "protoDecision14",
+            "declarationGuessing",
+            "validationWeakening"
+        ]
+    }
+}

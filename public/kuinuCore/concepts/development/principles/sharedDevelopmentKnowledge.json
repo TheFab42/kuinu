@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "sharedDevelopmentKnowledge",
+        "name": "Shared Development Knowledge",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Human and AI developers consume the same development principles, patterns and methodology.",
+        "guidance": "AI-specific guidance concerns tool use, knowledge discovery and authorization, not a separate architecture."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty"
+        ]
+    }
+}

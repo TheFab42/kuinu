@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "introducedBy",
+        "name": "Introduced By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'introducedBy' with explicitly declared inverse 'introduces'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "introduces"
+        ]
+    }
+}

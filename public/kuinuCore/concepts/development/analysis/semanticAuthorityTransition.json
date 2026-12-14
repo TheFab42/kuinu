@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "semanticAuthorityTransition",
+        "name": "Semantic authority transition",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Existing normative documents remain authoritative until semantic coverage, consistency and consumption are verified. Target: concepts own meaning, class declarations own descriptive class knowledge, normative entities own approved rules, source and tests own implementation evidence, issues own task requirements and acceptance. Markdown becomes derived reference or narrative; historical evidence stays revision-bound."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved semantic consolidation direction"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetDesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed implementation contract; not yet executable"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty",
+            "knowledgeDuplication"
+        ]
+    }
+}

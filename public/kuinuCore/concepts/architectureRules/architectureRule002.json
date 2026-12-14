@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule002",
+        "name": "ARCH-002",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Determinism: given identical relevant state, inputs, configuration and event ordering, framework execution MUST behave consistently. External systems, people and probabilistic intelligence may produce unpredictable inputs. Developers MAY deliberately introduce non-deterministic application behavior; the framework MUST process it through declared mechanisms."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-002"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "collectionRole",
+        "name": "Collection Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Identity-based reconciliation of repeated interaction children without ownership of application data."
+    },
+    "properties": {},
+    "relations": {}
+}

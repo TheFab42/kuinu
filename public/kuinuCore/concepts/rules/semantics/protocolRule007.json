@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule007",
+        "name": "PROT-007",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Future dynamic semantic resolution MUST be explicitly declared, deterministic and descriptive, without mutating contracts. See REQ-001. Dynamic semantics are not asserted to be implemented.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-007"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision04",
+            "protoDecision05",
+            "KnowledgeResolver"
+        ]
+    }
+}

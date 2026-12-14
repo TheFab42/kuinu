@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hawaii",
+        "name": "Hawaii",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Sweet ham and pineapple pizza; not vegan."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:ham",
+            "kuinu.pizza.ingredients:pineapple"
+        ]
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "architectureRule013",
+        "name": "ARCH-013",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Orchestrator: An Orchestrator owns application-level behavior, business decisions, coordination, external capability access through APIs, and application-driven dynamic composition and presentation. It fulfills contracts of components it owns as required. It MUST NOT micromanage the internal interaction behavior or representation of an IC. It is headless in architectural responsibility."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-013"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole"
+        ]
+    }
+}

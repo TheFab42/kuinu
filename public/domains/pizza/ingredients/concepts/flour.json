@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "flour",
+        "name": "Flour",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Wheat flour; plant-derived and vegan."
+    },
+    "properties": {
+        "vegan": {
+            "dataType": "boolean",
+            "resolve": [
+                {
+                    "method": "relation",
+                    "relation": "hasDietaryProperty",
+                    "property": "vegan",
+                    "aggregate": "all"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "hasDietaryProperty": [
+            "kuinu.pizza:veganCompatible"
+        ]
+    }
+}

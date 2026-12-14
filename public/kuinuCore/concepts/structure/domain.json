@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "domain",
+        "name": "Domain",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Governed organization and registration scope for entities."
+    },
+    "properties": {},
+    "relations": {}
+}

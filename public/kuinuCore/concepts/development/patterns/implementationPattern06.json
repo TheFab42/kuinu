@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern06",
+        "name": "IP-06 — External module encapsulation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Recommended integration design; no concrete third-party adapter verified in this audit.\n\n**Use case:** Integrate an existing chart, editor, map or rendering library without distributing its API across the application.\n\n    Orchestrator / other IC / authorized agent\n      ↕ declared Kuinu capabilities\n    Adapter IC\n      └─ private external module\n\n**Implementation approach:** Declare the adapter's semantic purpose, input/output contracts, intents and permitted behavior. Initialize the external module within the IC's own rendering scope. Translate module events into appropriate declared behavior and intents; translate declared actions and resolved information into private library calls. Manage library resources within the component lifecycle. Expose technology-independent results where practical. Keep other components unaware of the underlying module.\n\nExternal services belong behind APIs; computational libraries may be private dependencies of the appropriate role. An adapter is not an exemption from the IC's API restriction.\n\n**Avoid:** External global event buses, shared application state, direct library handles passed across boundaries, external callbacks as undeclared behavioral channels. See CG-04/10."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-06"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Recommended integration design; no concrete third-party adapter verified in this audit."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

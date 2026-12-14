@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "demoOperations",
+        "name": "Demo Operations",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Application-specific startup, runtime smoke verification and infrastructure lifecycle for the Kuinu demo website.",
+        "guidance": "The demo entry point is public/config/start.html, with public as the document root. From the verified repository root, a frontend-only smoke server can be started with python3 -m http.server 8765 --bind 127.0.0.1 --directory public; use an available port and open http://127.0.0.1:8765/config/start.html. This is a temporary static test environment, not a PHP backend. EntryOrchestrator catches demo API request failures; a caught warning does not alone fail frontend startup. Full API verification requires a PHP-capable server and the applicable backend configuration and dependencies. Startup acceptance: landing page, navigation and settings render, and no blocking runtime exceptions occur on a fresh load. Navigation destinations and backend behavior require separate acceptance checks. Manage server readiness and cleanup explicitly."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "website"
+        ]
+    }
+}

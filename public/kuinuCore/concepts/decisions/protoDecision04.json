@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision04",
+        "name": "AD-04 — Deterministic resolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Knowledge and data share deterministic resolution principles, explicit sources, dependencies and provenance. Unknown is not false. AI interpretation is not deterministic resolution.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-04"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "deterministicResolution",
+            "provenance"
+        ]
+    }
+}

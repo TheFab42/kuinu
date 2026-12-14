@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "continuousRefinement",
+        "name": "Continuous refinement and change control",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The issue is a living specification, not a frozen initial design. Every subsequent proposal, decision, implementation change and acceptance finding must be reflected in the same issue during the work session. Record pending proposals separately from approved scope. Before implementing an agreed refinement, update the current requirements, affected design/contracts, acceptance criteria and task checklist together. Keep decision rationale and superseded versions in chronological comments, preserving prior commit and verification evidence.\n\nReassess completed tasks when requirements change: reopen affected tasks or add explicit revision tasks, invalidate stale acceptance evidence, and return to the appropriate maturity phase without discarding unaffected completed work. Obtain renewed approval only for consequential changes outside authorized scope. Synchronize implementation status and evidence after each coherent package and before delivery or interruption. Acceptance applies to the latest agreed specification and revision, not merely the first implementation. Continue the same issue for refinements; reopen a closed issue for an agreed continuation or link a separate issue for genuinely distinct scope. See AI_DEVELOPMENT.md for mandatory operational rules."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentProcess"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "executionAuthorization",
+            "developmentEvidence"
+        ]
+    }
+}

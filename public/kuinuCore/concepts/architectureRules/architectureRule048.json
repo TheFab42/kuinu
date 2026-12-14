@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "architectureRule048",
+        "name": "ARCH-048",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The current native JavaScript runtime, DOM/FabElement rendering and PHP backend are concrete implementations, not architectural requirements. Alternative IC technologies are a future direction, not a current compatibility guarantee."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-048"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sovereignty",
+            "exposure"
+        ]
+    }
+}

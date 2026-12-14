@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule033",
+        "name": "PROT-033",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Technical recovery MUST be explicitly declared, bounded, observable and safe with respect to side effects. Declarative technical recovery is future REQ-006; no implicit retry guarantee is asserted.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-033"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "protoDecision11",
+            "API",
+            "ValueDeclaration"
+        ]
+    }
+}

@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule032",
+        "name": "PROT-032",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "APIs MAY recognize and communicate external conditions through declared intents. Business recovery and authentication workflows belong to Orchestrators.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-032"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "protoDecision11",
+            "API",
+            "ValueDeclaration"
+        ]
+    }
+}

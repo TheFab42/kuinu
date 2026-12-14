@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "relation",
+        "name": "Relation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Directed reference expressing a relationship between entities."
+    },
+    "properties": {},
+    "relations": {}
+}

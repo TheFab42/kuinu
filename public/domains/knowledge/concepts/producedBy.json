@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "producedBy",
+        "name": "Produced By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'producedBy' with explicitly declared inverse 'produces'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "produces"
+        ]
+    }
+}

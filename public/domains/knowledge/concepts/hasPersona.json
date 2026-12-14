@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "hasPersona",
+        "name": "Has Persona",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'hasPersona' with explicitly declared inverse 'personaOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "personaOf"
+        ]
+    }
+}

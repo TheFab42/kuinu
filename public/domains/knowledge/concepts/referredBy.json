@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "referredBy",
+        "name": "Referred By",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'referredBy' with explicitly declared inverse 'refersTo'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "refersTo"
+        ]
+    }
+}

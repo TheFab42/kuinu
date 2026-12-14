@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "frameworkDocumentation",
+        "name": "Framework Documentation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Interactive explanations of Kuinu architecture, composition and configuration, supported by pizza playbooks that distinguish runtime roles from mechanisms and specifications."
+    },
+    "properties": {},
+    "relations": {}
+}

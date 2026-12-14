@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule011",
+        "name": "ARCH-011",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Modality independence: application capabilities and authority MUST NOT depend on the interaction modality."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-011"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "architecturePrinciple",
+        "name": "Architecture Principle",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An architectural principle explained through a title, illustration and annotation."
+    },
+    "properties": {},
+    "relations": {}
+}

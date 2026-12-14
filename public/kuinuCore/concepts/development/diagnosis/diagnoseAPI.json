@@ -1,0 +1,66 @@
+{
+    "identity": {
+        "id": "diagnoseAPI",
+        "name": "API service failure",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Targeted investigation of api service failure.",
+        "guidance": "Obtain scoped KPA evidence where supported, inspect actual source and runtime evidence where available, correct the first authoritative divergence, and record remaining uncertainty. Run baseline and candidate checks independently of runtime tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "HTTP rejection",
+                "Invalid service result",
+                "Authentication required"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify service declaration, caller, parameters and named fulfillment.",
+                "Check request construction and external response evidence; distinguish HTTP failure from behavioral outcome.",
+                "Check transformation, result validation and declared error intents.",
+                "Trace Orchestrator recovery where applicable; do not fabricate results or add undeclared retries."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Test valid response, rejection, invalid result and recovery; distinguish stubbed from real integration."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign; protocol and implementation responsibility mapping"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Guidance; not automated or independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "regressionComparison",
+            "API",
+            "ValueDeclaration",
+            "Orchestrator",
+            "protocolRule031",
+            "protocolRule032",
+            "protocolRule033",
+            "protocolRule034",
+            "protoDecision08",
+            "protoDecision11",
+            "architecturalBypass",
+            "prematureCompletion"
+        ]
+    }
+}

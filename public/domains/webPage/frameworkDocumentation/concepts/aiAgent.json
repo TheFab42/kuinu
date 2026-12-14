@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "aiAgent",
+        "name": "Ai Agent",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Interpretation of goals and proposal of intents within authorized application boundaries."
+    },
+    "properties": {},
+    "relations": {}
+}

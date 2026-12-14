@@ -1,0 +1,16 @@
+{
+    "identity": {
+        "id": "layerContracts",
+        "name": "Layer Contracts",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Independent contracts for each inheritance layer, with explicit derivation from ancestor layers."
+    },
+    "properties": {},
+    "relations": {
+        "associatedWith": [
+            "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        ]
+    }
+}

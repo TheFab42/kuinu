@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "associatedWith",
+        "name": "Associated With",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'associatedWith' with explicitly declared inverse 'associatedWith'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "associatedWith"
+        ]
+    }
+}

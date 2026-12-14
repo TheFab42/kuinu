@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "created",
+        "name": "Created",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'created' with explicitly declared inverse 'createdBy'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "createdBy"
+        ]
+    }
+}

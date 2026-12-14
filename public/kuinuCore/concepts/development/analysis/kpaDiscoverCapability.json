@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "kpaDiscoverCapability",
+        "name": "Discover",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover registered semantic knowledge using deterministic lexical ranking, kind filtering and bounded summaries."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "analyzerCapability"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Implemented; verified through local regression tests and CLI demonstration."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits"
+        ]
+    }
+}

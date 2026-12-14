@@ -1,0 +1,32 @@
+{
+    "identity": {
+        "id": "semanticBootstrapTarget",
+        "name": "Semantic-first development bootstrap",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Establish repository, revision, scope and authorization. Select the development approach. Discover relevant knowledge through KPA; inspect actual source and necessary dependencies. Consult relevant normative documents, which retain authority during transition. Fall back to targeted document and source discovery when tooling is unavailable."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "targetOperationalGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Adopted operational bootstrap in AGENTS.md; Copilot experiment and normative consolidation pending."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "aiBootstrap",
+            "kpaDiscoverCapability",
+            "developmentEfficiency",
+            "knowledgeSovereignty"
+        ]
+    }
+}

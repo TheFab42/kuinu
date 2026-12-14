@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "orchestratorRole",
+        "name": "Orchestrator Role",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Headless coordination of business workflow and owned components through declared interfaces."
+    },
+    "properties": {},
+    "relations": {}
+}

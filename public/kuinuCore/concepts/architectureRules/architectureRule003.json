@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "architectureRule003",
+        "name": "ARCH-003",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Separation: application coordination, interaction, presentation and external capability access MUST retain distinct responsibilities."
+    },
+    "properties": {
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "ruleId": {
+            "dataType": "string",
+            "value": "ARCH-003"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Source baseline; reconcile with approved PROTOCOOOL decisions and current implementation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "authorization",
+            "deterministicResolution"
+        ]
+    }
+}

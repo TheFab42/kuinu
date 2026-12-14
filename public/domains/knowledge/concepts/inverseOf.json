@@ -1,0 +1,21 @@
+{
+    "identity": {
+        "id": "inverseOf",
+        "name": "Inverse Of",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Relationship type 'inverseOf' with explicitly declared inverse 'inverseOf'."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {
+        "inverseOf": [
+            "inverseOf"
+        ]
+    }
+}

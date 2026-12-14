@@ -1,3 +1,41 @@
+/**
+ * @kuinuComponent
+ * @name ModuleRegistry
+ * @file public/kuinuCore/ModuleRegistry.js
+ *
+ * @purpose
+ * Runtime authority for domain declarations, module metadata and live instance identity.
+ *
+ * @responsibilities
+ * - Load and validate framework and application domain models
+ * - Resolve classes and snapshot declarations
+ * - Enforce domain access rules
+ * - Register and locate owned instances
+ * - Resolve intent targets and class subscription identities
+ * - Remove destroyed or failed registrations
+ *
+ * @interfaces
+ * - Kuinu via Gate: module resolution and instance registration
+ * - Domain Model JSON and imported classes: declarations and access policies
+ * - Messenger via runtime callbacks: intent authorization and target resolution
+ * - InstanceLifecycle: ownership and admission records
+ * - Gate, StateMachine, ContractHandler and FabElement: lifecycle binding
+ *
+ * @architecturalContext
+ * Defines permitted domain relationships, not actual intent subscriptions. Ownership identity is separate from structural presentation. Registry removal alone is not resource cleanup.
+ *
+ * @internalStructure
+ * - Domain tree and module indexes
+ * - Declaration validation and snapshots
+ * - Class loading and resolution
+ * - Live identity and ownership indexes
+ * - Authorization and target lookup
+ * - Registration and removal paths
+ */
+
+import { FabElement } from "./FabElement.js"
+import { ContractHandler } from "./ContractHandler.js"
+import { StateMachine } from "./StateMachine.js"
 // -------------------------------------------------------------------------------------------------------------------------------------------
 //         KUINU Nadira | Registry
 // -------------------------------------------------------------------------------------------------------------------------------------------
@@ -20,8 +58,40 @@ explicit	    Specifically declared domains
 
 
 import { Gate } from "./Gate.js"
+import { SemanticIdentity } from "./SemanticIdentity.js"
+import { EntityDeclaration } from "./EntityDeclaration.js"
+import { LayerDeclaration } from "./LayerDeclaration.js"
+import { CompositionDeclaration } from "./CompositionDeclaration.js"
 
 export class ModuleRegistry {
+    static declaration = {
+        "identity": {
+            "id": "ModuleRegistry",
+            "name": "ModuleRegistry",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Govern registration and runtime identity",
+            "description": "Loads domain models, validates declarations, resolves class registrations, tracks owned instances, and supplies authorized structural and semantic discovery boundaries. Permitted communication is distinct from actual subscriptions."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "declaration"
+            ],
+            "resolves": [
+                "registration",
+                "identity"
+            ],
+            "uses": [
+                "semanticIdentityUtility",
+                "composition",
+                "ownership",
+                "authorization"
+            ]
+        }
+    }
+
 
     static type = "ModuleRegistry"
 
@@ -51,13 +121,19 @@ export class ModuleRegistry {
     #id
     get id() {return this.#id}
 
-    #instanceRegistry = {}
     #moduleRegistry = new Map()
     #domainModel = {}
+    #entityCatalog = new Map()
+    #compositionReservations = new WeakMap()
     #domainsById = new Map([["kuinu", {id: "kuinu", parent: null, domains: new Map(), modules: new Map()}]])
     #moduleIdsByClass = new WeakMap()
+    #declarationsByClass = new WeakMap()
     #live = new Set()
+    #semanticRevision = 0
     #identities = new WeakMap()
+    #ownedInstances = new WeakMap()
+    #instanceLifecycle
+    #inspectSubscription
     #kuinuDomainModel
     #userDomainModel
     #kuinuDomainModelUrl
@@ -72,7 +148,9 @@ export class ModuleRegistry {
     //          Constructor & internal functions
     // ------------------------------------------------------------------------------------------    
      
-    constructor({kuinu}) {
+    constructor({kuinu, instanceLifecycle, inspectSubscription}) {
+        this.#inspectSubscription = inspectSubscription
+        this.#instanceLifecycle = instanceLifecycle
         this.#parent = kuinu
         this.#id = 'kuinuRegistry'
 
@@ -86,9 +164,30 @@ export class ModuleRegistry {
                     loadDomainModel: async (args)=>{await this.#loadDomainModel(args)},
                     getModule: async (args)=>{return this.#getModule(args)},
                     domainTree: ()=>{return this.#buildDomainTree()},
+                    semanticSnapshot: ()=>this.#semanticSnapshot(),
+                    authorizeSemanticRead: args => this.#authorizeSemanticRead(args),
+                    discoverStructure: args => this.#discoverStructure(args),
+                    discoverDomainModel: args => this.#discoverDomainModel(args),
                     registerInstance: args => this.#registerLive(args),
+                    reserveComposition: args => this.#reserveComposition(args),
+                    releaseComposition: ({owner, token}) => this.#compositionReservations.get(owner)?.delete(token),
+                    lookupOwnedInstance: args => this.#lookupOwnedInstance(args),
+                    resolveRuntimeEntity: args => this.#resolveRuntimeEntity(args),
+                    resolveAgenticCapabilities: args => this.#resolveAgenticCapabilities(args),
+                    resolveAgenticCapability: args => this.#resolveAgenticCapability(args),
                     unregisterInstance: ({entity}) => this.#unregisterLive(entity),
+                    unregisterDestroyedInstance: ({entity}) => this.#unregisterDestroyedInstance(entity),
+                    ownedInstances: ({owner}) => [...(this.#ownedInstances.get(owner) ?? [])],
                     resolveTargets: args => this.#resolveTargets(args),
+                    resolveSubscriptionDeclarations: args => this.#resolveSubscriptionDeclarations(args),
+                    resolveSubscriptionTargets: args => this.#resolveSubscriptionTargets(args),
+                    resolveRuntimeIdentity: ({entity}) => {
+                        const entry = [...this.#live].find(record => record.entity.deref() === entity)
+                        return entry ? SemanticIdentity.instance(entry.runtimeId) : null
+                    },
+                    authorizeIntent: args => this.#authorizeIntent(args),
+                    resolveClassIdentity: ({entity}) => this.#identities.get(entity)?.id,
+                    resolveClassSubscription: args => this.#resolveClassSubscription(args),
                 }
             },
             accept: {
@@ -129,6 +228,12 @@ export class ModuleRegistry {
         const {model, url} = await this.#fetchDomainModel(path)
         await this.#registerDomainModel(this.#kuinuDomainModel, model, this.#kuinuDomainModelUrl, url)
         this.#userDomainModel = model
+    }
+
+    #validateDiscovery(discovery) {
+        this.#assertObject(discovery, "semantic discovery policy")
+        if (Object.keys(discovery).some(key => !["read", "structure"].includes(key))) throw new Error("Registry | unknown discovery operation")
+        for (const policy of Object.values(discovery)) this.#normalizeAccess({instantiate: policy})
     }
 
     #normalizeAccess(access = {}) {
@@ -211,18 +316,383 @@ export class ModuleRegistry {
             }
         }
         
+        if (userUrl) {
+            const validateConcept = reference => {
+                const {domain, name} = SemanticIdentity.conceptReference(reference)
+                const concepts = domainsById.get(domain)?.semanticMetadata.knowledge?.concepts ?? {}
+                if (!Object.hasOwn(concepts, name)) throw new Error("Registry | unknown semantic concept: " + reference)
+            }
+            // Validate ownership against the complete registered class catalog.
+            // This is a declaration check, not runtime component instantiation.
+            for (const metadata of moduleRegistry.values()) {
+                for (const declaration of Object.values(metadata.declarations)) {
+                    for (const targetId of declaration.ownership?.children ?? []) {
+                        const target = moduleRegistry.get(targetId)
+                        const type = target?.module[target.className]?.type
+                        if (!["Workspace", "Orchestrator", "interactionComponent"].includes(type)) {
+                            throw new Error("Registry | invalid declared ownership target [" +
+                                metadata.id + " -> " + targetId + "]")
+                        }
+                    }
+                }
+            }
+            for (const node of domainsById.values()) {
+                const {semantics, knowledge} = node.semanticMetadata
+                if (knowledge && Object.hasOwn(knowledge, "concepts")) {
+                    this.#assertObject(knowledge.concepts, "knowledge concepts")
+                    for (const [name, concept] of Object.entries(knowledge.concepts)) {
+                        SemanticIdentity.concept(node.id, name)
+                        this.#assertObject(concept, "knowledge concept")
+                    }
+                }
+                if (semantics && Object.hasOwn(semantics, "knowledgeImports")) {
+                    if (!Array.isArray(semantics.knowledgeImports)) throw new Error("Registry | invalid knowledge imports")
+                    for (const imported of semantics.knowledgeImports) {
+                        SemanticIdentity.domain(imported)
+                        if (!domainsById.has(imported)) throw new Error("Registry | unknown knowledge import: " + imported)
+                    }
+                }
+                if (semantics && Object.hasOwn(semantics, "capabilities")) {
+                    this.#assertObject(semantics.capabilities, "domain capabilities")
+                    for (const [name, capability] of Object.entries(semantics.capabilities)) {
+                        SemanticIdentity.domainCapability(node.id, name)
+                        this.#assertObject(capability, "domain capability")
+                        if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
+                        const provider = capability.provider
+                        this.#assertObject(provider, "capability provider")
+                        const metadata = moduleRegistry.get(provider.class)
+                        const declaration = metadata?.declarations[provider.layer]
+                        const target = declaration?.semantics?.capabilities
+                        if (!target || typeof provider.capability !== "string" ||
+                            !Object.hasOwn(target, provider.capability)) {
+                            throw new Error("Registry | unknown capability provider: " + node.id + ":" + name)
+                        }
+                    }
+                }
+                for (const metadata of node.modules.values()) {
+                    for (const declaration of Object.values(metadata.declarations)) {
+                        for (const reference of declaration.semantics?.concepts ?? []) validateConcept(reference)
+                    }
+                }
+            }
+        }
+        // Validate explicit stable identities across the complete candidate catalog.
+        // Legacy declarations remain supported until their migration.
+        const entities = new Map()
+        const registerEntity = (declaration, source, registration, domain) => {
+            const id = declaration.identity.id
+            const previous = entities.get(id)
+            if (previous && previous.source !== source) throw new Error("Registry | duplicate entity identity: " + id)
+            if (previous) previous.registrations.push(registration)
+            else entities.set(id, {source, declaration, registrations: [registration], domain})
+        }
+        for (const node of domainsById.values()) {
+            for (const [name, concept] of Object.entries(node.semanticMetadata.knowledge?.concepts ?? {})) {
+                if (!Object.hasOwn(concept, "identity")) continue
+                EntityDeclaration.validate(concept, {concept: true})
+                const registration = node.id + ":" + name
+                registerEntity(concept, registration, registration, node.id)
+            }
+        }
+        for (const metadata of moduleRegistry.values()) {
+            const componentClass = metadata.module[metadata.className]
+            const descriptor = Object.getOwnPropertyDescriptor(componentClass, "declaration")
+            if (!descriptor?.value || !Object.hasOwn(descriptor.value, "identity")) continue
+            const declaration = this.#snapshotDeclaration(descriptor.value, metadata.id)
+            EntityDeclaration.validate(declaration)
+            registerEntity(declaration, componentClass, metadata.id, metadata.domain)
+            metadata.entityDeclaration = declaration
+        }
+        // Resolve common entity relationships only after the complete stable
+        // identity catalog is available. A relation type and every target must
+        // resolve uniquely; unresolved references fail closed.
+        for (const [entityId, entry] of entities) {
+            for (const [relation, targets] of Object.entries(entry.declaration.relations ?? {})) {
+                const foundationalRelations = new Set([
+                    "contains","represents","produces","requires","hasIngredient","uses","refersTo",
+                    "associatedWith","instanceOf","inverseOf","bakes","bakedBy","consumes","fedBy","feeds"
+                ])
+                const relationEntry = entities.get(relation) ??
+                    [...entities.values()].find(candidate =>
+                        candidate.declaration.identity.type === "Concept" &&
+                        (candidate.declaration.identity.id === relation ||
+                            candidate.registrations.some(registration => registration.endsWith(":" + relation))))
+                if ((!relationEntry || relationEntry.declaration.identity.type !== "Concept") &&
+                    !foundationalRelations.has(relation)) {
+                    throw new Error("Registry | unknown relationship entity: " + entityId + "." + relation)
+                }
+                if (!relationEntry) continue
+                for (const target of targets) {
+                    const qualified = target.includes(":")
+                    const matches = qualified ?
+                        [...entities.values()].filter(candidate =>
+                            candidate.registrations.includes(target)) :
+                        entities.has(target) ? [entities.get(target)] : []
+                    if (matches.length !== 1) {
+                        throw new Error("Registry | unresolved or ambiguous entity reference: " +
+                            entityId + "." + relation + " -> " + target)
+                    }
+                }
+            }
+        }
+        // Resolve composition only after all explicit entity identities are known.
+        for (const metadata of moduleRegistry.values()) {
+            const composition = metadata.entityDeclaration?.layer?.composition
+            if (composition === undefined) continue
+            const children = new Set()
+            for (const member of Object.values(composition)) {
+                const registrations = entities.get(member.entity)?.registrations ?? []
+                if (registrations.length !== 1) throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
+                const target = moduleRegistry.get(registrations[0])
+                const ownerType = metadata.module[metadata.className]?.type
+                const targetType = target?.module[target.className]?.type
+                if (!target || !this.#compositionAllowed(ownerType, targetType))
+                    throw new Error("Registry | unsupported composition target: " + member.entity)
+                children.add(target.id)
+            }
+            metadata.compositionChildren = Object.freeze([...children])
+        }
+        this.#entityCatalog = entities
         this.#domainModel = domainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
+        this.#semanticRevision++
+    }
+
+    // Class declarations are plain, serializable metadata, never instance code.
+    #snapshotDeclaration(value, location, ancestors = new Set()) {
+        if (value === null || typeof value === "string" || typeof value === "boolean" ||
+            (typeof value === "number" && Number.isFinite(value))) return value
+        if (typeof value !== "object" || ancestors.has(value)) {
+            throw new Error("Registry | invalid declaration value at " + location)
+        }
+        const prototype = Object.getPrototypeOf(value)
+        if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+            throw new Error("Registry | declaration must contain plain data at " + location)
+        }
+        ancestors.add(value)
+        const entries = []
+        for (const key of Reflect.ownKeys(value)) {
+            if (Array.isArray(value) && key === "length") continue
+            const descriptor = Object.getOwnPropertyDescriptor(value, key)
+            if (typeof key !== "string" || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+                throw new Error("Registry | invalid declaration property at " + location)
+            }
+            if (Array.isArray(value) && (!/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length)) {
+                throw new Error("Registry | invalid declaration array at " + location)
+            }
+            entries.push([key, this.#snapshotDeclaration(descriptor.value, location + "." + key, ancestors)])
+        }
+        ancestors.delete(value)
+        if (Array.isArray(value)) {
+            if (entries.length !== value.length) throw new Error("Registry | sparse declaration array at " + location)
+            return Object.freeze(entries.map(([, item]) => item))
+        }
+        return Object.freeze(Object.fromEntries(entries))
+    }
+
+    // Transitional schema: declarations are optional until all components migrate.
+    // Future contract sections are reserved, not executable runtime capabilities.
+    #validateDeclaration(declaration, type, moduleId) {
+        const common = ["layer", "semantics", "ownership"]
+        const sectionsByType = {
+            interactionComponent: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "serviceContract", "stateMachine"],
+            orchestrator: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "serviceContract", "stateMachine"],
+            api: ["serviceContract", "intentContract"],
+            workspace: ["dataContract", "dataModel", "intentContract", "intentMapping", "composition", "subscriptions", "exposure", "presentationContract", "presentation", "settingsContract", "serviceContract", "stateMachine"]
+        }
+        const sections = sectionsByType[type]
+        const fail = message => {throw new Error("Registry | declaration [" + moduleId + "/" + declaration.layer + "]: " + message)}
+        const assertRecord = (value, name) => {
+            if (!value || typeof value !== "object" || Array.isArray(value)) fail("invalid " + name)
+        }
+        const assertKeys = (value, allowed, name) => {
+            assertRecord(value, name)
+            for (const key of Object.keys(value)) {
+                if (!allowed.includes(key)) fail("unsupported " + name + " property: " + key)
+            }
+        }
+        const assertEntries = (value, name) => {
+            assertRecord(value, name)
+            for (const [key, entry] of Object.entries(value)) {
+                if (!key.trim()) fail("empty entry name in " + name)
+                assertRecord(entry, name + "." + key)
+            }
+        }
+        for (const [key, value] of Object.entries(declaration)) {
+            if (key === "layer" || key === "targetBehavior") continue
+            if (sections && ![...common, ...sections].includes(key)) fail("unsupported section: " + key)
+            if (!sections && ![...common, ...new Set(Object.values(sectionsByType).flat())].includes(key)) fail("unknown section: " + key)
+            assertRecord(value, key)
+        }
+        if (declaration.ownership) {
+            assertKeys(declaration.ownership, ["children"], "ownership")
+            const children = declaration.ownership.children
+            if (!Array.isArray(children) || children.length > 250 ||
+                children.some(id => typeof id !== "string" ||
+                    !/^kuinu(?:[.][A-Za-z_$][A-Za-z0-9_$]*)+$/.test(id)) ||
+                new Set(children).size !== children.length) fail("invalid ownership children")
+        }
+        if (declaration.semantics) {
+            const semantics = declaration.semantics
+            if (Object.hasOwn(semantics, "concepts") &&
+                (!Array.isArray(semantics.concepts) || semantics.concepts.some(id =>
+                    typeof id !== "string" || !/^kuinu(?:\.[^.:\s]+)*:[^.:\s]+$/.test(id)))) fail("invalid semantic concept reference")
+            if (Object.hasOwn(semantics, "capabilities")) {
+                assertEntries(semantics.capabilities, "semantics.capabilities")
+                for (const capability of Object.values(semantics.capabilities)) {
+                    if (Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
+                    if (typeof capability.intent !== "string" ||
+                        !Object.hasOwn(declaration.intentContract?.inbound ?? {}, capability.intent)) fail("semantic capability requires an existing inbound intent")
+                }
+            }
+            if (Object.hasOwn(semantics, "contextual")) {
+                assertEntries(semantics.contextual, "semantics.contextual")
+                for (const field of Object.values(semantics.contextual)) {
+                    if (field.source === "input") {
+                        if (typeof field.name !== "string" ||
+                            !["value", "binding"].some(mode => Object.hasOwn(declaration.dataContract?.input?.[mode] ?? {}, field.name))) fail("unknown contextual input")
+                    } else if (field.source === "setting") {
+                        if (typeof field.name !== "string" || !Object.hasOwn(declaration.settingsContract ?? {}, field.name)) fail("unknown contextual setting")
+                    } else fail("unsupported contextual semantic source")
+                }
+            }
+        }
+        if (declaration.dataContract) {
+            assertKeys(declaration.dataContract, ["input", "output"], "dataContract")
+            for (const [direction, contract] of Object.entries(declaration.dataContract)) {
+                assertKeys(contract, ["value", "binding", "callback"], "dataContract." + direction)
+                for (const [category, entries] of Object.entries(contract)) {
+                    assertEntries(entries, "dataContract." + direction + "." + category)
+                }
+            }
+        }
+        if (declaration.intentContract) {
+            assertKeys(declaration.intentContract, type === "api" ? ["outbound"] : ["inbound", "outbound"], "intentContract")
+            for (const [direction, entries] of Object.entries(declaration.intentContract)) {
+                assertEntries(entries, "intentContract." + direction)
+            }
+        }
+        if (declaration.serviceContract) assertEntries(declaration.serviceContract, "serviceContract")
+        if (declaration.settingsContract) assertEntries(declaration.settingsContract, "settingsContract")
+        if (declaration.presentationContract) {
+            assertKeys(declaration.presentationContract, ["modalities"], "presentationContract")
+            const modalities = declaration.presentationContract.modalities
+            if (modalities !== undefined && (!Array.isArray(modalities) || !modalities.length ||
+                modalities.some(modality => typeof modality !== "string" || !modality.trim()) ||
+                new Set(modalities).size !== modalities.length)) fail("invalid presentation modalities")
+        }
+        if (declaration.presentation) {
+            assertRecord(declaration.presentation, "presentation")
+            for (const [name, presentation] of Object.entries(declaration.presentation)) {
+                assertKeys(presentation, ["component", "workspace", "target", "intent", "policy", "priority", "reveal"], "presentation." + name)
+                if (typeof presentation.component !== "string" || typeof presentation.workspace !== "string" ||
+                    typeof presentation.target !== "string" || typeof presentation.intent !== "string") fail("invalid presentation." + name)
+                if (presentation.component === presentation.workspace) fail("cyclic presentation workspace relationship")
+                if (!["present", "withdraw", "show", "hide"].includes(presentation.intent)) fail("invalid presentation intent")
+                if (presentation.policy !== undefined && !["coexist", "replace", "stay"].includes(String(presentation.policy).toLowerCase())) fail("invalid presentation policy")
+            }
+        }
+    }
+
+    #resolveDeclarations(componentClass) {
+        if (this.#declarationsByClass.has(componentClass)) return this.#declarationsByClass.get(componentClass)
+        const layers = new Map()
+        const hierarchy = []
+        for (let current = componentClass; current && current !== Function.prototype; current = Object.getPrototypeOf(current)) {
+            hierarchy.unshift(current)
+        }
+        for (const declaringClass of hierarchy) {
+            const descriptor = Object.getOwnPropertyDescriptor(declaringClass, "declaration")
+            if (!descriptor) continue
+            if (!Object.hasOwn(descriptor, "value")) throw new Error("Registry | declaration must be a static data property")
+            const declaration = this.#snapshotDeclaration(descriptor.value, declaringClass.name)
+            if (declaration && Object.hasOwn(declaration, "identity")) {
+                EntityDeclaration.validate(declaration)
+                if (Object.hasOwn(declaration, "layer")) {
+                    if (!["InteractionComponent", "Orchestrator", "API", "Workspace"].includes(declaration.identity.type)) throw new Error("Registry | unsupported target executable type")
+                    const layer = declaration.identity.id
+                    if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
+                    const normalized = LayerDeclaration.normalize(declaration.layer, {
+                        component: declaringClass.name, layer,
+                        entityType: declaration.identity.type
+                    })
+                    const hasCompositionDeclaration = Object.hasOwn(declaration.layer, "composition")
+                    const {stateMachine, intentMapping, dataModel, composition, subscriptions, ...contracts} = normalized
+                    const entityContracts = declaration.identity.type === "API"
+                        ? Object.fromEntries(Object.entries(contracts).filter(([key]) =>
+                            ["intentContract", "serviceContract", "ownership"].includes(key)))
+                        : contracts
+                    if (declaration.identity.type === "API" && entityContracts.intentContract) {
+                        entityContracts.intentContract = {
+                            outbound: entityContracts.intentContract.outbound ?? {}
+                        }
+                    }
+                    try {
+                        CompositionDeclaration.validate(composition, subscriptions)
+                    } catch (error) {
+                        throw new Error(`Registry | declaration [${declaringClass.name}/${layer}]: ${error.message}`)
+                    }
+                    layers.set(layer, Object.freeze({...entityContracts, layer, semantics: declaration.semantics ?? {}, targetBehavior: Object.freeze({
+                        stateMachine, intentMapping, dataModel,
+                        composition: hasCompositionDeclaration ? composition : undefined,
+                        subscriptions
+                    })}))
+                }
+                continue
+            }
+            const layer = declaration?.layer
+            if (!declaration || Array.isArray(declaration) || typeof layer !== "string" || !layer.trim()) {
+                throw new Error("Registry | missing declaration layer: " + declaringClass.name)
+            }
+            if (layers.has(layer)) throw new Error("Registry | duplicate declaration layer: " + layer)
+            layers.set(layer, declaration)
+        }
+        const resolved = LayerDeclaration.resolveReferences(layers, {component: componentClass.name})
+        const declarations = Object.freeze(Object.fromEntries(resolved))
+        this.#declarationsByClass.set(componentClass, declarations)
+        return declarations
     }
 
     async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
         this.#assertObject(domain, `domain [${domainId}]`)
-        const node = {id: domainId, parent, domains: new Map(), modules: new Map()}
+        const semanticMetadata = {}
+        for (const section of ["semantics", "knowledge", "discovery"]) {
+            if (!Object.hasOwn(domain, section)) continue
+            this.#assertObject(domain[section], domainId + "." + section)
+            if (section === "discovery") this.#validateDiscovery(domain[section])
+            if (section === "semantics") {
+                for (const capability of Object.values(domain[section].capabilities ?? {})) {
+                    if (capability && Object.hasOwn(capability, "discovery")) this.#validateDiscovery(capability.discovery)
+                }
+            }
+            let metadata = domain[section]
+            if (section === "knowledge" && Object.hasOwn(metadata, "concepts")) {
+                this.#assertObject(metadata.concepts, "knowledge concepts")
+                const concepts = await Promise.all(Object.entries(metadata.concepts).map(async ([name, concept]) => {
+                    this.#assertObject(concept, "knowledge concept")
+                    if (!Object.hasOwn(concept, "path")) return [name, concept]
+                    if (Object.keys(concept).length !== 1 || typeof concept.path !== "string" || !concept.path.trim()) {
+                        throw new Error("Registry | invalid concept file reference: " + domainId + ":" + name)
+                    }
+                    const url = new URL(concept.path, domainModelUrl)
+                    const response = await fetch(url.href)
+                    if (!response.ok) throw new Error("Registry | unable to load concept: " + domainId + ":" + name)
+                    const declaration = await response.json()
+                    this.#assertObject(declaration, "knowledge concept file")
+                    if (Object.hasOwn(declaration, "path")) throw new Error("Registry | nested concept file reference")
+                    return [name, declaration]
+                }))
+                metadata = {...metadata, concepts: Object.fromEntries(concepts)}
+            }
+            semanticMetadata[section] = this.#snapshotDeclaration(metadata, domainId + "." + section)
+        }
+        const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
+            semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl}
         domainsById.set(domainId, node)
         if (parent) parent.domains.set(domainId, node)
         for (const category of Object.keys(domain)) {
-            if (category !== "domains" && !Object.hasOwn(this.#categoryTypes, category)) {
+            if (!["domains", "semantics", "knowledge", "discovery"].includes(category) && !Object.hasOwn(this.#categoryTypes, category)) {
                 throw new Error(`Registry | unknown category [${domainId}.${category}]`)
             }
         }
@@ -238,6 +708,7 @@ export class ModuleRegistry {
                 if (typeof metadata.path !== "string" || !metadata.path.trim()) {
                     throw new Error(`Registry | missing path for [${id}]`)
                 }
+                if (Object.hasOwn(metadata, "discovery")) this.#validateDiscovery(metadata.discovery)
                 const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
                 const moduleUrl = new URL(metadata.path, domainModelUrl).href
                 const existing = this.#moduleRegistry.get(id)
@@ -247,7 +718,14 @@ export class ModuleRegistry {
                 if (typeof module[className] !== "function") {
                     throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
                 }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, access, path: metadata.path, url: moduleUrl, module})
+                const declarations = this.#resolveDeclarations(module[className])
+                if (["interactionComponent", "orchestrator", "api"].includes(type) && !Object.keys(declarations).length) {
+                    throw new Error("Registry | missing class declaration: " + id)
+                }
+                for (const declaration of Object.values(declarations)) {
+                    this.#validateDeclaration(declaration, type, id)
+                }
+                moduleRegistry.set(id, {id, className, domain: domainId, type, access, discovery: metadata.discovery ? this.#snapshotDeclaration(metadata.discovery, id + '.discovery') : undefined, path: metadata.path, url: moduleUrl, module, declarations})
                 node.modules.set(className, moduleRegistry.get(id))
             }
         }
@@ -261,16 +739,64 @@ export class ModuleRegistry {
         }
     }
 
+    // Trusted infrastructure snapshot only; never expose directly to discovery consumers.
+    #semanticSnapshot() {
+        return Object.freeze({
+            revision: this.#semanticRevision,
+            entities: Object.freeze([...this.#entityCatalog.values()].map(entry => Object.freeze({
+                entityId: entry.declaration.identity.id,
+                entityType: entry.declaration.identity.type,
+                domain: entry.domain ?? null,
+                declaration: entry.declaration,
+                registrations: Object.freeze([...entry.registrations])
+            }))),
+            domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
+                id: node.id, parent: node.parent?.id ?? null,
+                metadata: node.semanticMetadata ?? Object.freeze({}),
+                source: node.domainModelUrl ?? null
+            }))),
+            classes: Object.freeze([...this.#moduleRegistry.values()].map(metadata => Object.freeze({
+                id: metadata.id, domain: metadata.domain, type: metadata.type,
+                componentType: ({
+                    Orchestrator: "orchestrator",
+                    interactionComponent: "interactionComponent",
+                    Workspace: "workspace",
+                    API: "api"
+                })[metadata.module[metadata.className]?.type] ?? null,
+                declarations: metadata.declarations,
+                entityDeclaration: metadata.entityDeclaration ?? null
+            }))),
+            instances: Object.freeze([...this.#live].flatMap(entry => {
+                const entity = entry.entity.deref()
+                const owner = entry.owner.deref()
+                if (!entity || !owner) return []
+                return [Object.freeze({
+                    id: entry.runtimeId, name: entry.instanceId, classId: entry.id, layer: entry.layer ?? null,
+                    domain: entry.domain, ownerId: this.#identities.get(owner)?.runtimeId ?? null,
+                    lifecycle: this.#instanceLifecycle?.state(entity) ?? null
+                })]
+            }))
+        })
+    }
+
     #buildDomainTree() {
         if (!this.#domainModel.kuinu) return {}
         const instancesByModule = new Map()
-        for (const [ownerId, instances] of Object.entries(this.#instanceRegistry)) {
-            for (const [id, entry] of Object.entries(instances)) {
-                const moduleId = this.#moduleIdsByClass.get(entry.entity.constructor)
-                if (!moduleId) continue
-                if (!instancesByModule.has(moduleId)) instancesByModule.set(moduleId, [])
-                instancesByModule.get(moduleId).push({ownerId, id, ...entry})
-            }
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            const owner = entry.owner.deref()
+            if (!entity || !owner) continue
+            if (!instancesByModule.has(entry.id)) instancesByModule.set(entry.id, [])
+            instancesByModule.get(entry.id).push(Object.freeze({
+                id: entry.instanceId,
+                runtimeId: entry.runtimeId,
+                ownerId: owner.id,
+                ownerRuntimeId: this.#identities.get(owner)?.runtimeId,
+                domain: entry.domain,
+                layer: entry.layer,
+                type: entity.constructor.type,
+                class: entity.constructor.name
+            }))
         }
         const buildNode = (domain, domainId) => {
             const node = {id: domainId}
@@ -287,67 +813,6 @@ export class ModuleRegistry {
         return {kuinu: buildNode(this.#domainModel.kuinu, "kuinu")}
     }
 
-    #instanceRegistryView = new Proxy(this.#instanceRegistry, {
-        set() {
-            throw new Error("Cannot modify nodes from outside");
-        },
-        deleteProperty() {
-            throw new Error("Cannot delete nodes");
-        },
-        defineProperty() {
-            throw new Error("Cannot define nodes from outside");
-        }
-    });
-
-
-
-    get instanceRegistry() {
-        return this.#instanceRegistryView
-    }
-
-
-    addInstance({registeringEntity, id, type, instance}) {
-        this.#instanceRegistry[registeringEntity] ??= {}
-        if (!this.#instanceRegistry[registeringEntity][id]) {
-            this.#instanceRegistry[registeringEntity][id] = {
-                entity: instance,
-                type: instance.constructor.type,
-                class: instance.constructor.name            
-            }
-        }
-        else {
-            console.error(`▶️ [${registeringEntity}] attempted to register a module with the id "${id}", however this id is already used in the same orchestrator.`)
-        }
-
-    }
-
-    getInstances(parentId, prop) {
-        if (this.#instanceRegistry?.[parentId]) {
-            return new Proxy(this.instanceRegistry?.[parentId], {
-                get(target, prop) {
-                    if (target[prop]?.entity) {return target[prop]?.entity}
-                    else {
-                        console.error(`▶️ [${parentId}] attempted to access component [${prop}] however such a component does not exist or is not of the correct type.`)
-                        return null
-                    }
-                }
-            });    
-        }   
-        else {
-            console.error(`▶️ [${parentId}] attempted to access a component, however such a component does not exist or is not of the correct type.`, parentId, this.instanceRegistry)
-        } 
-    }
-
-    getInstance(parentId, id) {
-        return this.#instanceRegistry[parentId]?.[id]?.entity || null      
-    }    
-
-    clearNode(nodeName) {
-        if (this.#instanceRegistry[nodeName]) {
-            this.#instanceRegistry[nodeName] = {}
-        }
-    }
-
     #createSubclass(BaseClass, className) {
         
         if (!BaseClass) {
@@ -359,27 +824,669 @@ export class ModuleRegistry {
         };
     }    
 
-    #registerLive({entity, owner, moduleId}) {
+    #compositionAllowed(ownerType, targetType) {
+        const allowed = ownerType === "Orchestrator" ?
+            new Set(["Orchestrator", "interactionComponent", "API", "Workspace"]) :
+            ownerType === "interactionComponent" ?
+            new Set(["interactionComponent"]) : new Set()
+        return allowed.has(targetType)
+    }
+
+    #reserveComposition({owner, member, layer}) {
+        this.#instanceLifecycle.assertAlive(owner)
+        const metadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+        let composition
+        let subscriptions
+        if (layer !== undefined) {
+            const declaration = metadata?.declarations?.[layer]
+            composition = declaration?.targetBehavior?.composition
+            subscriptions = declaration?.targetBehavior?.subscriptions
+        } else {
+            const declaration = Object.values(metadata?.declarations ?? {}).find(candidate =>
+                candidate?.targetBehavior?.composition)
+            composition = metadata?.entityDeclaration?.layer?.composition ?? declaration?.targetBehavior?.composition
+            subscriptions = metadata?.entityDeclaration?.layer?.subscriptions ?? declaration?.targetBehavior?.subscriptions
+        }
+        if (!composition) throw new Error("Registry | owner has no declared composition")
+        const reservations = this.#compositionReservations.get(owner) ?? new Map()
+        const plan = CompositionDeclaration.plan({
+            composition, member,
+            subscriptions: subscriptions ?? {},
+            registrations: [...this.#moduleRegistry.values()].flatMap(entry => entry.entityDeclaration ?
+                [{entity: entry.entityDeclaration.identity.id, id: entry.id}] : []),
+            liveCount: [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                this.#identities.get(child)?.compositionMember === member).length,
+            pendingCount: [...reservations.values()].filter(value => value.member === member).length
+        })
+        const target = this.#moduleRegistry.get(plan.registration.id)
+        if (!this.#getModule({className: target.className, domain: target.domain, requestor: owner})) throw new Error("Registry | composition access denied")
+        const type = target.module[target.className].type
+        const ownerType = metadata.module[metadata.className]?.type
+        if (!this.#compositionAllowed(ownerType, type)) throw new Error("Registry | unsupported named factory type")
+        const token = crypto.randomUUID()
+        reservations.set(token, {member, registration: target.id})
+        this.#compositionReservations.set(owner, reservations)
+        return {token, className: target.className, domain: target.domain, type,
+            outbound: [...new Set(plan.subscriptions.flatMap(entry =>
+                entry.outbound ?? (entry.direction === "outbound" ? entry.intents : []) ?? []))]}
+    }
+
+    #registerLive({entity, owner, moduleId, layer, compositionToken, context}) {
         const id = moduleId ?? this.#moduleIdsByClass.get(entity.constructor)
         const domain = this.#moduleRegistry.get(id)?.domain ?? (id === "kuinu.Workspace" ? "kuinu" : undefined)
         if (!domain || this.#identities.has(entity)) throw new Error("Registry | invalid live instance")
-        const entry = {id, domain, entity: new WeakRef(entity), owner: new WeakRef(owner)}
+        const visited = new Set([entity])
+        let ancestor = owner
+        while (ancestor) {
+            if (visited.has(ancestor)) throw new Error("Registry | circular instance ownership")
+            visited.add(ancestor)
+            ancestor = this.#identities.get(ancestor)?.owner.deref()
+        }
+        // Enforce explicit composition at the authoritative ownership boundary.
+        // Legacy owners without a composition declaration retain their existing behavior.
+        const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+        let composition = ownerMetadata?.entityDeclaration?.layer?.composition
+        let subscriptions = ownerMetadata?.entityDeclaration?.layer?.subscriptions ?? {}
+        if (layer !== undefined) {
+            composition = ownerMetadata?.declarations?.[layer]?.targetBehavior?.composition
+            subscriptions = ownerMetadata?.declarations?.[layer]?.targetBehavior?.subscriptions ?? {}
+        }
+        const targetMetadata = this.#moduleRegistry.get(id)
+        const targetType = targetMetadata?.module[targetMetadata.className]?.type
+        const isFabElement = targetType === "FabElement"
+        let compositionMember
+        if (composition !== undefined && !isFabElement) {
+            CompositionDeclaration.validate(composition, subscriptions)
+            const reservations = this.#compositionReservations.get(owner)
+            const reservation = reservations?.get(compositionToken)
+            if (!reservation || reservation.registration !== id) throw new Error("Registry | valid composition reservation required")
+            compositionMember = reservation.member
+            const liveCount = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                this.#identities.get(child)?.compositionMember === compositionMember).length
+            CompositionDeclaration.plan({
+                composition, subscriptions, member: compositionMember, liveCount,
+                pendingCount: [...reservations.entries()].filter(([token, value]) => token !== compositionToken && value.member === compositionMember).length,
+                registrations: [...this.#moduleRegistry.values()].flatMap(metadata =>
+                    metadata.entityDeclaration ? [{entity: metadata.entityDeclaration.identity.id, id: metadata.id}] : [])
+            })
+        }
+        const instanceId = entity.id
+        if (typeof instanceId !== "string" || !instanceId.trim()) throw new Error("Registry | instance id required")
+        if (layer !== undefined && (typeof layer !== "string" || !layer.trim())) throw new Error("Registry | invalid instance layer")
+        for (const existing of this.#live) {
+            if (!existing.entity.deref()) {
+                if (this.#live.delete(existing)) this.#semanticRevision++
+                continue
+            }
+            if (existing.owner.deref() === owner && existing.domain === domain && existing.layer === layer && existing.instanceId === instanceId) {
+                throw new Error(`Registry | duplicate scoped instance id: ${domain}/${layer ?? "(default)"}/${instanceId}`)
+            }
+        }
+        const entry = Object.freeze({id, domain, instanceId, layer, compositionMember, context: context ?? null,
+            runtimeId: crypto.randomUUID(), entity: new WeakRef(entity), owner: new WeakRef(owner)})
+        this.#instanceLifecycle?.register(entity, owner)
+        if (this.#instanceLifecycle) {
+            const assertAlive = target => this.#instanceLifecycle.assertAlive(target)
+            Gate.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
+            StateMachine.bindLifecycle(entity, assertAlive, entities => this.#instanceLifecycle.beginExecution(entities))
+            ContractHandler.bindLifecycle(entity, entities => this.#instanceLifecycle.beginExecution(entities))
+            FabElement.bindLifecycle(entity, entities => this.#instanceLifecycle.beginExecution(entities))
+        }
         this.#identities.set(entity, entry)
         this.#live.add(entry)
+        this.#semanticRevision++
+        if (!this.#ownedInstances.has(owner)) this.#ownedInstances.set(owner, new Set())
+        this.#ownedInstances.get(owner).add(entity)
+        if (compositionMember !== undefined) this.#compositionReservations.get(owner).delete(compositionToken)
+    }
+
+    #unregisterDestroyedInstance(entity) {
+        const identity = this.#identities.get(entity)
+        if (!identity || this.#instanceLifecycle?.state(entity) !== "Destroying") {
+            throw new Error("Registry | invalid destruction unregistration")
+        }
+        if (this.#ownedInstances.get(entity)?.size) {
+            throw new Error("Registry | owned instances remain during destruction")
+        }
+        const owner = identity.owner.deref()
+        if (owner && identity.compositionMember !== undefined) {
+            const ownerMetadata = this.#moduleRegistry.get(this.#identities.get(owner)?.id)
+            const composition = ownerMetadata?.declarations?.[identity.layer]?.targetBehavior?.composition ??
+                ownerMetadata?.entityDeclaration?.layer?.composition
+            const cardinality = composition?.[identity.compositionMember]?.cardinality
+            if (typeof cardinality !== "string") throw new Error("Registry | missing composition cardinality")
+            const bounds = CompositionDeclaration.bounds(cardinality)
+            const remaining = [...(this.#ownedInstances.get(owner) ?? [])].filter(child =>
+                child !== entity && this.#identities.get(child)?.compositionMember === identity.compositionMember).length
+            if (bounds && remaining < bounds.min) throw new Error("Registry | minimum cardinality violated: " + identity.compositionMember)
+        }
+        if (owner) this.#ownedInstances.get(owner)?.delete(entity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
+        this.#identities.delete(entity)
+        this.#ownedInstances.delete(entity)
     }
 
     #unregisterLive(entity) {
-        this.#live.delete(this.#identities.get(entity))
+        const identity = this.#identities.get(entity)
+        // Legacy recursive unregistration is registration rollback, not full destruction.
+        this.#instanceLifecycle?.failRegistration(entity)
+        const owner = identity?.owner.deref()
+        if (owner) this.#ownedInstances.get(owner)?.delete(entity)
+        if (this.#live.delete(identity)) this.#semanticRevision++
         this.#identities.delete(entity)
+        this.#ownedInstances.delete(entity)
         for (const entry of [...this.#live]) {
             const child = entry.entity.deref()
-            if (!child) this.#live.delete(entry)
+            if (!child) (this.#live.delete(entry) && this.#semanticRevision++)
             else if (entry.owner.deref() === entity) this.#unregisterLive(child)
         }
     }
 
+    #lookupOwnedInstance({owner, id, domain, layer, type}) {
+        if (!owner || typeof id !== "string" || !id.trim()) throw new Error("Registry | owner and instance id required")
+        const matches = []
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity) continue
+            if (entry.owner.deref() !== owner || entry.instanceId !== id) continue
+            if (domain !== undefined && entry.domain !== domain) continue
+            if (layer !== undefined && entry.layer !== layer) continue
+            if (type !== undefined && entity.constructor.type !== type) continue
+            matches.push(entity)
+        }
+        if (matches.length > 1) throw new Error("Registry | ambiguous owned instance: " + id)
+        return matches[0]
+    }
+
+    #resolveRuntimeEntity({runtimeId, requester} = {}) {
+        if (typeof runtimeId !== "string" || !requester) throw new Error("Registry | invalid runtime target")
+        let parsed
+        try { parsed = JSON.parse(runtimeId) } catch { throw new Error("Registry | invalid runtime identity") }
+        if (!Array.isArray(parsed) || parsed.length !== 2 || parsed[0] !== "instance") {
+            throw new Error("Registry | invalid runtime identity")
+        }
+        if (!this.#instanceLifecycle?.isAlive(requester)) throw new Error("Registry | runtime target denied")
+        const caller = this.#identities.get(requester)
+        if (!caller) throw new Error("Registry | runtime target denied")
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity || SemanticIdentity.instance(entry.runtimeId) !== runtimeId ||
+                !this.#instanceLifecycle?.isAlive(entity)) continue
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata || !this.#allowsDomainAccess({
+                sourceDomain: caller.domain,
+                targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            })) throw new Error("Registry | runtime target denied")
+            return entity
+        }
+        throw new Error("Registry | runtime target unavailable")
+    }
+
+    #runtimeEntry({runtimeId, requester}) {
+        if (typeof runtimeId !== "string" || !requester) throw new Error("Registry | invalid runtime target")
+        let parsed
+        try { parsed = JSON.parse(runtimeId) } catch { throw new Error("Registry | invalid runtime identity") }
+        if (!Array.isArray(parsed) || parsed.length !== 2 || parsed[0] !== "instance") {
+            throw new Error("Registry | invalid runtime identity")
+        }
+        if (!this.#instanceLifecycle?.isAlive(requester)) throw new Error("Registry | runtime target denied")
+        const caller = this.#identities.get(requester)
+        if (!caller) throw new Error("Registry | runtime target denied")
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity || SemanticIdentity.instance(entry.runtimeId) !== runtimeId ||
+                !this.#instanceLifecycle?.isAlive(entity)) continue
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata || !this.#allowsDomainAccess({
+                sourceDomain: caller.domain,
+                targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            })) throw new Error("Registry | runtime target denied")
+            return {entry, entity, metadata}
+        }
+        throw new Error("Registry | runtime target unavailable")
+    }
+
+    #resolveAgenticCapabilities({runtimeId, requester} = {}) {
+        const {entity, metadata} = this.#runtimeEntry({runtimeId, requester})
+        const declaration = metadata.entityDeclaration?.layer
+        if (!declaration) throw new Error("Registry | target has no behavioral layer")
+        const inbound = declaration.intentContract?.inbound ?? {}
+        const capabilities = Object.freeze(Object.entries(declaration.exposure ?? {})
+            .filter(([, exposure]) => exposure.agentic === true)
+            .filter(([name, exposure]) => {
+                const intent = exposure.intent ?? name
+                return Object.hasOwn(inbound, intent)
+            })
+            .map(([name, exposure]) => {
+                const intent = exposure.intent ?? name
+                const parameters = inbound[intent]?.parameters ?? {}
+                const fixed = exposure.arguments ?? {}
+                const suppliedParameters = Object.fromEntries(Object.entries(parameters)
+                    .filter(([key]) => !Object.hasOwn(fixed, key)))
+                return Object.freeze({
+                    name,
+                    intent,
+                    semantics: exposure.semantics ?? {},
+                    suppliedParameters,
+                    fixedArgumentNames: Object.freeze(Object.keys(fixed))
+                })
+            }))
+        return Object.freeze({targetId: runtimeId, targetName: entity.constructor?.declaration?.identity?.name ?? entity.id, capabilities})
+    }
+
+    #resolveAgenticCapability({runtimeId, requester, capability} = {}) {
+        if (typeof capability !== "string") throw new Error("Registry | invalid capability")
+        const {metadata} = this.#runtimeEntry({runtimeId, requester})
+        const declaration = metadata.entityDeclaration?.layer
+        const exposure = declaration?.exposure?.[capability]
+        if (!exposure?.agentic) throw new Error("Registry | capability is not agentically exposed")
+        const intent = exposure.intent ?? capability
+        if (!Object.hasOwn(declaration.intentContract?.inbound ?? {}, intent)) {
+            throw new Error("Registry | capability intent unavailable")
+        }
+        return Object.freeze({
+            name: capability,
+            intent,
+            fixedArguments: Object.freeze({...exposure.arguments ?? {}}),
+            parameterContract: Object.freeze({...declaration.intentContract.inbound[intent].parameters ?? {}})
+        })
+    }
+
+    // Structural authorization inherits from the nearest enclosing domain,
+    // unless the registered component explicitly overrides that policy.
+    #structuralPolicy(metadata) {
+        if (Object.hasOwn(metadata.discovery ?? {}, "structure")) return metadata.discovery.structure
+        for (let domain = this.#domainsById.get(metadata.domain); domain; domain = domain.parent) {
+            if (Object.hasOwn(domain.semanticMetadata?.discovery ?? {}, "structure")) {
+                return domain.semanticMetadata.discovery.structure
+            }
+        }
+        return undefined
+    }
+
+    // Read-only, caller-scoped structural projection. No raw registry record,
+    // instance reference, semantic contract or capability crosses this boundary.
+    #discoverStructure({requester, limit = 500} = {}) {
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) {
+            throw new Error("Registry | invalid structural discovery limit")
+        }
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") {
+            throw new Error("Registry | structural discovery denied")
+        }
+        const role = metadata => {
+            const type = metadata.module[metadata.className]?.type
+            return type === "Workspace" ? "workspace" :
+                type === "Orchestrator" ? "orchestrator" :
+                type === "interactionComponent" ? "interactionComponent" :
+                type === "API" ? "api" : null
+        }
+        const registered = [...this.#moduleRegistry.values()]
+            .filter(metadata => role(metadata) && this.#allowsDomainAccess({
+                sourceDomain: caller.domain, targetDomain: metadata.domain,
+                policy: this.#structuralPolicy(metadata)
+            }))
+        const allowed = new Map(registered.map(metadata => [metadata.id, role(metadata)]))
+        const classes = registered.map(metadata => Object.freeze({
+            id: SemanticIdentity.class(metadata.id), kind: "class",
+            classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
+        })).sort((a, b) => a.id.localeCompare(b.id))
+        const instances = [...this.#live].flatMap(entry => {
+            const entity = entry.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
+            const parent = entity.parent
+            const parentIdentity = parent ? this.#identities.get(parent) : null
+            const parentType = parentIdentity ? allowed.get(parentIdentity.id) : null
+            const slotShell = entry.id === "kuinu.FabElement" && parentType === "workspace"
+            const componentType = allowed.get(entry.id) ?? (slotShell ? "workspace" : null)
+            if (!componentType) return []
+            const owner = entry.owner.deref()
+            return [Object.freeze({
+                id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
+                name: entry.instanceId, classId: entry.id, domain: entry.domain, componentType,
+                ownerId: owner ? this.#identities.get(owner)?.runtimeId ?? null : null,
+                ...(parentIdentity ? {parentId: parentIdentity.runtimeId} : {}),
+                ...(slotShell ? {structuralRole: "workspaceSlot"} : {})
+            })]
+        }).sort((a, b) => a.id.localeCompare(b.id))
+        const all = [...classes, ...instances]
+        const selected = all.slice(0, limit)
+        const selectedIds = new Set(selected.map(node => node.id))
+        const edges = []
+        const declaredEdges = new Set()
+        for (const metadata of registered) {
+            const from = SemanticIdentity.class(metadata.id)
+            if (!selectedIds.has(from)) continue
+            for (const declaration of Object.values(metadata.declarations)) {
+                for (const targetId of metadata.compositionChildren ?? declaration.ownership?.children ?? []) {
+                    const to = SemanticIdentity.class(targetId)
+                    const id = JSON.stringify([from, "declaredOwns", to])
+                    if (!selectedIds.has(to) || declaredEdges.has(id)) continue
+                    declaredEdges.add(id)
+                    edges.push(Object.freeze({id, from, to, kind: "declaredOwns"}))
+                }
+            }
+        }
+        for (const node of selected) {
+            if (node.kind !== "instance") continue
+            const classId = SemanticIdentity.class(node.classId)
+            if (selectedIds.has(classId)) edges.push(Object.freeze({
+                id: JSON.stringify([node.id, "instanceOf", classId]),
+                from: node.id, to: classId, kind: "instanceOf"
+            }))
+            if (node.ownerId) {
+                const ownerId = SemanticIdentity.instance(node.ownerId)
+                if (selectedIds.has(ownerId)) edges.push(Object.freeze({
+                    id: JSON.stringify([ownerId, "owns", node.id]),
+                    from: ownerId, to: node.id, kind: "owns"
+                }))
+            }
+            if (node.parentId) {
+                const parentId = SemanticIdentity.instance(node.parentId)
+                if (selectedIds.has(parentId)) edges.push(Object.freeze({
+                    id: JSON.stringify([parentId, "parentOf", node.id]),
+                    from: parentId, to: node.id, kind: "parentOf"
+                }))
+            }
+        }
+        // Both endpoints have already passed caller-bound structural discovery.
+        // Direction is subscriber (recipient) → subscribed subject (sender).
+        const liveById = new Map([...this.#live].map(entry => [SemanticIdentity.instance(entry.runtimeId),entry.entity.deref()]))
+        for (const subscriber of selected) for (const subject of selected) {
+            if (subscriber.kind !== subject.kind) continue
+            const declared = subscriber.kind === "class"
+            const args = declared ? {senderClass:subject.classId,recipientClass:subscriber.classId} :
+                {sender:liveById.get(subject.id),recipient:liveById.get(subscriber.id)}
+            if (!this.#inspectSubscription?.(args)) continue
+            const kind = declared ? "declaredSubscribes" : "subscribes"
+            edges.push(Object.freeze({id:JSON.stringify([subscriber.id,kind,subject.id]),from:subscriber.id,to:subject.id,kind}))
+        }
+        edges.sort((a, b) => a.id.localeCompare(b.id))
+        const nodes = selected.map(node => {
+            const {ownerId, parentId, ...publicNode} = node
+            return Object.freeze(publicNode)
+        })
+        return Object.freeze({
+            // Global revisions could disclose mutation of unauthorized components.
+            revision: null, nodes: Object.freeze(nodes),
+            edges: Object.freeze(edges), limit, total: all.length,
+            truncated: all.length > limit, complete: all.length <= limit
+        })
+    }
+
+
+    // This caller-bound domain projection is a view of the registry's existing
+    // access predicate. It does not grant permissions or expose policy objects.
+    #discoverDomainModel({requester, limit = 2000} = {}) {
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) {
+            throw new Error("Registry | invalid domain discovery limit")
+        }
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") {
+            throw new Error("Registry | domain discovery denied")
+        }
+        const permitted = ({targetDomain, policy}) => policy !== undefined &&
+            this.#allowsDomainAccess({sourceDomain: caller.domain, targetDomain, policy})
+        const domainPolicy = node => {
+            for (let current = node; current; current = current.parent) {
+                const policy = current.semanticMetadata?.discovery?.structure
+                if (policy !== undefined) return policy
+            }
+            return undefined
+        }
+        const visibleDomains = [...this.#domainsById.values()].filter(node =>
+            permitted({targetDomain: node.id, policy: domainPolicy(node)}))
+        const visibleDomainIds = new Set(visibleDomains.map(node => node.id))
+        const role = metadata => {
+            const type = metadata.module[metadata.className]?.type
+            return ({Workspace: "workspace", Orchestrator: "orchestrator",
+                interactionComponent: "interactionComponent", API: "api"})[type] ??
+                (metadata.type === "api" ? "api" : null)
+        }
+        // A component must independently satisfy its registered structural
+        // policy. Its domain must also be visible to preserve safe hierarchy.
+        const visibleClasses = [...this.#moduleRegistry.values()].filter(metadata =>
+            role(metadata) && visibleDomainIds.has(metadata.domain) &&
+            permitted({targetDomain: metadata.domain, policy: this.#structuralPolicy(metadata)}))
+        const visibleClassIds = new Set(visibleClasses.map(metadata => metadata.id))
+        const visibleInstances = [...this.#live].flatMap(entry => {
+            if (!visibleClassIds.has(entry.id)) return []
+            const entity = entry.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return []
+            return [{entry, entity}]
+        })
+        const allNodes = [
+            ...visibleDomains.map(domain => ({
+                id: SemanticIdentity.domain(domain.id), kind: "domain", domain: domain.id,
+                parentId: domain.parent && visibleDomainIds.has(domain.parent.id) ?
+                    SemanticIdentity.domain(domain.parent.id) : null
+            })),
+            ...visibleClasses.map(metadata => ({
+                id: SemanticIdentity.class(metadata.id), kind: "class",
+                classId: metadata.id, domain: metadata.domain, componentType: role(metadata)
+            })),
+            ...visibleInstances.map(({entry}) => ({
+                id: SemanticIdentity.instance(entry.runtimeId), kind: "instance",
+                classId: entry.id, name: entry.instanceId, domain: entry.domain,
+                componentType: role(this.#moduleRegistry.get(entry.id))
+            }))
+        ].sort((a,b) => a.id.localeCompare(b.id))
+        const nodes = allNodes.slice(0, limit)
+        const selectedIds = new Set(nodes.map(node => node.id))
+        const edges = []
+        for (const node of nodes) {
+            if (node.kind === "domain" && node.parentId && selectedIds.has(node.parentId)) {
+                edges.push({from: node.parentId, to: node.id, kind: "domainContains"})
+            }
+            if (node.kind === "class" || node.kind === "instance") {
+                const domainId = SemanticIdentity.domain(node.domain)
+                if (selectedIds.has(domainId)) edges.push({
+                    from: domainId, to: node.id, kind: "domainMember"
+                })
+            }
+        }
+        // Evaluate the actual registry predicate, without translating/rebuilding
+        // the access scopes in the consumer. Source/recipient classes are independently
+        // structurally visible. Authorization is possible access, not subscription.
+        const classes = nodes.filter(node => node.kind === "class")
+        const instances = nodes.filter(node => node.kind === "instance")
+        const endpointGroups = [classes, instances]
+        const authorized = [], authorizationLimit = 12000
+        let authorizationTruncated = false
+        for (const endpoints of endpointGroups) {
+            for (const source of endpoints) {
+                for (const target of endpoints) {
+                    const recipient = this.#moduleRegistry.get(target.classId)
+                    if (!recipient) continue
+                    for (const [operation, policy] of [
+                        ["receiveIntents", recipient.access.receiveIntents],
+                        ["instantiate", recipient.access.instantiate]
+                    ]) {
+                        if (!this.#allowsDomainAccess({
+                            sourceDomain: source.domain, targetDomain: target.domain, policy
+                        })) continue
+                        if (authorized.length >= authorizationLimit) {
+                            authorizationTruncated = true
+                            break
+                        }
+                        authorized.push({from: source.id, to: target.id, operation})
+                    }
+                    if (authorizationTruncated) break
+                }
+                if (authorizationTruncated) break
+            }
+            if (authorizationTruncated) break
+        }
+        const domainCounts = new Map(visibleDomains.map(domain => [domain.id, {classes: 0, instances: 0}]))
+        for (const node of nodes) {
+            if (node.kind === "class" && domainCounts.has(node.domain)) domainCounts.get(node.domain).classes++
+            if (node.kind === "instance" && domainCounts.has(node.domain)) domainCounts.get(node.domain).instances++
+        }
+        const projectedNodes = nodes.map(node => Object.freeze(node.kind === "domain" ?
+            {...node, counts: Object.freeze(domainCounts.get(node.domain) ?? {classes: 0, instances: 0})} : node))
+        const projectEdge = edge => Object.freeze({
+            ...edge, id: JSON.stringify([edge.from, edge.kind ?? edge.operation, edge.to])
+        })
+        return Object.freeze({
+            revision: null, nodes: Object.freeze(projectedNodes),
+            edges: Object.freeze(edges.map(projectEdge).sort((a,b) => a.id.localeCompare(b.id))),
+            authorization: Object.freeze(authorized.map(projectEdge).sort((a,b) => a.id.localeCompare(b.id))),
+            limit, total: allNodes.length, truncated: allNodes.length > limit,
+            complete: allNodes.length <= limit, authorizationTruncated
+        })
+    }
+
+    // Only Kuinu's protected Gate may supply the actual requesting entity.
+    #authorizeSemanticRead({requester, semanticId}) {
+        const caller = this.#identities.get(requester)
+        if (!caller || this.#instanceLifecycle?.state(requester) !== "Alive") return false
+        let parts
+        try { parts = JSON.parse(semanticId) } catch { return false }
+        if (!Array.isArray(parts)) return false
+        const [kind, qualifiedId, name, capabilityName] = parts
+        let targetDomain, policy
+        if (kind === "entity") {
+            const entry = [...this.#entityCatalog.values()].find(candidate =>
+                candidate.declaration.identity.id === qualifiedId)
+            if (!entry) return false
+            targetDomain = entry.domain
+            policy = targetDomain ? this.#domainsById.get(targetDomain)?.semanticMetadata?.discovery?.read : undefined
+        } else if (["domain", "concept", "domainCapability"].includes(kind)) {
+            const node = this.#domainsById.get(qualifiedId)
+            if (!node) return false
+            targetDomain = node.id
+            policy = node.semanticMetadata?.discovery?.read
+            if (kind === "domainCapability") {
+                const capability = node.semanticMetadata?.semantics?.capabilities?.[name]
+                if (!capability) return false
+                policy = capability.discovery?.read
+            }
+        } else if (kind === "instance") {
+            const entry = [...this.#live].find(item => item.runtimeId === qualifiedId)
+            const entity = entry?.entity.deref()
+            if (!entity || this.#instanceLifecycle?.state(entity) !== "Alive") return false
+            const metadata = this.#moduleRegistry.get(entry.id)
+            if (!metadata) return false
+            targetDomain = entry.domain
+            policy = metadata.discovery?.read
+        } else if (["class", "layer", "layerCapability"].includes(kind)) {
+            const metadata = this.#moduleRegistry.get(qualifiedId)
+            if (!metadata) return false
+            targetDomain = metadata.domain
+            policy = metadata.discovery?.read
+            if (kind === "layerCapability") {
+                policy = metadata.declarations[name]?.semantics?.capabilities?.[capabilityName]?.discovery?.read
+            }
+        } else return false
+        return this.#allowsDomainAccess({sourceDomain: caller.domain, targetDomain, policy})
+    }
+
     #sourceDomain(entity) {
         return entity === this.#parent ? "kuinu" : this.#identities.get(entity)?.domain
+    }
+
+    #resolveClassSubscription({sender, recipient}) {
+        const resolve = descriptor => {
+            if (typeof descriptor?.domain !== "string" || typeof descriptor?.className !== "string") {
+                throw new Error("Registry | explicit class and domain required")
+            }
+            const metadata = this.#domainsById.get(descriptor.domain)?.modules.get(descriptor.className)
+            if (!metadata) throw new Error("Registry | unknown subscription class")
+            if (!Object.keys(metadata.declarations ?? {}).length) throw new Error("Registry | class declaration unavailable: " + metadata.id)
+            return metadata
+        }
+        const source = resolve(sender)
+        const target = resolve(recipient)
+        if (!this.#allowsDomainAccess({sourceDomain: source.domain, targetDomain: target.domain, policy: target.access.receiveIntents})) {
+            throw new Error("Registry | class intent denied: " + target.id)
+        }
+        return Object.freeze({
+            sender: Object.freeze({id: source.id, declarations: source.declarations}),
+            recipient: Object.freeze({id: target.id, declarations: target.declarations})
+        })
+    }
+
+    #resolveSubscriptionDeclarations({declarer}) {
+        const identity = this.#identities.get(declarer)
+        if (!identity) return Object.freeze([])
+        const metadata = this.#moduleRegistry.get(identity.id)
+        if (!metadata) return Object.freeze([])
+        const declarations = []
+        for (const [layer, target] of Object.entries(metadata.declarations ?? {})) {
+            const subscriptions = target?.targetBehavior?.subscriptions
+            if (subscriptions && Object.keys(subscriptions).length) {
+                declarations.push(Object.freeze({layer, subscriptions}))
+            }
+        }
+        const common = metadata.entityDeclaration?.layer?.subscriptions
+        if (common && Object.keys(common).length &&
+            !declarations.some(entry => entry.subscriptions === common)) {
+            declarations.push(Object.freeze({layer: identity.layer ?? metadata.entityDeclaration.identity.id, subscriptions: common}))
+        }
+        return Object.freeze(declarations)
+    }
+
+    #resolveSubscriptionTargets({declarer, target, scope, context}) {
+        if (!declarer || !target || typeof target !== "object") return Object.freeze([])
+        const identity = this.#identities.get(declarer)
+        if (!identity) return Object.freeze([])
+        const matches = []
+        for (const entry of this.#live) {
+            const entity = entry.entity.deref()
+            if (!entity) continue
+            if (!this.#instanceLifecycle?.isAlive(entity)) continue
+            if (entity === declarer) continue
+
+            if (target.composition !== undefined && entry.compositionMember !== target.composition) continue
+            if (target.entity !== undefined) {
+                const metadata = this.#moduleRegistry.get(entry.id)
+                if (entry.id !== target.entity &&
+                    metadata?.entityDeclaration?.identity?.id !== target.entity) continue
+            }
+            if (target.instance !== undefined &&
+                entry.instanceId !== target.instance && entry.runtimeId !== target.instance) continue
+
+            if (scope === "owned" && entry.owner.deref() !== declarer) continue
+            if (scope === "descendants") {
+                let owner = entry.owner.deref()
+                let found = false
+                const visited = new Set()
+                while (owner && !visited.has(owner)) {
+                    if (owner === declarer) { found = true; break }
+                    visited.add(owner)
+                    owner = this.#identities.get(owner)?.owner.deref()
+                }
+                if (!found) continue
+            }
+            if (scope === "instance" &&
+                entry.instanceId !== target.instance && entry.runtimeId !== target.instance) continue
+            if (scope === "context") {
+                const declarerContext = this.#identities.get(declarer)?.context
+                const participantContext = this.#identities.get(entity)?.context
+                if (context !== undefined && context !== declarerContext) continue
+                if (!declarerContext || !participantContext || declarerContext !== participantContext) continue
+            }
+            matches.push(entity)
+        }
+        return Object.freeze(matches)
+    }
+
+    #authorizeIntent({sender, recipient}) {
+        if (!sender || !recipient) return false
+        const sourceDomain = this.#sourceDomain(sender)
+        if (!sourceDomain) return false
+        if (recipient === this.#parent) {
+            return this.#allowsDomainAccess({sourceDomain, targetDomain: "kuinu", policy: "self"})
+        }
+        const recipientIdentity = this.#identities.get(recipient)
+        if (!recipientIdentity) return false
+        const metadata = this.#moduleRegistry.get(recipientIdentity.id)
+        if (!metadata) return false
+        const allowed = this.#allowsDomainAccess({sourceDomain, targetDomain: metadata.domain, policy: metadata.access.receiveIntents})
+        if (recipientIdentity.id.endsWith(".LanguageContent")) console.info("[Access probe]", sourceDomain, metadata.domain, metadata.access.receiveIntents, allowed)
+        return allowed
     }
 
     #resolveTargets({sender, target, instance = "unique"}) {
@@ -388,7 +1495,7 @@ export class ModuleRegistry {
         const matches = []
         for (const entry of this.#live) {
             const entity = entry.entity.deref()
-            if (!entity) { this.#live.delete(entry); continue }
+            if (!entity) { (this.#live.delete(entry) && this.#semanticRevision++); continue }
             if (entry.id === target && (instance === "unique" || instance === "all" || entity.id === instance?.id)) matches.push(entity)
         }
         if (!matches.length || (instance !== "all" && matches.length !== 1)) throw new Error("Registry | missing or ambiguous target: " + target)
@@ -417,6 +1524,11 @@ export class ModuleRegistry {
         }
         if (!this.#allowsDomainAccess({sourceDomain: this.#sourceDomain(request?.requestor), targetDomain: metadata.domain, policy: metadata.access.instantiate})) throw new Error("Registry | instantiation denied: " + metadata.id)
         const classDefinition = this.#createSubclass(metadata.module[metadata.className], metadata.className)
+        Object.defineProperty(classDefinition, "kuinuDeclarations", {
+            value: metadata.declarations,
+            writable: false,
+            configurable: false
+        })
         this.#moduleIdsByClass.set(classDefinition, metadata.id)
         return {
             classDefinition,
@@ -424,7 +1536,8 @@ export class ModuleRegistry {
             type: metadata.type,
             domain: metadata.domain,
             path: metadata.path,
-            access: metadata.access
+            access: metadata.access,
+            declarations: metadata.declarations
         }
     }
 

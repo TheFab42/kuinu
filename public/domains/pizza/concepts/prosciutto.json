@@ -1,0 +1,20 @@
+{
+    "identity": {
+        "id": "prosciutto",
+        "name": "Prosciutto",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Mild ham pizza; not vegan."
+    },
+    "properties": {},
+    "relations": {
+        "varietyOf": [
+            "kuinu.pizza:pizzaVariety"
+        ],
+        "hasIngredient": [
+            "kuinu.pizza.pizzaBakery:dough",
+            "kuinu.pizza.ingredients:ham"
+        ]
+    }
+}

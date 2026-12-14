@@ -1,0 +1,29 @@
+{
+    "identity": {
+        "id": "kpaPipeline",
+        "name": "KPA analysis pipeline",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "| Component | Responsibility |\n| --- | --- |\n| SourceLoader | Repository-confined source loading and caching |\n| SourceParser | Acorn AST, comments and source locations |\n| DeclarationExtractor | Classes, imports, fields, layer definitions, potential explicit subscription calls and component documentation |\n| StaticReferenceResolver | Conservative local private-field and static declaration references |\n| DomainModelResolver | Registered class identities, domains and access policies |\n| ProtocolGraph | Serializable nodes and distinct architectural relationship types |\n| ArchitecturalRelationshipExtractor | Symbolic UI composition and fulfillment |\n| PartialObjectResolver | Safe partial object extraction, computed child names and override uncertainty |\n| CollectionMemberResolver | Symbolic per-item ownership and scoped fulfillment |\n| InheritedContractResolver | Independent inherited contract layers |\n| FulfillmentAnalyzer | Required/unknown inputs, modes, types and layer-specific fulfillment |\n| DataModelTypeResolver | Declared type inference for awaited local layer data access |\n| StructuredValueValidator | Statically known shallow array/object formats |\n| IntentAnalyzer | Potential explicit class subscriptions, layer selectors, initial parameter/result compatibility |\n| DomainAuthorizationAnalyzer | Instantiation and receiveIntents policies on extracted relationships |\n| DiagnosticReport | Compatible, incompatible and indeterminate findings with evidence |\n\nRegistered classes, JavaScript source classes and symbolic UI/member sites are separate identities. Inheritance, ownership, composition, fulfillment, subscription and authorization edges are implemented. Presentation and resolution are reserved relationship categories, not comprehensive implemented analysis. Collection member cardinality is dynamic; Collection ownership is distinct from fulfillment provider. Do not infer arbitrary forwarding."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "documentedAnalyzerKnowledge"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/KPA_ARCHITECTURE.md"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Documented implementation baseline; current revision not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaBoundaries"
+        ]
+    }
+}

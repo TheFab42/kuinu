@@ -1,0 +1,12 @@
+{
+    "identity": {
+        "id": "fabElement",
+        "name": "Fab Element",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A low-level presentation element without independent registered component identity."
+    },
+    "properties": {},
+    "relations": {}
+}
