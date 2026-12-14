@@ -25,17 +25,17 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
                     return child
                 },
                 sendIntent: async ({recipient, intentType, intent}) => {
-                    assert.ok(this.constructor.declaration.intentContract.outbound[intentType],
+                    assert.ok(this.constructor.declaration.layer.intentContract.outbound[intentType],
                         "Undeclared outgoing intent " + intentType)
-                    assert.ok(recipient.constructor.declaration.intentContract.inbound[intentType],
+                    assert.ok(recipient.constructor.declaration.layer.intentContract.inbound[intentType],
                         "Undeclared incoming intent " + intentType)
-                    const mapping = recipient.definition.intentMapping().inbound[intentType]?.[0]?.action
+                    const mapping = recipient.constructor.declaration.layer.intentMapping.inbound[intentType]?.[0]?.action
                     assert.ok(mapping, "Missing mapping for " + intentType)
                     traffic.push({from: this.constructor.name, to: recipient.constructor.name, intentType})
                     return await recipient.execute(mapping, intent)
                 },
                 intent2Owner: async args => {
-                    assert.ok(this.constructor.declaration.intentContract.outbound[args.type])
+                    assert.ok(this.constructor.declaration.layer.intentContract.outbound[args.type])
                     this.outbound.push(args)
                     return {outcome: "executed"}
                 },
@@ -43,14 +43,16 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
             }
         }
         async execute(action, args = {}) {
-            const state = this.definition.stateMachine()
+            const state = this.constructor.declaration.layer.stateMachine
             const handler = state.rules[state.defaultState]?.actions?.[action]
             assert.ok(handler, this.constructor.name + " missing action " + action)
-            return await handler.action(args)
+            const fulfillment = this.definition.actions[handler.action]
+            assert.equal(typeof fulfillment, "function", "Missing named fulfillment: " + handler.action)
+            return await fulfillment(args)
         }
     }
 
-    const context = createContext({console})
+    const context = createContext({console, requestAnimationFrame: () => 0})
     const base = new SyntheticModule(["InteractionComponent"], function () {
         this.setExport("InteractionComponent", MockInteractionComponent)
     }, {context, identifier:"mock:kuinu/InteractionComponent"})
@@ -102,6 +104,13 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const controls = new constructors.GraphControlsIC()
     page.children.set("RuntimeGraphIC", graph)
     page.children.set("NodeInspectorIC", inspector)
+    page.children.set("controls", controls)
+    const response = new class extends MockInteractionComponent {
+        static declaration = {layer: {intentContract: {inbound: {showAgentResponse: {}}}, intentMapping: {inbound: {showAgentResponse: [{action: "showAgentResponse"}]}}, stateMachine: {defaultState: "Available", rules: {Available: {actions: {showAgentResponse: {action: "Available_showAgentResponse"}}}}}}}
+        message = ""
+        definition = {actions: {Available_showAgentResponse: async ({message}) => {this.message = message}}}
+    }()
+    page.children.set("response", response)
 
     const composition = page.definition.UIdefinition().default
     assert.equal(composition.controls.className, "GraphControlsIC")
@@ -129,7 +138,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     await page.execute("changeView", {perspective:"Communication", filter:"visible", zoom:1.5})
     assert.match(graph.definition.UIdefinition().default.graph.parameters.innerHTML(), /Communication/)
     await page.execute("applyDetails", {details: {id:authorizedId, kind:"class", edges:[], provenance:"authorized resolver"}})
-    assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /Node Inspector/)
+    assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /KNOWLEDGE INSPECTOR/)
     assert.match(inspector.definition.UIdefinition().default.panel.parameters.innerHTML(), /instance evidence unavailable/)
 
     await graph.execute("selectNode", {nodeId:authorizedId})
@@ -141,7 +150,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         message: "Read-only match", references: [{nodeId:authorizedId}],
         trace: [{operation:"discoverSemantics", outcome:"resolved"}]
     })
-    assert.match(page.definition.UIdefinition().default.response.parameters.innerHTML(), /Read-only match/)
+    assert.equal(response.message, "Read-only match")
     assert.ok(traffic.some(item => item.intentType === "applyProjection"))
     assert.ok(traffic.some(item => item.intentType === "showDetails"))
     assert.ok(traffic.some(item => item.intentType === "setView"))
@@ -348,5 +357,5 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const inspectorMarkup = inspector.definition.UIdefinition().default.panel.parameters.innerHTML()
     assert.match(inspectorMarkup,/Bakery one/)
     assert.match(inspectorMarkup,/kuinu.demo.Bakery/)
-    assert.match(inspectorMarkup,/semantics unavailable/)
+    assert.match(inspectorMarkup,/Structural identity does not authorize semantic inspection/)
 })
