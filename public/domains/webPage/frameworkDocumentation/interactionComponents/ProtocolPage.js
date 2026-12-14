@@ -24,13 +24,13 @@ function highlight(source) {
     const tokens = /\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b[A-Za-z_$][\w$]*\b/g
     let result = "", previous = 0
     for (const match of source.matchAll(tokens)) {
-        result += escapeHTML(source.slice(previous, match.index))
+        result += '<span style="color:#d6d6d6">' + escapeHTML(source.slice(previous, match.index)) + '</span>'
         const token = match[0]
         const color = token.startsWith("//") ? "#999999" : protocolKeywords.has(token) ? "#C7F000" : null
-        result += color ? '<span style="color:' + color + '">' + escapeHTML(token) + '</span>' : escapeHTML(token)
+        result += color ? '<span style="color:' + color + '">' + escapeHTML(token) + '</span>' : '<span style="color:#d6d6d6">' + escapeHTML(token) + '</span>'
         previous = match.index + token.length
     }
-    return result + escapeHTML(source.slice(previous))
+    return result + '<span style="color:#d6d6d6">' + escapeHTML(source.slice(previous)) + '</span>'
 }
 
 // Extract the actual annotated sections by their indentation and property names.
@@ -59,14 +59,14 @@ function protocolOverview(source) {
     // The layer closing line is unique at this indentation in the declaration.
     const fulfillmentSource = source.slice(source.indexOf("    #interactionComponent ="))
     const fulfillment = sourceSections(fulfillmentSource, ["layer","modifiers","enumResolvers","outputFulfillment","UIdefinition","actions"], 8, "    })")
-    const code = value => '<pre style="margin:8px 0 0;padding:12px;background:#171717;border-radius:6px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(value || "// Section unavailable — see View source.") + '</code></pre>'
-    const row = (name, value) => '<details style="border-bottom:1px solid #333;padding:8px 0;min-width:0"><summary style="cursor:pointer;color:#f5f5f5;font-size:14px;overflow-wrap:anywhere">' + name + '</summary>' + code(value) + '</details>'
+    const code = value => '<pre style="margin:12px 0 4px;padding:18px;background:#1b1b1b;color:#d6d6d6;border-radius:6px;overflow-x:auto;font:15px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code style="color:#d6d6d6;font:inherit">' + highlight(value || "// Section unavailable — see View source.") + '</code></pre>'
+    const row = (name, value) => '<details style="border-bottom:1px solid #333;padding:12px 0;min-width:0"><summary style="cursor:pointer;color:#f5f5f5;font-size:16px;overflow-wrap:anywhere">' + name + '</summary>' + code(value) + '</details>'
     const rows = (names, sections) => names.map(name => row(name, sections[name])).join("")
-    const panel = (heading, content) => '<section style="border:1px solid #505650;border-radius:8px;padding:16px;min-width:0;flex:1"><div style="color:#C7F000;font-weight:600;margin-bottom:12px">' + heading + '</div>' + content + '</section>'
-    const column = (heading, content) => '<div style="display:flex;flex-direction:column;min-width:0"><h2 style="color:#eee;font:600 18px/1.4 system-ui,sans-serif;letter-spacing:1px;margin:0 0 16px">' + heading + '</h2>' + content + '</div>'
+    const panel = (heading, content) => '<section style="border:1px solid #505650;border-radius:10px;padding:22px;min-width:0;flex:1"><div style="color:#C7F000;font-weight:600;font-size:16px;margin-bottom:16px">' + heading + '</div>' + content + '</section>'
+    const column = (heading, content) => '<div style="display:flex;flex-direction:column;min-width:0"><h2 style="color:#eee;font:600 20px/1.4 system-ui,sans-serif;letter-spacing:1px;margin:0 0 20px">' + heading + '</h2>' + content + '</div>'
     const helpers = source.slice(source.indexOf("    async #refreshStatus()")).trimEnd().replace(/\n}$/, "")
-    return '<div style="padding:20px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:stretch;gap:20px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace">' +
-        column("DECLARATIVE KNOWLEDGE", panel("static declaration", rows(["identity","semantics","relations"], declaration) + '<div style="margin-top:12px">' +
+    return '<div style="padding:28px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:stretch;gap:28px;font:16px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace">' +
+        column("DECLARATIVE KNOWLEDGE", panel("static declaration", rows(["identity","semantics","relations"], declaration) + '<div style="margin-top:18px">' +
             panel("layer", rows(["settingsContract","dataContract","intentContract","intentMapping","dataModel","stateMachine"], layer)) + '</div>')) +
         column("EXECUTABLE FULFILLMENT", panel("defineInteractionComponent", rows(["layer","modifiers","enumResolvers","outputFulfillment","UIdefinition","actions"], fulfillment) + row("Private helper methods", helpers))) +
         '</div></div>'
