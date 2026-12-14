@@ -163,7 +163,7 @@ export class AIContentPageIC extends InteractionComponent {
             shell: {
                 parent: this, className: "BasicInteractionComponent",
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
-                    display: "grid", gridTemplateColumns: breakpoint === "screen" ? "240px minmax(0, 1fr)" : breakpoint === "laptop" ? "200px minmax(0, 1fr)" : "minmax(0, 1fr)",
+                    display: "grid", gridTemplateColumns: breakpoint === "screen" ? "240px minmax(0, 1fr) 260px" : breakpoint === "laptop" ? "200px minmax(0, 1fr)" : "minmax(0, 1fr)",
                     alignItems: "start", gap: breakpoint === "mobile" ? "12px" : breakpoint === "laptop" ? "16px" : "24px", width: "100%", padding: breakpoint === "mobile" ? "8px" : breakpoint === "laptop" ? "16px" : "24px", boxSizing: "border-box"
                 }}))
             },
@@ -186,7 +186,16 @@ export class AIContentPageIC extends InteractionComponent {
                         await this.#interactionComponent.refreshInteractionComponent("content")
                     }
                 }}
-            ], style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]}
+            ], style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]},
+            exploration: {
+                parent: "shell", className: "FabElement",
+                parameters: {tag: "aside", innerHTML: () => this.#explorationMarkup()},
+                events: [{event: "click", function: async event => {
+                    const target = event.target.closest("[data-ai-target]")
+                    if (target) await this.#select(target.dataset.aiTarget)
+                }}],
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {minWidth: "0", width: "100%", gridColumn: breakpoint === "laptop" ? "2" : "auto", position: breakpoint === "screen" ? "sticky" : "static", top: "24px", boxSizing: "border-box"}}))
+            }
         }}),
         actions: {
             Available_selectPage: async ({id}) => await this.#select(id)
@@ -202,6 +211,7 @@ export class AIContentPageIC extends InteractionComponent {
         if (this.#selectedItemId === id) return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
         this.#selectedItemId = id
         await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.refreshInteractionComponent("exploration")
         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("sidebar"), targetLayer: "SidebarIC", intentType: "refreshSelection", intent: {}})
     }
 
@@ -219,14 +229,19 @@ export class AIContentPageIC extends InteractionComponent {
         if (this.#selectedItemId === "knowledgeModel") markup += this.#knowledgeMarkup()
         else if (page.sections.length) markup += '<section style="display:grid;gap:16px;border-top:1px solid #d9ddd4;padding-top:24px"><h2 class="kuinu-page-subtitle">Architectural principles</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px">' + page.sections.map(([heading, text], index) => '<section style="display:grid;align-content:start;gap:10px;border:1px solid #d9ddd4;border-radius:8px;padding:18px"><span aria-hidden="true" style="display:grid;place-items:center;width:32px;height:32px;border-radius:5px;background:' + ["#EAE3F3","#F4EFE4","#E7F0F8","#DDEDEA"][index % 4] + ';color:#414141;font-weight:700">' + String(index + 1).padStart(2,"0") + '</span><h3 class="kuinu-page-subtitle">' + this.#escape(heading) + '</h3><p class="kuinu-page-flow">' + this.#escape(text) + '</p></section>').join("") + '</div></section>'
         if (this.#selectedItemId === "principlesProtocol") markup += '<aside style="padding:20px;border-left:4px solid #91AD00;background:#F4EFE4"><strong class="kuinu-page-subtitle">The Kuinu Protocol</strong><p class="kuinu-page-flow" style="margin-top:8px">Explore the architectural concepts, declarations, communication mechanisms and technical contracts behind Kuinu.</p></aside>'
+        return markup
+    }
+
+    #explorationMarkup() {
+        const page = this.#pages[this.#selectedItemId]
         if (page.related.length) {
             const destinations = {agentPrompt: ["Semantic Discovery", "See how AI interprets declared application knowledge."], pizzaFactory: ["Component Orchestration", "Experience human and agentic workflow control."], runtimeExplorer: ["Runtime Explorer", "Inspect runtime ownership and semantic relationships."], protocol: ["Kuinu Protocol", "Explore authentic component protocol declarations."]}
-            markup += '<nav aria-label="Related navigation" style="display:grid;gap:12px;border-top:1px solid #d9ddd4;padding-top:24px"><h2 class="kuinu-page-subtitle">Explore this in Kuinu</h2><div style="' + grid + '">' + page.related.map(([id, label]) => {
+            return '<nav aria-label="Related navigation" style="display:grid;gap:12px;border-left:1px solid #d9ddd4;padding-left:16px"><h2 class="kuinu-page-subtitle">Explore this in Kuinu</h2><div style="' + 'display:grid;gap:10px' + '">' + page.related.map(([id, label]) => {
                 const destination = destinations[id] || [label, this.#pages[id]?.keyMessage || ""]
                 return '<button type="button" data-ai-target="' + this.#escape(id) + '" style="display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#fff;color:#252923;cursor:pointer"><span style="flex:1"><strong style="display:block">' + this.#escape(destination[0]) + '</strong><span style="display:block;font-size:14px;color:#62675f;margin-top:4px">' + this.#escape(destination[1]) + '</span></span><span aria-hidden="true" style="color:#687E00">→</span></button>'
             }).join("") + '</div></nav>'
         }
-        return markup
+        return ""
     }
 
     #knowledgeMarkup() {
