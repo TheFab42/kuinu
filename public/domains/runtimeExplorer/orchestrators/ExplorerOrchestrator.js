@@ -145,6 +145,10 @@ export class ExplorerOrchestrator extends Orchestrator {
             this.discoverStructure({limit: 2000}).then(buildStructuralProjection),
             this.discoverDomainModel({limit: 2000}).then(buildDomainModelProjection)
         ])
+        console.log("[Explorer] Projections completed", {semantic: semantic.status, structural: structural.status, domainModel: domainModel.status})
+        for (const [name, result] of Object.entries({semantic, structural, domainModel})) {
+            if (result.status === "rejected") console.warn("[Explorer] Projection failed", name, result.reason)
+        }
         if (generation !== this.#generation) return
         const semanticResult = semantic.status === "fulfilled" ? semantic.value : null
         const structuralResult = structural.status === "fulfilled" ? structural.value : null
@@ -182,8 +186,10 @@ export class ExplorerOrchestrator extends Orchestrator {
             semanticEdgeIds: semanticResult?.edges.map(edge => edge.id) ?? []
         }
         this.#snapshot = snapshot
-        await this.#deliver("applyView", {snapshot,
+        console.log("[Explorer] Delivering snapshot", {nodes: snapshot.nodes.length, edges: snapshot.edges.length})
+        const response = await this.#deliver("applyView", {snapshot,
             status: structuralResult || semanticResult || domainResult ? "ready" : "error"})
+        console.log("[Explorer] Delivery completed", response)
     }
 
     async #inspect({nodeId} = {}) {

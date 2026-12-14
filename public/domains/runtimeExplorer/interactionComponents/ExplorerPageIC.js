@@ -112,6 +112,7 @@ export class ExplorerPageIC extends InteractionComponent {
 
         actions: {
             Available_applyView: async ({snapshot, status}) => {
+                console.log("[ExplorerPageIC] applyView received", status)
                 if (!snapshot || !Array.isArray(snapshot.nodes) || !Array.isArray(snapshot.edges)) return
                 this.#snapshot = snapshot
                 this.#status = status
