@@ -1,3 +1,4 @@
+import { locate, trace } from "./engine/SourceNavigation.js"
 import { reportView, briefKnowledge } from "./engine/ReportView.js"
 import { readFileSync } from "node:fs"
 import { compareReports } from "./engine/ReportComparison.js"
@@ -10,13 +11,13 @@ import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity[,identity...]> | --locate <identity> | --trace <error> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},locate:{type:"string"},trace:{type:"string"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
-        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema, values.compare, values.report].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema, values.compare, values.report, values.locate, values.trace].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
         if (Boolean(values.compare)!==Boolean(values.candidate)) throw new Error("--compare and --candidate must be supplied together")
         const view = values.summary || values.status !== undefined || values.code !== undefined
         if (view && !(values.all || values.class || values.report)) throw new Error("Report filters require --all, --class or --report")
@@ -43,7 +44,22 @@ try {
             revision = {status:"resolved",commit:git(["rev-parse","HEAD"]),dirty:git(["status","--porcelain","--untracked-files=normal"]).length>0}
         } catch {}
 
-        if (values.discover || values.describe || values.explain) {
+        if (values.locate || values.trace) {
+            const result=values.locate?locate(report,values.locate):await trace(report,root,values.trace)
+            console.log(JSON.stringify({schemaVersion:1,revision,mode:values.locate?"locate":"trace",...result},null,2))
+            process.exitCode=result.status==="resolved"?0:2
+        } else if (values.describe?.includes(",")) {
+            const knowledge=new KnowledgeCatalog(report)
+            const queries=values.describe.split(",").map(q=>q.trim())
+            if(queries.some(q=>!q)) throw new Error("Empty identity in batch")
+            const semanticDiagnostics=report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE"&&f.status!=="compatible")
+            const results=queries.map(query=>{
+                const result=knowledge.describe(query)
+                return {query,...(values.brief?briefKnowledge(result):result)}
+            })
+            console.log(JSON.stringify({schemaVersion:1,revision,mode:"describeBatch",semanticDiagnostics,results},null,2))
+            process.exitCode=results.some(r=>r.status!=="resolved")?2:semanticDiagnostics.some(f=>f.status==="incompatible")?1:0
+        } else if (values.discover || values.describe || values.explain) {
             const knowledge = new KnowledgeCatalog(report)
             const result = values.explain ? explainDiagnostic(report,values.explain) : values.discover ? knowledge.discover(values.discover, values.limit === undefined ? 20 : Number(values.limit), values.kind) : knowledge.describe(values.describe)
             const output = {schemaVersion:1, revision, mode:values.explain?"explain":values.discover?"discover":"describe", coverage:report.coverage, semanticDiagnostics:report.diagnostics.findings.filter(f=>f.code==="KPA-SEMANTIC-REFERENCE" && f.status!=="compatible"), ...result}

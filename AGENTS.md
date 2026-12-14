@@ -15,6 +15,8 @@ From the repository root, install the isolated development dependency if needed:
 
 Use `--all --summary`, `--all --status indeterminate`, `--all --code KPA-INTENT`, or `--report <saved.json> --summary` for compact report views. Use `--describe correctionApproach --brief` or `--explain KPA-INTENT --brief` for concise knowledge. Filtered views are not full comparison reports; exit status still reflects the full analysis scope.
 
+For runtime errors use `--trace "<exception message>"` to find literal source candidates (not proven root causes). Use `--locate Workspace` for registered source locations and `--describe Workspace,Orchestrator,Gate --brief` to batch knowledge queries in one analysis.
+
 Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
 
 ## Correction: blocker first
