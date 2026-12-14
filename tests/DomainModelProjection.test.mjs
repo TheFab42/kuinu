@@ -4,8 +4,8 @@ import {Gate} from "../public/kuinuCore/Gate.js"
 import {ModuleRegistry} from "../public/kuinuCore/ModuleRegistry.js"
 import {InstanceLifecycle} from "../public/kuinuCore/InstanceLifecycle.js"
 import {SemanticIdentity as identity} from "../public/kuinuCore/SemanticIdentity.js"
-import {buildDomainModelProjection} from "../public/domains/demo/runtimeExplorer/authorizedProjection.js"
-import {buildDomainTreeLayout} from "../public/domains/demo/runtimeExplorer/domainModelLayout.js"
+import {buildDomainModelProjection} from "../public/domains/runtimeExplorer/authorizedProjection.js"
+import {buildDomainTreeLayout} from "../public/domains/runtimeExplorer/domainModelLayout.js"
 
 const fixtureUrl = new URL("./fixtures/DeclaredOwnershipComponents.mjs",import.meta.url).href
 const component = (access = {}) => ({path:fixtureUrl,access})
