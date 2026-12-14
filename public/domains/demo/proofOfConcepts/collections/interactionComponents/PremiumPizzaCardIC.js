@@ -16,14 +16,14 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
                 },
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
-            intentMapping: {inbound: {}},
+            intentContract: {inbound: {refreshPremium: {}}, outbound: {}},
+            intentMapping: {inbound: {refreshPremium: [{action: "refreshPremium"}]}},
             dataModel: {
                 inheritedTotalPrice: {dataType: "number", resolve: [{method: "derive", source: "totalPrice", layer: "PizzaCardIC", modifier: "inheritedTotalPrice_modifier"}]},
                 extraCheese: {dataType: "boolean", resolve: [{method: "binding", source: "extraCheese"}]},
                 premiumTotalPrice: {dataType: "number", resolve: [{method: "derive", source: "inheritedTotalPrice", modifier: "premiumTotalPrice_modifier"}]}
             },
-            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {}}}}
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {refreshPremium: {action: "refreshPremium"}}}}}
         }
     }
 
@@ -43,7 +43,7 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
                 }}]
             }
         }}),
-        actions: {},
+        actions: {refreshPremium: async () => await this.#interactionComponent.refreshInteractionComponent("premiumExtension")},
         modifiers: {
             inheritedTotalPrice_modifier: input => input,
             premiumTotalPrice_modifier: input => input + (this.#extraCheese ? 2 * this.#quantity : 0)
