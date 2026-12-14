@@ -41,8 +41,8 @@ export class MenuProposalIC extends InteractionComponent {
                         if (response.outcome !== "executed") throw new Error("MenuProposalIC | override update was not executed")
                     }}],
                     style: [
-                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
-                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 0.65fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(220px, 0.65fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
                         {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "12px"}}
                     ]
                 }
@@ -77,23 +77,23 @@ export class MenuProposalIC extends InteractionComponent {
         const inheritLabel = japanese ? "言語を外側のWorkspaceから継承" : "Inherit language from the enclosing Workspace"
 
         return `<div>
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F">${renderSettingsSprite("language", 22)}Workspace 3 — Tokyo restaurant</div>
-            <h2 style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;font-size:20px">${renderSettingsSprite("language", 24)}${escapeSettingsText(menuTitle)}</h2>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F !important">${renderSettingsSprite("language", 32)}Workspace 3 — Tokyo restaurant</div>
+            <h2 style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;font-size:20px;color:#252923 !important;font-weight:700">${renderSettingsSprite("language", 24)}${escapeSettingsText(menuTitle)}</h2>
             <p style="margin:0 0 10px">${escapeSettingsText(recommendation ?? "")}</p>
-            <p style="display:flex;align-items:center;gap:6px;margin:0 0 12px"><strong>${escapeSettingsText(favoriteText)}:</strong>${renderSettingsSprite("nadira", 22)}${escapeSettingsText(waitress)}${renderSettingsSprite("heart", 18)}</p>
+            <p style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px"><strong>${escapeSettingsText(favoriteText)}:</strong>${renderSettingsSprite("nadira", 32)}${escapeSettingsText(waitress)}${renderSettingsSprite("heart", 18)}</p>
             <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #D5D7D0;border-radius:8px;background:#fff">
                 <input type="checkbox" data-tokyo-override aria-label="${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}" ${overrideEnabled ? "checked" : ""}>
                 ${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}
             </label>
         </div>
-        <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px">
+        <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px;color:#252923;line-height:1.4">
             <strong style="display:block;font-size:13px;margin-bottom:8px">Effective settings</strong>
             <div>Language: ${japanese ? "Japanese (ja)" : "English (en)"}</div>
-            <small style="display:block;margin:2px 0 7px;color:#66705F">${escapeSettingsText(settingOrigin("language", context, language))}</small>
+            <small style="display:block;margin:2px 0 7px;color:#66705F !important">${escapeSettingsText(settingOrigin("language", context, language))}</small>
             <div>Food preference: ${escapeSettingsText(preference ?? "—")}</div>
-            <small style="display:block;margin:2px 0 7px;color:#66705F">${escapeSettingsText(settingOrigin("foodPreference", context, language))}</small>
+            <small style="display:block;margin:2px 0 7px;color:#66705F !important">${escapeSettingsText(settingOrigin("foodPreference", context, language))}</small>
             <div>Favorite waitress: ${escapeSettingsText(waitress ?? "—")}</div>
-            <small style="display:block;margin-top:2px;color:#66705F">${escapeSettingsText(settingOrigin("favoriteWaitress", context, language))}</small>
+            <small style="display:block;margin-top:2px;color:#66705F !important">${escapeSettingsText(settingOrigin("favoriteWaitress", context, language))}</small>
         </aside>`
     }
 }
