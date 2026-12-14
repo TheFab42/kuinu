@@ -235,13 +235,25 @@ export class AIContentPageIC extends InteractionComponent {
     #explorationMarkup() {
         const page = this.#pages[this.#selectedItemId]
         if (page.related.length) {
-            const destinations = {agentPrompt: ["Semantic Discovery", "See how AI interprets declared application knowledge."], pizzaFactory: ["Component Orchestration", "Experience human and agentic workflow control."], runtimeExplorer: ["Runtime Explorer", "Inspect runtime ownership and semantic relationships."], protocol: ["Kuinu Protocol", "Explore authentic component protocol declarations."]}
+            const destinations = {agentPrompt: ["Semantic Discovery", "See how AI interprets declared application knowledge.", "demo"], pizzaFactory: ["Component Orchestration", "Experience human and agentic workflow control.", "demo"], runtimeExplorer: ["Runtime Explorer", "Inspect runtime ownership and semantic relationships."], protocol: ["Kuinu Protocol", "Explore authentic component protocol declarations.", "code"]}
             return '<nav aria-label="Related navigation" style="display:grid;gap:12px;border-left:1px solid #d9ddd4;padding-left:16px"><h2 class="kuinu-page-subtitle">Explore this in Kuinu</h2><div style="' + 'display:grid;gap:10px' + '">' + page.related.map(([id, label]) => {
                 const destination = destinations[id] || [label, this.#pages[id]?.keyMessage || ""]
-                return '<button type="button" data-ai-target="' + this.#escape(id) + '" style="display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#fff;color:#252923;cursor:pointer"><span style="flex:1"><strong style="display:block">' + this.#escape(destination[0]) + '</strong><span style="display:block;font-size:14px;color:#62675f;margin-top:4px">' + this.#escape(destination[1]) + '</span></span><span aria-hidden="true" style="color:#687E00">→</span></button>'
+                const kind = destination[2] || "link"
+                const icon = this.#explorationIcon(kind)
+                return '<button type="button" data-ai-target="' + this.#escape(id) + '" style="display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#fff;color:#252923;cursor:pointer">' + icon + '<span style="flex:1;min-width:0"><strong style="display:block">' + this.#escape(destination[0]) + '</strong><span style="display:block;font-size:14px;color:#62675f;margin-top:4px">' + this.#escape(destination[1]) + '</span></span></button>'
             }).join("") + '</div></nav>'
         }
         return ""
+    }
+
+    #explorationIcon(kind) {
+        const appearances = {
+            link: {label: "Link", color: "#E4EDE4", path: '<path d="M4 12h16m-6-6 6 6-6 6"/>'},
+            code: {label: "Code", color: "#E7F0F8", path: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>'},
+            demo: {label: "Demo or proof of concept", color: "#F4EFE4", path: '<path d="m8 5 12 7-12 7z"/>'}
+        }
+        const appearance = appearances[kind]
+        return '<span title="' + appearance.label + '" style="display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:5px;background:' + appearance.color + ';color:#414141"><svg role="img" aria-label="' + appearance.label + '" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + appearance.path + '</svg></span>'
     }
 
     #knowledgeMarkup() {
