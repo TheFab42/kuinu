@@ -35,9 +35,11 @@ sources.DomainModel = {
     ].join("\n")
 }
 
+sources.Concept = {file: "concepts/authenticPlaybooks.json", source: await readFile(new URL("concepts/authenticPlaybooks.json", playbookRoot), "utf8")}
+
 const topicOrder = [
     "Orchestrator", "InteractionComponent", "Workspace", "API", "AIAgent",
-    "Collection", "FabElement", "Widgets", "DomainModel", "KuinuProtocol"
+    "Collection", "FabElement", "Widgets", "DomainModel", "Concept", "KuinuProtocol"
 ]
 const orderedSources = Object.fromEntries(topicOrder.map(topic => [topic, sources[topic]]))
 const content = "// Generated from authoritative playbook sources. Regenerate with scripts/generate-playbook-sources.mjs.\n" +
