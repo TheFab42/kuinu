@@ -18,13 +18,21 @@ export class GraphControlsIC extends InteractionComponent {
         relations: {represents: ["kuinu.runtimeExplorer:runtimeExploration","kuinu.runtimeExplorer:semanticNetwork"],},
 
         layer: {
+            exposure: {
+                showOwnershipTree: {visual: true, agentic: true, intent: "changeView", arguments: {perspective: "Ownership Tree"}},
+                showSemanticNetwork: {visual: true, agentic: true, intent: "changeView", arguments: {perspective: "Semantics"}},
+                showDomainModel: {visual: true, agentic: true, intent: "changeView", arguments: {perspective: "Domain Model"}},
+                showDeclared: {visual: true, agentic: true, intent: "changeView", arguments: {mode: "Declared"}},
+                showLive: {visual: true, agentic: true, intent: "changeView", arguments: {mode: "Live"}},
+                fitGraph: {visual: true, agentic: true, intent: "changeView", arguments: {fit: true}}
+            },
             intentContract: {
-                inbound: {applySearchIndex: {}},
+                inbound: {applySearchIndex: {}, changeView: {parameters: {perspective: {dataType: "string", optional: true}, mode: {dataType: "string", optional: true}, fit: {dataType: "boolean", optional: true}}}},
                 outbound: {changeView: {}, refreshRequested: {}, inspectNeighbor: {}}
             },
 
             intentMapping: ({
-                inbound: {applySearchIndex: [{action: "applySearchIndex"}]}
+                inbound: {applySearchIndex: [{action: "applySearchIndex"}], changeView: [{action: "changeView"}]}
             }),
 
             dataModel: ({}),
