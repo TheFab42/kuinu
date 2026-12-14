@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import {readFileSync} from "node:fs"
 import {resolve} from "node:path"
 import {playbookSources} from "../public/domains/webPage/frameworkDocumentation/interactionComponents/playbookSources.js"
+import {protocolSourceSections} from "../public/domains/webPage/frameworkDocumentation/interactionComponents/protocolSourceSections.js"
 
 const root = process.cwd()
 const read = path => readFileSync(resolve(root, path), "utf8")
@@ -77,8 +78,9 @@ test("the documentation page uses source text and preserves downstream inspectio
     assert.match(page, /details:/)
 })
 
-test("the protocol page presents the approved architecture and an independent playbook reader", () => {
+test("the protocol page presents the approved architecture with the shared playbook reader", () => {
     const page = read("public/domains/webPage/frameworkDocumentation/interactionComponents/ProtocolPage.js")
+    const reader = read("public/domains/webPage/frameworkDocumentation/interactionComponents/ProtocolReaderIC.js")
     assert.match(page, /The kuinu<span[^>]*>\.<\/span> Protocol/)
     assert.match(page, /Different actors\. One shared language\./)
     assert.match(page, /Explicit declarations describe identity, knowledge, capabilities, relationships and behavior/)
@@ -90,8 +92,50 @@ test("the protocol page presents the approved architecture and an independent pl
     assert.match(page, /minmax\(0,1fr\) fit-content\(60%\)/)
     assert.match(page, /gridTemplateColumns: "minmax\(0,1fr\)"/)
     assert.match(page, /position: "sticky"/)
-    assert.match(page, /overflow: "auto"/)
-    assert.match(page, /playbookSources\[this\.#selectedTopic\]/)
+    assert.match(page, /className: "ProtocolReaderIC"/)
+    assert.match(reader, /playbookSources\[this\.#selectedTopic\]/)
+    assert.match(reader, /overflow: "auto"/)
     assert.doesNotMatch(page, /kuinuProtocol\.png/)
     assert.doesNotMatch(page, /PizzaOven\.js/)
+})
+
+test("the Components Protocol entry uses the shared overview and expandable reader", () => {
+    const page = read("public/domains/webPage/frameworkDocumentation/interactionComponents/DocumentationPageIC.js")
+    const components = read("public/domains/webPage/frameworkDocumentation/interactionComponents/ComponentsPageIC.js")
+    const reader = read("public/domains/webPage/frameworkDocumentation/interactionComponents/ProtocolReaderIC.js")
+    const sourceSections = read("public/domains/webPage/frameworkDocumentation/interactionComponents/protocolSourceSections.js")
+
+    assert.match(page, /Different actors\. One shared language\./)
+    assert.match(page, /kuinuProtocol_Boxes\.png/)
+    assert.match(page, /kuinuProtocolNew2\.png/)
+    assert.match(page, /Common declarative language/)
+    assert.match(page, /Declarative knowledge/)
+    assert.match(page, /Executable fulfillment/)
+    assert.match(page, /Deterministic interpretation/)
+    assert.match(page, /condition: async \(\) => await this\.#isKuinuProtocol\(\), contractFulfillment: \{value: \{expandable: true\}/)
+    assert.match(page, /documentationNavigate/)
+    assert.match(components, /Available_navigateDocumentation/)
+    assert.match(reader, /<details/)
+    assert.match(sourceSections, /Declarative Knowledge/)
+    assert.match(sourceSections, /Executable Fulfillment/)
+    assert.match(reader, /max-height:35vh/)
+    assert.match(reader, /#highlightSource\(source\)/)
+})
+
+test("the shared reader separates authentic protocol knowledge from its fulfillment", () => {
+    const [declarations, fulfillment] = protocolSourceSections("Orchestrator", playbookSources.Orchestrator.source)
+    assert.equal(declarations.title, "Declarative Knowledge")
+    assert.match(declarations.source, /static declaration = \{/)
+    assert.match(declarations.source, /Semantics describe intent to developers/)
+    assert.equal(fulfillment.title, "Executable Fulfillment")
+    assert.match(fulfillment.source, /#lastSubmittedPizza/)
+    assert.match(fulfillment.source, /requestPresentation/)
+
+    const [workspaceKnowledge, workspaceFulfillment] = protocolSourceSections("Workspace", playbookSources.Workspace.source)
+    assert.equal(workspaceKnowledge.source, playbookSources.Workspace.source)
+    assert.equal(workspaceFulfillment.source, "")
+
+    const [agentKnowledge, agentFulfillment] = protocolSourceSections("AIAgent", playbookSources.AIAgent.source)
+    assert.equal(agentKnowledge.source, "")
+    assert.equal(agentFulfillment.source, playbookSources.AIAgent.source)
 })

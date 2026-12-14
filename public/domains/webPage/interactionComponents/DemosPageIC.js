@@ -27,6 +27,10 @@ export class DemosPageIC extends InteractionComponent {
                 },
                 outbound: {
                     itemClick: {parameters: {id: {dataType: "string"}}},
+                    perspectiveSelected: {parameters: {
+                        id: {dataType: "string"},
+                        perspective: {dataType: "string"}
+                    }},
                     openDemo: {parameters: {id: {dataType: "string"}}}
                 }
             },
@@ -137,6 +141,11 @@ export class DemosPageIC extends InteractionComponent {
                         if (button) {
                             this.#perspective = button.dataset.demoPerspective
                             await this.#refreshContent()
+                            await this.#interactionComponent.intent2Owner({
+                                type: "perspectiveSelected",
+                                intent: {id: this.#selectedItemId, perspective: this.#perspective},
+                                async: true
+                            })
                         }
                     }}],
                     style: [{when: {}, style: {display: "block", minWidth: "0"}}]
@@ -218,13 +227,14 @@ export class DemosPageIC extends InteractionComponent {
             return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#111111;color:#C7F000;font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere'><strong>Existing implementation</strong>\n\n" +
                 this.#escape(this.#implementationText()) + "</section>"
         }
-        if (entry.live) {
+        if (this.#selectedItemId === "runtimeTransparency") {
             return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:18px;background:#F3F4EF;min-height:180px;display:grid;align-content:center;gap:12px'>" +
-                "<div class='kuinu-page-subtitle'>Open the executable " + this.#escape(entry.kind) + "</div>" +
-                "<div class='kuinu-page-flow'>This launches the existing runtime implementation; it is not a simulated duplicate.</div>" +
-                "<button type='button' data-open-demo='" + this.#escape(this.#selectedItemId) + "' style='justify-self:start;border:0;border-radius:5px;padding:9px 12px;background:#718900;color:#fff;font:inherit;font-weight:700;cursor:pointer'>Open Live " + this.#escape(entry.kind) + "</button>" +
+                "<div class='kuinu-page-subtitle'>Open the full Runtime Explorer</div>" +
+                "<div class='kuinu-page-flow'>Inspect runtime instances, ownership and the declared architecture in the cross-cutting Runtime Explorer.</div>" +
+                "<button type='button' data-open-demo='" + this.#escape(this.#selectedItemId) + "' style='justify-self:start;border:0;border-radius:5px;padding:9px 12px;background:#718900;color:#fff;font:inherit;font-weight:700;cursor:pointer'>Open Runtime Explorer</button>" +
                 "</section>"
         }
+        if (entry.live) return ""
         return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:18px;background:#F3F4EF;min-height:180px'>" +
             "<strong class='kuinu-page-subtitle'>Available implementation</strong><p class='kuinu-page-flow'>" + this.#escape(this.#liveDescription()) + "</p>" +
             "</section>"

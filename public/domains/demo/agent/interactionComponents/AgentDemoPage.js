@@ -12,10 +12,18 @@ export class AgentDemoPage extends InteractionComponent {
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:aiAgent","kuinu.pizza.pizzaRestaurant:menu","kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
+            dataContract: {
+                input: {value: {embedded: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}}
+            },
             ownership: {children: ["kuinu.demo.agent.PromptComponent","kuinu.demo.agent.PizzaSelector","kuinu.demo.agent.AgentResponseComponent","kuinu.demo.agent.ResultComponent"]},
 
             intentContract: {
-                inbound: {promptSubmitted: {}, pizzaRequested: {}, faubiTimeRequested: {}},
+                inbound: {
+                    promptSubmitted: {},
+                    pizzaRequested: {},
+                    faubiTimeRequested: {},
+                    setEmbedded: {parameters: {embedded: {dataType: "boolean"}}}
+                },
                 outbound: {
                     getPizzaOptions: {result: {dataType: "array", format: "object"}},
                     getSelectedPizza: {result: {dataType: "string", enum: ["Margherita", "Diavola", "Prosciutto", "Hawaii"]}},
@@ -28,7 +36,8 @@ export class AgentDemoPage extends InteractionComponent {
                 inbound: {
                     promptSubmitted: [{action: "promptSubmitted"}],
                     pizzaRequested: [{action: "pizzaRequested"}],
-                    faubiTimeRequested: [{action: "faubiTimeRequested"}]
+                    faubiTimeRequested: [{action: "faubiTimeRequested"}],
+                    setEmbedded: [{action: "setEmbedded"}]
                 }
             }),
 
@@ -40,11 +49,13 @@ export class AgentDemoPage extends InteractionComponent {
                 rules: {Default: {definition: {id: 0, priority: 0}, actions: {
                     promptSubmitted: {interState: "Default", target: "Default", action: "Default_promptSubmitted"},
                     pizzaRequested: {interState: "Default", target: "Default", action: "Default_pizzaRequested"},
-                    faubiTimeRequested: {interState: "Default", target: "Default", action: "Default_faubiTimeRequested"}
+                    faubiTimeRequested: {interState: "Default", target: "Default", action: "Default_faubiTimeRequested"},
+                    setEmbedded: {interState: "Default", target: "Default", action: "Default_setEmbedded"}
                 }}}
             })
         }
     }
+    #embedded = false
     #interactionComponent = this.defineInteractionComponent({
         layer: AgentDemoPage.declaration.identity.id,
 
@@ -53,23 +64,25 @@ export class AgentDemoPage extends InteractionComponent {
                 shell: {
                     parent: this, className: "BasicInteractionComponent", 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({
-                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: breakpoint === "mobile" ? "12px" : "40px", maxWidth: "1200px", margin: "auto", alignItems: "start", 
-                        gridTemplateAreas: breakpoint === "mobile" ? '"eyebrow" "title" "intro" "selector" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "selector prompt" "selector response" "result result"'}}))
+                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: this.#embedded ? "0" : breakpoint === "mobile" ? "12px" : "40px", width: "100%", minWidth: "0", maxWidth: this.#embedded ? "none" : "1200px", boxSizing: "border-box", margin: "auto", alignItems: "start",
+                        gridTemplateAreas: this.#embedded
+                            ? breakpoint === "mobile" ? '"selector" "prompt" "response" "result"' : '"selector prompt" "selector response" "result result"'
+                            : breakpoint === "mobile" ? '"eyebrow" "title" "intro" "selector" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "selector prompt" "selector response" "result result"'}}))
                 },
                 eyebrow: {
                     parent: "shell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: "DEMO 01 - AGENTIC VS UI INTERACTION"},
-                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
+                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
                     },
                 title: {
                     parent: "shell", className: "FabElement",
                     parameters: {tag: "span", innerHTML: 'One protocol. Multiple ways to interact.<span class="kuinu-title-accent" aria-hidden="true"></span>'}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
                 },
                 intro: {
                     parent: "shell", className: "FabElement", 
                     parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
                 },
                 prompt: {
                     parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the pizza agent", compact: true, fillHeight: false, guidance: "Ask about available pizzas or request a selection."}, binding: {}, callback: {}}, 
@@ -95,7 +108,13 @@ export class AgentDemoPage extends InteractionComponent {
         actions: {
             Default_promptSubmitted: async ({prompt}) => await this.#interpret(prompt),
             Default_pizzaRequested: async ({pizza}) => await this.#show("manual", await this.#call("selectPizza", {pizza})),
-            Default_faubiTimeRequested: async () => await this.#show("manual", await this.#call("toggleFaubiTime"))
+            Default_faubiTimeRequested: async () => await this.#show("manual", await this.#call("toggleFaubiTime")),
+            Default_setEmbedded: async ({embedded}) => {
+                this.#embedded = embedded
+                for (const id of ["shell", "eyebrow", "title", "intro"]) {
+                    await this.#interactionComponent.refreshInteractionComponent(id)
+                }
+            }
         }
     })
     async #call(intentType, intent = {}) {

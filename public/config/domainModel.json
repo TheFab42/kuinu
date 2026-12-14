@@ -1050,6 +1050,34 @@
                                 ]
                             }
                         }
+                    },
+                    "ProtocolReaderIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/ProtocolReaderIC.js",
+                        "discovery": {
+                            "read": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            },
+                            "structure": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.runtimeExplorer"
+                                ]
+                            }
+                        },
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            }
+                        }
                     }
                 },
                 "apis": {},

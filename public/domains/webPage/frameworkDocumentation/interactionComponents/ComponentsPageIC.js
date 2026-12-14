@@ -24,12 +24,21 @@ export class ComponentsPageIC extends InteractionComponent {
             },
 
             intentContract: {
-                inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
-                outbound: {refreshSelection: {}}
+                inbound: {
+                    itemClick: {parameters: {id: {dataType: "string"}}},
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}}
+                },
+                outbound: {
+                    refreshSelection: {},
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}}
+                }
             },
 
             intentMapping: ({
-                inbound: {itemClick: [{action: "selectPage"}]}
+                inbound: {
+                    itemClick: [{action: "selectPage"}],
+                    documentationNavigate: [{action: "navigateDocumentation"}]
+                }
             }),
 
             dataModel: ({}),
@@ -43,6 +52,9 @@ export class ComponentsPageIC extends InteractionComponent {
                         actions: {
                             selectPage: {
                                 action: "Available_selectPage"
+                            },
+                            navigateDocumentation: {
+                                action: "Available_navigateDocumentation"
                             }
                         }
                     }
@@ -219,6 +231,18 @@ export class ComponentsPageIC extends InteractionComponent {
         }),
 
         actions: {
+            Available_navigateDocumentation: async ({id}) => {
+                if (id !== "protocol") {
+                    return {outcome: "ignored", context: {reason: "unknownDocumentationDestination", id}}
+                }
+                const response = await this.#interactionComponent.intent2Owner({
+                    type: "documentationNavigate",
+                    intent: {id}
+                })
+                if (response.outcome !== "executed") {
+                    throw new Error("ComponentsPageIC | protocol navigation failed")
+                }
+            },
             Available_selectPage: async ({id}) => {
                 if (!this.#items.some(item => item.id === id)) {
                     return {outcome: "ignored", context: {reason: "unknownDocumentationPage", id}}

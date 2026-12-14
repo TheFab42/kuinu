@@ -17,7 +17,7 @@ export class LayoutComponent extends InteractionComponent {
 
         layer: {
             dataContract: {
-                input: {value: {}, binding: {}, callback: {}}
+                input: {value: {embedded: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}}
             },
 
             intentContract: {inbound: {}, outbound: {}},
@@ -26,7 +26,9 @@ export class LayoutComponent extends InteractionComponent {
                 inbound: {}
             }),
 
-            dataModel: {},
+            dataModel: {
+                embedded: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "embedded"}]}
+            },
 
             stateMachine: {
                 defaultState: "Default", initialAction: "activate",
@@ -58,15 +60,15 @@ export class LayoutComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: async () => await this.#interactionComponent.data("embedded") ? "none" : "inline", marginLeft: "0px", marginTop: "0px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
                     },                 
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: async () => await this.#interactionComponent.data("embedded") ? "none" : "inline", marginLeft: "25px", marginTop: "0px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
                     },
                     {
                     when: {breakpoint: "mobile"},
-                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
+                    style: {display: async () => await this.#interactionComponent.data("embedded") ? "none" : "inline", marginLeft: "0px", marginTop: "25px", gridArea: "top1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
                     }
                 ],
             },   

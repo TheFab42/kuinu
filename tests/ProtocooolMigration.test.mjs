@@ -47,14 +47,30 @@ test("EntryInteractionComponent2 restores its initial state transition", () => {
     assert.match(text, /Default_instantiate:\s*async\s*\(\)\s*=>\s*await this\.#initialize\(\)/)
 })
 
-test("Entry navigation declares authentic live PoC presentations", () => {
+test("Demos & PoCs presents existing demos in a dedicated nested Workspace", () => {
     const text = source("webPage/orchestrators/EntryOrchestrator.js")
-    assert.match(text, /demosDerived:\s*\{component:\s*"DerivedComponent"/)
-    assert.match(text, /demosNested:\s*\{component:\s*"NestedCollection"/)
-    assert.match(text, /demosLayout:\s*\{component:\s*"LayoutComponent"/)
-    assert.match(text, /if \(id === "dataBinding"\)/)
-    assert.match(text, /if \(id === "nestedCollections"\)/)
-    assert.match(text, /if \(id === "responsiveLayouts"\)/)
+    const demos = source("webPage/orchestrators/DemosOrchestrator.js")
+    const page = source("webPage/interactionComponents/DemosPageIC.js")
+    assert.match(text, /#activateDemos\(\)/)
+    assert.match(demos, /embeddedWorkspace:\s*\{entity:\s*"Workspace"/)
+    assert.match(demos, /underlyingWorkspace:\s*"EntryWorkspace"/)
+    for (const id of ["settings", "layout", "derived", "nested"]) {
+        assert.match(demos, new RegExp(id + ':\\s*\\{component:.*workspace:\\s*"DemosEmbeddedWorkspace"'))
+    }
+    assert.match(demos, /workspace:\s*"DemosEmbeddedWorkspace",\s*target:\s*"main",\s*intent:\s*"present"/)
+    assert.doesNotMatch(page, /Open Live (?:Demo|PoC)/)
+    assert.match(page, /Open Runtime Explorer/)
+})
+
+test("Demos perspectives hide and restore one lazily created live instance", () => {
+    const demos = source("webPage/orchestrators/DemosOrchestrator.js")
+    assert.match(demos, /#presentedDemoId/)
+    assert.match(demos, /#hideCurrentDemo\(\)/)
+    assert.match(demos, /if \(!this\.#pizzaFactory\)/)
+    assert.match(demos, /if \(!this\.#agentDemo\)/)
+    assert.match(demos, /if \(!this\.#settings\)/)
+    assert.match(demos, /intent:\s*"hide"/)
+    assert.match(demos, /embeddedContextHidden/)
 })
 
 test("Settings PoC is unified and consumes its own effective Workspace settings", () => {

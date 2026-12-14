@@ -17,7 +17,7 @@ export class NestedCollection extends InteractionComponent {
 
         layer: {
             dataContract: {
-                input: {value: {}, binding: {}, callback: {}}
+                input: {value: {embedded: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}}
             },
 
             intentContract: {inbound: {}, outbound: {}},
@@ -48,14 +48,14 @@ export class NestedCollection extends InteractionComponent {
         layer: NestedCollection.declaration.identity.id,
         outerShellStyle: ()=>{return ["screen","laptop","mobile"].map(breakpoint => ({
             when: {breakpoint},
-            style: {display: "block", width: "100%", boxSizing: "border-box", padding: breakpoint === "mobile" ? "18px 12px" : "28px 24px"}
+            style: {display: "block", width: "100%", minWidth: "0", boxSizing: "border-box"}
         }))},
         UIdefinition: ()=>{return {default: {
             page: {
                 parent: this,
                 className: "FabElement",
-                parameters: {tag: "div", innerHTML: '<h1 class="kuinu-page-title">Nested Collections</h1><span class="kuinu-title-accent" aria-hidden="true"></span><p class="kuinu-page-subtitle">Collection-managed nested component ownership</p>'},
-                style: [{when: {}, style: {display: "block", maxWidth: "980px", margin: "0 auto", fontFamily: "var(--kuinu-page-font)", color: "#252923"}}]
+                parameters: {tag: "div", innerHTML: ""},
+                style: [{when: {}, style: {display: "block", width: "100%", minWidth: "0", fontFamily: "var(--kuinu-page-font)", color: "#252923"}}]
             },
             nestedComponent: {
                 parent: "page",

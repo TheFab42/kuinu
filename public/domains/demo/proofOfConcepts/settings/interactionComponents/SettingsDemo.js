@@ -21,7 +21,7 @@ export class SettingsDemo extends InteractionComponent {
             },
 
             dataContract: {
-                input: {value: {}, binding: {}, callback: {}},
+                input: {value: {embedded: {dataType: "boolean", defaultValue: false}}, binding: {}, callback: {}},
                 output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
             },
 
@@ -36,7 +36,9 @@ export class SettingsDemo extends InteractionComponent {
                 inbound: {}
             }),
 
-            dataModel: ({}),
+            dataModel: ({
+                embedded: {dataType: "boolean", defaultValue: false, resolve: [{method: "value", source: "embedded"}]}
+            }),
 
             stateMachine: ({
                 defaultState: "Default",
@@ -61,10 +63,10 @@ export class SettingsDemo extends InteractionComponent {
                 page: {
                     parent: this,
                     className: "FabElement",
-                    parameters: {tag: "article", innerHTML: '<h1 class="kuinu-page-title">Settings &amp; Localization</h1><span class="kuinu-title-accent" aria-hidden="true"></span><p class="kuinu-page-subtitle">Experience how Workspace settings propagate to independently implemented interaction components.</p>'},
+                    parameters: {tag: "article", innerHTML: async () => await this.#isEmbedded() ? "" : '<h1 class="kuinu-page-title">Settings &amp; Localization</h1><span class="kuinu-title-accent" aria-hidden="true"></span><p class="kuinu-page-subtitle">Experience how Workspace settings propagate to independently implemented interaction components.</p>'},
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({
                         when: {breakpoint},
-                        style: {display: "block", width: "100%", maxWidth: "980px", margin: "0 auto", boxSizing: "border-box", padding: breakpoint === "mobile" ? "18px 12px 28px" : "28px 24px 36px", fontFamily: "var(--kuinu-page-font)", color: "#252923"}
+                        style: {display: "block", width: "100%", minWidth: "0", maxWidth: async () => await this.#isEmbedded() ? "none" : "980px", margin: "0 auto", boxSizing: "border-box", padding: async () => await this.#isEmbedded() ? "0" : breakpoint === "mobile" ? "18px 12px 28px" : "28px 24px 36px", fontFamily: "var(--kuinu-page-font)", color: "#252923"}
                     }))
                 },
                 introduction: {
@@ -152,6 +154,10 @@ export class SettingsDemo extends InteractionComponent {
             }
         })
     })
+    async #isEmbedded() {
+        return await this.#interactionComponent.data("embedded") === true
+    }
+
     #language() {
         return this.#selectedLanguage ?? this.#interactionComponent.setting("language") ?? "en"
     }

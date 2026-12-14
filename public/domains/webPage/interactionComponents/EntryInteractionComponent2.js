@@ -122,6 +122,7 @@ export class EntryInteractionComponent2 extends InteractionComponent {
             layout: {
                 parent: 'innerShell', className: 'LayoutComponent', 
                 contractFulfillment: {
+                    value: {embedded: false}
                 },
                 style: [
                     {

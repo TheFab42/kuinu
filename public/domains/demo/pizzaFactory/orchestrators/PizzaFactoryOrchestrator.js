@@ -19,12 +19,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             intentContract: {
                 inbound: {
                     workflowAction: {result: {dataType: "object"}}, getCurrentPizza: {semantics: "Read actual pizza currently consumed", agent: {exposed: true, query: true}, result: {dataType: "object", semantics: "Consumer protocol response containing its current state and pizza (type, variety, baked), or null pizza when not eating"}}, getFactoryState: {semantics: "Read workflow states", agent: {exposed: true, query: true}, result: {dataType: "object"}},
-                    activate: {}, start: {semantics: "Start factory", agent: {exposed: true}}, pause: {semantics: "Pause deliveries", agent: {exposed: true}}, resume: {semantics: "Resume deliveries", agent: {exposed: true}},
+                    activate: {parameters: {embedded: {dataType: "boolean", optional: true}}}, deactivate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
+                    start: {semantics: "Start factory", agent: {exposed: true}}, pause: {semantics: "Pause deliveries", agent: {exposed: true}}, resume: {semantics: "Resume deliveries", agent: {exposed: true}},
                     foodRequest: {}, pizzaAvailable: {},
                     deliveryAttempt: {result: {dataType: "boolean"}}, deliveryCompleted: {result: {dataType: "object"}}, deliveryCancelled: {}
                 },
                 outbound: {
-                    activate: {}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {},
+                    activate: {parameters: {embedded: {dataType: "boolean", optional: true}}}, deactivate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
+                    setEmbedded: {parameters: {embedded: {dataType: "boolean"}}}, start: {}, orderPizza: {}, createPizza: {}, bakePizza: {},
                     requestFood: {}, eatingCompleted: {}, getCurrentPizza: {result: {dataType: "object"}},
                     receivePizza: {result: {dataType: "boolean"}},
                     initializeDelivery: {result: {dataType: "boolean"}}, deliveryAccepted: {}, deliveryRejected: {}
@@ -36,15 +38,25 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                 page: {entity: "PizzaFactoryPage", cardinality: "1"}
             },
             presentation: {
-                page: {component: "PizzaFactoryPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0}
+                page: {component: "PizzaFactoryPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
+                pageHidden: {component: "PizzaFactoryPage", workspace: "EntryWorkspace", target: "main", intent: "hide"},
+                embeddedPage: {component: "PizzaFactoryPage", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "present", policy: "replace", priority: 0},
+                embeddedPageHidden: {component: "PizzaFactoryPage", workspace: "DemosEmbeddedWorkspace", target: "main", intent: "hide"}
             },
             subscriptions: {
                 supplier: {target: {composition: "supplier"}, outbound: ["activate", "start", "orderPizza", "createPizza", "bakePizza", "initializeDelivery", "deliveryAccepted", "deliveryRejected"]},
-                consumer: {target: {composition: "consumer"}, outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted", "getCurrentPizza"]}
+                consumer: {target: {composition: "consumer"}, outbound: ["activate", "start", "requestFood", "receivePizza", "eatingCompleted", "getCurrentPizza"]},
+                pageMode: {
+                    target: {composition: "page"},
+                    scope: "instance",
+                    direction: "outbound",
+                    intents: ["setEmbedded"]
+                }
             },
             intentMapping: {inbound: {
                 workflowAction: [{action: "workflowAction"}], getCurrentPizza: [{action: "getCurrentPizza"}], getFactoryState: [{action: "getFactoryState"}],
                 activate: [{action: "activate"}],
+                deactivate: [{action: "deactivate"}],
                 start: [{action: "start"}],
                 pause: [{action: "pause"}],
                 resume: [{action: "resume"}],
@@ -71,6 +83,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     Activating: {definition: {id: 1, priority: -1}, actions: {}},
                     Ready: {definition: {id: 2, priority: -1}, actions: {
                         activate: {action: "Ready_activate"},
+                        deactivate: {action: "Ready_deactivate"},
                         getCurrentPizza: {action: "Ready_getCurrentPizza"},
                         getFactoryState: {action: "Ready_getFactoryState"},
                         workflowAction: {action: "Ready_workflowAction"},
@@ -79,6 +92,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     }},
                     Running: {definition: {id: 3, priority: -1}, actions: {
                         activate: {action: "Running_activate"},
+                        deactivate: {action: "Running_deactivate"},
                         getCurrentPizza: {action: "Running_getCurrentPizza"},
                         getFactoryState: {action: "Running_getFactoryState"},
                         workflowAction: {action: "Running_workflowAction"},
@@ -91,6 +105,7 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     }},
                     Paused: {definition: {id: 4, priority: -1}, actions: {
                         activate: {action: "Paused_activate"},
+                        deactivate: {action: "Paused_deactivate"},
                         getCurrentPizza: {action: "Paused_getCurrentPizza"},
                         getFactoryState: {action: "Paused_getFactoryState"},
                         workflowAction: {action: "Paused_workflowAction"},
@@ -106,6 +121,8 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
 
     #supplierOrchestrator
     #consumerOrchestrator
+    #page
+    #embedded = false
     #pendingFoodRequest = false
     #availablePizza = null
     #deliveryPending = false
@@ -115,14 +132,16 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
         layer: PizzaFactoryOrchestrator.declaration.identity.id,
         outputFulfillment: () => ({value: {}, binding: {deliveredPizza: () => ({...this.#deliveredPizza})}, callback: {}}),
         actions: {
-            Instantiated_activate: async () => {
+            Instantiated_activate: async ({embedded = false} = {}) => {
+                        this.#embedded = embedded
                         this.#supplierOrchestrator = await this.#orchestrator.instantiate({component: "supplier", id: "SupplierOrchestrator"
                         })
                         this.#consumerOrchestrator = await this.#orchestrator.instantiate({component: "consumer", id: "ConsumerOrchestrator"
                         })
-                        await this.#orchestrator.instantiate({component: "page", id: "PizzaFactoryPage",
+                        this.#page = await this.#orchestrator.instantiate({component: "page", id: "PizzaFactoryPage",
                             contract: {
                                 value: {
+                                    embedded: this.#embedded,
                                     stateMachineMain: this.#orchestrator.getStateMachine(),
                                     stateMachineSupplier: await this.#orchestrator.callContract({
                                         fulfiller: this.#supplierOrchestrator, type: "value", name: "stateMachine"
@@ -142,9 +161,14 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                                 }
                             }
                         })
-                        await this.#orchestrator.requestPresentation({presentation: "page"})
+                        await this.#setEmbedded(this.#embedded)
+                        await this.#present()
                     },
-            Ready_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
+            Ready_activate: async ({embedded = false} = {}) => {
+                        await this.#setEmbedded(embedded)
+                        return await this.#present()
+                    },
+            Ready_deactivate: async ({embedded = this.#embedded} = {}) => await this.#hide(embedded),
             Ready_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Ready_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
@@ -172,7 +196,11 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                     },
             Ready_deliveryAttempt: async () => false,
             Ready_start: async () => {},
-            Running_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
+            Running_activate: async ({embedded = false} = {}) => {
+                        await this.#setEmbedded(embedded)
+                        return await this.#present()
+                    },
+            Running_deactivate: async ({embedded = this.#embedded} = {}) => await this.#hide(embedded),
             Running_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Running_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
@@ -240,7 +268,11 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
                         this.#availablePizza = null
                         return {accepted: true, pizza: {...this.#deliveredPizza}}
                     },
-            Paused_activate: async () => await this.#orchestrator.requestPresentation({presentation: "page"}),
+            Paused_activate: async ({embedded = false} = {}) => {
+                        await this.#setEmbedded(embedded)
+                        return await this.#present()
+                    },
+            Paused_deactivate: async ({embedded = this.#embedded} = {}) => await this.#hide(embedded),
             Paused_getCurrentPizza: async () => await this.#orchestrator.sendIntent({recipient: this.#consumerOrchestrator, intentType: "getCurrentPizza", intent: {}}),
             Paused_getFactoryState: async () => ({
                         main: this.#orchestrator.getCurrentState(),
@@ -285,4 +317,29 @@ export class PizzaFactoryOrchestrator extends Orchestrator {
             Running_pause_guard: () => !this.#deliveryPending
         }
     })
+
+    async #setEmbedded(embedded) {
+        const next = embedded === true
+        this.#embedded = next
+        if (!this.#page) return
+        const response = await this.#orchestrator.sendIntent({
+            recipient: this.#page,
+            intentType: "setEmbedded",
+            intent: {embedded: next},
+            async: true
+        })
+        if (response.outcome !== "executed") throw new Error("PizzaFactory | page presentation mode was not updated")
+    }
+
+    async #present() {
+        return await this.#orchestrator.requestPresentation({
+            presentation: this.#embedded ? "embeddedPage" : "page"
+        })
+    }
+
+    async #hide(embedded) {
+        return await this.#orchestrator.requestPresentation({
+            presentation: embedded ? "embeddedPageHidden" : "pageHidden"
+        })
+    }
 }
