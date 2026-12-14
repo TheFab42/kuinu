@@ -40,3 +40,5 @@ node tools/kpa/analyze.mjs --compare /tmp/kpa-baseline.json --candidate /tmp/kpa
 ```
 
 Use unique report paths for concurrent assignments. Exit 1 from Analyze means incompatibility evidence, not invocation failure; exit 2 means execution failure. Indeterminate means unknown, not invalid or compatible. A removed finding is not proof of correction. Inspect coverage changes, actual source, relevant tests and runtime behavior. Never suppress findings or weaken contracts merely to improve counts. Use exact-revision remote workflow evidence when local execution is unavailable, as described in AI_DEVELOPMENT.md. Report actual changes, evidence, limitations and material assumptions.
+
+Use `node tools/kpa/analyze.mjs --doctor` for lightweight environment checks and `--changed` for a focused view of working-tree changes relative to HEAD. Changed still performs full analysis and retains its global exit status; it is not a complete impact analysis or a replacement for final full verification.
