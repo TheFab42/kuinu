@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { compareReports } from "./engine/ReportComparison.js"
 import { describeSchema } from "./engine/DeclarationSchema.js"
 import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
@@ -7,14 +9,20 @@ import { ProtocolAnalyzer } from "./engine/ProtocolAnalyzer.js"
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
 
-const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --class <registered-id> | --discover <query> | --describe <identity> | --explain <diagnostic-code> | --schema <entity-type> | --compare <baseline.json> --candidate <candidate.json>) [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
-        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
-        if (values.schema) {
+        if ([values.all, values.class, values.discover, values.describe, values.explain, values.schema, values.compare].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
+        if (Boolean(values.compare)!==Boolean(values.candidate)) throw new Error("--compare and --candidate must be supplied together")
+        if (values.compare) {
+            if(values.root) throw new Error("--root is unsupported for report comparison")
+            const result=compareReports(JSON.parse(readFileSync(values.compare,"utf8")),JSON.parse(readFileSync(values.candidate,"utf8")))
+            console.log(JSON.stringify(result,null,2))
+            process.exitCode=result.summary.candidateIncompatible?1:0
+        } else if (values.schema) {
             if (values.root) throw new Error("Schema describes the installed validator version; --root is unsupported")
             console.log(JSON.stringify(describeSchema(values.schema),null,2))
         } else {

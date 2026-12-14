@@ -101,3 +101,7 @@ Maintainer verified 7647fb5: 39/39 tests, 1467 compatible, zero incompatible, 14
 ## Package 18.2 — structural Schema increment
 
 Extracted existing EntityDeclaration and LayerDeclaration key allowlists into immutable shared DeclarationConstraints, consumed directly by validators and KPA --schema. No intended validation behavior changes. Schema reports structural coverage only, not complete procedural validation; additional required fields, enums, value and reference constraints remain to be exposed. Schema describes installed validators, rejects alternate --root. Regression and browser verification pending.
+
+## Package 18.3 — Compare
+
+Maintainer verified 1bc273d: 41/41 tests, 1467 compatible, zero incompatible, 14 indeterminate, both Schema queries demonstrated. Compare reconciles Analyze JSON reports of identical scope using heuristic context identities excluding source coordinates, retains added/removed/status changes and ambiguous repeated sites, reports coverage differences. Removed findings are not proof of correction. CLI --compare baseline.json --candidate candidate.json; exit 1 for candidate incompatibility, 2 for invalid input, otherwise 0. Existing Analyze report provenance remains optional. Tests pending. No runtime changes. Extended Schema and semantic-first bootstrap remain pending.
