@@ -242,6 +242,24 @@ export class ExplorerOrchestrator extends Orchestrator {
             if (!snapshot) throw new Error("No authorized snapshot available")
             const generation = this.#generation
             const projections = {ownership: this.#structuralSnapshot, semantics: this.#semanticSnapshot, domains: this.#domainModelSnapshot}
+            let projectionsDirty = false
+            const refreshAgentProjections = async () => {
+                const [graph, structure, domains] = await Promise.all([
+                    this.discoverKnowledge({projection: true, limit: 2000}),
+                    this.discoverStructure({limit: 2000}),
+                    this.discoverDomainModel({limit: 2000})
+                ])
+                const descriptions = graph.nodes.map(node => ({status: "resolved", node, edges: []}))
+                const byId = new Map(descriptions.map(description => [description.node.id, description]))
+                for (const edge of graph.edges) byId.get(edge.from)?.edges.push(edge)
+                const semantics = buildAuthorizedProjection(graph.nodes, descriptions, {limit: 2000})
+                projections.semantics = {...semantics, truncated: semantics.truncated || graph.truncated}
+                projections.ownership = buildStructuralProjection(structure)
+                projections.domains = buildDomainModelProjection(domains)
+                seen.clear()
+                references = []
+                projectionsDirty = false
+            }
             const seen = new Map()
             let references = []
             const input = [{role: "user", content: JSON.stringify({question, mode: mode ?? "live", limitations: snapshot.limitations})}]
@@ -296,6 +314,7 @@ export class ExplorerOrchestrator extends Orchestrator {
                             continue
                         }
                         try {
+                            projectionsDirty = true
                             const response = await this.executeAgenticCapability({
                                 runtimeId,
                                 capability,
@@ -316,6 +335,7 @@ export class ExplorerOrchestrator extends Orchestrator {
                     }
                     if (call.name !== "readKnowledge") throw new Error("Unknown read-only tool")
                     const {projection, query, offset} = JSON.parse(call.arguments)
+                    if (projectionsDirty) await refreshAgentProjections()
                     const view = Object.hasOwn(projections, projection) ? projections[projection] : null
                     if (typeof query !== "string" || !Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid query")
                     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
