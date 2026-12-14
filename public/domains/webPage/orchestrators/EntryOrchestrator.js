@@ -30,6 +30,9 @@ export class EntryOrchestrator extends Orchestrator {
                 ProtocolPage: {entity: "ProtocolPage", cardinality: "1"},
                 ComponentsPageIC: {entity: "ComponentsPageIC", cardinality: "1"},
                 AIAndKuinuOrchestrator: {entity: "AIAndKuinuOrchestrator", cardinality: "1"},
+                DemosOrchestrator: {entity: "DemosOrchestrator", cardinality: "1"},
+                DemosPageIC: {entity: "DemosPageIC", cardinality: "1"},
+                LayoutComponent: {entity: "LayoutComponent", cardinality: "1"},
                 NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
                 PizzaFactoryOrchestrator: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
@@ -48,6 +51,9 @@ export class EntryOrchestrator extends Orchestrator {
                 protocol: {component: "ProtocolPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 components: {component: "ComponentsPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 aiAndKuinu: {component: "AIAndKuinuOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                demos: {component: "DemosOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                demosPage: {component: "DemosPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                demosLayout: {component: "LayoutComponent", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 languageSelector: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "present", policy: "replace"},
                 languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"},
@@ -69,11 +75,14 @@ export class EntryOrchestrator extends Orchestrator {
                     activate: {},
                     event: {},
                     documentationNavigate: {parameters: {id: {dataType: "string"}}},
+                    itemClick: {parameters: {id: {dataType: "string"}}},
+                    openDemo: {parameters: {id: {dataType: "string"}}},
                     languageSelected: {parameters: {language: {dataType: "string"}}},
                 },
                 outbound: {
                     activate: {},
                     languageChanged: {parameters: {language: {dataType: "string"}}},
+                    selectPage: {parameters: {id: {dataType: "string"}}},
                 }
             },
 
@@ -83,6 +92,8 @@ export class EntryOrchestrator extends Orchestrator {
                     activate: [{action: "activate"}],
                     event: [{action: "navigate"}],
                     documentationNavigate: [{action: "navigate"}],
+                    itemClick: [{action: "itemClick"}],
+                    openDemo: [{action: "openDemo"}],
                     languageSelected: [{action: "languageSelected"}]
                 }
             }),
@@ -107,6 +118,8 @@ export class EntryOrchestrator extends Orchestrator {
                         definition: {id: 0, priority: -1},
                         actions: {
                             navigate: {interState: "Started", target: "Started", action: "Started_navigate"},
+                                itemClick: {interState: "Started", target: "Started", action: "Started_itemClick"},
+                                openDemo: {interState: "Started", target: "Started", action: "Started_openDemo"},
                                 languageSelected: {interState: "Started", target: "Started", action: "Started_languageSelected"},
                         },
                     },
@@ -248,11 +261,8 @@ export class EntryOrchestrator extends Orchestrator {
                             {id: 'protocol', type: "item", label: "Kuinu Protocol"},
                             {id: 'components', type: "item", label: "Components"},
                             {id: 'aiAndKuinu', type: "item", label: "AI & Kuinu"},
-                            {id: 'agent', type: "item", label: "Agent/Component PoC"},
-                            {id: 'pizzaFactory', type: "item", label: "Agent/StateMachines PoC"},
-                            {id: 'classic', type: "item", label: "Derived Components PoC"},
-                            {id: 'runtimeExplorer', type: "item", label: "Runtime Explorer"},
-                            {id: 'settingsDemo', type: "item", label: "Settings PoC"}
+                            {id: 'demos', type: "item", label: "Demos & PoCs"},
+                            {id: 'runtimeExplorer', type: "item", label: "Runtime Explorer"}
                         ]},
                         active: ()=>{return "#C7F000"},
                         inactive: ()=>{return "transparent"},
@@ -277,6 +287,16 @@ export class EntryOrchestrator extends Orchestrator {
             },
 
             Started_navigate: async args => await this.#navigate(args),
+            Started_itemClick: async ({id}) => {
+                if (!this.#demosPage) return {outcome:"ignored", context:{reason:"demosPageUnavailable"}}
+                return await this.#orchestrator.sendIntent({
+                    recipient: this.#demosPage,
+                    intentType: "selectPage",
+                    intent: {id},
+                    async: true
+                })
+            },
+            Started_openDemo: async ({id}) => await this.#openDemo(id),
             Started_languageSelected: async ({language}) => {
                 await this.#orchestrator.updateWorkspaceSettings({
                     targetWorkspace: "EntryWorkspace",
@@ -305,6 +325,9 @@ export class EntryOrchestrator extends Orchestrator {
     #landingPageOrchestrator
     #explorerOrchestrator
     #aiAndKuinuOrchestrator
+    #demosOrchestrator
+    #demosPage
+    #demosLayout
 
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
@@ -327,6 +350,31 @@ export class EntryOrchestrator extends Orchestrator {
         } finally {
             if (presented) await this.#orchestrator.requestPresentation({presentation: "loadingWithdrawal"})
         }
+    }
+
+    async #openDemo(id) {
+        if (id === "componentOrchestration") return await this.#navigateDestination({id: "pizzaFactory"})
+        if (id === "semanticDiscovery") return await this.#navigateDestination({id: "agent"})
+        if (id === "runtimeTransparency") return await this.#navigateDestination({id: "runtimeExplorer"})
+        if (id === "settingsLocalization") {
+            await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
+            await this.#orchestrator.requestPresentation({presentation: "languageContent"})
+            this.#settingsDemoVisible = true
+            return
+        }
+        if (id === "responsiveLayouts") {
+            if (!this.#demosLayout) {
+                this.#demosLayout = await this.#orchestrator.instantiate({
+                    component: "LayoutComponent",
+                    id: "DemosLayoutComponent",
+                    contract: {}
+                })
+            }
+            return await this.#orchestrator.requestPresentation({
+                presentation: "demosLayout"
+            })
+        }
+        return await this.#orchestrator.requestPresentation({presentation: "demosPage"})
     }
 
     async #navigateDestination({id, element}) {
@@ -366,6 +414,17 @@ export class EntryOrchestrator extends Orchestrator {
         }
         if (id === "components") {
             return await this.#orchestrator.requestPresentation({presentation: "components"})
+        }
+        if (id === "demos") {
+            if (!this.#demosPage) {
+                this.#demosPage = await this.#orchestrator.instantiate({
+                    component: "DemosPageIC",
+                    id: "DemosPageIC",
+                    contract: {},
+                    subscriptions: {outbound: ["selectPage"]}
+                })
+            }
+            return await this.#orchestrator.requestPresentation({presentation: "demosPage"})
         }
         if (id === "pizzaFactory") {
             if (!this.#pizzaFactoryOrchestrator) {

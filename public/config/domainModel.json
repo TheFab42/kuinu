@@ -370,9 +370,49 @@
                         ]
                     }
                 }
+            },
+            "DemosOrchestrator": {
+                "path": "../domains/webPage/orchestrators/DemosOrchestrator.js",
+                "access": {
+                    "instantiate": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu"]
+                    },
+                    "receiveIntents": "global"
+                },
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu.demo", "kuinu.runtimeExplorer"]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu.demo", "kuinu.runtimeExplorer"]
+                    }
+                }
             }
         },
         "interactionComponents": {
+            "DemosPageIC": {
+                "path": "../domains/webPage/interactionComponents/DemosPageIC.js",
+                "access": {
+                    "instantiate": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu"]
+                    },
+                    "receiveIntents": "global"
+                },
+                "discovery": {
+                    "read": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu.demo", "kuinu.runtimeExplorer"]
+                    },
+                    "structure": {
+                        "scope": "explicit",
+                        "domains": ["kuinu.webPage", "kuinu.demo", "kuinu.runtimeExplorer"]
+                    }
+                }
+            },
             "EntryInteractionComponent2": {
                 "path": "../domains/webPage/interactionComponents/EntryInteractionComponent2.js",
                 "discovery": {
@@ -900,6 +940,16 @@
                     },
                     "SidebarIC": {
                         "path": "../domains/webPage/frameworkDocumentation/interactionComponents/SidebarIC.js",
+                        "access": {
+                            "instantiate": {
+                                "scope": "explicit",
+                                "domains": [
+                                    "kuinu.webPage.frameworkDocumentation",
+                                    "kuinu.webPage"
+                                ]
+                            },
+                            "receiveIntents": "global"
+                        },
                         "discovery": {
                             "read": {
                                 "scope": "explicit",
