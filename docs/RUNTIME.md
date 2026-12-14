@@ -91,7 +91,7 @@ FabElement queues pending/reveal changes with style refresh. Modal reveal preced
 
 Invisible remains in the default and demo slot declarations but is not accepted by the current request handler (REQ-008). Fallback policy is REQ-005. Native focus, Escape/cancel, transient replacement visibility and notification fan-out remain unverified. See CURRENT_STATE.md for regression evidence.
 
-IC setting access traverses structural parents to the nearest Workspace; Orchestrator reads its associated Workspace settings. Consumed settings are declared in settingsContract. Cumulative context inheritance is future REQ-001.
+IC setting access traverses structural parents to the nearest Workspace; Orchestrator reads its associated Workspace settings. Consumed settings are declared in settingsContract. Explicit underlying Workspace links resolve cumulative effective settings with nearest-local precedence. Workspace contexts expose effective values, local settings, declarative baselines and setting provenance; authorized Orchestrator services update local values or remove overrides. Updating a Workspace does not automatically refresh consuming ICs: the Settings demonstration uses declared owner-to-IC intents to rerender affected consumers.
 
 Structural discovery represents live Workspace slot shells as
 `workspaceSlot`-role instance records. Their actual parent Workspace is
@@ -233,8 +233,12 @@ policies; priority is resolved per presentation record and equal priority uses
 sequence.
 
 Workspace settings use `#localSettings`, `#declaredSettings` and an optional
-explicit `underlyingWorkspace`. `settingsContext()` shallowly merges layers and
-reports provenance. `updateSettings` and `removeSettings` are named protected
-services with caller authorization through the existing Workspace Gate
-connection. InteractionComponents resolve the structural presentation
-Workspace and read the effective context on render.
+explicit `underlyingWorkspace`. `settingsContext()` resolves explicitly linked
+layers and reports provenance. `updateSettings` and `removeSettings` are named
+protected services with caller authorization through the existing Workspace
+Gate connection. InteractionComponents resolve the structural presentation
+Workspace and read the effective context on render. The Settings & Localization
+demonstration exercises these mechanisms using one owning Orchestrator, three
+nested Workspaces and three settings-consuming InteractionComponents; refresh
+delivery is an explicit declared intent rather than automatic framework
+invalidation.

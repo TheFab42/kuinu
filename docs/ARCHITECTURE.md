@@ -108,7 +108,7 @@ A lightweight Layout IC providing structural accommodation is a proposed extensi
 - ARCH-039 — Contextual settings may accumulate through explicitly defined composition and presentation hierarchies. Resolution MUST be transparent and deterministic. Settings MUST NOT become an implicit channel for business data, behavioral dependencies or authority.
 - ARCH-040 — Semantic discovery MUST NOT implicitly grant data access, communication rights, mutation authority or action execution rights.
 
-The agreed future direction is a runtime semantic graph of actual instances, preserving ownership and presentation/composition as distinct relationships. It may combine class and instance semantics with explicitly exposed data, state and capabilities. Nested Workspaces contribute inherited user settings. Graph resolution, exposure policy, precedence and query mechanisms remain design work under REQ-001.
+The agreed future direction is a runtime semantic graph of actual instances, preserving ownership and presentation/composition as distinct relationships. It may combine class and instance semantics with explicitly exposed data, state and capabilities. Explicitly nested Workspaces already contribute inherited user settings through the current settings-context resolver; semantic-graph resolution, exposure policy and query mechanisms remain design work under REQ-001.
 
 ## 10. Interaction modalities and participants
 

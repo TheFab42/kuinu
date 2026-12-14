@@ -33,8 +33,7 @@ export class EntryOrchestrator extends Orchestrator {
                 DemosOrchestrator: {entity: "DemosOrchestrator", cardinality: "1"},
                 NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
-                ExplorerOrchestrator: {entity: "ExplorerOrchestrator", cardinality: "1"},
-                SettingsDemoOrchestrator: {entity: "SettingsDemoOrchestrator", cardinality: "1"}
+                ExplorerOrchestrator: {entity: "ExplorerOrchestrator", cardinality: "1"}
             },
             presentation: {
                 entryWorkspace: {component: "EntryWorkspace", workspace: "kuinuRootShell", target: "main", intent: "present", policy: "replace"},
@@ -46,8 +45,7 @@ export class EntryOrchestrator extends Orchestrator {
                 protocol: {component: "ProtocolPage", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 components: {component: "ComponentsPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 aiAndKuinu: {component: "AIAndKuinuOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
-                classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
-                settingsDemo: {component: "SettingsDemoOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
+                classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
             },
 
             subscriptions: {
@@ -221,12 +219,6 @@ export class EntryOrchestrator extends Orchestrator {
                 await this.#orchestrator.instantiate({component: "BigPicturePage", id: "BigPicturePage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
-                await this.#orchestrator.instantiate({
-                    component: "SettingsDemoOrchestrator",
-                    id: "EntrySettingsDemoOrchestrator",
-                    targetWorkspace: "EntryWorkspace"
-                })
-
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
 
                 await this.#orchestrator.instantiate({

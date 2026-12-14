@@ -86,7 +86,13 @@ export class DemosOrchestrator extends Orchestrator {
                     target: {composition: "settingsDemo"},
                     scope: "instance",
                     direction: "inbound",
-                        intents: ["languageSelected", "foodPreferenceSelected", "tokyoLanguageOverride"]
+                    intents: ["languageSelected", "foodPreferenceSelected", "tokyoLanguageOverride"]
+                },
+                settingsControls: {
+                    target: {composition: "settingsDemo"},
+                    scope: "instance",
+                    direction: "outbound",
+                    intents: ["activate", "deactivate", "setPresentationContext"]
                 },
                 pizzaControls: {
                     target: {composition: "pizzaFactory"},

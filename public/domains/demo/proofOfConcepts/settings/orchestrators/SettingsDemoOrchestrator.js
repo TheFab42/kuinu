@@ -26,10 +26,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
                 outbound: {
                     activate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
                     deactivate: {},
-                    settingsChanged: {},
-                    languageChanged: {parameters: {language: {dataType: "string"}}},
-                    foodPreferenceChanged: {parameters: {foodPreference: {dataType: "string"}}},
-                    tokyoLanguageOverrideChanged: {parameters: {enabled: {dataType: "boolean"}}}
+                    settingsChanged: {}
                 }
             },
             composition: {
@@ -44,7 +41,10 @@ export class SettingsDemoOrchestrator extends Orchestrator {
             subscriptions: {
                 languageEvents: {target: {composition: "languageSettings"}, scope: "instance", direction: "inbound", intents: ["languageSelected"]},
                 foodEvents: {target: {composition: "foodPreference"}, scope: "instance", direction: "inbound", intents: ["foodPreferenceSelected"]},
-                menuEvents: {target: {composition: "menuProposal"}, scope: "instance", direction: "inbound", intents: ["tokyoLanguageOverride"]}
+                menuEvents: {target: {composition: "menuProposal"}, scope: "instance", direction: "inbound", intents: ["tokyoLanguageOverride"]},
+                languageSettingsRefresh: {target: {composition: "languageSettings"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]},
+                foodPreferenceSettingsRefresh: {target: {composition: "foodPreference"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]},
+                menuProposalSettingsRefresh: {target: {composition: "menuProposal"}, scope: "instance", direction: "outbound", intents: ["settingsChanged"]}
             },
             intentMapping: {
                 inbound: {
@@ -236,17 +236,27 @@ export class SettingsDemoOrchestrator extends Orchestrator {
 
     async #refreshSettingsConsumers(kind) {
         const recipients = {
-            language: [this.#languageSettings, this.#menuProposal],
-            foodPreference: [this.#foodPreference, this.#menuProposal],
-            override: [this.#menuProposal]
-        }[kind] ?? []
-        for (const recipient of recipients) {
-            await this.#orchestrator.sendIntent({
+            language: [
+                [this.#languageSettings, "LanguageSettingsIC"],
+                [this.#foodPreference, "FoodPreferenceIC"],
+                [this.#menuProposal, "MenuProposalIC"]
+            ],
+            foodPreference: [
+                [this.#foodPreference, "FoodPreferenceIC"],
+                [this.#menuProposal, "MenuProposalIC"]
+            ],
+            override: [[this.#menuProposal, "MenuProposalIC"]]
+        }[kind]
+        if (!recipients) throw new Error("SettingsDemoOrchestrator | unknown settings refresh kind: " + kind)
+        for (const [recipient, targetLayer] of recipients) {
+            const response = await this.#orchestrator.sendIntent({
                 recipient,
+                targetLayer,
                 intentType: "settingsChanged",
-                intent: {kind},
+                intent: {},
                 async: true
             })
+            if (response.outcome !== "executed") throw new Error("SettingsDemoOrchestrator | settings consumer refresh was not executed")
         }
     }
 

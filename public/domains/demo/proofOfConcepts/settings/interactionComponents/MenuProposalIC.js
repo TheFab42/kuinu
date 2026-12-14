@@ -1,17 +1,18 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { escapeSettingsText, renderSettingsSprite, settingOrigin } from "../resources/SettingsPresentation.js"
 
 export class MenuProposalIC extends InteractionComponent {
     static declaration = {
         identity: {id: "MenuProposalIC", name: "Menu Proposal", type: "InteractionComponent"},
-        semantics: {purpose: "Consume contextual settings in a localized pizza proposal", description: "Reads effective settings from the Tokyo presentation context."},
+        semantics: {purpose: "Consume contextual settings in a localized pizza proposal", description: "Reads declared effective settings from the Tokyo presentation Workspace and displays their authoritative provenance."},
         layer: {
             settingsContract: {
-                language: {dataType: "string", defaultValue: "en"},
-                foodPreference: {dataType: "string", defaultValue: "Meat"},
-                favoriteWaitress: {dataType: "string", defaultValue: "Nadira"}
+                language: {dataType: "string", enum: ["en", "ja"]},
+                foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]},
+                favoriteWaitress: {dataType: "string"}
             },
             intentContract: {
-                inbound: {settingsChanged: {parameters: {kind: {dataType: "string"}}}},
+                inbound: {settingsChanged: {}},
                 outbound: {tokyoLanguageOverride: {parameters: {enabled: {dataType: "boolean"}}}}
             },
             intentMapping: {inbound: {settingsChanged: [{action: "settingsChanged"}]}},
@@ -19,7 +20,6 @@ export class MenuProposalIC extends InteractionComponent {
         }
     }
 
-    #overrideEnabled = true
     #interactionComponent = this.defineInteractionComponent({
         layer: MenuProposalIC.declaration.identity.id,
         actions: {
@@ -33,16 +33,18 @@ export class MenuProposalIC extends InteractionComponent {
                     parameters: {tag: "section", innerHTML: () => this.#html()},
                     events: [{event: "change", function: async event => {
                         if (!event.target.matches("[data-tokyo-override]")) return
-                        this.#overrideEnabled = event.target.checked
                         const response = await this.#interactionComponent.intent2Owner({
                             type: "tokyoLanguageOverride",
-                            intent: {enabled: this.#overrideEnabled},
+                            intent: {enabled: event.target.checked},
                             async: true
                         })
                         if (response.outcome !== "executed") throw new Error("MenuProposalIC | override update was not executed")
                     }}],
-                    style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
-                        {when: {breakpoint: "mobile"}, style: {gridTemplateColumns: "minmax(0, 1fr)", padding: "12px"}}]
+                    style: [
+                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(180px, 0.42fr)", gap: "16px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "18px"}},
+                        {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "12px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "12px"}}
+                    ]
                 }
             }
         })
@@ -51,34 +53,47 @@ export class MenuProposalIC extends InteractionComponent {
     #html() {
         const context = this.#interactionComponent.settingsContext()
         const effective = context.effective
-        const language = effective.language ?? "ja"
-        const preference = effective.foodPreference ?? "Meat"
-        const waitress = effective.favoriteWaitress ?? "Nadira"
-        const provenance = context.provenance ?? {}
-        this.#overrideEnabled = Object.hasOwn(context.local, "language")
+        const language = effective.language
+        const preference = effective.foodPreference
+        const waitress = effective.favoriteWaitress
+        const overrideEnabled = Object.hasOwn(context.local, "language")
 
         const japanese = language === "ja"
         const menuTitle = japanese ? "ピザメニューの提案" : "Pizza menu proposal"
-        const favoriteText = japanese ? "お気に入りウェイトレス" : "Favorite waitress"
-        const recommendationText = japanese
-            ? (preference === "Meat" ? "おすすめ: マリナーラにプロシュート" : preference === "Veggie" ? "おすすめ: マルゲリータと野菜ピザ" : "おすすめ: ヴィーガン野菜ピザ")
-            : (preference === "Meat" ? "Recommended: Margherita with prosciutto" : preference === "Veggie" ? "Recommended: Margherita and vegetable pizza" : "Recommended: Vegan vegetable pizza")
+        const favoriteText = japanese ? "お気に入りのウェイトレス" : "Favorite waitress"
+        const recommendations = {
+            Meat: japanese
+                ? "おすすめ: ディアボラ（スパイシーなサラミ）・プロシュート（ハム）"
+                : "Recommended: Diavola (spicy salami) · Prosciutto (ham)",
+            Veggie: japanese
+                ? "おすすめ: マルゲリータ（ベジタリアン）"
+                : "Recommended: Margherita (vegetarian)",
+            Vegan: japanese
+                ? "おすすめ: ハワイ（ヴィーガンのパイナップルピザ）"
+                : "Recommended: Hawaii (vegan pineapple pizza)"
+        }
+        const recommendation = recommendations[preference]
+        const overrideLabel = japanese ? "東京の言語を日本語に固定" : "Use Japanese locally in Tokyo"
+        const inheritLabel = japanese ? "言語を外側のWorkspaceから継承" : "Inherit language from the enclosing Workspace"
 
         return `<div>
-            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F">Workspace 3 - Tokyo restaurant</div>
-            <h2 style="margin:5px 0 10px;font-size:20px">${menuTitle}</h2>
-            <p style="margin:0 0 10px">${recommendationText}</p>
-            <p style="margin:0 0 12px"><strong>${favoriteText}:</strong> ${waitress}</p>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F">${renderSettingsSprite("language", 22)}Workspace 3 — Tokyo restaurant</div>
+            <h2 style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;font-size:20px">${renderSettingsSprite("language", 24)}${escapeSettingsText(menuTitle)}</h2>
+            <p style="margin:0 0 10px">${escapeSettingsText(recommendation ?? "")}</p>
+            <p style="display:flex;align-items:center;gap:6px;margin:0 0 12px"><strong>${escapeSettingsText(favoriteText)}:</strong>${renderSettingsSprite("nadira", 22)}${escapeSettingsText(waitress)}${renderSettingsSprite("heart", 18)}</p>
             <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #D5D7D0;border-radius:8px;background:#fff">
-                <input type="checkbox" data-tokyo-override ${this.#overrideEnabled ? "checked" : ""}>
-                ${japanese ? "東京の日本語設定" : "Tokyo Japanese override"}
+                <input type="checkbox" data-tokyo-override aria-label="${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}" ${overrideEnabled ? "checked" : ""}>
+                ${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}
             </label>
         </div>
-        <aside style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px">
+        <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px">
             <strong style="display:block;font-size:13px;margin-bottom:8px">Effective settings</strong>
-            <div>Language: ${japanese ? "Japanese (ja)" : "English (en)"}${provenance.language ? ` - ${provenance.language}` : ""}</div>
-            <div>Food preference: ${preference}${provenance.foodPreference ? ` - ${provenance.foodPreference}` : ""}</div>
-            <div>Favorite waitress: ${waitress}${provenance.favoriteWaitress ? ` - ${provenance.favoriteWaitress}` : ""}</div>
+            <div>Language: ${japanese ? "Japanese (ja)" : "English (en)"}</div>
+            <small style="display:block;margin:2px 0 7px;color:#66705F">${escapeSettingsText(settingOrigin("language", context, language))}</small>
+            <div>Food preference: ${escapeSettingsText(preference ?? "—")}</div>
+            <small style="display:block;margin:2px 0 7px;color:#66705F">${escapeSettingsText(settingOrigin("foodPreference", context, language))}</small>
+            <div>Favorite waitress: ${escapeSettingsText(waitress ?? "—")}</div>
+            <small style="display:block;margin-top:2px;color:#66705F">${escapeSettingsText(settingOrigin("favoriteWaitress", context, language))}</small>
         </aside>`
     }
 }
