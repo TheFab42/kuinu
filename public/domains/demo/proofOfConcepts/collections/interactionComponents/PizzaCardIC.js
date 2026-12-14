@@ -26,15 +26,15 @@ export class PizzaCardIC extends InteractionComponent {
                 },
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
-            intentMapping: {inbound: {}},
+            intentContract: {inbound: {refreshBase: {}}, outbound: {}},
+            intentMapping: {inbound: {refreshBase: [{action: "refreshBase"}]}},
             dataModel: {
                 pizza: {dataType: "object", resolve: [{method: "binding", source: "pizza"}]},
                 quantity: {dataType: "number", resolve: [{method: "binding", source: "quantity"}]},
                 unitPrice: {dataType: "number", resolve: [{method: "derive", source: "pizza", modifier: "unitPrice_modifier"}]},
                 totalPrice: {dataType: "number", resolve: [{method: "derive", source: "pizza", modifier: "totalPrice_modifier"}]}
             },
-            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {}}}}
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {refreshBase: {action: "refreshBase"}}}}}
         }
     }
 
@@ -57,7 +57,7 @@ export class PizzaCardIC extends InteractionComponent {
                 }}]
             }
         }}),
-        actions: {},
+        actions: {refreshBase: async () => await this.#interactionComponent.refreshInteractionComponent("card")},
         modifiers: {
             unitPrice_modifier: pizza => pizza?.price ?? 0,
             totalPrice_modifier: pizza => (pizza?.price ?? 0) * this.#quantity
