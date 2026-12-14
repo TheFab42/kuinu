@@ -13,7 +13,7 @@ const select = pattern => architecture.split('\n').filter(line => pattern.test(l
 const data = {}
 for (const name of names) data[name] = {components: [catalog[name]]}
 data.Widgets = {reference: select(/Widget is a reusable IC specialization|ARCH-034/), file: 'docs/ARCHITECTURE.md', components: [catalog.PicElement,catalog.TextElement]}
-data.AIAgent = {reference: select(/Agentic interaction is a modality|ARCH-04[1-4]/), file: 'docs/ARCHITECTURE.md', components: []}
+data.AIAgent = {responsibilities: ["Interpret user goals and application context","Discover and reason about exposed application capabilities using declared semantics","Formulate action requests through the agentic interface","Interpret execution results and adapt subsequent requests","Operate within the same contracts, authorization and behavioral boundaries as human participants"], reference: select(/Agentic interaction is a modality|ARCH-04[1-4]/), file: 'docs/ARCHITECTURE.md', components: []}
 data.DomainModel = {reference: select(/ARCH-021|ARCH-022|ARCH-005|ARCH-006/), file: 'docs/ARCHITECTURE.md', components: [catalog.ModuleRegistry]}
 data.KuinuProtocol = {reference: await read('docs/PROTOCOL.md'), file: 'docs/PROTOCOL.md', components: []}
 for (const [topic, entry] of Object.entries(data)) if (entry.components.some(component => !component) || (entry.file && !entry.reference)) throw new Error('Missing documentation: ' + topic)
