@@ -4,15 +4,13 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
     static declaration = {
         identity: {id: "PremiumPizzaCardIC", name: "Premium Pizza Card", type: "InteractionComponent"},
         semantics: {purpose: "Extend the base pizza card", description: "Reuses PizzaCardIC declarations and presentation and adds extra-cheese layer data and calculation."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:premiumPizzaCard"]},
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
         layer: {
             dataContract: {
                 input: {
                     value: {},
                     binding: {
-                        extraCheese: {dataType: "boolean", defaultValue: false},
-                        pizza: {dataType: "object"},
-                        quantity: {dataType: "number"}
+                        extraCheese: {dataType: "boolean", defaultValue: false}
                     },
                     callback: {}
                 },
@@ -66,7 +64,7 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
 
     async #premiumMarkup() {
         const extra = await this.#interactionComponent.data("extraCheese")
-        const quantity = await this.#interactionComponent.data("quantity")
+        const quantity = await this.#interactionComponent.data("quantity", "PizzaCardIC")
         this.#extraCheese = extra
         this.#quantity = quantity
         const premiumTotal = await this.#interactionComponent.data("premiumTotalPrice")

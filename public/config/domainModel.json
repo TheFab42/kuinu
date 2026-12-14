@@ -1881,7 +1881,7 @@
                             },
                             "PizzaItemIC": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/PizzaItemIC.js",
-                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections"]}},
+                                "access": {"instantiate": {"scope": "explicit", "domains": ["kuinu", "kuinu.demo.proofOfConcepts.collections"]}},
                                 "discovery": {
                                     "read": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]},
                                     "structure": {"scope": "explicit", "domains": ["kuinu.demo.proofOfConcepts.collections", "kuinu.runtimeExplorer"]}

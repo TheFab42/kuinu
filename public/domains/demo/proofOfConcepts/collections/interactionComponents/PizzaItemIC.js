@@ -4,7 +4,7 @@ export class PizzaItemIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaItemIC", name: "Pizza Item", type: "InteractionComponent"},
         semantics: {purpose: "Render one collection-managed pizza row", description: "Resolves item-specific pizza data and reports selection without owning the menu."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaItem"]},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
         layer: {
             dataContract: {
                 input: {

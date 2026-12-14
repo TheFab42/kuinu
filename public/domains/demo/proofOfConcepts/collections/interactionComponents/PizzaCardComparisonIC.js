@@ -4,7 +4,7 @@ export class PizzaCardComparisonIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaCardComparisonIC", name: "Pizza Card Comparison", type: "InteractionComponent"},
         semantics: {purpose: "Compare base and derived pizza cards", description: "Coordinates a shared pizza and quantity across independently composed and inherited card layers."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaCardComparison"]},
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
         layer: {
             dataContract: {
                 input: {value: {embedded: {dataType: "boolean", defaultValue: true}}, binding: {}, callback: {}},
@@ -88,12 +88,17 @@ export class PizzaCardComparisonIC extends InteractionComponent {
                 className: "PremiumPizzaCardIC",
                 domain: "kuinu.demo.proofOfConcepts.collections",
                 contractFulfillment: {
-                    binding: {
-                        pizza: async () => this.#selectedPizza(),
-                        quantity: async () => this.#quantity,
-                        extraCheese: async () => this.#extraCheese
-                    },
-                    callback: {}
+                    layerContracts: {
+                        PizzaCardIC: {
+                            binding: {
+                                pizza: async () => this.#selectedPizza(),
+                                quantity: async () => this.#quantity
+                            }
+                        },
+                        PremiumPizzaCardIC: {
+                            binding: {extraCheese: async () => this.#extraCheese}
+                        }
+                    }
                 },
                 style: [
                     {when: {breakpoint: "screen"}, style: {gridColumn: "2", gridRow: "2", width: "100%", minWidth: "0"}},

@@ -4,12 +4,14 @@ export class PizzaDetailIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaDetailIC", name: "Pizza Detail", type: "InteractionComponent"},
         semantics: {purpose: "Present the currently selected pizza", description: "Resolves the selected pizza and currency display through independent binding contracts."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaDetail"]},
         layer: {
             dataContract: {
                 input: {
-                    value: {currencyDisplay: {dataType: "string", defaultValue: "CHF"}},
-                    binding: {selectedPizza: {dataType: "object", defaultValue: null}},
+                    value: {},
+                    binding: {
+                        currencyDisplay: {dataType: "string"},
+                        selectedPizza: {dataType: "object", defaultValue: null}
+                    },
                     callback: {}
                 },
                 output: {value: {}, binding: {}, callback: {}}
@@ -17,7 +19,7 @@ export class PizzaDetailIC extends InteractionComponent {
             intentContract: {inbound: {}, outbound: {}},
             intentMapping: {inbound: {}},
             dataModel: {
-                currencyDisplay: {dataType: "string", resolve: [{method: "value", source: "currencyDisplay"}]},
+                currencyDisplay: {dataType: "string", resolve: [{method: "binding", source: "currencyDisplay"}]},
                 selectedPizza: {dataType: "object", resolve: [{method: "binding", source: "selectedPizza"}]}
             },
             stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {}}}}

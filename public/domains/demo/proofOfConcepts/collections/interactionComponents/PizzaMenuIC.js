@@ -4,7 +4,7 @@ export class PizzaMenuIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaMenuIC", name: "Pizza Menu", type: "InteractionComponent"},
         semantics: {purpose: "Coordinate a composed reactive pizza menu", description: "Owns selection and collection membership while fulfilling independent child contracts."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaMenu"]},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
         layer: {
             dataContract: {
                 input: {value: {embedded: {dataType: "boolean", defaultValue: true}}, binding: {}, callback: {}},
@@ -71,8 +71,9 @@ export class PizzaMenuIC extends InteractionComponent {
                 className: "PizzaListIC",
                 domain: "kuinu.demo.proofOfConcepts.collections",
                 contractFulfillment: {
-                    value: {currencyDisplay: this.#currency, listLayout: "menu"},
+                    value: {listLayout: "menu"},
                     binding: {
+                        currencyDisplay: async () => this.#currency,
                         pizzas: async () => this.#pizzas.map(pizza => ({...pizza})),
                         selectedId: async () => this.#selectedId
                     },
@@ -89,8 +90,11 @@ export class PizzaMenuIC extends InteractionComponent {
                 className: "PizzaDetailIC",
                 domain: "kuinu.demo.proofOfConcepts.collections",
                 contractFulfillment: {
-                    value: {currencyDisplay: this.#currency},
-                    binding: {selectedPizza: async () => this.#pizzas.find(pizza => pizza.id === this.#selectedId) ?? null},
+                    value: {},
+                    binding: {
+                        currencyDisplay: async () => this.#currency,
+                        selectedPizza: async () => this.#pizzas.find(pizza => pizza.id === this.#selectedId) ?? null
+                    },
                     callback: {}
                 },
                 style: [

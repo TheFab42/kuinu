@@ -13,7 +13,7 @@ export class PizzaCardIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaCardIC", name: "Pizza Card", type: "InteractionComponent"},
         semantics: {purpose: "Provide reusable pizza card foundation", description: "Resolves pizza and quantity bindings and calculates the standard card total."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaCard"]},
+        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:layerContracts"]},
         layer: {
             dataContract: {
                 input: {

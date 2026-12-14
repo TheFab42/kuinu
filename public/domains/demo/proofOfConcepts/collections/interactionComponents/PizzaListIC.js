@@ -4,15 +4,18 @@ export class PizzaListIC extends InteractionComponent {
     static declaration = {
         identity: {id: "PizzaListIC", name: "Pizza List", type: "InteractionComponent"},
         semantics: {purpose: "Own the pizza collection", description: "Uses Collection reconciliation and fulfills item-specific bindings and callbacks."},
-        relations: {represents: ["kuinu.demo.proofOfConcepts.collections:pizzaList"]},
+        relations: {represents: ["kuinu.webPage.frameworkDocumentation:collection"]},
         layer: {
             dataContract: {
                 input: {
                     value: {
-                        currencyDisplay: {dataType: "string", defaultValue: "CHF"},
                         listLayout: {dataType: "string", defaultValue: "menu"}
                     },
-                    binding: {pizzas: {dataType: "array"}, selectedId: {dataType: "string"}},
+                    binding: {
+                        currencyDisplay: {dataType: "string"},
+                        pizzas: {dataType: "array"},
+                        selectedId: {dataType: "string"}
+                    },
                     callback: {pizzaSelected: {dataType: "function"}}
                 },
                 output: {value: {}, binding: {}, callback: {}}
@@ -20,7 +23,7 @@ export class PizzaListIC extends InteractionComponent {
             intentContract: {inbound: {refreshItems: {}}, outbound: {}},
             intentMapping: {inbound: {refreshItems: [{action: "refreshItems"}]}},
             dataModel: {
-                currencyDisplay: {dataType: "string", resolve: [{method: "value", source: "currencyDisplay"}]},
+                currencyDisplay: {dataType: "string", resolve: [{method: "binding", source: "currencyDisplay"}]},
                 listLayout: {dataType: "string", resolve: [{method: "value", source: "listLayout"}]},
                 pizzas: {dataType: "array", resolve: [{method: "binding", source: "pizzas"}]},
                 selectedId: {dataType: "string", resolve: [{method: "binding", source: "selectedId"}]}
