@@ -2227,7 +2227,7 @@
                                     },
                                     "receiveIntents": {
                                         "scope": "explicit",
-                                        "domains": ["kuinu.webPage"]
+                                        "domains": ["kuinu.webPage", "kuinu.demo.proofOfConcepts.settings"]
                                     }
                                 },
                                 "discovery": {
