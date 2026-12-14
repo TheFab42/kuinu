@@ -63,7 +63,8 @@ export class Workspace extends FabElement{
                         ownerOrchestrator: {dataType: "object"},
                         id: {dataType: "string", optional: true},
                         targetWorkspace: {dataType: "string", optional: true},
-                        resolvePriority: {dataType: "function", optional: true}
+                        resolvePriority: {dataType: "function", optional: true},
+                        createdAt: {dataType: "number"}
                     },
                     result: {dataType: "object"}
                 },

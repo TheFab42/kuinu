@@ -54,9 +54,19 @@ async function setup(slots = {main: {gridArea: "main"}}) {
     const invoke = (functionname, args) => ownerGate.invoke({entity: workspace, service: "workspace", functionname, args});
     const entity = id => ({id, owner, state: "Created"});
     const present = (entity, slot = "main", policy = "coexist") => ({id: entity.id, entity, slot, policy});
-    const request = (claims, resolvePriority = () => 10) => invoke("requestPresentation", {id: "claim", ownerOrchestrator: owner, claims, resolvePriority});
+    const request = (claims, resolvePriority = () => 10) => invoke("requestPresentation", {
+        id: "claim", ownerOrchestrator: owner, claims, resolvePriority, createdAt: Date.now()
+    });
     return {events, entity, present, request, refresh: () => invoke("refreshPresentations", {})};
 }
+
+test("presentation claims with a creation timestamp pass the Workspace service contract", async () => {
+    const {entity, present, request} = await setup();
+    const item = entity("item");
+    await request([present(item)]);
+    assert.equal(item.state, "Materialized");
+    assert.equal(item.parked, false);
+});
 
 test("failed replacement reveal restores previous presentation and preserves error", async () => {
     const {entity, present, request} = await setup();
