@@ -129,12 +129,14 @@ export class DemosPageIC extends InteractionComponent {
                     style: [{when: {}, style: {display: "grid", gap: "16px", minWidth: "0", width: "100%"}}]
                 },
                 heading: {
+                    condition: async () => (await this.#interactionComponent.data("region")) !== "sidebar",
                     parent: "content",
                     className: "FabElement",
                     parameters: {tag: "span", innerHTML: () => this.#headingMarkup()},
                     style: [{when: {}, style: {display: "block", minWidth: "0"}}]
                 },
                 perspectives: {
+                    condition: async () => (await this.#interactionComponent.data("region")) !== "sidebar",
                     parent: "content",
                     className: "FabElement",
                     parameters: {tag: "span", innerHTML: () => this.#perspectiveMarkup()},
@@ -153,6 +155,7 @@ export class DemosPageIC extends InteractionComponent {
                     style: [{when: {}, style: {display: "block", minWidth: "0"}}]
                 },
                 body: {
+                    condition: async () => (await this.#interactionComponent.data("region")) !== "sidebar",
                     parent: "content",
                     className: "FabElement",
                     parameters: {tag: "span", innerHTML: () => this.#bodyMarkup()},
