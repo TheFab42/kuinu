@@ -191,6 +191,23 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     }
     await page.execute("applyView", {snapshot:ownershipSnapshot, status:"ready"})
     await page.execute("changeView", {perspective:"Ownership Tree",mode:"Live",filter:""})
+    const expandOwnershipGroups = async () => {
+        for (let depth = 0; depth < 100; depth++) {
+            const markup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+            const groups = [...markup.matchAll(/data-explorer-expand="([^"]+)"[^>]*aria-expanded="false"/g)]
+            if (!groups.length) return
+            for (const group of groups) {
+                const nodeId = group[1].replaceAll("&quot;", '"').replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
+                await graph.execute("toggleBranch", {nodeId})
+            }
+        }
+        assert.fail("Ownership group expansion did not converge")
+    }
+    const collapsedMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
+    assert.match(collapsedMarkup, /ICs \(1\)/)
+    assert.match(collapsedMarkup, /Workspaces \(1\)/)
+    assert.doesNotMatch(collapsedMarkup, /Bakery one/)
+    await expandOwnershipGroups()
     const treeMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(treeMarkup, /Live · Ownership Tree · 4 components · 2 ownership relationships/)
     assert.match(treeMarkup, /Factory one/)
@@ -199,7 +216,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     assert.match(treeMarkup, /Factory two/)
     assert.match(treeMarkup, /kuinu.demo/)
     assert.doesNotMatch(treeMarkup, /not-authorized/)
-    assert.doesNotMatch(treeMarkup, /data-explorer-expand=/)
+    assert.match(treeMarkup, /aria-expanded="true"/)
     const positions = [...treeMarkup.matchAll(/data-explorer-node="[^"]+"[^>]+transform="translate\((\d+),(\d+(?:\.\d+)?)\)"/g)]
     assert.equal(positions.length, 4, "all authorized live component cards must have positions")
     const coordinates = new Map(positions.map(match => [match[0].match(/data-explorer-node="([^"]+)"/)[1], {x:Number(match[1]),y:Number(match[2])}]))
@@ -208,6 +225,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     await graph.execute("selectNode", {nodeId:bakeryId})
     assert.equal(graph.outbound.at(-1).intent.nodeId, bakeryId)
     await page.execute("changeView", {mode:"Declared"})
+    await expandOwnershipGroups()
     const declaredMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(declaredMarkup, /Declared · Ownership Tree · 3 components · 1 ownership relationships/)
     assert.match(declaredMarkup, /Factory/)
@@ -235,6 +253,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     }
     await page.execute("applyView", {snapshot:largeSnapshot,status:"ready"})
     await page.execute("changeView", {mode:"Live",filter:""})
+    await expandOwnershipGroups()
     const largeMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.equal(largeMarkup, graph.definition.UIdefinition().default.graph.parameters.innerHTML())
     assert.match(largeMarkup, /47 components · 46 ownership relationships/)
@@ -335,6 +354,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     }
     await page.execute("applyView", {snapshot:structuralSnapshot,status:"ready"})
     await page.execute("changeView", {perspective:"Ownership Tree",mode:"Live",filter:""})
+    await expandOwnershipGroups()
     const structureOnlyMarkup = graph.definition.UIdefinition().default.graph.parameters.innerHTML()
     assert.match(structureOnlyMarkup,/Bakery one/)
     assert.match(structureOnlyMarkup,/Factory one/)
