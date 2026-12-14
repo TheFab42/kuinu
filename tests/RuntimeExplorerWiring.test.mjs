@@ -54,7 +54,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     const base = new SyntheticModule(["InteractionComponent"], function () {
         this.setExport("InteractionComponent", MockInteractionComponent)
     }, {context, identifier:"mock:kuinu/InteractionComponent"})
-    const appearancePath = resolve(root, "../../frameworkComponents/interactionComponents/componentAppearance.js")
+    const appearancePath = resolve(root, "../../webPage/frameworkDocumentation/interactionComponents/componentAppearance.js")
     const appearanceModule = new SourceTextModule(readFileSync(appearancePath, "utf8"), {
         context, identifier: appearancePath
     })
@@ -78,7 +78,7 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
         const module = new SourceTextModule(readFileSync(path, "utf8"), {context, identifier:path})
         await module.link(async specifier => {
             if (specifier === "kuinu/InteractionComponent.js") return base
-            if (specifier === "../../frameworkComponents/interactionComponents/componentAppearance.js") return appearanceModule
+            if (specifier === "../../webPage/frameworkDocumentation/interactionComponents/componentAppearance.js") return appearanceModule
             if (specifier === "../declaredOwnershipLayout.js") return layoutModule
             if (specifier === "../domainModelLayout.js") return domainLayoutModule
             throw new Error("Unexpected Explorer import: " + specifier)
