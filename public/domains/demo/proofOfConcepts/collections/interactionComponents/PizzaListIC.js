@@ -20,9 +20,10 @@ export class PizzaListIC extends InteractionComponent {
                 },
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {refreshItems: {}}, outbound: {}},
+            intentContract: {inbound: {refreshItems: {}}, outbound: {refreshItem: {}}},
             intentMapping: {inbound: {refreshItems: [{action: "refreshItems"}]}},
             dataModel: {
+                pizzaSelected: {dataType: "function", resolve: [{method: "callback", source: "pizzaSelected"}]},
                 currencyDisplay: {dataType: "string", resolve: [{method: "binding", source: "currencyDisplay"}]},
                 listLayout: {dataType: "string", resolve: [{method: "value", source: "listLayout"}]},
                 pizzas: {dataType: "array", resolve: [{method: "binding", source: "pizzas"}]},
@@ -54,9 +55,8 @@ export class PizzaListIC extends InteractionComponent {
                             },
                             callback: {
                                 selectPizza: async id => {
-                                    const callback = await this.#interactionComponent.callContract({
-                                        fulfiller: this.#interactionComponent, type: "callback", name: "pizzaSelected"
-                                    })
+                                    const resolveCallback = await this.#interactionComponent.data("pizzaSelected")
+                                    const callback = await resolveCallback()
                                     if (typeof callback === "function") await callback(id)
                                 }
                             }
