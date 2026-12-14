@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Reuse authoritative knowledge, scope investigation, prefer deterministic tools, group independent verification, and measure progress by resolved problems and evidence.",
-        "guidance": "Avoid redundant discovery and approval requests; efficiency never waives correctness."
+        "guidance": "Avoid redundant discovery and approval requests; efficiency never waives correctness. Investigation is a means to establish sufficient evidence for the next justified action, not an objective in itself. Once sufficient evidence exists, proceed; reopen conclusions only when new evidence contradicts them. Prefer a targeted provider or fulfillment correction over an unnecessary architectural redesign."
     },
     "properties": {
         "knowledgeKind": {

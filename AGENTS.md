@@ -25,6 +25,10 @@ Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md
 
 For a broken runtime flow, reproduce it early. Capture the first blocking exception, trace the actual call and contract, classify the cause and correct the smallest authorized divergence. Reproduce the same flow immediately; repeat until unblocked. Do not investigate unrelated test failures or secondary findings before an actionable blocker. If blocked outside scope, report exact evidence and stop dependent work; continue only valuable independent checks. Do not bypass framework boundaries. Use `--describe correctionApproach` for the decision procedure. Keep required baseline and final verification, but avoid repeated full analyses between small runtime corrections.
 
+### Preserve contract sovereignty
+
+A rejected value does not prove the contract is wrong. Trace it to its provider; prefer correcting the invalid value or fulfillment when the declared contract expresses approved intent. Change a contract only with evidence that it misrepresents intended behavior. Do not remove capabilities or alter types, defaults or constraints merely to silence an exception. Obtain authorization for consequential architectural changes. Once sufficient evidence exists, make the smallest justified correction and reproduce the failing flow before expanding investigation.
+
 ## Execution and evidence
 
 Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
