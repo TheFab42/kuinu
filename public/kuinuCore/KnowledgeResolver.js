@@ -332,12 +332,35 @@ export class KnowledgeResolver {
         return Object.freeze(nodes.map(node => this.#summary(node, graph, context)))
     }
 
+    // Only expose declared value types, never arbitrary implementation metadata.
+    #publicContract(contract) {
+        if (!contract || typeof contract !== "object") return undefined
+        const value = declaration => {
+            if (!declaration || typeof declaration !== "object") return {}
+            return Object.fromEntries(["dataType", "optional", "nullable"].filter(key =>
+                typeof declaration[key] === (key === "dataType" ? "string" : "boolean"))
+                .map(key => [key, declaration[key]]))
+        }
+        return Object.freeze({
+            parameters: Object.fromEntries(Object.entries(contract.parameters ?? {}).map(
+                ([name, declaration]) => [name, value(declaration)])),
+            ...(contract.result ? {result: value(contract.result)} : {})
+        })
+    }
+
     async describe(context, {semanticId} = {}) {
         const graph = await this.#visible(context)
         const node = graph.nodes.find(candidate => candidate.id === semanticId)
         if (!node) return Object.freeze({status: "unavailable"})
+        const provider = node.kind === "domainCapability" ?
+            graph.nodes.find(candidate => candidate.kind === "layerCapability" &&
+                graph.edges.some(edge => edge.from === node.id &&
+                    edge.type === "delegatesCapability" && edge.to === candidate.id)) :
+            node.kind === "layerCapability" ? node : undefined
+        const contract = this.#publicContract(provider?.contract)
         return Object.freeze({
             status: "resolved",
+            ...(contract ? {contract} : {}),
             node: this.#summary(node, graph, context),
             edges: Object.freeze(graph.edges.filter(edge => edge.from === semanticId || edge.to === semanticId))
         })
