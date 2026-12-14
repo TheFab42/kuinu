@@ -4,6 +4,31 @@ import { ValueDeclaration } from "./ValueDeclaration.js"
 // Authorized, deterministic entity knowledge resolution.
 // This does not grant execution authority or perform application behavior.
 export class KnowledgeResolver {
+    static declaration = {
+        "identity": {
+            "id": "KnowledgeResolver",
+            "name": "KnowledgeResolver",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Resolve authorized entity knowledge",
+            "description": "Projects the supplied snapshot, filters nodes and edges by consumer read authorization, resolves properties and capabilities, and preserves provenance and unresolved evidence. Does not execute application behavior."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "knowledgeResolution"
+            ],
+            "uses": [
+                "semanticProjection",
+                "provenance"
+            ],
+            "requires": [
+                "authorization"
+            ]
+        }
+    }
+
     #readSnapshot
     #canRead
     constructor({readSnapshot, canRead = () => false}) {

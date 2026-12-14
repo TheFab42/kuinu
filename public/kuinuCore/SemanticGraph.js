@@ -3,6 +3,30 @@ import { SemanticIdentity as identity } from "./SemanticIdentity.js"
 // Trusted infrastructure projection of the common entity catalog.
 // Consumer authorization remains a separate boundary.
 export class SemanticGraph {
+    static declaration = {
+        "identity": {
+            "id": "SemanticGraph",
+            "name": "SemanticGraph",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Project authoritative semantic entities",
+            "description": "Builds a trusted internal graph of entities, domains, registrations, layers, capabilities and instances. Consumer authorization is applied separately."
+        },
+        "properties": {},
+        "relations": {
+            "implements": [
+                "semanticProjection"
+            ],
+            "uses": [
+                "semanticIdentityUtility"
+            ],
+            "distinguishesFrom": [
+                "authorization"
+            ]
+        }
+    }
+
     #nodes = new Map()
     #edges = new Map()
 

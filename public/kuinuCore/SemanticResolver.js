@@ -3,6 +3,27 @@ import { KnowledgeResolver } from "./KnowledgeResolver.js"
 // Compatibility facade for existing semantic discovery callers.
 // KnowledgeResolver is the authoritative common entity knowledge architecture.
 export class SemanticResolver {
+    static declaration = {
+        "identity": {
+            "id": "SemanticResolver",
+            "name": "SemanticResolver",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Provide compatibility for semantic discovery",
+            "description": "Delegates discovery, description and resolution to KnowledgeResolver; preserves existing caller interfaces rather than introducing a second knowledge authority."
+        },
+        "properties": {},
+        "relations": {
+            "uses": [
+                "KnowledgeResolver"
+            ],
+            "implements": [
+                "discovery"
+            ]
+        }
+    }
+
     #knowledge
     constructor({readSnapshot, canRead = () => false}) {
         this.#knowledge = new KnowledgeResolver({readSnapshot, canRead})

@@ -368,6 +368,41 @@
                             },
                             "contextualEvolution": {
                                 "path": "./concepts/knowledge/contextualEvolution.json"
+                            },
+                            "semanticIdentityUtility": {
+                                "path": "./concepts/knowledge/semanticIdentityUtility.json"
+                            },
+                            "semanticProjection": {
+                                "path": "./concepts/knowledge/semanticProjection.json"
+                            },
+                            "knowledgeResolution": {
+                                "path": "./concepts/knowledge/knowledgeResolution.json"
+                            }
+                        }
+                    },
+                    "infrastructure": {
+                        "KnowledgeResolver": {
+                            "path": "./KnowledgeResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SemanticResolver": {
+                            "path": "./SemanticResolver.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "SemanticGraph": {
+                            "path": "./SemanticGraph.js",
+                            "discovery": {
+                                "read": "global"
+                            }
+                        },
+                        "ModuleRegistry": {
+                            "path": "./ModuleRegistry.js",
+                            "discovery": {
+                                "read": "global"
                             }
                         }
                     }

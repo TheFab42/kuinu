@@ -1,0 +1,18 @@
+{
+    "identity": {
+        "id": "semanticIdentityUtility",
+        "name": "Semantic Identity Utility",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Frozen utility object providing typed semantic graph keys and parsing entity and concept references; distinguishes entity, registration, layer, capability and runtime identity namespaces."
+    },
+    "properties": {},
+    "relations": {
+        "uses": [
+            "identity",
+            "registration",
+            "instance"
+        ]
+    }
+}

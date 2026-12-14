@@ -64,6 +64,34 @@ import { LayerDeclaration } from "./LayerDeclaration.js"
 import { CompositionDeclaration } from "./CompositionDeclaration.js"
 
 export class ModuleRegistry {
+    static declaration = {
+        "identity": {
+            "id": "ModuleRegistry",
+            "name": "ModuleRegistry",
+            "type": "Infrastructure"
+        },
+        "semantics": {
+            "purpose": "Govern registration and runtime identity",
+            "description": "Loads domain models, validates declarations, resolves class registrations, tracks owned instances, and supplies authorized structural and semantic discovery boundaries. Permitted communication is distinct from actual subscriptions."
+        },
+        "properties": {},
+        "relations": {
+            "validates": [
+                "declaration"
+            ],
+            "resolves": [
+                "registration",
+                "identity"
+            ],
+            "uses": [
+                "semanticIdentityUtility",
+                "composition",
+                "ownership",
+                "authorization"
+            ]
+        }
+    }
+
 
     static type = "ModuleRegistry"
 
