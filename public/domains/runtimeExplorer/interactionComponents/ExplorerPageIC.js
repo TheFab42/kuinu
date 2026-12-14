@@ -29,7 +29,7 @@ export class ExplorerPageIC extends InteractionComponent {
                     changeView: {}, inspectNeighbor: {}, selectionChanged: {}, refreshRequested: {}, promptSubmitted: {}
                 },
                 outbound: {refreshRequested: {}, inspectRequested: {}, promptSubmitted: {},
-                    applyProjection: {}, showDetails: {}, setView: {}, highlightReferences: {}, showAgentResponse: {}}
+                    applyProjection: {}, applySearchIndex: {}, showDetails: {}, setView: {}, highlightReferences: {}, showAgentResponse: {}}
             },
 
             intentMapping: ({
@@ -88,7 +88,7 @@ export class ExplorerPageIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML:
                     "A read-only, authorization-filtered view. Not all runtime evidence is available."},
                 style: [{when: {}, style: {fontSize: "14px", color: "#485046", marginBottom: "16px"}}]},
-            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
+            controls: {parent: "shell", className: "GraphControlsIC", domain: "kuinu.runtimeExplorer", subscriptions: {outbound: ["applySearchIndex"]}, style: [{when: {}, style: {padding: "0", margin: "0", width: "100%", minWidth: "0"}}]},
             status: {parent: "introduction", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#escape(
                     this.#status + " · " + this.#snapshot.nodes.length +
@@ -129,6 +129,8 @@ export class ExplorerPageIC extends InteractionComponent {
                     })
                 }
                 await this.#send("RuntimeGraphIC", "applyProjection", {snapshot})
+                const semanticIds = new Set(snapshot.semanticNodeIds ?? snapshot.nodes.map(node => node.id))
+                await this.#send("controls", "applySearchIndex", {nodes: snapshot.nodes.filter(node => semanticIds.has(node.id))})
                 await this.#interactionComponent.refreshInteractionComponent("status")
             },
 

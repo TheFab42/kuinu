@@ -144,7 +144,17 @@ export class RuntimeGraphIC extends InteractionComponent {
             Available_setView: async ({perspective, filter, zoom, fit, mode, allAuthorization, authorizationOperation, semanticDecay, focusNodeId}) => {
                 if(typeof focusNodeId==="string" && this.#snapshot.nodes.some(n=>n.id===focusNodeId)) {
                     this.#selected=focusNodeId
+                    if (this.#perspective === "Semantics") {
+                        this.#filter = ""
+                        this.#pendingFit = false
+                        this.#camera.scale = Math.max(this.#camera.scale, 1.15 / this.#zoom)
+                    }
                     await this.#interactionComponent.refreshInteractionComponent("graph")
+                    if (this.#perspective === "Semantics") requestAnimationFrame(() => {
+                        const surface = document.querySelector("[data-explorer-viewport]")
+                        const node = [...(surface?.querySelectorAll("[data-explorer-node]") ?? [])].find(element => element.dataset.explorerNode === focusNodeId)
+                        if (node && this.#selected === focusNodeId) this.#centerSemanticNode(surface,node)
+                    })
                     return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
                 }
                 if (Number.isFinite(semanticDecay)) this.#semanticDecay = Math.max(.15, Math.min(2.2, semanticDecay))
@@ -600,7 +610,7 @@ export class RuntimeGraphIC extends InteractionComponent {
             const shortSubtitle=subtitle.length>30?subtitle.slice(0,29)+"…":subtitle
             const showLabel=agent || selected || Boolean(search) || this.#zoom>=1.5 || node.kind==="domain"
             const radius=agent||selected?16:node.kind==="domain"?15:9
-            return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(agent||search?1:focused?opacity(distance(id),.12):.55)+'" class="semantic-neuron '+(agent?"agent-evidence":"")+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><circle r="'+(radius+6)+'" fill="'+(agent?"#C7F000":color)+'" opacity="'+(agent?".38":".12")+'"/><circle r="'+radius+'" fill="'+color+'"/>'+(showLabel?'<text x="20" y="4" font-size="12" font-weight="600" fill="'+color+'" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(label)+'</text>':"")+'<title>'+this.#escape(label+' · '+subtitle+' · '+id)+'</title></g>'
+            return '<g data-explorer-node="'+this.#escape(id)+'" role="button" tabindex="0" aria-label="'+this.#escape(label)+'" opacity="'+(agent||search?1:selected?1:focused?opacity(distance(id),.06):.55)+'" class="semantic-neuron '+(agent?"agent-evidence":"")+'" style="cursor:pointer" transform="translate('+p.x+','+p.y+')"><circle r="'+(radius+6)+'" fill="'+(agent?"#C7F000":color)+'" opacity="'+(agent?".38":".12")+'"/><circle r="'+radius+'" fill="'+color+'"/>'+(showLabel?'<text x="20" y="4" font-size="12" font-weight="600" fill="'+color+'" stroke="#151719" stroke-width="3" paint-order="stroke">'+this.#escape(label)+'</text>':"")+'<title>'+this.#escape(label+' · '+subtitle+' · '+id)+'</title></g>'
 
         }).join("")
         return '<div role="status" style="font-size:12px;color:#E7F0F8;margin-bottom:10px">'+this.#escape(this.#mode)+' · Semantics · '+positions.size+' of '+source.length+' authorized semantic nodes · '+visibleEdges.length+' relationships'+(this.#snapshot.semanticTruncated?" · bounded discovery":"")+' · Select a node to explore semantic reach</div>'+this.#treeLegend([["Domain","#B9DDBB"],["Concept","#D9C9ED"],["Capability","#F2D5A0"],["Component / layer","#BBDDF5"],... [["Orchestrator","orchestrator"],["IC","interactionComponent"],["Workspace","workspace"],["API","api"],["AI agent","aiAgent"],["Collection","collection"],["FabElement","fabElement"]].map(([label,type])=>[label,componentAppearance[type]?.color ?? "#BBDDF5"])],[["Semantic relationship (source → target)","#81949D",true],["Reachable relationship (fades with distance)","#C7F000",true]])+'<svg viewBox="0 0 '+size+' '+size+'" width="'+Math.round(size*this.#zoom)+'" height="'+Math.round(size*this.#zoom)+'" role="group" aria-label="Authorized semantic landscape"><style>@keyframes kuinuEvidenceBreath{0%,100%{opacity:1}50%{opacity:.55}}.agent-evidence{animation:kuinuEvidenceBreath 3.6s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.agent-evidence{animation:none}}.semantic-neuron:hover,.semantic-neuron:focus{opacity:1!important;filter:brightness(1.35)}.semantic-neuron:hover circle,.semantic-neuron:focus circle{stroke:#fff;stroke-width:1.5}</style><defs><marker id="semantic-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#81949D"/></marker></defs><g transform="translate('+this.#offsetX+','+this.#offsetY+')">'+backgrounds.join("")+lines+cards+'</g></svg>'

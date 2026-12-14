@@ -19,12 +19,12 @@ export class GraphControlsIC extends InteractionComponent {
 
         layer: {
             intentContract: {
-                inbound: {},
-                outbound: {changeView: {}, refreshRequested: {}}
+                inbound: {applySearchIndex: {}},
+                outbound: {changeView: {}, refreshRequested: {}, inspectNeighbor: {}}
             },
 
             intentMapping: ({
-                inbound: {}
+                inbound: {applySearchIndex: [{action: "applySearchIndex"}]}
             }),
 
             dataModel: ({}),
@@ -36,6 +36,8 @@ export class GraphControlsIC extends InteractionComponent {
                     definition: {id: 0, priority: -1},
                     actions: {
                         changeView: {action: "Available_changeView"},
+                        applySearchIndex: {action: "Available_applySearchIndex"},
+                        chooseSearchResult: {action: "Available_chooseSearchResult"},
                         refreshRequested: {action: "Available_refreshRequested"}
                     }
                 }}
@@ -44,6 +46,8 @@ export class GraphControlsIC extends InteractionComponent {
     }
     #perspective = "Semantics"
     #filter = ""
+    #searchNodes = []
+    #searchResults = []
     #mode = "Live"
     #zoom = 1
     #semanticDecay = 0.15 + 2.05 * (1 - 0.77)
@@ -57,6 +61,11 @@ export class GraphControlsIC extends InteractionComponent {
                 parameters: {tag: "span", innerHTML: () => this.#markup()},
                 events: [
                     {event: "click", function: async event => {
+                        const result = event.target.closest("[data-search-result]")
+                        if (result) {
+                            await this.#interactionComponent.stateChange({action:"chooseSearchResult",args:{nodeId:result.dataset.searchResult}})
+                            return
+                        }
                         const mode = event.target.closest("[data-explorer-mode]")
                         if (mode) await this.#interactionComponent.stateChange({action: "changeView", args: {mode: mode.dataset.explorerMode}})
                         const button = event.target.closest("[data-explorer-perspective]")
@@ -84,8 +93,8 @@ export class GraphControlsIC extends InteractionComponent {
                             await this.#interactionComponent.stateChange({action: "changeView", args: {semanticDecay: 0.15 + 2.05 * (1-Number(event.target.value)/100)}})
                         }
                         if (event.target.matches("[data-explorer-filter]")) {
-                            await this.#interactionComponent.stateChange({action: "changeView",
-                                args: {filter: event.target.value}})
+                            if (this.#perspective === "Semantics") this.#updateSuggestions(event.target)
+                            else await this.#interactionComponent.stateChange({action: "changeView", args: {filter: event.target.value}})
                         }
                     }}
                 ],
@@ -93,6 +102,18 @@ export class GraphControlsIC extends InteractionComponent {
         }}),
 
         actions: {
+            Available_applySearchIndex: async ({nodes}) => {
+                this.#searchNodes = Array.isArray(nodes) ? nodes : []
+                this.#searchResults = []
+                await this.#interactionComponent.refreshInteractionComponent("controls")
+            },
+            Available_chooseSearchResult: async ({nodeId}) => {
+                const result = this.#searchResults.find(node => node.id === nodeId)
+                if (!result) return
+                this.#searchResults = []
+                await this.#interactionComponent.refreshInteractionComponent("controls")
+                return this.#interactionComponent.intent2Owner({type:"inspectNeighbor",intent:{nodeId}})
+            },
             Available_changeView: async args => {
                 const allowed = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model", "Presentation", "Behavior"]
                 if (args.perspective && allowed.includes(args.perspective)) this.#perspective = args.perspective
@@ -109,7 +130,7 @@ export class GraphControlsIC extends InteractionComponent {
                 }
                 if (!Number.isFinite(args.semanticDecay) && typeof args.filter !== "string") await this.#interactionComponent.refreshInteractionComponent("controls")
                 return this.#interactionComponent.intent2Owner({type: "changeView",
-                    intent: {perspective: this.#perspective, filter: this.#filter, zoom: this.#zoom, fit: args.fit === true, mode: this.#mode,
+                    intent: {perspective: this.#perspective, filter: this.#perspective === "Semantics" ? "" : this.#filter, zoom: this.#zoom, fit: args.fit === true, mode: this.#mode,
                         allAuthorization: this.#allAuthorization, authorizationOperation: this.#authorizationOperation, semanticDecay: this.#semanticDecay}})
             },
 
@@ -117,6 +138,21 @@ export class GraphControlsIC extends InteractionComponent {
                 this.#interactionComponent.intent2Owner({type: "refreshRequested", intent: {}})
         }
     })
+    #updateSuggestions(input) {
+        const query = input.value.trim().toLowerCase()
+        const label = node => node.name || node.label || node.id
+        const rank = node => label(node).toLowerCase() === query ? 0 : label(node).toLowerCase().startsWith(query) ? 1 : 2
+        this.#searchResults = query.length < 3 ? [] : this.#searchNodes.filter(node =>
+            (this.#mode !== "Declared" || node.kind !== "instance") &&
+            (label(node) + " " + node.id).toLowerCase().includes(query))
+            .sort((a,b) => rank(a)-rank(b) || label(a).localeCompare(label(b)) || a.id.localeCompare(b.id)).slice(0,12)
+        const panel = input.parentElement.querySelector("[data-search-suggestions]")
+        if (!panel) return
+        panel.hidden = query.length < 3
+        panel.innerHTML = this.#searchResults.map(node =>
+            '<button type="button" data-search-result="'+this.#escape(node.id)+'" style="display:block;width:100%;height:auto;text-align:left;padding:8px;white-space:normal">'+this.#escape(label(node))+
+            '<small style="display:block;color:#b5c0c5">'+this.#escape(node.kind+" · "+node.id)+'</small></button>').join("") || "No matching nodes"
+    }
     #escape(value) {
         return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
     }
@@ -143,9 +179,9 @@ export class GraphControlsIC extends InteractionComponent {
                     (operation === this.#authorizationOperation ? '#C7F000' : '#394245') + '">' +
                     (operation === 'receiveIntents' ? 'Intent access' : 'Instantiation access') + '</button>').join('') : '') +
             (this.#perspective === "Semantics" ? '<label style="display:flex;align-items:center;gap:6px">Semantic Reach <input data-semantic-reach type="range" min="0" max="100" step="1" value="' + Math.round(100*(1-(this.#semanticDecay-.15)/2.05)) + '" aria-label="Semantic reach (right extends reach)"></label>' : "") +
-            '<input aria-label="Filter authorized semantic nodes" data-explorer-filter placeholder="Search components" value="' +
-            this.#escape(this.#filter) +
-            '" style="padding:4px;max-width:175px;border:1px solid #aaa;border-radius:6px">' +
+            '<span style="position:relative;z-index:20"><input aria-label="Search authorized semantic nodes" data-explorer-filter placeholder="Search knowledge" value="' +
+            this.#escape(this.#perspective === "Semantics" ? "" : this.#filter) +
+            '" style="padding:4px;max-width:175px;border:1px solid #aaa;border-radius:6px"><span hidden data-search-suggestions style="position:absolute;top:100%;left:0;width:340px;max-height:320px;overflow:auto;background:#2C3235;padding:6px;border-radius:6px;box-shadow:0 5px 15px #0008"></span></span>' +
             '<button type="button" data-explorer-zoom="-0.25" aria-label="Zoom out">−</button>' +
             '<button type="button" data-explorer-zoom="0.25" aria-label="Zoom in">+</button>' +
             '<button type="button" data-explorer-fit>Fit view</button>' +
