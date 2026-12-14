@@ -64,8 +64,7 @@ export class BigPicturePage extends InteractionComponent {
                 parent: "shell", className: "FabElement",
                 parameters: {tag: "h1", innerHTML: "Kuinu Framework - the Big Picture"},
                 style: this.#styles(breakpoint => ({
-                    margin: "0", fontSize: breakpoint === "mobile" ? "24px" : "30px",
-                    fontWeight: "bold", color: "#252923", lineHeight: "1.25",
+                    margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.25",
                     minWidth: "0"
                 }))
             },
