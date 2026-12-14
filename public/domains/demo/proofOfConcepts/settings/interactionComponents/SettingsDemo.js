@@ -15,8 +15,8 @@ export class SettingsDemo extends InteractionComponent {
         relations: {represents: ["kuinu.demo.proofOfConcepts.settings:runtimeConfiguration"]},
         layer: {
             settingsContract: {
-                color: {dataType: "string"},
-                fontSize: {dataType: "number"},
+                color: {dataType: "string", defaultValue: "#C7F000"},
+                fontSize: {dataType: "number", defaultValue: 24},
                 language: {dataType: "string", defaultValue: "en"}
             },
 
