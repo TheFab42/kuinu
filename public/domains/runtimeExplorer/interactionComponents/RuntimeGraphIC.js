@@ -108,7 +108,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                                 this.#semanticLayoutCache = null
                             }
                             this.#pendingFit = true
-                            await this.#interactionComponent.refreshInteractionComponent("graph")
+                            if (domainAction === "select") await this.#refreshWithThrobber()
+                            else await this.#interactionComponent.refreshInteractionComponent("graph")
                             return
                         }
                         const branch = event.target.closest("[data-explorer-expand]")
@@ -175,7 +176,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                     })
                     return this.#interactionComponent.intent2Owner({type:"selectionChanged",intent:{nodeId:focusNodeId,revision:this.#snapshot.revision??null}})
                 }
-                if (Number.isFinite(nodeSpacing) && this.#nodeSpacing !== nodeSpacing) {
+                const spacingChanged = Number.isFinite(nodeSpacing) && this.#nodeSpacing !== nodeSpacing
+                if (spacingChanged) {
                     this.#nodeSpacing = Math.max(.8,Math.min(2,nodeSpacing))
                     this.#semanticLayoutCache = null
                 }
@@ -215,7 +217,8 @@ export class RuntimeGraphIC extends InteractionComponent {
                     this.#offsetX = this.#offsetY = 0
                     this.#camera = {x: 0, y: 0, scale: 1}
                 }
-                await this.#interactionComponent.refreshInteractionComponent("graph")
+                if (spacingChanged && this.#perspective === "Semantics") await this.#refreshWithThrobber()
+                else await this.#interactionComponent.refreshInteractionComponent("graph")
             },
 
             Available_toggleBranch: async ({nodeId}) => {
@@ -264,6 +267,27 @@ export class RuntimeGraphIC extends InteractionComponent {
             }
         }
     })
+    async #refreshWithThrobber() {
+        const surface = document.querySelector("[data-explorer-viewport]")
+        const host = surface?.parentElement
+        if (!host) return await this.#interactionComponent.refreshInteractionComponent("graph")
+        const overlay = document.createElement("div")
+        overlay.setAttribute("role", "status")
+        overlay.setAttribute("aria-label", "Updating semantic network")
+        overlay.style.cssText = "position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#15171999;pointer-events:auto"
+        const spinner = document.createElement("img")
+        spinner.src = new URL("../../../kuinuCore/resources/spinner.gif", import.meta.url).href
+        spinner.alt = ""
+        spinner.width = spinner.height = 64
+        overlay.append(spinner)
+        host.append(overlay)
+        try {
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+            await this.#interactionComponent.refreshInteractionComponent("graph")
+        } finally {
+            overlay.remove()
+        }
+    }
     #centerSemanticNode(surface,node) {
         if(this.#perspective!=="Semantics") return
         const rect=node.querySelector("circle")?.getBoundingClientRect()
