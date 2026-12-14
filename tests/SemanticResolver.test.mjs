@@ -10,7 +10,7 @@ test("default resolver discloses nothing", async () => {
 })
 test("visibility filters edges and counts before limiting", async () => {
     const resolver = new SemanticResolver({readSnapshot:()=>snapshot,canRead:(_,node)=>node.id===id.domain("kuinu.demo")})
-    assert.deepEqual(await resolver.discover({}, {limit:1}), [{id:id.domain("kuinu.demo"),kind:"domain"}])
+    assert.deepEqual(await resolver.discover({}, {limit:1}), [{id:id.domain("kuinu.demo"),kind:"domain",provenance:{origin:"declared",revision:null}}])
     assert.deepEqual((await resolver.describe({}, {semanticId:id.domain("kuinu.demo")})).edges, [])
     assert.deepEqual(await resolver.resolve({}, {capabilityId:"unknown"}), {status:"unavailable"})
 })
@@ -18,7 +18,7 @@ test("visibility filters edges and counts before limiting", async () => {
 test("asynchronous authorization permits only explicit true", async () => {
     const resolver = new SemanticResolver({readSnapshot:()=>snapshot,
         canRead:async (_,node)=>node.id===id.domain("kuinu.demo") ? true : undefined})
-    assert.deepEqual(await resolver.discover({}), [{id:id.domain("kuinu.demo"),kind:"domain"}])
+    assert.deepEqual(await resolver.discover({}), [{id:id.domain("kuinu.demo"),kind:"domain",provenance:{origin:"declared",revision:null}}])
     assert.deepEqual(await resolver.describe({}, {semanticId:id.domain("kuinu")}), {status:"unavailable"})
 })
 
@@ -56,7 +56,7 @@ test("candidate resolution never selects between equally visible live incarnatio
     const resolver = new SemanticResolver({readSnapshot:()=>data,canRead:()=>true})
     assert.deepEqual(await resolver.resolve({}, {capabilityId}),{status:"ambiguous"})
     const scoped = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.id!==id.instance("second")})
-    assert.deepEqual(await scoped.resolve({}, {capabilityId}),{status:"incomplete",candidate:{id:id.instance("first"),kind:"instance"}})
+    assert.deepEqual(await scoped.resolve({}, {capabilityId}),{status:"incomplete",candidate:{id:id.instance("first"),kind:"instance",provenance:{origin:"declared",revision:null},relations:[{type:"instanceOf",target:id.class(classId),targetEntityId:null}]}})
     const hidden = new SemanticResolver({readSnapshot:()=>data,canRead:(_,node)=>node.kind!=="instance"})
     assert.deepEqual(await hidden.resolve({}, {capabilityId}),{status:"unavailable"})
 })
