@@ -44,9 +44,9 @@ jobs:
           export RSYNC_RSH="ssh -i $HOME/.ssh/kuinu_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes"
           target="$SSH_USER@$SSH_HOST"
           ssh -i ~/.ssh/kuinu_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes "$target" "test -d '$DEPLOY_ROOT/public' && test -d '$DEPLOY_ROOT/backend' && command -v rsync"
-          rsync -az --exclude='/.git/' --exclude='.DS_Store' --exclude='*.local.php' --exclude='agent-quota.json' backend/ "$target:$DEPLOY_ROOT/backend/"
-          rsync -az --exclude='.DS_Store' database/ "$target:$DEPLOY_ROOT/database/"
-          rsync -az --exclude='.DS_Store' --exclude='*.local.php' public/ "$target:$DEPLOY_ROOT/public/"
+          rsync -az --itemize-changes --stats --human-readable --exclude='/.git/' --exclude='.DS_Store' --exclude='*.local.php' --exclude='agent-quota.json' backend/ "$target:$DEPLOY_ROOT/backend/"
+          rsync -az --itemize-changes --stats --human-readable --exclude='.DS_Store' database/ "$target:$DEPLOY_ROOT/database/"
+          rsync -az --itemize-changes --stats --human-readable --exclude='.DS_Store' --exclude='*.local.php' public/ "$target:$DEPLOY_ROOT/public/"
       - name: Remove deployment key
         if: always()
         run: rm -f ~/.ssh/kuinu_deploy
