@@ -240,7 +240,7 @@ export class ExplorerOrchestrator extends Orchestrator {
             await deliver("Thinking…")
             const snapshot = this.#snapshot
             if (!snapshot) throw new Error("No authorized snapshot available")
-            const generation = this.#generation
+            let generation = this.#generation
             const projections = {ownership: this.#structuralSnapshot, semantics: this.#semanticSnapshot, domains: this.#domainModelSnapshot}
             let projectionsDirty = false
             const refreshAgentProjections = async () => {
@@ -259,12 +259,13 @@ export class ExplorerOrchestrator extends Orchestrator {
                 seen.clear()
                 references = []
                 projectionsDirty = false
+                generation = this.#generation
             }
             const seen = new Map()
             let references = []
             const input = [{role: "user", content: JSON.stringify({question, mode: mode ?? "live", limitations: snapshot.limitations})}]
             for (let round = 0; round < 8; round++) {
-                if (generation !== this.#generation) throw new Error("Knowledge refreshed; please ask again")
+                if (generation !== this.#generation) await refreshAgentProjections()
                 const http = await fetch(new URL("../../demo/agent/apis/agent.php", import.meta.url), {
                     method: "POST", headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({demo: "explorer", input})
@@ -274,7 +275,7 @@ export class ExplorerOrchestrator extends Orchestrator {
                 input.push(...response.output)
                 const calls = response.output.filter(item => item.type === "function_call")
                 if (!calls.length) {
-                    if (generation !== this.#generation) throw new Error("Knowledge refreshed; please ask again")
+                    if (generation !== this.#generation) await refreshAgentProjections()
                     await deliver(response.output.filter(item => item.type === "message").flatMap(item => item.content ?? []).map(item => item.text ?? item.refusal ?? "").join("\n") || "No answer received.", references)
                     return
                 }
