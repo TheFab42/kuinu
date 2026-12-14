@@ -8,6 +8,14 @@ function picture(filename, description) {
     return '<img src="' + source.href + '" alt="' + description + '" style="display:block;width:100%;height:auto;">'
 }
 
+function layerDescription(title, description, color) {
+    return '<div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start"><span aria-hidden="true" style="width:14px;height:14px;margin-top:6px;border-radius:4px;border:1px solid #777;background:' + color + '"></span><div><h2 class="kuinu-page-subtitle" style="margin:0;overflow-wrap:anywhere">' + title + '</h2><p class="kuinu-page-flow" style="margin:6px 0 0">' + description + '</p></div></div>'
+}
+
+function governorDescription(title, items) {
+    return '<section style="background:#fff;border:1px solid #d9ddd4;border-radius:6px;padding:12px"><h2 class="kuinu-page-subtitle" style="margin:0 0 8px">' + title + '</h2><div aria-hidden="true" style="width:32px;height:3px;background:#91AD00"></div><ul class="kuinu-page-flow" style="padding-left:18px;margin:12px 0 0">' + items.map(item => '<li style="margin-bottom:6px">' + item + '</li>').join("") + '</ul></section>'
+}
+
 export class BigPicturePage extends InteractionComponent {
     static declaration = {
         identity: {
@@ -89,9 +97,9 @@ export class BigPicturePage extends InteractionComponent {
             },
             layersHeading: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLeftLayers.png", "Layers")},
+                parameters: {tag: "span", innerHTML: "Architectural layers"},
                 style: this.#styles(() => ({
-                    display: "block", width: "40%", minWidth: "0", alignSelf: "center", ...{gridColumn: "1", gridRow: "1"}
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: "1", gridRow: "1"}
                 }))
             },
             architectureHeading: {
@@ -101,14 +109,14 @@ export class BigPicturePage extends InteractionComponent {
             },
             governorsHeading: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarRightGovernors.png", "Governors")},
+                parameters: {tag: "span", innerHTML: "Governance"},
                 style: this.#styles(() => ({
-                    display: "block", width: "55%", minWidth: "0", alignSelf: "center", ...{gridColumn: "3", gridRow: "1"}
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: "3", gridRow: "1"}
                 }))
             },
             layer1Description: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLayer1.png", "Interaction modalities")},
+                parameters: {tag: "span", innerHTML: layerDescription("Interaction modalities", "User and agent access through workspaces and agents.", "#EAE3F3")},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px", ...{gridColumn: "1", gridRow: "2"}
                 }))
@@ -147,14 +155,14 @@ export class BigPicturePage extends InteractionComponent {
             },
             governor1: {
                 parent: "governors", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarRight1.png", "Domain Model governor")},
+                parameters: {tag: "span", innerHTML: governorDescription("Domain Model", ["Defines identities, concepts and relationships", "Governs allowed communication and authorization", "Supports consistent semantics across components", "Governs cross-domain workflows and component reuse"])},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center"
                 }))
             },
             governor2: {
                 parent: "governors", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarRight2.png", "Protocol governor")},
+                parameters: {tag: "span", innerHTML: governorDescription("Registry", ["Component catalogue", "Contracts and declarations", "Runtime discovery and instantiation", "Versioning and reuse across domains"])},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center"
                 }))
@@ -176,14 +184,14 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer2A: {
                 parent: "layer2Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLayer2A.png", "Interaction Components")},
+                parameters: {tag: "span", innerHTML: layerDescription("Interaction Components", "Composable, reusable, technology-agnostic UI components.", "#E7F0F8")},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer2B: {
                 parent: "layer2Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLayer2B.png", "Orchestrators")},
+                parameters: {tag: "span", innerHTML: layerDescription("Orchestrators", "Deterministic workflows, business rules and coordination.", "#F4EFE4")},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
@@ -212,14 +220,14 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer3A: {
                 parent: "layer3Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLayer3A.png", "APIs")},
+                parameters: {tag: "span", innerHTML: layerDescription("APIs", "Integration with external systems and services.", "#E5E5E5")},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer3B: {
                 parent: "layer3Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("SidebarLayer3B.png", "Backends")},
+                parameters: {tag: "span", innerHTML: layerDescription("Backends", "Technology-agnostic external systems, databases, LLMs and services.", "#EAE3F3")},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
