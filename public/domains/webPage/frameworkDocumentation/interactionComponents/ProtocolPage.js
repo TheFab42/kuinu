@@ -33,6 +33,20 @@ function highlight(source) {
     return result + escapeHTML(source.slice(previous))
 }
 
+// A reading guide, not a second protocol declaration. The complete source follows.
+function protocolOverview() {
+    const panel = (heading, content) => '<section style="border:1px solid #505650;border-radius:8px;padding:16px;min-width:0"><div style="color:#C7F000;font-weight:600;margin-bottom:12px">' + heading + '</div>' + content + '</section>'
+    const rows = names => names.map(name => '<div style="padding:4px 0">' + name + '</div>').join("")
+    const caption = text => '<div style="color:#aaa;font-size:13px;margin-bottom:12px">' + text + '</div>'
+    return '<div style="padding:20px;border-bottom:1px solid #444"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace">' +
+        '<div>' + caption('Declarative knowledge — discoverable before instantiation') +
+        panel('static declaration', rows(['identity','semantics','relations']) + '<div style="margin-top:12px">' +
+            panel('layer', rows(['settingsContract','dataContract','intentContract','intentMapping','dataModel','stateMachine'])) + '</div>') + '</div>' +
+        '<div>' + caption('Executable fulfillment — instance-specific behavior') +
+        panel('defineInteractionComponent', rows(['layer','modifiers','enumResolvers','outputFulfillment','UIdefinition','actions'])) + '</div>' +
+        '</div></div>'
+}
+
 export class ProtocolPage extends InteractionComponent {
     static declaration = {
         identity: {
@@ -41,7 +55,7 @@ export class ProtocolPage extends InteractionComponent {
             type: "InteractionComponent"
         },
 
-        semantics: {description: "Displays the protocol overview and syntax-highlighted PizzaOven example source.",  purpose: "Explain the Kuinu Protocol through a visual overview and annotated source"},
+        semantics: {description: "Displays the protocol overview and structured reading guide and syntax-highlighted PizzaOven example source.",  purpose: "Explain the Kuinu Protocol through a visual overview and annotated source"},
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:kuinuProtocol"]},
 
         layer: {
@@ -85,7 +99,7 @@ export class ProtocolPage extends InteractionComponent {
             example: {
                 parent: this,
                 className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div><pre style="margin:0;padding:20px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(this.#source) + '</code></pre>'},
+                parameters: {tag: "span", innerHTML: () => '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #444"><strong style="color:#C7F000">PizzaOven.js</strong><a style="color:#C7F000" href="' + exampleURL.href + '" target="_blank" rel="noopener">View source</a></div>' + protocolOverview() + '<pre style="margin:0;padding:20px;overflow-x:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4"><code>' + highlight(this.#source) + '</code></pre>'},
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "block", width: "calc(100% - 24px)", maxWidth: "1450px", minWidth: "0", margin: "24px auto 32px", backgroundColor: "#101010", color: "#F5F5F5", borderRadius: "12px", overflow: "hidden", boxSizing: "border-box"}}))
             }
         }})
