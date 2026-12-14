@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule019",
+        "name": "PROT-019",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A valid negative business result is not an execution failure. Business interpretation and compensation require explicit behavior. Sequential action execution MUST stop on rejection or failure; already initiated parallel actions are not implicitly cancelled.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-019"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision10",
+            "Messenger",
+            "StateMachine"
+        ]
+    }
+}

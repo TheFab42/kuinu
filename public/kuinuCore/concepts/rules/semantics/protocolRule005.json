@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule005",
+        "name": "PROT-005",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Semantics describe purpose, user goals and guidance. They do not grant authority or substitute for formal contracts or state machine constraints.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-005"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision04",
+            "protoDecision05",
+            "KnowledgeResolver"
+        ]
+    }
+}

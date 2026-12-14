@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule037",
+        "name": "PROT-037",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Compatibility is intent-specific and layer-aware. Convenience mechanisms MUST resolve to explicit intent sets without bypassing authorization or compatibility. REQ-007 tracks consolidation and inspection.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-037"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision03",
+            "protoDecision09",
+            "protoDecision10",
+            "ModuleRegistry",
+            "Messenger"
+        ]
+    }
+}

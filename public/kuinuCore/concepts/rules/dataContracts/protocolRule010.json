@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule010",
+        "name": "PROT-010",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Callbacks MUST NOT serve as behavioral command channels. Behavioral requests use intents. A callback's technical ability to cause side effects does not authorize that use.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-010"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "ContractHandler",
+            "ValueDeclaration",
+            "runtimeConstraintUtility"
+        ]
+    }
+}

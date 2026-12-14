@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule030",
+        "name": "PROT-030",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Presentation is modality-independent in principle. The current visual Workspace is an implementation; generalized Interface remains REQ-003.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-030"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision09",
+            "protoDecision15",
+            "Orchestrator",
+            "Workspace",
+            "presentationResolution"
+        ]
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule022",
+        "name": "PROT-022",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A rejected guard MUST NOT initiate its transition. A successful action may complete the declared target transition.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-022"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision14",
+            "StateMachine"
+        ]
+    }
+}

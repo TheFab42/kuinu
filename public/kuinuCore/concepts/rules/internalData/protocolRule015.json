@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule015",
+        "name": "PROT-015",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Internal data is layer-private unless explicitly exposed. Neither data model declaration nor semantic discovery automatically grants external access.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-015"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "DataResolver"
+        ]
+    }
+}

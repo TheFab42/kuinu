@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule046",
+        "name": "PROT-046",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Planned extensions MUST be identified separately from current capabilities. Documentation MUST NOT imply implementation or conformance without evidence.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-046"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision06",
+            "protoDecision13",
+            "protoDecision15"
+        ]
+    }
+}

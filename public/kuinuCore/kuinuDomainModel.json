@@ -764,6 +764,259 @@
                             }
                         }
                     }
+                },
+                "rules": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "domains": {
+                        "layers": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule001": {
+                                        "path": "./concepts/rules/layers/protocolRule001.json"
+                                    },
+                                    "protocolRule002": {
+                                        "path": "./concepts/rules/layers/protocolRule002.json"
+                                    },
+                                    "protocolRule003": {
+                                        "path": "./concepts/rules/layers/protocolRule003.json"
+                                    },
+                                    "protocolRule004": {
+                                        "path": "./concepts/rules/layers/protocolRule004.json"
+                                    }
+                                }
+                            }
+                        },
+                        "semantics": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule005": {
+                                        "path": "./concepts/rules/semantics/protocolRule005.json"
+                                    },
+                                    "protocolRule006": {
+                                        "path": "./concepts/rules/semantics/protocolRule006.json"
+                                    },
+                                    "protocolRule007": {
+                                        "path": "./concepts/rules/semantics/protocolRule007.json"
+                                    }
+                                }
+                            }
+                        },
+                        "dataContracts": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule008": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule008.json"
+                                    },
+                                    "protocolRule009": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule009.json"
+                                    },
+                                    "protocolRule010": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule010.json"
+                                    },
+                                    "protocolRule011": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule011.json"
+                                    },
+                                    "protocolRule012": {
+                                        "path": "./concepts/rules/dataContracts/protocolRule012.json"
+                                    }
+                                }
+                            }
+                        },
+                        "internalData": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule013": {
+                                        "path": "./concepts/rules/internalData/protocolRule013.json"
+                                    },
+                                    "protocolRule014": {
+                                        "path": "./concepts/rules/internalData/protocolRule014.json"
+                                    },
+                                    "protocolRule015": {
+                                        "path": "./concepts/rules/internalData/protocolRule015.json"
+                                    }
+                                }
+                            }
+                        },
+                        "intents": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule016": {
+                                        "path": "./concepts/rules/intents/protocolRule016.json"
+                                    },
+                                    "protocolRule017": {
+                                        "path": "./concepts/rules/intents/protocolRule017.json"
+                                    },
+                                    "protocolRule018": {
+                                        "path": "./concepts/rules/intents/protocolRule018.json"
+                                    },
+                                    "protocolRule019": {
+                                        "path": "./concepts/rules/intents/protocolRule019.json"
+                                    },
+                                    "protocolRule020": {
+                                        "path": "./concepts/rules/intents/protocolRule020.json"
+                                    }
+                                }
+                            }
+                        },
+                        "stateMachines": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule021": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule021.json"
+                                    },
+                                    "protocolRule022": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule022.json"
+                                    },
+                                    "protocolRule023": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule023.json"
+                                    },
+                                    "protocolRule024": {
+                                        "path": "./concepts/rules/stateMachines/protocolRule024.json"
+                                    }
+                                }
+                            }
+                        },
+                        "settings": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule025": {
+                                        "path": "./concepts/rules/settings/protocolRule025.json"
+                                    },
+                                    "protocolRule026": {
+                                        "path": "./concepts/rules/settings/protocolRule026.json"
+                                    }
+                                }
+                            }
+                        },
+                        "presentation": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule027": {
+                                        "path": "./concepts/rules/presentation/protocolRule027.json"
+                                    },
+                                    "protocolRule028": {
+                                        "path": "./concepts/rules/presentation/protocolRule028.json"
+                                    },
+                                    "protocolRule029": {
+                                        "path": "./concepts/rules/presentation/protocolRule029.json"
+                                    },
+                                    "protocolRule030": {
+                                        "path": "./concepts/rules/presentation/protocolRule030.json"
+                                    }
+                                }
+                            }
+                        },
+                        "apiServices": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule031": {
+                                        "path": "./concepts/rules/apiServices/protocolRule031.json"
+                                    },
+                                    "protocolRule032": {
+                                        "path": "./concepts/rules/apiServices/protocolRule032.json"
+                                    },
+                                    "protocolRule033": {
+                                        "path": "./concepts/rules/apiServices/protocolRule033.json"
+                                    },
+                                    "protocolRule034": {
+                                        "path": "./concepts/rules/apiServices/protocolRule034.json"
+                                    }
+                                }
+                            }
+                        },
+                        "governance": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule035": {
+                                        "path": "./concepts/rules/governance/protocolRule035.json"
+                                    },
+                                    "protocolRule036": {
+                                        "path": "./concepts/rules/governance/protocolRule036.json"
+                                    },
+                                    "protocolRule037": {
+                                        "path": "./concepts/rules/governance/protocolRule037.json"
+                                    },
+                                    "protocolRule038": {
+                                        "path": "./concepts/rules/governance/protocolRule038.json"
+                                    },
+                                    "protocolRule039": {
+                                        "path": "./concepts/rules/governance/protocolRule039.json"
+                                    }
+                                }
+                            }
+                        },
+                        "compositionBoundaries": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule040": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule040.json"
+                                    },
+                                    "protocolRule041": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule041.json"
+                                    },
+                                    "protocolRule042": {
+                                        "path": "./concepts/rules/compositionBoundaries/protocolRule042.json"
+                                    }
+                                }
+                            }
+                        },
+                        "conformance": {
+                            "discovery": {
+                                "read": "global"
+                            },
+                            "knowledge": {
+                                "concepts": {
+                                    "protocolRule043": {
+                                        "path": "./concepts/rules/conformance/protocolRule043.json"
+                                    },
+                                    "protocolRule044": {
+                                        "path": "./concepts/rules/conformance/protocolRule044.json"
+                                    },
+                                    "protocolRule045": {
+                                        "path": "./concepts/rules/conformance/protocolRule045.json"
+                                    },
+                                    "protocolRule046": {
+                                        "path": "./concepts/rules/conformance/protocolRule046.json"
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

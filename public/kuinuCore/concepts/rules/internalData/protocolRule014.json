@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule014",
+        "name": "PROT-014",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Resolution dependencies and ordering MUST be explicit. The internal model SHOULD represent application-relevant data; private implementation attributes remain legitimate.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-014"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "DataResolver"
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "protocolRule027",
+        "name": "PROT-027",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The Orchestrator determines presentation intent and constraints; the Workspace resolves presentation according to its capabilities and declared policies; the IC controls its internal representation.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-027"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision09",
+            "protoDecision15",
+            "Orchestrator",
+            "Workspace",
+            "presentationResolution"
+        ]
+    }
+}

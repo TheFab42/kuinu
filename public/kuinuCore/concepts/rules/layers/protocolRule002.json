@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protocolRule002",
+        "name": "PROT-002",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A layer MAY use explicitly exposed capabilities of underlying layers. Inheritance MUST NOT implicitly merge or overwrite protocol declarations.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-002"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision11",
+            "LayerDeclaration"
+        ]
+    }
+}

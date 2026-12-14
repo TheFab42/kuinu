@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "protocolRule012",
+        "name": "PROT-012",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Runtime-resolved enums may vary their available values through declared resolvers without changing contract structure.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-012"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision08",
+            "ContractHandler",
+            "ValueDeclaration",
+            "runtimeConstraintUtility"
+        ]
+    }
+}

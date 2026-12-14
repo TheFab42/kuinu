@@ -49,3 +49,7 @@ Sources: PROTOCOOOL.md AD-01–AD-15, ARCHITECTURE.md, EntityDeclaration.js, Mod
 ## Normative architecture increment
 
 AD-01–AD-15 are represented in `kuinu.framework.decisions` as `protoDecision01`–`protoDecision15`. Decision text is preserved from the approved table (inline Markdown formatting removed). These are normative target statements, not evidence of implementation or KPA coverage. Original source remains until migration reconciliation. Validator mappings and protocol-rule extraction remain pending.
+
+## Numbered protocol rules
+
+All 46 PROT-001–PROT-046 statements are registered under `kuinu.framework.rules` in 12 topic domains. Indented normative qualifications are retained. Topic-level decision and implementation references are investigation pointers, not verified enforcement mappings. Unnumbered normative prose, examples, conflicts with target decisions, and diagnostic-level KPA mappings remain to be reconciled. Original PROTOCOL.md remains authoritative pending review.

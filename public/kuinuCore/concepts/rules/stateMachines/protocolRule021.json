@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule021",
+        "name": "PROT-021",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "State machines define available actions, guards and transitions. Ordinary data attributes MUST NOT become a parallel behavioral authorization mechanism.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-021"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision07",
+            "protoDecision14",
+            "StateMachine"
+        ]
+    }
+}

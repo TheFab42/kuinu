@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule025",
+        "name": "PROT-025",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Settings are contextual configuration, not an alternative application-data or behavioral command channel.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-025"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision12",
+            "Workspace",
+            "runtimeConstraintUtility"
+        ]
+    }
+}

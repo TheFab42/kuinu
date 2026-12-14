@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protocolRule044",
+        "name": "PROT-044",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Runtime mechanisms enforce the protocol; their class names, storage and algorithms are not themselves protocol requirements.",
+        "guidance": "Normative source statement; related implementation entities are investigation starting points, not proof of enforcement."
+    },
+    "properties": {
+        "ruleId": {
+            "dataType": "string",
+            "value": "PROT-044"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeProtocol"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "protoDecision06",
+            "protoDecision13",
+            "protoDecision15"
+        ]
+    }
+}
