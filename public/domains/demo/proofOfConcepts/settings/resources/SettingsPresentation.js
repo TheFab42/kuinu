@@ -3,7 +3,7 @@ const settingsImages = Object.freeze({
     meat: "settingsMeat.png", veggie: "settingsVeggie.png", vegan: "settingsVegan.png",
     language: "settingsKuinu.png", kuinu1: "settingsKuinu1.png",
     kuinu2: "settingsKuinu2.png", kuinu3: "settingsKuinu3.png",
-    nadira: "settingsNadira.png", heart: "settingsHeart.png"
+    nadira: "nadira.png", dania: "dania.png", kay: "kay.png", mika: "mika.png", monique: "monique.png", heart: "settingsHeart.png"
 })
 
 const workspaceNames = Object.freeze({
