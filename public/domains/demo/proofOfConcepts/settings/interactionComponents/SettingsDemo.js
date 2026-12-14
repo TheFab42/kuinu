@@ -25,8 +25,12 @@ export class SettingsDemo extends InteractionComponent {
                 output: {value: {bondType: {dataType: "string", enum: {resolve: "availableBondTypes"}}}}
             },
 
+            exposure: {
+                selectEnglish: {visual: true, agentic: true, intent: "selectLanguage", arguments: {language: "en"}},
+                selectJapanese: {visual: true, agentic: true, intent: "selectLanguage", arguments: {language: "ja"}}
+            },
             intentContract: {
-                inbound: {},
+                inbound: {selectLanguage: {parameters: {language: {dataType: "string"}}}},
                 outbound: {
                     languageSelected: {parameters: {language: {dataType: "string"}}},
                     languageChanged: {parameters: {language: {dataType: "string"}}}
@@ -34,7 +38,7 @@ export class SettingsDemo extends InteractionComponent {
             },
 
             intentMapping: ({
-                inbound: {}
+                inbound: {selectLanguage: [{action: "selectLanguage"}]}
             }),
 
             dataModel: ({
@@ -43,7 +47,7 @@ export class SettingsDemo extends InteractionComponent {
 
             stateMachine: ({
                 defaultState: "Default",
-                rules: {Default: {definition: {id: 0, priority: 0}, actions: {}}}
+                rules: {Default: {definition: {id: 0, priority: 0}, actions: {selectLanguage: {action: "Default_selectLanguage"}}}}
             })
         }
     }
@@ -52,6 +56,10 @@ export class SettingsDemo extends InteractionComponent {
     #selectedLanguage = null
     #interactionComponent = this.defineInteractionComponent({
         layer: SettingsDemo.declaration.identity.id,
+
+        actions: {
+            Default_selectLanguage: async ({language}) => await this.#selectLanguage(language)
+        },
 
         enumResolvers: {
             availableBondTypes: async () => [...this.#bondTypes]
@@ -173,14 +181,14 @@ export class SettingsDemo extends InteractionComponent {
         return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character])
     }
     async #selectLanguage(language) {
-        this.#selectedLanguage = language
-        await this.#interactionComponent.refreshInteractionComponent("languageButtons")
+        if (!["en", "ja"].includes(language)) throw new Error("SettingsDemo | unsupported language")
         const response = await this.#interactionComponent.intent2Owner({
             type: "languageSelected",
             intent: {language},
             async: true
         })
         if (response.outcome !== "executed") throw new Error("SettingsDemo | language selection was not executed")
+        this.#selectedLanguage = language
         const contentResponse = await this.#interactionComponent.sendIntent({
             recipient: this.#interactionComponent.getInteractionComponent("languageContent"),
             targetLayer: "LanguageContent",
@@ -192,5 +200,6 @@ export class SettingsDemo extends InteractionComponent {
         await this.#interactionComponent.refreshInteractionComponent("languageButtons")
         await this.#interactionComponent.refreshInteractionComponent("themeRow")
         await this.#interactionComponent.refreshInteractionComponent("fontRow")
+        return {outcome: "executed", context: {language}}
     }
 }
