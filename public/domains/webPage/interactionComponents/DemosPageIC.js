@@ -1,4 +1,5 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
+import { componentAppearance, componentIcon } from "../frameworkDocumentation/interactionComponents/componentAppearance.js"
 
 export class DemosPageIC extends InteractionComponent {
     static declaration = {
@@ -178,21 +179,23 @@ export class DemosPageIC extends InteractionComponent {
     }
 
     #sidebarMarkup() {
-        return this.#headers.map(header => {
+        return "<div style='padding:12px;box-sizing:border-box'>" + this.#headers.map(header => {
             const items = this.#items.filter(item => item.headerId === header.id).map(item => {
                 const active = item.id === this.#selectedItemId
-                return "<button type='button' data-sidebar-item='" + this.#escape(item.id) + "' aria-pressed='" + active + "' style='display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:7px;margin:3px 0;cursor:pointer;color:#252923;background:" + (active ? "#C7F000" : "#F3F4EF") + ";font:inherit'>" +
-                    this.#escape(item.label) + "</button>"
+                const iconId = ({overview:"overview",componentOrchestration:"orchestrator",dataBinding:"interactionComponent",nestedCollections:"collection",responsiveLayouts:"workspace",settingsLocalization:"workspace",backendIntegration:"api",authenticationRecovery:"trustBoundaries",semanticDiscovery:"aiAgent",protocolEnforcement:"kuinuProtocol",runtimeTransparency:"kpa"})[item.id]
+                const icon = "<span style='display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:5px;background:" + componentAppearance[iconId].color + ";color:#414141'>" + componentIcon(iconId) + "</span>"
+                return "<button type='button' data-sidebar-item='" + this.#escape(item.id) + "' aria-pressed='" + active + "' style='display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;border-radius:5px;padding:5px;margin:3px 0;cursor:pointer;color:#252923;background:" + (active ? "#C7F000" : "#F3F4EF") + ";font:inherit'>" +
+                    icon + "<span style='min-width:0;overflow-wrap:anywhere'>" + this.#escape(item.label) + "</span></button>"
             }).join("")
             return "<div style='margin-bottom:14px'><strong>" + this.#escape(header.label) + "</strong>" + items + "</div>"
-        }).join("")
+        }).join("") + "</div>"
     }
 
     #headingMarkup() {
         const entry = this.#definitions[this.#selectedItemId] ?? this.#definitions.overview
-        return "<div style='max-width:760px'><h1 style='font-size:30px;line-height:1.15;margin:0 0 6px;color:#252923'>" + this.#escape(entry.title) + "</h1>" +
-            (entry.subtitle ? "<div style='font-size:16px;color:#718900;font-weight:700;margin-bottom:10px'>" + this.#escape(entry.subtitle) + "</div>" : "") +
-            "<div style='font-size:16px;color:#252923;line-height:1.55'>" + this.#escape(entry.description) + "</div></div>"
+        return "<div style='max-width:900px;display:grid;gap:12px'><h1 class='kuinu-page-title' style='margin:0'>" + this.#escape(entry.title) + "</h1><span class='kuinu-title-accent' aria-hidden='true'></span>" +
+            (entry.subtitle ? "<div class='kuinu-page-subtitle'>" + this.#escape(entry.subtitle) + "</div>" : "") +
+            "<div class='kuinu-page-flow'>" + this.#escape(entry.description) + "</div></div>"
     }
 
     #perspectiveMarkup() {
@@ -217,13 +220,13 @@ export class DemosPageIC extends InteractionComponent {
         }
         if (entry.live) {
             return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:18px;background:#F3F4EF;min-height:180px;display:grid;align-content:center;gap:12px'>" +
-                "<div style='font-weight:700;color:#252923'>Open the executable " + this.#escape(entry.kind) + "</div>" +
-                "<div style='color:#555'>This launches the existing runtime implementation; it is not a simulated duplicate.</div>" +
+                "<div class='kuinu-page-subtitle'>Open the executable " + this.#escape(entry.kind) + "</div>" +
+                "<div class='kuinu-page-flow'>This launches the existing runtime implementation; it is not a simulated duplicate.</div>" +
                 "<button type='button' data-open-demo='" + this.#escape(this.#selectedItemId) + "' style='justify-self:start;border:0;border-radius:5px;padding:9px 12px;background:#718900;color:#fff;font:inherit;font-weight:700;cursor:pointer'>Open Live " + this.#escape(entry.kind) + "</button>" +
                 "</section>"
         }
         return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:18px;background:#F3F4EF;min-height:180px'>" +
-            "<strong>Available implementation</strong><p style='line-height:1.55'>" + this.#escape(this.#liveDescription()) + "</p>" +
+            "<strong class='kuinu-page-subtitle'>Available implementation</strong><p class='kuinu-page-flow'>" + this.#escape(this.#liveDescription()) + "</p>" +
             "</section>"
     }
 
@@ -233,15 +236,15 @@ export class DemosPageIC extends InteractionComponent {
             ["Agentic Architecture", ["semanticDiscovery"]],
             ["Architectural Guarantees", ["protocolEnforcement", "runtimeTransparency"]]
         ]
-        return groups.map(([label, ids]) => "<section style='margin-bottom:18px'><h2 style='font-size:18px;margin:0 0 8px;color:#252923'>" + label + "</h2>" +
-            ids.map(id => {
+        return groups.map(([label, ids]) => "<section style='margin-bottom:18px'><h2 class='kuinu-page-subtitle' style='margin:0 0 12px'>" + label + "</h2>" +
+            "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px'>" + ids.map(id => {
                 const entry = this.#definitions[id]
-                return "<article style='border:1px solid #d9ddd4;border-radius:6px;padding:12px;margin:8px 0;display:grid;gap:5px'>" +
+                return "<article style='border:1px solid #d9ddd4;border-radius:6px;padding:16px;background:#FAFAF7;display:grid;gap:8px'>" +
                     "<div style='font-weight:700;color:#252923'>" + this.#escape(entry.title) + "</div>" +
                     "<div style='font-size:13px;color:#718900'>" + this.#escape(entry.kind) + "</div>" +
                     "<div style='color:#555'>" + this.#escape(entry.description) + "</div>" +
                     "</article>"
-            }).join("") + "</section>").join("")
+            }).join("") + "</div></section>").join("")
     }
 
     #protocolText() {
