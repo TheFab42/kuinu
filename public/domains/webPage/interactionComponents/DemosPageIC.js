@@ -57,6 +57,58 @@ export class DemosPageIC extends InteractionComponent {
 
     #selectedItemId = "overview"
     #perspective = "live"
+    #protocolIndex = 0
+    #protocolSources = {
+    "componentOrchestration": [
+        "demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator",
+        "demo/pizzaFactory/orchestrators/SupplierOrchestrator",
+        "demo/pizzaFactory/orchestrators/ConsumerOrchestrator",
+        "demo/pizzaFactory/interactionComponents/Bakery",
+        "demo/pizzaFactory/interactionComponents/HungryKuinu"
+    ],
+    "dataBinding": [
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaCardComparisonIC",
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaCardIC",
+        "demo/proofOfConcepts/collections/interactionComponents/PremiumPizzaCardIC"
+    ],
+    "nestedCollections": [
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaMenuIC",
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaListIC",
+        "../kuinuCore/Collection",
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaItemIC",
+        "demo/proofOfConcepts/collections/interactionComponents/PizzaDetailIC"
+    ],
+    "responsiveLayouts": [
+        "demo/proofOfConcepts/layouts/interactionComponents/LayoutComponent"
+    ],
+    "settingsLocalization": [
+        "demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator",
+        "demo/proofOfConcepts/settings/interactionComponents/LanguageSettingsIC",
+        "demo/proofOfConcepts/settings/interactionComponents/FoodPreferenceIC",
+        "demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC"
+    ],
+    "backendIntegration": [
+        "demo/proofOfConcepts/authentication/apis/TestAPI"
+    ],
+    "authenticationRecovery": [
+        "demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator",
+        "demo/proofOfConcepts/authentication/apis/TestAPI"
+    ],
+    "semanticDiscovery": [
+        "demo/agent/orchestrators/AgentDemoOrchestrator",
+        "demo/agent/interactionComponents/AgentDemoPage",
+        "demo/agent/interactionComponents/PizzaSelector"
+    ],
+    "protocolEnforcement": [
+        "demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator",
+        "demo/pizzaFactory/interactionComponents/ResponseInspector"
+    ],
+    "runtimeTransparency": [
+        "runtimeExplorer/orchestrators/ExplorerOrchestrator",
+        "runtimeExplorer/interactionComponents/RuntimeGraphIC",
+        "runtimeExplorer/interactionComponents/GraphControlsIC"
+    ]
+}
 
     #headers = [
         {id: "overview", label: "Overview"},
@@ -158,8 +210,13 @@ export class DemosPageIC extends InteractionComponent {
                     condition: async () => (await this.#interactionComponent.data("region")) !== "sidebar",
                     parent: "content",
                     className: "FabElement",
-                    parameters: {tag: "span", innerHTML: () => this.#bodyMarkup()},
-                    events: [{event: "click", function: async event => {
+                    parameters: {tag: "span", innerHTML: async () => await this.#bodyMarkup()},
+                    events: [{event: "change", function: async event => {
+                        if (event.target.matches("[data-demo-protocol]")) {
+                            this.#protocolIndex = Number(event.target.value)
+                            await this.#interactionComponent.refreshInteractionComponent("body")
+                        }
+                    }}, {event: "click", function: async event => {
                         const open = event.target.closest("[data-open-demo]")
                         if (open) await this.#interactionComponent.intent2Owner({
                             type: "openDemo",
@@ -178,6 +235,7 @@ export class DemosPageIC extends InteractionComponent {
                     return {outcome: "ignored", context: {reason: "unknownDemoItem", id}}
                 }
                 this.#selectedItemId = id
+                this.#protocolIndex = 0
                 this.#perspective = "live"
                 await this.#refreshContent()
                 return {outcome: "executed", result: {id}}
@@ -224,12 +282,11 @@ export class DemosPageIC extends InteractionComponent {
         }).join("")
     }
 
-    #bodyMarkup() {
+    async #bodyMarkup() {
         if (this.#selectedItemId === "overview") return this.#overviewMarkup()
         const entry = this.#definitions[this.#selectedItemId]
         if (this.#perspective === "protocol") {
-            return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#111111;color:#C7F000;font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere'><strong>Authentic protocol declaration</strong>\n\n" +
-                this.#escape(this.#protocolText()) + "</section>"
+            return await this.#protocolMarkup()
         }
         if (this.#perspective === "implementation") {
             return "<section style='border:1px solid #d9ddd4;border-radius:6px;padding:14px;background:#111111;color:#C7F000;font-family:monospace;white-space:pre-wrap;overflow-wrap:anywhere'><strong>Existing implementation</strong>\n\n" +
@@ -265,20 +322,31 @@ export class DemosPageIC extends InteractionComponent {
             }).join("") + "</div></section>").join("")
     }
 
-    #protocolText() {
-        const sources = {
-            componentOrchestration: "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
-            dataBinding: "public/domains/demo/proofOfConcepts/collections/interactionComponents/PizzaCardComparisonIC.js",
-            nestedCollections: "public/domains/demo/proofOfConcepts/collections/interactionComponents/PizzaMenuIC.js",
-            responsiveLayouts: "public/domains/demo/proofOfConcepts/layouts/concepts/responsiveLayout.json",
-            settingsLocalization: "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
-            backendIntegration: "public/domains/demo/services.php",
-            authenticationRecovery: "public/domains/demo/proofOfConcepts/authentication/concepts/accessDeniedHandling.json",
-            semanticDiscovery: "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js",
-            protocolEnforcement: "public/domains/demo/pizzaFactory/inspectProtocol.js",
-            runtimeTransparency: "public/domains/runtimeExplorer/orchestrators/ExplorerOrchestrator.js"
+    async #protocolMarkup() {
+        const sources = this.#protocolSources[this.#selectedItemId] ?? []
+        const selected = sources[this.#protocolIndex] ?? sources[0]
+        if (!selected) return "No component declaration available."
+        const url = new URL("../../" + selected + ".js", import.meta.url)
+        const options = sources.map((source, index) => "<option value='" + index + "'" + (source === selected ? " selected" : "") + ">" + this.#escape(source.split("/").pop()) + "</option>").join("")
+        let content = ""
+        try {
+            const module = await import(url.href)
+            const component = module[selected.split("/").pop()]
+            if (!component?.declaration) throw new Error("No static declaration exported")
+            for (let layer = component; layer && Object.hasOwn(layer, "declaration"); layer = Object.getPrototypeOf(layer)) {
+                const declaration = layer.declaration
+                content += "<h3 style='color:#C7F000 !important'>" + this.#escape(declaration.identity?.name ?? layer.name) + "</h3>"
+                for (const [section, value] of Object.entries(declaration)) {
+                    const entries = section === "layer" ? Object.entries(value) : [[section, value]]
+                    for (const [key, data] of entries) {
+                        content += "<details style='border:1px solid #444;border-radius:5px;padding:8px;margin:6px 0'><summary style='cursor:pointer;color:#C7F000 !important'>" + this.#escape(key) + "</summary><pre style='color:#d9ddd4 !important;overflow:auto;max-height:50vh;white-space:pre-wrap'>" + this.#escape(JSON.stringify(data, null, 2)) + "</pre></details>"
+                    }
+                }
+            }
+        } catch (error) {
+            content = "<p style='color:#d9ddd4 !important'>Declaration unavailable: " + this.#escape(error.message) + "</p>"
         }
-        return "Source: " + (sources[this.#selectedItemId] ?? "Existing domain implementation") + "\nCapabilities and contracts are declared by the runtime component; this page does not duplicate protocol authority."
+        return "<section style='max-width:1000px;background:#111;color:#d9ddd4 !important;padding:16px;border-radius:8px;box-sizing:border-box'><label style='color:#d9ddd4 !important'>Component <select data-demo-protocol style='margin:0 12px;padding:6px'>" + options + "</select></label><a style='color:#C7F000 !important' target='_blank' rel='noopener' href='" + this.#escape(url.href) + "'>View source</a>" + content + "</section>"
     }
 
     #implementationText() {
