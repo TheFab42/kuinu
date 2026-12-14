@@ -1274,7 +1274,8 @@
                                     "kuinu.demo.pizzaFactory",
                                     "kuinu.webPage",
                                     "kuinu",
-                                    "kuinu.demo"
+                                    "kuinu.demo",
+                                "kuinu.runtimeExplorer"
                                 ]
                             }
                         }
