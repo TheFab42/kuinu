@@ -58,7 +58,7 @@ export class BigPicturePage extends InteractionComponent {
     }
 
     #architecturePicture(filename, description, layers) {
-        return '<div style="border:2px solid ' + (layers.includes(this.#selectedLayer) ? "#91AD00" : "transparent") + ';border-radius:8px;padding:3px">' + picture(filename, description) + '</div>'
+        return '<button type="button" data-layer="' + layers[0] + '" aria-pressed="' + layers.includes(this.#selectedLayer) + '" style="display:block;width:100%;background:transparent;border:2px solid ' + (layers.includes(this.#selectedLayer) ? "#91AD00" : "transparent") + ';border-radius:8px;padding:3px;cursor:pointer">' + picture(filename, description) + '</button>'
     }
 
     #explorationMarkup() {
@@ -113,7 +113,7 @@ export class BigPicturePage extends InteractionComponent {
                     display: "grid",
                     // Keep layer descriptions aligned with the architecture; use fluid tracks.
                     gridTemplateColumns: breakpoint === "mobile"
-                        ? "minmax(110px, 1fr) minmax(260px, 3fr) minmax(120px, 1fr)"
+                        ? "minmax(0, 1fr)"
                         : "minmax(150px, 1fr) minmax(0, 3fr) minmax(160px, 1fr)",
                     gridTemplateRows: breakpoint === "mobile"
                         ? "auto auto auto auto auto auto"
@@ -129,50 +129,52 @@ export class BigPicturePage extends InteractionComponent {
             layersHeading: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Architectural layers"},
-                style: this.#styles(() => ({
-                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: "1", gridRow: "1"}
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: breakpoint === "mobile" ? "1" : "1", gridRow: breakpoint === "mobile" ? "1" : "1"}
                 }))
             },
             architectureHeading: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Application architecture"},
-                style: this.#styles(() => ({gridColumn: "2", gridRow: "1", minWidth: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", textAlign: "center"}))
+                style: this.#styles(breakpoint => ({gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "5" : "1", minWidth: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", textAlign: "center"}))
             },
             governorsHeading: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: "Governance"},
-                style: this.#styles(() => ({
-                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: "3", gridRow: "1"}
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-subtitle-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", ...{gridColumn: breakpoint === "mobile" ? "1" : "3", gridRow: breakpoint === "mobile" ? "12" : "1"}
                 }))
             },
             layer1Description: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "div", innerHTML: () => this.#layerButton("modalities", "Interaction modalities", "User and agent access through workspaces and agents.", "#EAE3F3")},
                 events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("modalities")}}],
-                style: this.#styles(() => ({
-                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px", ...{gridColumn: "1", gridRow: "2"}
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px", ...{gridColumn: breakpoint === "mobile" ? "1" : "1", gridRow: breakpoint === "mobile" ? "2" : "2"}
                 }))
             },
             layer1Content: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
-                    display: "grid", gridTemplateColumns: "auto auto",
+                    display: "grid", gridTemplateColumns: "minmax(0,1fr)",
                     gap: breakpoint === "mobile" ? "2px" : "8px",
-                    gridColumn: "2", gridRow: "2", minWidth: "0", alignItems: "center"
+                    gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "6" : "2", minWidth: "0", alignItems: "center"
                 }))
             },
             workspace: {
                 parent: "layer1Content", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer1_workspace.png", "Workspace interaction modality", ["modalities"])},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("BigPicture-workspaces.svg", "Workspace interaction modality", ["modalities"])},
+                events: [{event: "click", function: async event => {const target = event.target.closest("[data-layer]"); if (target) await this.#selectLayer(target.dataset.layer)}}],
                 style: this.#styles(() => ({
                     display: "block", gridColumn: "1", gridRow: "1", minWidth: "0", alignSelf: "center"
                 }))
             },
             agent: {
                 parent: "layer1Content", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer1_agent.png", "Agent interaction modality", ["modalities"])},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("BigPicture-agents.svg", "Agent interaction modality", ["modalities"])},
+                events: [{event: "click", function: async event => {const target = event.target.closest("[data-layer]"); if (target) await this.#selectLayer(target.dataset.layer)}}],
                 style: this.#styles(() => ({
-                    display: "block", gridColumn: "2", gridRow: "1", minWidth: "0", alignSelf: "center"
+                    display: "block", gridColumn: "1", gridRow: "2", minWidth: "0", alignSelf: "center"
                 }))
             },
             governors: {
@@ -181,7 +183,7 @@ export class BigPicturePage extends InteractionComponent {
                     display: "grid", gridTemplateColumns: "minmax(0, 1fr)",
                     gap: breakpoint === "mobile" ? "4px" : "10px",
                     padding: "12px", backgroundColor: "#F3F4EF", borderRadius: "8px", boxSizing: "border-box", 
-                    gridColumn: "3", gridRow: "2 / 7", minWidth: "0",
+                    gridColumn: breakpoint === "mobile" ? "1" : "3", gridRow: breakpoint === "mobile" ? "13" : "2 / 7", minWidth: "0",
                     alignContent: "start", alignSelf: "start"
                 }))
             },
@@ -210,8 +212,8 @@ export class BigPicturePage extends InteractionComponent {
             connector12: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: picture("Layer1-2connect.png", "Connection between layers one and two")},
-                style: this.#styles(() => ({
-                    display: "block", width: "56%", minWidth: "0", placeSelf: "center center", ...{gridColumn: "2", gridRow: "3"}
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "56%", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "7" : "3"}
                 }))
             },
             layer2Description: {
@@ -219,7 +221,7 @@ export class BigPicturePage extends InteractionComponent {
                 style: this.#styles(breakpoint => ({
                     display: "grid", gridTemplateColumns: "minmax(0, 1fr)",
                     gap: breakpoint === "mobile" ? "2px" : "6px",
-                    gridColumn: "1", gridRow: "4", minWidth: "0"
+                    gridColumn: breakpoint === "mobile" ? "1" : "1", gridRow: breakpoint === "mobile" ? "3" : "4", minWidth: "0"
                 }))
             },
             layer2A: {
@@ -240,16 +242,17 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer2: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer2.png", "Interaction Components and Orchestrators architecture", ["interaction","orchestration"])},
-                style: this.#styles(() => ({
-                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "4"}
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("BigPicture-interaction.svg", "Interaction Components", ["interaction"]) + this.#architecturePicture("BigPicture-orchestration.svg", "Orchestrators", ["orchestration"])},
+                events: [{event: "click", function: async event => {const target = event.target.closest("[data-layer]"); if (target) await this.#selectLayer(target.dataset.layer)}}],
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "8" : "4"}
                 }))
             },
             connector23: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: picture("Layer2-3connect.png", "Connection between layers two and three")},
-                style: this.#styles(() => ({
-                    display: "block", width: "45%", height: "fit-content", minWidth: "0", placeSelf: "center center", ...{gridColumn: "2", gridRow: "5"}
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "45%", height: "fit-content", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "9" : "5"}
                 }))
             },
             layer3Description: {
@@ -257,7 +260,7 @@ export class BigPicturePage extends InteractionComponent {
                 style: this.#styles(breakpoint => ({
                     display: "grid", gridTemplateColumns: "minmax(0, 1fr)",
                     gap: breakpoint === "mobile" ? "2px" : "6px",
-                    gridColumn: "1", gridRow: "6", minWidth: "0"
+                    gridColumn: breakpoint === "mobile" ? "1" : "1", gridRow: breakpoint === "mobile" ? "4" : "6", minWidth: "0"
                 }))
             },
             layer3A: {
@@ -278,9 +281,10 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer3: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer3.png", "APIs and technology-agnostic backends", ["api","backend"])},
-                style: this.#styles(() => ({
-                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "6"}
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("BigPicture-api.svg", "APIs", ["api"]) + this.#architecturePicture("BigPicture-backend.svg", "Backends", ["backend"])},
+                events: [{event: "click", function: async event => {const target = event.target.closest("[data-layer]"); if (target) await this.#selectLayer(target.dataset.layer)}}],
+                style: this.#styles(breakpoint => ({
+                    display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "10" : "6"}
                 }))
             }
         }})
