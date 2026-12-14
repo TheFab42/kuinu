@@ -45,3 +45,7 @@ Sources: PROTOCOOOL.md AD-01–AD-15, ARCHITECTURE.md, EntityDeclaration.js, Mod
 - Add explicit relations and inverse vocabulary; enrich framework classes without changing executable layers.
 - Reconcile normative rules, development knowledge and documentation; retain original sources until coverage is verified.
 - Run KPA and runtime tests. This increment has not been runtime verified.
+
+## Normative architecture increment
+
+AD-01–AD-15 are represented in `kuinu.framework.decisions` as `protoDecision01`–`protoDecision15`. Decision text is preserved from the approved table (inline Markdown formatting removed). These are normative target statements, not evidence of implementation or KPA coverage. Original source remains until migration reconciliation. Validator mappings and protocol-rule extraction remain pending.

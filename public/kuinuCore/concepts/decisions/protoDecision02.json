@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protoDecision02",
+        "name": "AD-02 — Common entity abstraction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Entity is the common knowledge abstraction; Concept is non-executable, Component executable. This is not a required implementation inheritance hierarchy.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-02"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "concept",
+            "component"
+        ]
+    }
+}

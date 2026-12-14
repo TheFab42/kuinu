@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision10",
+        "name": "AD-10 — Intended subscriptions",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Intended subscriptions are declarative where possible. Composition-based, class-based and explicit runtime-specific subscriptions (including collections) are first-class, subject to authorization and compatibility.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-10"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "intendedSubscription",
+            "authorization"
+        ]
+    }
+}

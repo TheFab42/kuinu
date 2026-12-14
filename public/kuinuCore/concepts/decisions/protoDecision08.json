@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision08",
+        "name": "AD-08 — Declarative data",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Data models, constraints and resolution dependencies are declarative. External contracts and internal data remain distinct. Standardize value semantics and derive types where unambiguous.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-08"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "dataResolution",
+            "contractFulfillment"
+        ]
+    }
+}

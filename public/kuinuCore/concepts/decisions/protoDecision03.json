@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protoDecision03",
+        "name": "AD-03 — Stable identity",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Stable entity identity is independent of domain membership. Registration and instance identities are distinct; identity never bypasses governance.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-03"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "identity",
+            "registration",
+            "instance"
+        ]
+    }
+}

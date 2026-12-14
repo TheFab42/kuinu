@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "protoDecision05",
+        "name": "AD-05 — Contextual knowledge evolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declarative knowledge is t0; authorized contextual evolution and runtime observations form tn. Multiple contexts may evolve independently. Learning cannot silently redefine contracts or identity.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-05"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "declarativeBaseline",
+            "contextualEvolution"
+        ]
+    }
+}

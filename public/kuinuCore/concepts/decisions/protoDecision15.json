@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "protoDecision15",
+        "name": "AD-15 — Independent capability exposure",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Behavioral capability exposure is independent of authorization, contracts, subscriptions and state availability. exposure declarations control visual and agentic discoverability and may never extend beyond the authoritative capability declaration.",
+        "guidance": "Approved target architecture; consult current implementation and verification evidence before assuming enforcement."
+    },
+    "properties": {
+        "decisionId": {
+            "dataType": "string",
+            "value": "AD-15"
+        },
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/PROTOCOOOL.md"
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "notVerifiedByThisMigration"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "exposure",
+            "authorization",
+            "behavioralExecution"
+        ]
+    }
+}

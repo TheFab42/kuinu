@@ -710,6 +710,60 @@
                         }
                     },
                     "infrastructure": {}
+                },
+                "decisions": {
+                    "discovery": {
+                        "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "protoDecision01": {
+                                "path": "./concepts/decisions/protoDecision01.json"
+                            },
+                            "protoDecision02": {
+                                "path": "./concepts/decisions/protoDecision02.json"
+                            },
+                            "protoDecision03": {
+                                "path": "./concepts/decisions/protoDecision03.json"
+                            },
+                            "protoDecision04": {
+                                "path": "./concepts/decisions/protoDecision04.json"
+                            },
+                            "protoDecision05": {
+                                "path": "./concepts/decisions/protoDecision05.json"
+                            },
+                            "protoDecision06": {
+                                "path": "./concepts/decisions/protoDecision06.json"
+                            },
+                            "protoDecision07": {
+                                "path": "./concepts/decisions/protoDecision07.json"
+                            },
+                            "protoDecision08": {
+                                "path": "./concepts/decisions/protoDecision08.json"
+                            },
+                            "protoDecision09": {
+                                "path": "./concepts/decisions/protoDecision09.json"
+                            },
+                            "protoDecision10": {
+                                "path": "./concepts/decisions/protoDecision10.json"
+                            },
+                            "protoDecision11": {
+                                "path": "./concepts/decisions/protoDecision11.json"
+                            },
+                            "protoDecision12": {
+                                "path": "./concepts/decisions/protoDecision12.json"
+                            },
+                            "protoDecision13": {
+                                "path": "./concepts/decisions/protoDecision13.json"
+                            },
+                            "protoDecision14": {
+                                "path": "./concepts/decisions/protoDecision14.json"
+                            },
+                            "protoDecision15": {
+                                "path": "./concepts/decisions/protoDecision15.json"
+                            }
+                        }
+                    }
                 }
             }
         }
