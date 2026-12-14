@@ -130,11 +130,11 @@ export class EntryInteractionComponent2 extends InteractionComponent {
                     },                 
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "middle2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
                     },
                     {
                     when: {breakpoint: "mobile"},
-                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "middle2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
                     }
                 ],
             },                
