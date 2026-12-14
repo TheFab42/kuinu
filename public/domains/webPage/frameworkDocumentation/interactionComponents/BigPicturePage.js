@@ -8,6 +8,10 @@ function picture(filename, description) {
     return '<img src="' + source.href + '" alt="' + description + '" style="display:block;width:100%;height:auto;">'
 }
 
+function protocolConnector(showDescription = false) {
+    return '<div style="display:grid;justify-items:center;gap:4px;padding:2px 0;font-family:var(--kuinu-page-font)"><div style="display:flex;align-items:center;justify-content:center;gap:12px"><svg aria-hidden="true" width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#414141" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v24M4 7l5-5 5 5M4 21l5 5 5-5"/></svg><span style="background:#C7F000;color:#252923;border:1px solid #91AD00;border-radius:20px;padding:5px 16px;font-size:16px;font-weight:700">Kuinu Protocol</span><svg aria-hidden="true" width="18" height="28" viewBox="0 0 18 28" fill="none" stroke="#414141" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v24M4 7l5-5 5 5M4 21l5 5 5-5"/></svg></div>' + (showDescription ? '<span style="font-size:13px;color:#3F443D;text-align:center">Contracts, intents, semantics and deterministic responses</span>' : '') + '</div>'
+}
+
 function layerDescription(title, description, color) {
     return '<div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:start"><span aria-hidden="true" style="width:14px;height:14px;margin-top:6px;border-radius:4px;border:1px solid #777;background:' + color + '"></span><div><h2 class="kuinu-page-subtitle" style="margin:0;overflow-wrap:anywhere">' + title + '</h2><p class="kuinu-page-flow" style="margin:6px 0 0">' + description + '</p></div></div>'
 }
@@ -119,7 +123,7 @@ export class BigPicturePage extends InteractionComponent {
                         ? "auto auto auto auto auto auto"
                         : "auto auto auto auto auto auto",                        
                     columnGap: breakpoint === "mobile" ? "4px" : "12px",
-                    rowGap: "12px",
+                    rowGap: "8px",
                     padding: breakpoint === "mobile" ? "8px" : "16px", boxSizing: "border-box",
                     border: "1px solid #DFE2D8", borderRadius: "10px", backgroundColor: "#FAFAF7",
                     overflowX: "auto",
@@ -156,7 +160,7 @@ export class BigPicturePage extends InteractionComponent {
             layer1Content: {
                 parent: "diagram", className: "BasicInteractionComponent",
                 style: this.#styles(breakpoint => ({
-                    display: "grid", gridTemplateColumns: "minmax(0,1fr)",
+                    display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))",
                     gap: breakpoint === "mobile" ? "2px" : "8px",
                     gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "6" : "2", minWidth: "0", alignItems: "center"
                 }))
@@ -173,8 +177,8 @@ export class BigPicturePage extends InteractionComponent {
                 parent: "layer1Content", className: "FabElement",
                 parameters: {tag: "span", innerHTML: () => this.#architecturePicture("BigPicture-agents.svg", "Agent interaction modality", ["modalities"])},
                 events: [{event: "click", function: async event => {const target = event.target.closest("[data-layer]"); if (target) await this.#selectLayer(target.dataset.layer)}}],
-                style: this.#styles(() => ({
-                    display: "block", gridColumn: "1", gridRow: "2", minWidth: "0", alignSelf: "center"
+                style: this.#styles(breakpoint => ({
+                    display: "block", gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "2" : "1", minWidth: "0", alignSelf: "center"
                 }))
             },
             governors: {
@@ -211,9 +215,9 @@ export class BigPicturePage extends InteractionComponent {
             },
             connector12: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer1-2connect.png", "Connection between layers one and two")},
+                parameters: {tag: "span", innerHTML: protocolConnector(true)},
                 style: this.#styles(breakpoint => ({
-                    display: "block", width: "56%", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "7" : "3"}
+                    display: "block", width: "100%", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "7" : "3"}
                 }))
             },
             layer2Description: {
@@ -250,9 +254,9 @@ export class BigPicturePage extends InteractionComponent {
             },
             connector23: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer2-3connect.png", "Connection between layers two and three")},
+                parameters: {tag: "span", innerHTML: protocolConnector()},
                 style: this.#styles(breakpoint => ({
-                    display: "block", width: "45%", height: "fit-content", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "9" : "5"}
+                    display: "block", width: "100%", height: "fit-content", minWidth: "0", placeSelf: "center center", ...{gridColumn: breakpoint === "mobile" ? "1" : "2", gridRow: breakpoint === "mobile" ? "9" : "5"}
                 }))
             },
             layer3Description: {
