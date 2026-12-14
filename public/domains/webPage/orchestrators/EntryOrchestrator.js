@@ -355,7 +355,7 @@ export class EntryOrchestrator extends Orchestrator {
     async #openDemo(id) {
         if (id === "componentOrchestration") return await this.#navigateDestination({id: "pizzaFactory"})
         if (id === "semanticDiscovery") return await this.#navigateDestination({id: "agent"})
-        if (id === "runtimeTransparency") return await this.#navigateDestination({id: "runtimeExplorer"})
+        if (id === "runtimeTransparency" || id === "runtimeExplorer") return await this.#navigate({id: "runtimeExplorer"})
         if (id === "settingsLocalization") {
             await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
             await this.#orchestrator.requestPresentation({presentation: "languageContent"})
