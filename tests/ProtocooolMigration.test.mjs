@@ -47,6 +47,31 @@ test("EntryInteractionComponent2 restores its initial state transition", () => {
     assert.match(text, /Default_instantiate:\s*async\s*\(\)\s*=>\s*await this\.#initialize\(\)/)
 })
 
+test("Entry navigation declares authentic live PoC presentations", () => {
+    const text = source("webPage/orchestrators/EntryOrchestrator.js")
+    assert.match(text, /demosDerived:\s*\{component:\s*"DerivedComponent"/)
+    assert.match(text, /demosNested:\s*\{component:\s*"NestedCollection"/)
+    assert.match(text, /demosLayout:\s*\{component:\s*"LayoutComponent"/)
+    assert.match(text, /if \(id === "dataBinding"\)/)
+    assert.match(text, /if \(id === "nestedCollections"\)/)
+    assert.match(text, /if \(id === "responsiveLayouts"\)/)
+})
+
+test("Settings PoC is unified and consumes its own effective Workspace settings", () => {
+    const entry = source("webPage/orchestrators/EntryOrchestrator.js")
+    const settings = source("demo/proofOfConcepts/settings/interactionComponents/SettingsDemo.js")
+    const language = source("demo/proofOfConcepts/settings/interactionComponents/LanguageContent.js")
+    assert.match(entry, /settingsDemo:\s*\{component:\s*"SettingsDemo",\s*workspace:\s*"EntryWorkspace",\s*target:\s*"main"/)
+    assert.doesNotMatch(entry, /languageSelector:\s*\{component/)
+    assert.match(settings, /Workspace settings/)
+    assert.match(settings, /Localized component/)
+    assert.match(settings, /Runtime enum resolution/)
+    assert.match(settings, /availableBondTypes/)
+    assert.match(language, /settingsContext\(\)/)
+    assert.match(language, /Welcome to Kuinu!/)
+    assert.match(language, /Kuinuへようこそ！/)
+})
+
 test("LayoutComponent grants only the explicit requesting domain", () => {
     const model = JSON.parse(readFileSync(resolve("public/config/domainModel.json"), "utf8"))
     const entry = model.demo.domains.proofOfConcepts.domains.layouts.interactionComponents.LayoutComponent

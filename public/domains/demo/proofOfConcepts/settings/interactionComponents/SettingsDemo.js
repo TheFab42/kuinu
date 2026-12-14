@@ -57,36 +57,117 @@ export class SettingsDemo extends InteractionComponent {
 
         UIdefinition: () => ({
             default: {
-                label: {
+                page: {
                     parent: this,
                     className: "FabElement",
-                    parameters: {tag: "span", innerHTML: async () => {
-                        const color = this.#interactionComponent.setting("color")
-                        const fontSize = this.#interactionComponent.setting("fontSize")
-                        const language = this.#interactionComponent.setting("language")
-                        const options = await this.#interactionComponent.enumOptions({direction: "output", name: "bondType"})
-                        await this.#interactionComponent.validateEnum({direction: "output", name: "bondType", value: "parent"})
-                        return `Settings: color=${color}, fontSize=${fontSize}, language=${language}; enum: ${options.join(", ")}`
-                    }},
-                    style: [{when: {breakpoint: "screen"}, style: {fontSize: "18px", color: "#333333"}}]
+                    parameters: {tag: "article", innerHTML: '<h1 class="kuinu-page-title">Settings &amp; Localization</h1><span class="kuinu-title-accent" aria-hidden="true"></span><p class="kuinu-page-subtitle">Experience how Workspace settings propagate to independently implemented interaction components.</p>'},
+                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({
+                        when: {breakpoint},
+                        style: {display: "block", width: "100%", maxWidth: "980px", margin: "0 auto", boxSizing: "border-box", padding: breakpoint === "mobile" ? "18px 12px 28px" : "28px 24px 36px", fontFamily: "var(--kuinu-page-font)", color: "#252923"}
+                    }))
+                },
+                introduction: {
+                    parent: "page",
+                    className: "FabElement",
+                    parameters: {tag: "div", innerHTML: ""},
+                    style: [{when: {}, style: {display: "block", marginBottom: "18px"}}]
+                },
+                mainGrid: {
+                    parent: "page",
+                    className: "FabElement",
+                    parameters: {tag: "div", innerHTML: ""},
+                    style: [
+                        {when: {breakpoint: "screen"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "16px", alignItems: "stretch"}},
+                        {when: {breakpoint: "laptop"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: "16px", alignItems: "stretch"}},
+                        {when: {breakpoint: "mobile"}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "16px", alignItems: "stretch"}}
+                    ]
+                },
+                workspacePanel: {
+                    parent: "mainGrid",
+                    className: "FabElement",
+                    parameters: {tag: "section", innerHTML: '<h2 class="kuinu-page-subtitle" style="margin:0 0 18px">Workspace settings</h2>'},
+                    style: [{when: {}, style: {display: "grid", alignContent: "start", gap: "14px", minHeight: "220px", boxSizing: "border-box", border: "1px solid #DED7C8", borderRadius: "12px", background: "#F4EFE4", padding: "22px"}}]
+                },
+                languageLabel: {
+                    parent: "workspacePanel",
+                    className: "FabElement",
+                    parameters: {tag: "span", innerHTML: "Language"},
+                    style: [{when: {}, style: {display: "block", fontSize: "14px", fontWeight: "700", color: "#3F443D"}}]
+                },
+                languageButtons: {
+                    parent: "workspacePanel",
+                    className: "FabElement",
+                    parameters: {tag: "div", innerHTML: ""},
+                    style: [{when: {}, style: {display: "inline-flex", gap: "6px", width: "fit-content", padding: "4px", border: "1px solid #D5D7D0", borderRadius: "10px", background: "#FFFFFF"}}]
                 },
                 english: {
-                    parent: this,
+                    parent: "languageButtons",
                     className: "FabElement",
                     parameters: {tag: "button", innerHTML: "English"},
                     events: [{event: "click", function: async () => await this.#selectLanguage("en")}],
-                    style: [{when: {}, style: {marginRight: "8px"}}]
+                    style: [{when: {}, style: {minWidth: "88px", border: "0", borderRadius: "7px", background: this.#language() === "en" ? "#C7F000" : "#F3F4EF", color: "#252923", cursor: "pointer", fontWeight: "700", padding: "9px 14px"}}]
                 },
                 japanese: {
-                    parent: this,
+                    parent: "languageButtons",
                     className: "FabElement",
-                    parameters: {tag: "button", innerHTML: "Japanese"},
+                    parameters: {tag: "button", innerHTML: "日本語"},
                     events: [{event: "click", function: async () => await this.#selectLanguage("ja")}],
-                    style: [{when: {}, style: {}}]
+                    style: [{when: {}, style: {minWidth: "88px", border: "0", borderRadius: "7px", background: this.#language() === "ja" ? "#C7F000" : "#F3F4EF", color: "#252923", cursor: "pointer", fontWeight: "700", padding: "9px 14px"}}]
+                },
+                themeRow: {
+                    parent: "workspacePanel",
+                    className: "FabElement",
+                    parameters: {tag: "div", innerHTML: async () => {
+                        const color = await this.#color()
+                        return `<span style="display:block;font-size:14px;font-weight:700;margin-bottom:8px">Effective theme color</span><span style="display:flex;align-items:center;gap:10px"><span style="display:inline-block;width:28px;height:28px;border:1px solid #BFC4BA;border-radius:7px;background:${this.#escapeStyle(color)}"></span><code style="font-size:14px;color:#252923">${this.#escapeStyle(color)}</code></span>`
+                    }},
+                    style: [{when: {}, style: {display: "block"}}]
+                },
+                fontRow: {
+                    parent: "workspacePanel",
+                    className: "FabElement",
+                    parameters: {tag: "div", innerHTML: async () => `<span style="display:block;font-size:14px;font-weight:700;margin-bottom:6px">Effective font size</span><strong style="font-size:20px">${await this.#fontSize()} px</strong>`},
+                    style: [{when: {}, style: {display: "block"}}]
+                },
+                localizedPanel: {
+                    parent: "mainGrid",
+                    className: "FabElement",
+                    parameters: {tag: "section", innerHTML: '<h2 class="kuinu-page-subtitle" style="margin:0 0 18px">Localized component</h2>'},
+                    style: [{when: {}, style: {display: "grid", alignContent: "start", gap: "12px", minHeight: "220px", boxSizing: "border-box", border: "1px solid #CDD9E3", borderRadius: "12px", background: "#E7F0F8", padding: "22px"}}]
+                },
+                languageContent: {
+                    parent: "localizedPanel",
+                    className: "LanguageContent",
+                    domain: "kuinu.demo.proofOfConcepts.settings",
+                    contractFulfillment: {value: {}, binding: {}, callback: {}},
+                    style: [{when: {}, style: {display: "block"}}]
+                },
+                enumSection: {
+                    parent: "page",
+                    className: "FabElement",
+                    parameters: {tag: "section", innerHTML: async () => {
+                        const options = await this.#interactionComponent.enumOptions({direction: "output", name: "bondType"})
+                        await this.#interactionComponent.validateEnum({direction: "output", name: "bondType", value: "parent"})
+                        const items = options.map(option => `<span style="display:inline-block;background:#FFFFFF;border:1px solid #D5D9D1;border-radius:7px;padding:7px 12px;font-size:14px;color:#252923">${this.#escapeStyle(option)}</span>`).join("")
+                        return `<h2 class="kuinu-page-subtitle" style="margin:0 0 6px">Runtime enum resolution</h2><p class="kuinu-page-flow" style="margin:0 0 14px">Available bond types resolved from the component's declared output contract.</p><div style="display:flex;flex-wrap:wrap;gap:8px">${items}</div>`
+                    }},
+                    style: [{when: {}, style: {display: "block", boxSizing: "border-box", width: "100%", marginTop: "16px", border: "1px solid #E0E2DC", borderRadius: "12px", background: "#F3F4EF", padding: "20px"}}]
                 }
             }
         })
     })
+    #language() {
+        return this.#interactionComponent.setting("language") ?? "en"
+    }
+    async #color() {
+        return this.#interactionComponent.setting("color") ?? "#C7F000"
+    }
+    async #fontSize() {
+        return this.#interactionComponent.setting("fontSize") ?? 24
+    }
+    #escapeStyle(value) {
+        return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character])
+    }
     async #selectLanguage(language) {
         const response = await this.#interactionComponent.intent2Owner({
             type: "languageSelected",
@@ -94,6 +175,9 @@ export class SettingsDemo extends InteractionComponent {
             async: true
         })
         if (response.outcome !== "executed") throw new Error("SettingsDemo | language selection was not executed")
-        await this.#interactionComponent.refreshInteractionComponent("label")
+        await this.#interactionComponent.refreshInteractionComponent("english")
+        await this.#interactionComponent.refreshInteractionComponent("japanese")
+        await this.#interactionComponent.refreshInteractionComponent("themeRow")
+        await this.#interactionComponent.refreshInteractionComponent("fontRow")
     }
 }

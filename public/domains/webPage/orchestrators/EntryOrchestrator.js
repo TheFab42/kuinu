@@ -33,6 +33,8 @@ export class EntryOrchestrator extends Orchestrator {
                 DemosOrchestrator: {entity: "DemosOrchestrator", cardinality: "1"},
                 DemosPageIC: {entity: "DemosPageIC", cardinality: "1"},
                 LayoutComponent: {entity: "LayoutComponent", cardinality: "1"},
+                DerivedComponent: {entity: "DerivedComponent", cardinality: "1"},
+                NestedCollection: {entity: "NestedCollection", cardinality: "1"},
                 NavigationInteractionComponent: {entity: "NavigationInteractionComponent", cardinality: "1"},
                 LandingPageOrchestrator: {entity: "LandingPageOrchestrator", cardinality: "1"},
                 PizzaFactoryOrchestrator: {entity: "PizzaFactoryOrchestrator", cardinality: "1"},
@@ -54,11 +56,10 @@ export class EntryOrchestrator extends Orchestrator {
                 demos: {component: "DemosOrchestrator", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 demosPage: {component: "DemosPageIC", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 demosLayout: {component: "LayoutComponent", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                demosDerived: {component: "DerivedComponent", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
+                demosNested: {component: "NestedCollection", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
                 classic: {component: "EntryInteractionComponent2", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"},
-                languageSelector: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "present", policy: "replace"},
-                languageContent: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "present", policy: "replace"},
-                languageSelectorWithdrawal: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "sidebarLeft", intent: "withdraw"},
-                languageContentWithdrawal: {component: "LanguageContent", workspace: "EntryWorkspace", target: "sidebarRight", intent: "withdraw"}
+                settingsDemo: {component: "SettingsDemo", workspace: "EntryWorkspace", target: "main", intent: "present", policy: "replace"}
             },
 
             dataContract: {
@@ -199,16 +200,10 @@ export class EntryOrchestrator extends Orchestrator {
                 await this.#orchestrator.instantiate({component: "ProtocolPage", id: "ProtocolPage", contract: {}})
                 await this.#orchestrator.instantiate({component: "ComponentsPageIC", id: "ComponentsPageIC", contract: {}})
                 await this.#orchestrator.instantiate({component: "SettingsDemo", id: "SettingsDemo", contract: {}})
-                await this.#orchestrator.instantiate({component: "LanguageContent", id: "LanguageContent", contract: {}})
                 await this.#orchestrator.subscribe({
                     target: this.#orchestrator.InteractionComponents("SettingsDemo"),
                     direction: "inbound",
                     intents: ["languageSelected"]
-                })
-                await this.#orchestrator.subscribe({
-                    target: this.#orchestrator.InteractionComponents("LanguageContent"),
-                    direction: "outbound",
-                    intents: ["languageChanged"]
                 })
 
                 //await this.#orchestrator.instantiateInteractionComponent({id: "SettingsDemo", className: "SettingsDemo", contract: {}})
@@ -302,14 +297,18 @@ export class EntryOrchestrator extends Orchestrator {
                     targetWorkspace: "EntryWorkspace",
                     settings: {language}
                 })
-                const response = await this.#orchestrator.sendIntent({
-                    recipient: this.#orchestrator.InteractionComponents("LanguageContent"),
-                    intentType: "languageChanged",
-                    intent: {language},
-                    async: true
-                })
-                if (response.outcome !== "executed") throw new Error("EntryOrchestrator | language content refresh was not executed")
-                return response
+                const recipient = this.#orchestrator.InteractionComponents("LanguageContent")
+                if (recipient) {
+                    const response = await this.#orchestrator.sendIntent({
+                        recipient,
+                        intentType: "languageChanged",
+                        intent: {language},
+                        async: true
+                    })
+                    if (response.outcome !== "executed") throw new Error("EntryOrchestrator | language content refresh was not executed")
+                    return response
+                }
+                return {outcome: "executed", context: {language}}
             }
         }
     });
@@ -328,6 +327,8 @@ export class EntryOrchestrator extends Orchestrator {
     #demosOrchestrator
     #demosPage
     #demosLayout
+    #demosDerived
+    #demosNested
 
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
@@ -353,14 +354,59 @@ export class EntryOrchestrator extends Orchestrator {
     }
 
     async #openDemo(id) {
+        if (["dataBinding", "nestedCollections", "responsiveLayouts", "settingsLocalization"].includes(id)) {
+            await this.#orchestrator.requestPresentation({presentation: "loading"})
+            try {
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+                return await this.#openLiveDemo(id)
+            } finally {
+                await this.#orchestrator.requestPresentation({presentation: "loadingWithdrawal"})
+            }
+        }
+        return await this.#openLiveDemo(id)
+    }
+
+    async #openLiveDemo(id) {
         if (id === "componentOrchestration") return await this.#navigateDestination({id: "pizzaFactory"})
         if (id === "semanticDiscovery") return await this.#navigateDestination({id: "agent"})
         if (id === "runtimeTransparency" || id === "runtimeExplorer") return await this.#navigate({id: "runtimeExplorer"})
         if (id === "settingsLocalization") {
-            await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
-            await this.#orchestrator.requestPresentation({presentation: "languageContent"})
+            await this.#orchestrator.requestPresentation({presentation: "settingsDemo"})
             this.#settingsDemoVisible = true
             return
+        }
+        if (id === "dataBinding") {
+            if (!this.#demosDerived) {
+                this.#demosDerived = await this.#orchestrator.instantiate({
+                    component: "DerivedComponent",
+                    id: "DemosDerivedComponent",
+                    contract: {
+                        layerContracts: {
+                            NestedComponent: {
+                                value: {heightNested: 101, width: 102},
+                                binding: {labelNested: async () => "Derived PoC / Nested label", value: async () => "Derived PoC / Nested value"},
+                                callback: {callbackNested: async () => "Derived PoC / Nested callback", calculate: async () => "Derived PoC / Nested calculate"}
+                            },
+                            DerivedComponent: {
+                                value: {heightDerived: 211, width: 212},
+                                binding: {labelDerived: async () => "Derived PoC / Derived label", value: async () => "Derived PoC / Derived value"},
+                                callback: {callbackDerived: async () => "Derived PoC / Derived callback", calculate: async () => "Derived PoC / Derived calculate"}
+                            }
+                        }
+                    }
+                })
+            }
+            return await this.#orchestrator.requestPresentation({presentation: "demosDerived"})
+        }
+        if (id === "nestedCollections") {
+            if (!this.#demosNested) {
+                this.#demosNested = await this.#orchestrator.instantiate({
+                    component: "NestedCollection",
+                    id: "DemosNestedCollection",
+                    contract: {}
+                })
+            }
+            return await this.#orchestrator.requestPresentation({presentation: "demosNested"})
         }
         if (id === "responsiveLayouts") {
             if (!this.#demosLayout) {
@@ -379,14 +425,11 @@ export class EntryOrchestrator extends Orchestrator {
 
     async #navigateDestination({id, element}) {
         if (id === "settingsDemo") {
-            await this.#orchestrator.requestPresentation({presentation: "languageSelector"})
-            await this.#orchestrator.requestPresentation({presentation: "languageContent"})
+            await this.#orchestrator.requestPresentation({presentation: "settingsDemo"})
             this.#settingsDemoVisible = true
             return
         }
         if (this.#settingsDemoVisible) {
-            await this.#orchestrator.requestPresentation({presentation: "languageSelectorWithdrawal"})
-            await this.#orchestrator.requestPresentation({presentation: "languageContentWithdrawal"})
             this.#settingsDemoVisible = false
         }
         if (id === "agentPrompt") id = "agent"

@@ -1778,6 +1778,16 @@
                         "interactionComponents": {
                             "NestedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.webPage"
+                                        ]
+                                    }
+                                },
                                 "discovery": {
                                     "read": {
                                         "scope": "explicit",
@@ -1793,19 +1803,20 @@
                                             "kuinu.runtimeExplorer"
                                         ]
                                     }
-                                },
+                                }
+                            },
+                            "NestedCollection": {
+                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
                                 "access": {
                                     "instantiate": {
                                         "scope": "explicit",
                                         "domains": [
                                             "kuinu.demo.proofOfConcepts.collections",
-                                            "kuinu.demo.proofOfConcepts.layouts"
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.webPage"
                                         ]
                                     }
-                                }
-                            },
-                            "NestedCollection": {
-                                "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
+                                },
                                 "discovery": {
                                     "read": {
                                         "scope": "explicit",
@@ -1825,6 +1836,16 @@
                             },
                             "DerivedComponent": {
                                 "path": "../domains/demo/proofOfConcepts/collections/interactionComponents/DerivedComponent.js",
+                                "access": {
+                                    "instantiate": {
+                                        "scope": "explicit",
+                                        "domains": [
+                                            "kuinu.demo.proofOfConcepts.collections",
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.webPage"
+                                        ]
+                                    }
+                                },
                                 "discovery": {
                                     "read": {
                                         "scope": "explicit",
@@ -1846,7 +1867,8 @@
                                         "scope": "explicit",
                                         "domains": [
                                             "kuinu.demo.proofOfConcepts.collections",
-                                            "kuinu.demo.proofOfConcepts.layouts"
+                                            "kuinu.demo.proofOfConcepts.layouts",
+                                            "kuinu.webPage"
                                         ]
                                     }
                                 }

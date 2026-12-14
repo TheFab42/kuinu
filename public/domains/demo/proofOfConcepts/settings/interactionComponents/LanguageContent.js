@@ -42,11 +42,12 @@ export class LanguageContent extends InteractionComponent {
                         const language = context.effective.language
                             ?? this.#interactionComponent.setting("language")
                             ?? "en"
-                        return language === "ja"
-                            ? "選択された言語: 日本語"
-                            : "Selected language: English"
+                        if (language === "ja") {
+                            return '<article style="display:grid;gap:14px"><div style="background:#FFFFFF;border:1px solid #D5D9D1;border-radius:9px;padding:18px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.25;color:#252923">Kuinuへようこそ！</h3><p style="margin:0;font-size:16px;line-height:1.6;color:#3F443D">選択された言語は日本語です。</p></div><footer style="font-size:13px;color:#5D6259">Effective Workspace language: 日本語</footer></article>'
+                        }
+                        return '<article style="display:grid;gap:14px"><div style="background:#FFFFFF;border:1px solid #D5D9D1;border-radius:9px;padding:18px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.25;color:#252923">Welcome to Kuinu!</h3><p style="margin:0;font-size:16px;line-height:1.6;color:#3F443D">Your language is English.</p></div><footer style="font-size:13px;color:#5D6259">Effective Workspace language: English</footer></article>'
                     }},
-                    style: [{when: {}, style: {display: "block", padding: "12px"}}]
+                    style: [{when: {}, style: {display: "block", width: "100%"}}]
                 }
             }
         })

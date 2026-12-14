@@ -46,8 +46,53 @@ export class NestedCollection extends InteractionComponent {
 
     #interactionComponent = this.defineInteractionComponent({
         layer: NestedCollection.declaration.identity.id,
-        outerShellStyle: ()=>{return []},
-        UIdefinition: ()=>{return {default: {}}},
+        outerShellStyle: ()=>{return ["screen","laptop","mobile"].map(breakpoint => ({
+            when: {breakpoint},
+            style: {display: "block", width: "100%", boxSizing: "border-box", padding: breakpoint === "mobile" ? "18px 12px" : "28px 24px"}
+        }))},
+        UIdefinition: ()=>{return {default: {
+            page: {
+                parent: this,
+                className: "FabElement",
+                parameters: {tag: "div", innerHTML: '<h1 class="kuinu-page-title">Nested Collections</h1><span class="kuinu-title-accent" aria-hidden="true"></span><p class="kuinu-page-subtitle">Collection-managed nested component ownership</p>'},
+                style: [{when: {}, style: {display: "block", maxWidth: "980px", margin: "0 auto", fontFamily: "var(--kuinu-page-font)", color: "#252923"}}]
+            },
+            nestedComponent: {
+                parent: "page",
+                className: "NestedComponent",
+                domain: "kuinu.demo.proofOfConcepts.collections",
+                contractFulfillment: {
+                    layerContracts: {
+                        NestedComponent: {
+                            value: {heightNested: 101, width: 102},
+                            binding: {labelNested: async () => "NestedCollection / Nested label", value: async () => "NestedCollection / Nested value"},
+                            callback: {callbackNested: async () => "NestedCollection / Nested callback", calculate: async () => "NestedCollection / Nested calculate"}
+                        }
+                    }
+                },
+                style: [{when: {}, style: {display: "block", marginTop: "16px", padding: "16px", border: "1px solid #D5D9D1", borderRadius: "12px", background: "#F3F4EF"}}]
+            },
+            derivedComponent: {
+                parent: "page",
+                className: "DerivedComponent",
+                domain: "kuinu.demo.proofOfConcepts.collections",
+                contractFulfillment: {
+                    layerContracts: {
+                        NestedComponent: {
+                            value: {heightNested: 201, width: 202},
+                            binding: {labelNested: async () => "NestedCollection / Derived nested label", value: async () => "NestedCollection / Derived nested value"},
+                            callback: {callbackNested: async () => "NestedCollection / Derived nested callback", calculate: async () => "NestedCollection / Derived nested calculate"}
+                        },
+                        DerivedComponent: {
+                            value: {heightDerived: 211, width: 212},
+                            binding: {labelDerived: async () => "NestedCollection / Derived label", value: async () => "NestedCollection / Derived value"},
+                            callback: {callbackDerived: async () => "NestedCollection / Derived callback", calculate: async () => "NestedCollection / Derived calculate"}
+                        }
+                    }
+                },
+                style: [{when: {}, style: {display: "block", marginTop: "12px", padding: "16px", border: "1px solid #D5D9D1", borderRadius: "12px", background: "#FFFFFF"}}]
+            }
+        }}},
 
         actions: {
             Default_activate: async ()=>{}
