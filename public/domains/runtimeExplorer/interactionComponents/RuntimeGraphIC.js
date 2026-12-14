@@ -186,7 +186,7 @@ export class RuntimeGraphIC extends InteractionComponent {
                 if (["receiveIntents","instantiate"].includes(authorizationOperation)) {
                     this.#authorizationOperation = authorizationOperation
                 }
-                const perspectives = ["Ownership Tree", "Communication", "Semantics", "Execution", "Domain Model", "Presentation", "Behavior"]
+                const perspectives = ["Ownership Tree", "Semantics", "Domain Model"]
                 if (["Declared", "Live"].includes(mode)) this.#mode = mode
                 if (typeof zoom === "number" && zoom !== this.#zoom) {
                     this.#fit = false
@@ -459,7 +459,7 @@ export class RuntimeGraphIC extends InteractionComponent {
     #markup() {
         if (this.#perspective === "Ownership Tree") return this.#ownershipMarkup()
         if (this.#perspective === "Domain Model") return this.#domainModelMarkup()
-        if (["Semantics","Communication","Behavior","Presentation","Execution"].includes(this.#perspective)) return this.#semanticMarkup()
+        if (this.#perspective === "Semantics") return this.#semanticMarkup()
         const search = this.#filter.trim().toLocaleLowerCase()
         const sourceNodes = Array.isArray(this.#snapshot.semanticNodeIds) ?
             this.#snapshot.nodes.filter(node => this.#snapshot.semanticNodeIds.includes(node.id)) :
