@@ -7,6 +7,7 @@ const illustrations = {
     "AI-01B": ["Kuinu Architecture Sketch Diagram-1.png", "A shared architectural foundation for Kuinu"],
     "AI-02": ["Agent Interaction with Kuinu-3.png", "Human and agentic interaction converging on shared application capabilities"],
     "KM-01": ["Hand-Drawn Pizza Semantic Graph-3.png", "Pizza domain semantic graph"],
+    "KM-00": ["Semantic Knowledge Model Map.png", "Federated semantic knowledge across domains; the semantic language itself is composed of concepts."],
     "KM-02a": ["Hand-Drawn Margherita Pizza Knowledge Map-4.png", "Pizza Margherita with the dairy mozzarella recipe"],
     "KM-02b": ["Pizza Margherita Knowledge Evolution-5.png", "Pizza Margherita with the vegan recipe"],
     "KM-03": ["Knowledge Evolution Timeline Diagram-6.png", "Knowledge evolving from declared architecture to runtime context"],
@@ -92,9 +93,9 @@ export class AIContentPageIC extends InteractionComponent {
         },
         knowledgeModel: {
             title: "Knowledge Model", keyMessage: "An application that can explain itself.",
-            intro: "Kuinu makes architectural knowledge an intrinsic part of the application. Knowledge emerges from cumulative semantics, declarations, relationships and runtime context rather than a parallel knowledge library.",
-            summary: [["Cumulative", "every architectural participant contributes to the knowledge landscape."], ["Intrinsic", "knowledge belongs to the architecture itself."], ["Dynamic", "declared knowledge is complemented by evolving runtime reality."], ["Federated", "knowledge is maintained locally and discovered across domain boundaries."], ["Executable", "knowledge relates directly to participants and capabilities that provide behavior."]],
-            illustrations: [],
+            intro: "Kuinu makes architectural knowledge an intrinsic part of the application. Knowledge emerges from cumulative semantics, declarations, relationships and runtime context rather than a parallel knowledge library. The semantic language itself is composed of concepts, including the concepts used to express relationships.",
+            summary: [["Cumulative", "every architectural participant contributes to the knowledge landscape."], ["Intrinsic", "knowledge belongs to the architecture itself."], ["Dynamic", "declared knowledge is complemented by evolving runtime reality."], ["Federated", "knowledge is maintained locally and discovered across domain boundaries."], ["Connected to execution", "knowledge describes capabilities; executable fulfillment provides behavior."]],
+            illustrations: ["KM-00"],
             related: [["overview", "Overview"], ["runtimeExplorer", "Runtime Explorer"], ["agenticInteraction", "Agentic Interaction"], ["trustBoundaries", "Trust & Boundaries"], ["principlesProtocol", "Kuinu Protocol main page"]],
             sections: []
         },
@@ -295,7 +296,7 @@ export class AIContentPageIC extends InteractionComponent {
     #illustration(id) {
         const [filename, alt] = illustrations[id]
         const url = new URL(filename, resources)
-        return '<figure style="margin:0;display:grid;gap:8px;min-width:0"><img src="' + url.href + '" alt="' + this.#escape(alt) + '" style="display:block;width:100%;max-height:' + (id === "AI-08" ? "220px" : "520px") + ';height:auto;object-fit:contain;object-position:center top"><figcaption style="font-size:13px;color:#62675f">' + this.#escape(alt) + '</figcaption></figure>'
+        return '<figure style="margin:0;display:grid;gap:8px;min-width:0"><img src="' + url.href + '" alt="' + this.#escape(alt) + '"' + (id === "KM-00" ? ' onerror="this.onerror=null;this.src=\'' + new URL(illustrations["KM-01"][0], resources).href + '\'"' : '') + ' style="display:block;width:100%;max-height:' + (id === "AI-08" ? "220px" : "520px") + ';height:auto;object-fit:contain;object-position:center top"><figcaption style="font-size:13px;color:#62675f">' + this.#escape(alt) + '</figcaption></figure>'
     }
 
     #escape(value) {
