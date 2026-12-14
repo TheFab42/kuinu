@@ -168,9 +168,13 @@ export class ExplorerPageIC extends InteractionComponent {
     })
 
     async #send(id, intentType, intent) {
-        return this.#interactionComponent.sendIntent({
+        const response = await this.#interactionComponent.sendIntent({
             recipient: this.#interactionComponent.getInteractionComponent(id), intentType, intent
         })
+        if (intentType === "showDetails" || intentType === "applyProjection") {
+            console.log("[ExplorerPageIC] Child intent", {id, intentType, response})
+        }
+        return response
     }
 
     #escape(value) {

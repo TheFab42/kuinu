@@ -139,6 +139,12 @@ export class ExplorerOrchestrator extends Orchestrator {
                 // Bound concurrent resolver work while retaining all discovered kinds.
                 for (let i=0;i<nodes.length;i+=20) descriptions.push(...(await Promise.all(nodes.slice(i,i+20).map(node =>
                     this.describeKnowledge({semanticId:node.id})))))
+                console.log("[Explorer] Projection input", {
+                    discovered: nodes.length,
+                    descriptions: descriptions.length,
+                    discoveredIsArray: Array.isArray(nodes),
+                    descriptionsIsArray: Array.isArray(descriptions)
+                })
                 const result = buildAuthorizedProjection(nodes, descriptions, {limit:700})
                 return {...result,truncated:result.truncated || batches.some(batch=>batch.length===100)}
             })(),
