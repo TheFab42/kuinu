@@ -10,7 +10,7 @@ export class PizzaMenuIC extends InteractionComponent {
                 input: {value: {embedded: {dataType: "boolean", defaultValue: true}}, binding: {}, callback: {}},
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
+            intentContract: {inbound: {}, outbound: {refreshItems: {}}},
             intentMapping: {inbound: {}},
             dataModel: {
                 embedded: {dataType: "boolean", resolve: [{method: "value", source: "embedded"}]}
@@ -154,7 +154,7 @@ export class PizzaMenuIC extends InteractionComponent {
         const pizza = this.#pizzas.find(item => item.id === this.#selectedId)
         return "<div style='background:#111111;color:#d9ddd4;padding:16px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7'>" +
             "<div><span style='color:#C7F000'>PizzaMenuIC</span> parent · selected: " + this.#escape(pizza?.name ?? "") + "</div>" +
-            "<div><span style='color:#C7F000'>value.currencyDisplay</span> = " + this.#escape(this.#currency) + "</div>" +
+            "<div><span style='color:#C7F000'>binding.currencyDisplay</span> = " + this.#escape(this.#currency) + "</div>" +
             "<div><span style='color:#C7F000'>binding.pizzas</span> = [" + this.#pizzas.map(item => item.name).join(", ") + "]</div>" +
             "<div><span style='color:#C7F000'>binding.selectedPizza</span> = " + this.#escape(pizza?.name ?? "") + "</div>" +
             "<div><span style='color:#C7F000'>callback.pizzaSelected</span> latest id = " + this.#escape(this.#selectedId) + "</div></div>"
