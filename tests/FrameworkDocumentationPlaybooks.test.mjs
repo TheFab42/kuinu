@@ -25,7 +25,7 @@ test("the playbook source map stays tied to commented authoritative source files
 
     assert.deepEqual(Object.keys(playbookSources), [
         "Orchestrator", "InteractionComponent", "Workspace", "API", "AIAgent",
-        "Collection", "FabElement", "Widgets", "DomainModel", "KuinuProtocol"
+        "Collection", "FabElement", "Widgets", "DomainModel", "Concept", "KuinuProtocol"
     ])
     for (const [topic, file] of Object.entries(expected)) {
         assert.equal(playbookSources[topic].file, file)
@@ -33,6 +33,9 @@ test("the playbook source map stays tied to commented authoritative source files
         assert.match(playbookSources[topic].source, /^\s*\/\//m, topic + " should explain its declarations")
     }
 
+    assert.equal(playbookSources.Concept.file, "concepts/authenticPlaybooks.json")
+    assert.equal(playbookSources.Concept.source, read(sourcePath(playbookSources.Concept.file)))
+    assert.equal(JSON.parse(playbookSources.Concept.source).identity.type, "Concept")
     assert.equal(playbookSources.KuinuProtocol.source, playbookSources.InteractionComponent.source)
     assert.equal(playbookSources.DomainModel.file, "domainModel.json")
     assert.match(playbookSources.DomainModel.source, /Generated from public\/config\/domainModel\.json/)
@@ -76,7 +79,7 @@ test("the documentation page uses source text and preserves downstream inspectio
 
 test("the protocol page presents the approved architecture and an independent playbook reader", () => {
     const page = read("public/domains/webPage/frameworkDocumentation/interactionComponents/ProtocolPage.js")
-    assert.match(page, /The kuinu\. Protocol/)
+    assert.match(page, /The kuinu<span[^>]*>\.<\/span> Protocol/)
     assert.match(page, /Different actors\. One shared language\./)
     assert.match(page, /Explicit declarations describe identity, knowledge, capabilities, relationships and behavior/)
     assert.match(page, /One protocol\. Two complementary aspects\./)
@@ -84,7 +87,7 @@ test("the protocol page presents the approved architecture and an independent pl
     assert.match(page, /What the protocol guarantees/)
     assert.match(page, /kuinuProtocol_Boxes\.png/)
     assert.match(page, /kuinuProtocolNew2\.png/)
-    assert.match(page, /minmax\(0,57fr\) minmax\(340px,43fr\)/)
+    assert.match(page, /minmax\(0,1fr\) fit-content\(60%\)/)
     assert.match(page, /gridTemplateColumns: "minmax\(0,1fr\)"/)
     assert.match(page, /position: "sticky"/)
     assert.match(page, /overflow: "auto"/)
