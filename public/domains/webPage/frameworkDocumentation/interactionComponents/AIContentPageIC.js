@@ -35,6 +35,16 @@ export class AIContentPageIC extends InteractionComponent {
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
         layer: {
             ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
+            exposure: {
+                selectOverview: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "overview"}},
+                selectAgenticInteraction: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "agenticInteraction"}},
+                selectKnowledgeModel: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "knowledgeModel"}},
+                selectBackendImplementation: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "backendImplementation"}},
+                selectTrustBoundaries: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "trustBoundaries"}},
+                selectPrinciplesProtocol: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "principlesProtocol"}},
+                selectEngineeringApproach: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "engineeringApproach"}},
+                selectKPA: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "kpa"}}
+            },
             intentContract: {
                 inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
                 outbound: {
