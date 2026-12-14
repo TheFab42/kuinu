@@ -1,3 +1,4 @@
+import { ValueDeclaration } from "../../../public/kuinuCore/ValueDeclaration.js"
 import { StructuredValueValidator } from "./StructuredValueValidator.js"
 import { DataModelTypeResolver } from "./DataModelTypeResolver.js"
 
@@ -63,6 +64,15 @@ export class FulfillmentAnalyzer {
                     for (const [attribute, rule] of Object.entries(expected)) {
                         const details = {layer: layer.name, mode, attribute, expected: mode === "value" ? rule.dataType ?? null : "function"}
                         if (!provided.has(attribute)) {
+                            if (mode === "value" && rule.optional === true) {
+                                try {
+                                    ValueDeclaration.resolveInput({provided: {}, name: attribute, definition: rule})
+                                    report("compatible", "KPA-FULFILLMENT-OPTIONAL", "Optional value omitted: " + attribute, details)
+                                } catch (error) {
+                                    report("incompatible", "KPA-FULFILLMENT-TYPE", error.message, details)
+                                }
+                                continue
+                            }
                             report("incompatible", "KPA-FULFILLMENT-MISSING", "Missing " + mode + " fulfillment: " + attribute, details)
                             continue
                         }
