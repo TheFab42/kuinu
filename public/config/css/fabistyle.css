@@ -88,4 +88,6 @@ button {
 .kuinu-page-subtitle { font-size: var(--kuinu-page-subtitle-size); font-weight: 700; color: var(--kuinu-page-heading-color); line-height: 1.35; }
 .kuinu-page-flow { font-size: var(--kuinu-page-flow-size); font-weight: 400; color: var(--kuinu-page-flow-color); line-height: 1.65; }
 
-.kuinu-title-accent { display:block; width:48px; height:3px; margin-top:10px; background:#91AD00; }
+.kuinu-title-accent { display:block; width:48px; height:3px; margin-top:4px; margin-bottom:16px; background:#91AD00; }
+
+.kuinu-page-title { padding-top: 14px; }
