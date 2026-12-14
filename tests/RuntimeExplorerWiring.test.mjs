@@ -376,6 +376,6 @@ test("composed explorer ICs exchange only declared intents and render sanitized 
     },limitations:structuralSnapshot.limitations})
     const inspectorMarkup = inspector.definition.UIdefinition().default.panel.parameters.innerHTML()
     assert.match(inspectorMarkup,/Bakery one/)
-    assert.match(inspectorMarkup,/kuinu.demo.Bakery/)
+    assert.match(inspectorMarkup,/Technical identity<\/summary>\[&quot;instance&quot;,&quot;bakery&quot;\]/)
     assert.match(inspectorMarkup,/Structural identity does not authorize semantic inspection/)
 })
