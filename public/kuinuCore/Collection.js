@@ -68,7 +68,7 @@ export class Collection extends InteractionComponent {
             }
         },
         intentContract: {
-            inbound: {},
+            inbound: {reconcileItems: {}},
             outbound: {}
         },
             dataModel: {
@@ -97,7 +97,7 @@ export class Collection extends InteractionComponent {
               {method: 'binding', source: 'contractFulfillment'}
             ],
         },
-    }, intentMapping: {inbound:{}}, stateMachine: {defaultState:"Default",rules:{Default:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}},Rendered:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}}}}
+    }, intentMapping: {inbound:{reconcileItems: [{action: "render"}]}}, stateMachine: {defaultState:"Default",rules:{Default:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}},Rendered:{definition:{id:0,priority:-1},actions:{render:{target:"Rendered",action:"render"}}}}}
         }
     }
 
