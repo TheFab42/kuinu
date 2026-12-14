@@ -28,7 +28,7 @@ export class BigPicturePage extends InteractionComponent {
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation","kuinu.webPage.frameworkDocumentation:orchestration","kuinu.webPage.frameworkDocumentation:interaction","kuinu.webPage.frameworkDocumentation:workspace"]},
 
         layer: {
-            intentContract: {inbound: {}, outbound: {}},
+            intentContract: {inbound: {}, outbound: {documentationNavigate: {parameters: {id: {dataType: "string"}}}}},
 
             intentMapping: ({
                 inbound: {}
@@ -41,6 +41,37 @@ export class BigPicturePage extends InteractionComponent {
                 rules: {Default: {definition: {id: 0, priority: -1}, actions: {}}}
             })
         }
+    }
+
+    #selectedLayer = "orchestration"
+
+    #layerButton(id, title, description, color) {
+        const selected = this.#selectedLayer === id
+        return '<button type="button" aria-pressed="' + selected + '" style="display:block;width:100%;text-align:left;border:2px solid ' + (selected ? "#91AD00" : "transparent") + ';border-radius:6px;padding:8px;background:' + (selected ? "#F5F9DF" : "#F3F4EF") + ';cursor:pointer">' + layerDescription(title, description, color) + '</button>'
+    }
+
+    async #selectLayer(id) {
+        this.#selectedLayer = id
+        for (const name of ["layer1Description", "layer2A", "layer2B", "layer3A", "layer3B", "workspace", "agent", "layer2", "layer3", "exploration"]) {
+            await this.#interactionComponent.refreshInteractionComponent(name)
+        }
+    }
+
+    #architecturePicture(filename, description, layers) {
+        return '<div style="border:2px solid ' + (layers.includes(this.#selectedLayer) ? "#91AD00" : "transparent") + ';border-radius:8px;padding:3px">' + picture(filename, description) + '</div>'
+    }
+
+    #explorationMarkup() {
+        const topics = {
+            modalities: ["Interaction modalities", [["link","aiAndKuinu","AI & Kuinu"],["code","protocol","Kuinu Protocol"],["demo","agentPrompt","Semantic Discovery"]]],
+            interaction: ["Interaction Components", [["link","components","Components documentation"],["code","protocol","Kuinu Protocol"],["demo","pizzaFactory","Component Orchestration"]]],
+            orchestration: ["Orchestrators", [["link","components","Components documentation"],["code","protocol","Kuinu Protocol"],["demo","pizzaFactory","Component Orchestration"]]],
+            api: ["APIs", [["link","components","Components documentation"],["code","protocol","Kuinu Protocol"]]],
+            backend: ["Backends", [["link","aiAndKuinu","AI & Kuinu"],["code","protocol","Kuinu Protocol"]]]
+        }
+        const [title, links] = topics[this.#selectedLayer]
+        const icons = {link: ["#E4EDE4", "→"], code: ["#E7F0F8", "&lt;/&gt;"], demo: ["#F4EFE4", "▷"]}
+        return '<section style="display:grid;gap:10px;border-top:1px solid #d9ddd4;padding-top:16px"><h2 class="kuinu-page-subtitle" style="margin:0">Explore this in Kuinu</h2><p class="kuinu-page-flow" style="margin:0">' + title + '</p>' + links.map(([kind,id,label]) => '<button type="button" data-explore-target="' + id + '" style="display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1px solid #d9ddd4;border-radius:6px;padding:10px;color:#252923;cursor:pointer"><span aria-hidden="true" style="display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:5px;background:' + icons[kind][0] + '">' + icons[kind][1] + '</span><strong>' + label + '</strong></button>').join("") + '</section>'
     }
 
     #styles(style) {
@@ -116,7 +147,8 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer1Description: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: layerDescription("Interaction modalities", "User and agent access through workspaces and agents.", "#EAE3F3")},
+                parameters: {tag: "div", innerHTML: () => this.#layerButton("modalities", "Interaction modalities", "User and agent access through workspaces and agents.", "#EAE3F3")},
+                events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("modalities")}}],
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px", ...{gridColumn: "1", gridRow: "2"}
                 }))
@@ -131,14 +163,14 @@ export class BigPicturePage extends InteractionComponent {
             },
             workspace: {
                 parent: "layer1Content", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer1_workspace.png", "Workspace interaction modality")},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer1_workspace.png", "Workspace interaction modality", ["modalities"])},
                 style: this.#styles(() => ({
                     display: "block", gridColumn: "1", gridRow: "1", minWidth: "0", alignSelf: "center"
                 }))
             },
             agent: {
                 parent: "layer1Content", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer1_agent.png", "Agent interaction modality")},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer1_agent.png", "Agent interaction modality", ["modalities"])},
                 style: this.#styles(() => ({
                     display: "block", gridColumn: "2", gridRow: "1", minWidth: "0", alignSelf: "center"
                 }))
@@ -167,6 +199,14 @@ export class BigPicturePage extends InteractionComponent {
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center"
                 }))
             },
+            exploration: {
+                parent: "governors", className: "FabElement",
+                parameters: {tag: "aside", innerHTML: () => this.#explorationMarkup()},
+                events: [{event: "click", function: async event => {
+                    const target = event.target.closest("[data-explore-target]")
+                    if (target) await this.#interactionComponent.intent2Owner({type: "documentationNavigate", intent: {id: target.dataset.exploreTarget}})
+                }}]
+            },
             connector12: {
                 parent: "diagram", className: "FabElement",
                 parameters: {tag: "span", innerHTML: picture("Layer1-2connect.png", "Connection between layers one and two")},
@@ -184,21 +224,23 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer2A: {
                 parent: "layer2Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: layerDescription("Interaction Components", "Composable, reusable, technology-agnostic UI components.", "#E7F0F8")},
+                parameters: {tag: "div", innerHTML: () => this.#layerButton("interaction", "Interaction Components", "Composable, reusable, technology-agnostic UI components.", "#E7F0F8")},
+                events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("interaction")}}],
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer2B: {
                 parent: "layer2Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: layerDescription("Orchestrators", "Deterministic workflows, business rules and coordination.", "#F4EFE4")},
+                parameters: {tag: "div", innerHTML: () => this.#layerButton("orchestration", "Orchestrators", "Deterministic workflows, business rules and coordination.", "#F4EFE4")},
+                events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("orchestration")}}],
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer2: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer2.png", "Interaction Components and Orchestrators architecture")},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer2.png", "Interaction Components and Orchestrators architecture", ["interaction","orchestration"])},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "4"}
                 }))
@@ -220,21 +262,23 @@ export class BigPicturePage extends InteractionComponent {
             },
             layer3A: {
                 parent: "layer3Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: layerDescription("APIs", "Integration with external systems and services.", "#E5E5E5")},
+                parameters: {tag: "div", innerHTML: () => this.#layerButton("api", "APIs", "Integration with external systems and services.", "#E5E5E5")},
+                events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("api")}}],
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer3B: {
                 parent: "layer3Description", className: "FabElement",
-                parameters: {tag: "span", innerHTML: layerDescription("Backends", "Technology-agnostic external systems, databases, LLMs and services.", "#EAE3F3")},
+                parameters: {tag: "div", innerHTML: () => this.#layerButton("backend", "Backends", "Technology-agnostic external systems, databases, LLMs and services.", "#EAE3F3")},
+                events: [{event: "click", function: async event => {if (event.target.closest("button")) await this.#selectLayer("backend")}}],
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", backgroundColor: "#F3F4EF", padding: "8px", boxSizing: "border-box", borderRadius: "6px"
                 }))
             },
             layer3: {
                 parent: "diagram", className: "FabElement",
-                parameters: {tag: "span", innerHTML: picture("Layer3.png", "APIs and technology-agnostic backends")},
+                parameters: {tag: "span", innerHTML: () => this.#architecturePicture("Layer3.png", "APIs and technology-agnostic backends", ["api","backend"])},
                 style: this.#styles(() => ({
                     display: "block", width: "100%", minWidth: "0", alignSelf: "center", ...{gridColumn: "2", gridRow: "6"}
                 }))
