@@ -20,3 +20,24 @@ test("checks inherited fulfillment, mandatory defaults and unknown dynamic value
     assert.equal(coverage.compatibilityChecks,4)
     assert.deepEqual(diagnostics.toJSON().summary,{compatible:1,incompatible:2,indeterminate:1})
 })
+
+test("optional direct values permit omission only with valid defaults", () => {
+    const graph = new ProtocolGraph()
+    graph.addNode({id:"owner",type:"registeredClass"})
+    graph.addNode({id:"site",type:"symbolicUISite",targetClassId:"consumer"})
+    graph.addRelationship({id:"f",type:"fulfillment",source:"owner",target:"site",definition:object({value:object({})})})
+    const contracts = [{moduleId:"consumer",status:"resolved",layers:[
+        {name:"Consumer",declaration:{dataContract:{input:{
+            value:{
+                omitted:{dataType:"string",optional:true},
+                compositionMember:{dataType:"string",optional:true,defaultValue:""},
+                invalid:{dataType:"string",optional:true,defaultValue:42},
+                required:{dataType:"string",defaultValue:""}
+            },
+            binding:{requiredBinding:{dataType:"string",optional:true}}
+        }}}}
+    ]}]
+    const diagnostics = new DiagnosticReport()
+    new FulfillmentAnalyzer().analyze({graph,contracts,diagnostics})
+    assert.deepEqual(diagnostics.toJSON().summary,{compatible:2,incompatible:3,indeterminate:0})
+})
