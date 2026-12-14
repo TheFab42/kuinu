@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern02",
+        "name": "IP-02 — Orchestrator-driven workflow and independent ICs",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Existing source pattern; complete flow not runtime-verified in this audit.\n\n**Use case:** Application flow, dynamic component selection, external data or business decisions determine what is presented.\n\n    EntryOrchestrator (owner)\n      ├─ EntryWorkspace (presentation)\n      ├─ NavigationInteractionComponent\n      ├─ Documentation ICs\n      └─ Demo Orchestrators\n\n**Responsibility:** Orchestrator owns business flow, instantiation, input fulfillment and presentation requests. Workspace resolves presentation. ICs own their internal behavior and representation.\n\n**Protocol and implementation:** Register classes in the Domain Model. Declare inbound/outbound intents and map incoming intents to state-machine actions. Instantiate owned components with their required fulfillment and subscriptions. Create the Workspace with named slots. Request presentation of owned components into appropriate slots. Use supported Replace/Coexist policies; state priority is separate. Invisible is a future capability (REQ-008), not currently accepted by the request handler.\n\n**Reference:** [EntryOrchestrator.js](../public/domains/demo/orchestrators/EntryOrchestrator.js), especially activate/start/navigate. For business coordination and independent IC behavior see [SupplierOrchestrator.js](../public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js) and [Bakery.js](../public/domains/demo/pizzaFactory/interactionComponents/Bakery.js).\n\n**Avoid:** Orchestrator micromanaging child UI; IC selecting business workflows or directly accessing external APIs; confusing presentation with ownership."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-02"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Existing source pattern; complete flow not runtime-verified in this audit."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

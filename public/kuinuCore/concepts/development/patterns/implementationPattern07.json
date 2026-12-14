@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern07",
+        "name": "IP-07 — Architecture-first, skeleton-first development",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Agreed contribution workflow; no complete skeleton-only reference implementation verified yet.\n\n**Use case:** Build a substantial multi-component feature with human or AI contributors.\n\n1. Agree on composition and ownership tree, structural/presentation relationships, responsibilities and main flow.\n2. Define the actual protocol skeleton as one coherent implementation package: domain registrations, classes/layers, data contracts and fulfillment, intent contracts, subscriptions, mappings, state machines and presentation.\n3. Use identifiable visual placeholders and test buttons that exercise the real protocol. Expose state and execution responses for diagnosis. Clearly identify simulated business behavior.\n4. Verify the chain before adding detailed implementation: registration, input/output compatibility, types/enums, source/target layers, authorization, subscriptions, action mapping, transitions, slots, parent references and result consumption (CG-13).\n5. Run the main flow where tooling permits, including rejected actions and failure cases. Report actual tests versus static inspection.\n6. Replace placeholders with private business/interaction implementation and detailed visualization; refine responsive behavior and regression tests.\n\n**Example design:** OrderOrchestrator owns SelectorIC, BakeryIC and ConsumerIC. Selector emits an agreed selection intent; Orchestrator maps it to an order action and requests permitted Bakery behavior; Bakery and Consumer participate through declared contracts. Agree exact payload names/types and state transitions before implementing. This is a design sketch, not a claim that those exact classes or contracts exist.\n\nThe skeleton is the application architecture, not disposable scaffolding. Avoid repeated approval requests for individual files after scope is agreed; pause for genuine architectural ambiguity or blockers. Do not substitute a plan for execution. See CG-13/14 and future AGENTS.md."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-07"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Agreed contribution workflow; no complete skeleton-only reference implementation verified yet."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

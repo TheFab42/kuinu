@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline03",
+        "name": "CG-03 — Function size and decomposition",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Decomposition MUST preserve architectural responsibilities and behavioral boundaries. Extract functions when they represent meaningful operations, reduce cognitive load, enable testing or eliminate meaningful duplication. Keep coherent workflows readable without unnecessary navigation through forwarding helpers. No arbitrary maximum function length, nesting depth or number of private functions is prescribed. Not every helper needs a layer, component or state-machine action."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-03"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

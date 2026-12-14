@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline10",
+        "name": "CG-10 — Dependencies and external module encapsulation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Kuinu makes dependencies optional, not forbidden. External UI functionality SHOULD be encapsulated in an IC exposing Kuinu contracts, semantics and state-controlled behavior. Other components MUST interact through that protocol, not the external module's private API. This enables incremental adoption and replacement of underlying technology. External services belong behind APIs; computational libraries may remain private dependencies of the appropriate role.\n\nDependencies MUST preserve architectural boundaries, security, lifecycle and protocol guarantees. Evaluate maintenance, licensing, security, size and replacement cost. Core SHOULD preserve operation without mandatory external packages or build tooling; departures require explicit architectural decisions. Applications MAY use package managers, TypeScript, bundlers, libraries and development tools."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-10"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

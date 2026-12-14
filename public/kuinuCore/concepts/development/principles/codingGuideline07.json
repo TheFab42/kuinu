@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline07",
+        "name": "CG-07 — Reference implementation patterns",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Use IMPLEMENTATION_PATTERNS.md for source-verified examples, not additional mandatory architecture rules. Each pattern should explain use case, responsibilities, structure, declarations, implementation, runtime behavior, anti-patterns, source reference and implementation status. Prefer links to maintained source over large duplicated examples.\n\nRecommended UI construction: framework-managed outer shell; declarative inner shell with parent \"this\", typically a responsive grid; named sections with responsive layout styles; elements assigned to sections; collections for repeated data-driven elements; targeted refresh instead of unnecessary recreation. Adapt structure to complexity: a simple widget need not use nested grids, and flexbox is legitimate. Avoid ad hoc dynamic element creation unless justified.\n\nDocument self-contained IC composition, Orchestrator-driven Workspace workflows, direct subscriptions across collection boundaries, future Layout IC structural accommodation (REQ-002), external module encapsulation and skeleton-first development. Do not present proposed capabilities as implemented."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-07"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

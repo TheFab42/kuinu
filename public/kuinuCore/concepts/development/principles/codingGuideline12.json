@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline12",
+        "name": "CG-12 — Testing and testability",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Tests MUST NOT require production architectural bypasses or unnecessary exposure of private implementation. Prefer observable contract, state-machine, authorization, subscription, integration, presentation and lifecycle behavior, including negative cases. Test complex private algorithms separately where useful. Add regression tests for defects; Core changes affecting protocol execution, authorization, lifecycle and state machines warrant especially strong regression evidence. Test frameworks, mocking, coverage targets and methodologies remain flexible. Test guarantees rather than incidental helper calls."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-12"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

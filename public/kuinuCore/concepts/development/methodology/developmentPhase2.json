@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "developmentPhase2",
+        "name": "Architectural design",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Translate requirements into a concrete, source-grounded implementation concept. Inspect the actual registry, component declarations, patterns and relevant dependencies. Establish the KPA baseline for architectural changes where available.\n\nProvide a compact visualization of the proposed Orchestrators, InteractionComponents, APIs and relevant Workspaces, with nesting/ownership, structural composition and presentation distinguished. Identify existing, reused, extended and new components; give their responsibilities and registered identities where known. Show principal flows with directed, named main intents and data contracts (including value/binding/callback modes where relevant), and main states, actions and transitions for components requiring state machines. Distinguish proposed relationships from verified runtime or KPA evidence. Use a companion table or separate flow view if a single diagram becomes crowded.\n\nSpecify the layout, shared versus specific components, external service boundaries, authorization and subscription requirements. Do not introduce an Orchestrator, API or state machine merely to fill a template. Trace requirements to responsible components and planned verification. Resolve consequential architectural choices with the user before implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentPhase"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        },
+        "sequence": {
+            "dataType": "string",
+            "value": "2"
+        },
+        "exitCriterion": {
+            "dataType": "string",
+            "value": "agreed component inventory, nesting, responsibilities, main interfaces, flows, states, layout and implementation scope. This is the main architectural approval checkpoint."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "developmentEvidence",
+            "developmentPhase1"
+        ]
+    }
+}

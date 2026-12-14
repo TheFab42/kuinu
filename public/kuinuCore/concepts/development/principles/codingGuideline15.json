@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline15",
+        "name": "CG-15 — Performance and optimization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Optimize implementation, not away the architecture. Optimizations MUST preserve contracts, authority, authorization, lifecycle and behavioral guarantees. Caching MUST NOT silently change declared information meaning or freshness; application-relevant caches need identifiable validity and invalidation strategies. Prefer measurement, structural efficiency, selective refresh, reuse, on-demand resolution and independent concurrency over speculative micro-optimization. Private algorithms, data structures, memoization and performance tools remain flexible. Improve framework bottlenecks rather than bypassing the framework."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-15"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

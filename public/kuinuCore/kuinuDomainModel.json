@@ -1078,6 +1078,57 @@
                             },
                             "sharedDevelopmentKnowledge": {
                                 "path": "./concepts/development/principles/sharedDevelopmentKnowledge.json"
+                            },
+                            "codingGuideline01": {
+                                "path": "./concepts/development/principles/codingGuideline01.json"
+                            },
+                            "codingGuideline02": {
+                                "path": "./concepts/development/principles/codingGuideline02.json"
+                            },
+                            "codingGuideline03": {
+                                "path": "./concepts/development/principles/codingGuideline03.json"
+                            },
+                            "codingGuideline04": {
+                                "path": "./concepts/development/principles/codingGuideline04.json"
+                            },
+                            "codingGuideline05": {
+                                "path": "./concepts/development/principles/codingGuideline05.json"
+                            },
+                            "codingGuideline06": {
+                                "path": "./concepts/development/principles/codingGuideline06.json"
+                            },
+                            "codingGuideline07": {
+                                "path": "./concepts/development/principles/codingGuideline07.json"
+                            },
+                            "codingGuideline08": {
+                                "path": "./concepts/development/principles/codingGuideline08.json"
+                            },
+                            "codingGuideline09": {
+                                "path": "./concepts/development/principles/codingGuideline09.json"
+                            },
+                            "codingGuideline10": {
+                                "path": "./concepts/development/principles/codingGuideline10.json"
+                            },
+                            "codingGuideline11": {
+                                "path": "./concepts/development/principles/codingGuideline11.json"
+                            },
+                            "codingGuideline11_1": {
+                                "path": "./concepts/development/principles/codingGuideline11_1.json"
+                            },
+                            "codingGuideline12": {
+                                "path": "./concepts/development/principles/codingGuideline12.json"
+                            },
+                            "codingGuideline13": {
+                                "path": "./concepts/development/principles/codingGuideline13.json"
+                            },
+                            "codingGuideline14": {
+                                "path": "./concepts/development/principles/codingGuideline14.json"
+                            },
+                            "codingGuideline15": {
+                                "path": "./concepts/development/principles/codingGuideline15.json"
+                            },
+                            "codingGuideline16": {
+                                "path": "./concepts/development/principles/codingGuideline16.json"
                             }
                         }
                     }
@@ -1115,16 +1166,109 @@
                 "methodology": {
                     "discovery": {
                         "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "developmentPhase1": {
+                                "path": "./concepts/development/methodology/developmentPhase1.json"
+                            },
+                            "developmentPhase2": {
+                                "path": "./concepts/development/methodology/developmentPhase2.json"
+                            },
+                            "developmentPhase3": {
+                                "path": "./concepts/development/methodology/developmentPhase3.json"
+                            },
+                            "developmentPhase4": {
+                                "path": "./concepts/development/methodology/developmentPhase4.json"
+                            },
+                            "developmentPhase5": {
+                                "path": "./concepts/development/methodology/developmentPhase5.json"
+                            },
+                            "crossPhaseRules": {
+                                "path": "./concepts/development/methodology/crossPhaseRules.json"
+                            },
+                            "issueLifecycle": {
+                                "path": "./concepts/development/methodology/issueLifecycle.json"
+                            },
+                            "continuousRefinement": {
+                                "path": "./concepts/development/methodology/continuousRefinement.json"
+                            }
+                        }
                     }
                 },
                 "patterns": {
                     "discovery": {
                         "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "implementationPattern01": {
+                                "path": "./concepts/development/patterns/implementationPattern01.json"
+                            },
+                            "implementationPattern02": {
+                                "path": "./concepts/development/patterns/implementationPattern02.json"
+                            },
+                            "implementationPattern03": {
+                                "path": "./concepts/development/patterns/implementationPattern03.json"
+                            },
+                            "implementationPattern04": {
+                                "path": "./concepts/development/patterns/implementationPattern04.json"
+                            },
+                            "implementationPattern05": {
+                                "path": "./concepts/development/patterns/implementationPattern05.json"
+                            },
+                            "implementationPattern06": {
+                                "path": "./concepts/development/patterns/implementationPattern06.json"
+                            },
+                            "implementationPattern07": {
+                                "path": "./concepts/development/patterns/implementationPattern07.json"
+                            },
+                            "implementationPattern08": {
+                                "path": "./concepts/development/patterns/implementationPattern08.json"
+                            },
+                            "implementationPattern09": {
+                                "path": "./concepts/development/patterns/implementationPattern09.json"
+                            },
+                            "patternDomainVisualization": {
+                                "path": "./concepts/development/patterns/patternDomainVisualization.json"
+                            }
+                        }
                     }
                 },
                 "antiPatterns": {
                     "discovery": {
                         "read": "global"
+                    },
+                    "knowledge": {
+                        "concepts": {
+                            "symptomPatching": {
+                                "path": "./concepts/development/antiPatterns/symptomPatching.json"
+                            },
+                            "declarationGuessing": {
+                                "path": "./concepts/development/antiPatterns/declarationGuessing.json"
+                            },
+                            "validationWeakening": {
+                                "path": "./concepts/development/antiPatterns/validationWeakening.json"
+                            },
+                            "architecturalBypass": {
+                                "path": "./concepts/development/antiPatterns/architecturalBypass.json"
+                            },
+                            "implicitBehavior": {
+                                "path": "./concepts/development/antiPatterns/implicitBehavior.json"
+                            },
+                            "knowledgeDuplication": {
+                                "path": "./concepts/development/antiPatterns/knowledgeDuplication.json"
+                            },
+                            "unnecessaryAbstraction": {
+                                "path": "./concepts/development/antiPatterns/unnecessaryAbstraction.json"
+                            },
+                            "prematureCompletion": {
+                                "path": "./concepts/development/antiPatterns/prematureCompletion.json"
+                            },
+                            "excessiveInvestigation": {
+                                "path": "./concepts/development/antiPatterns/excessiveInvestigation.json"
+                            }
+                        }
                     }
                 },
                 "analysis": {

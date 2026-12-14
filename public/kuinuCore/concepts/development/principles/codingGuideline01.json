@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline01",
+        "name": "CG-01 — Explicitness and abstraction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Architectural boundaries MUST remain explicit. Abstractions MUST NOT conceal ownership, authority, communication, state transitions or application-relevant side effects. Developers MAY use private functions, classes, algorithms and patterns appropriate to their responsibilities. Abstractions SHOULD earn their place through reuse, clarity, testability or another identifiable benefit. Neither compactness nor verbosity is inherently superior. Readability is assessed from the perspective of a competent developer."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-01"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "developmentPhase5",
+        "name": "Visual refinement",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentPhase"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        },
+        "sequence": {
+            "dataType": "string",
+            "value": "5"
+        },
+        "exitCriterion": {
+            "dataType": "string",
+            "value": "agreed UX and functional acceptance criteria met, verification evidence and outstanding limitations reported."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "developmentEvidence",
+            "developmentPhase4"
+        ]
+    }
+}

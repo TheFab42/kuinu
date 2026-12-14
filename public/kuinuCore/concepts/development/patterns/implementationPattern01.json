@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern01",
+        "name": "IP-01 — Self-contained InteractionComponent",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Existing source pattern; runtime verification outstanding.\n\n**Use case:** A coherent interaction with known constituent elements, such as a selector controlling a chart, or navigation between static documentation subpages.\n\n**Responsibility and structure:** The parent IC owns its declaratively composed children and local selection. Children own their individual interaction behavior. The parent does not become a frontend application orchestrator.\n\n    ComponentsPageIC\n      ├─ SidebarIC\n      └─ Declared documentation subpages\n\n**Protocol and implementation:** Declare children in UIdefinition, fulfill their input contracts, subscribe to their intents, map incoming behavior to state-machine actions, and keep selection authoritative in the parent. Supply read-only selection bindings to consumers. Refresh affected sections and use conditional visibility instead of dynamically presenting new components for each static selection.\n\n**Reference:** [ComponentsPageIC.js](../public/domains/demo/frameworkComponents/interactionComponents/ComponentsPageIC.js). Its innerShell uses responsive grid styles; sidebar receives headers/items as values and selectedItemId as a binding, with an explicit refreshSelection subscription including source and target layers.\n\n**Avoid:** Dedicated Orchestrators for trivial local interaction; direct DOM manipulation of children; duplicate authoritative selection; using Workspace presentation for every static tab switch."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-01"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Existing source pattern; runtime verification outstanding."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

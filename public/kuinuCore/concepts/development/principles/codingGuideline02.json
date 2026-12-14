@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline02",
+        "name": "CG-02 — Naming and readability",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Public protocol names MUST express semantic purpose and distinguish concepts such as intents, actions, states, attributes and bindings. Private identifiers SHOULD be meaningful and proportionate to scope, lifetime and ambiguity. Conventional abbreviations, mathematical notation and short-lived local names are legitimate. Prefer semantic precision over length."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-02"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

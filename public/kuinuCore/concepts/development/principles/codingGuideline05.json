@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline05",
+        "name": "CG-05 — Error handling and fault containment",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Fail locally, recover deliberately, keep the application alive where possible.**\n\n- MUST distinguish execution outcomes from business results. A valid negative business result is not an execution failure; accepted asynchronous dispatch is not completion.\n- MUST NOT disguise failure as success or fabricate usable-looking data to keep execution running.\n- MUST propagate failure when the affected operation cannot fulfill its declared responsibility. Callers whose subsequent behavior depends on success MUST evaluate the outcome.\n- MUST contain failures at the appropriate execution boundary; do not unnecessarily terminate unrelated application behavior.\n- MUST respect recovery responsibility and declared constraints; no undeclared retry, rollback or architectural fallback.\n- MAY recover locally with a legitimate fallback if the operation still fulfills its contract. For example, a missing decorative pizza image may use a default; failed ingredient reservation must not become a fabricated reservation.\n- SHOULD catch exceptions where context, translation, cleanup or recovery adds value, preserving the original cause. Otherwise allow propagation. Logging is diagnostic, not a substitute for failure handling.\n\nPrivate error-handling mechanisms remain flexible. Orchestrators coordinate business recovery, ICs handle local interaction concerns, APIs handle technical conditions and explicitly configured technical recovery. See REQUIREMENTS.md for pending failure transitions and technical recovery capabilities."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-05"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

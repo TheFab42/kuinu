@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline09",
+        "name": "CG-09 — Declarative and imperative implementation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Declare what the framework needs to understand; implement what the component needs to accomplish. MUST use existing declarative mechanisms for architectural capabilities, permissions, subscriptions, behavioral constraints, external data dependencies, UI composition and service configuration. Do not replace them with imperative shortcuts. Prefer declarative UI composition and collections over unnecessary dynamic creation. Additional declarative abstractions SHOULD provide tangible validation, discovery, reuse or configuration benefits. Private imperative, functional, object-oriented and declarative techniques are legitimate."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-09"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

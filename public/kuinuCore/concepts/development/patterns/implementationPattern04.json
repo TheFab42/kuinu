@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern04",
+        "name": "IP-04 — Layout IC and structural accommodation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Proposed; REQ-002. No executable implementation example yet.\n\n**Use case:** An Orchestrator owns several independently addressable ICs and needs lightweight responsive structural arrangement without a full Workspace presentation-policy mechanism.\n\n    Orchestrator\n      ├─ Layout IC\n      ├─ IC A\n      ├─ IC B\n      └─ IC C\n\nThe Orchestrator owns all four instances. The Layout IC structurally accommodates A/B/C in named layout positions. Structural parentage is distinct from ownership and communication.\n\n**Intended setup:** Declare the layout's grid and responsive regions; Orchestrator instantiates independent ICs, fulfills their contracts and requests structural accommodation in those regions. Direct authorized subscriptions connect participants. Layout IC does not acquire business authority or Workspace policy responsibilities.\n\n**Current alternative:** Use IP-02 where independent Orchestrator-owned components need dynamic presentation; use IP-01 where the containing IC genuinely owns a coherent local interaction.\n\n**Open:** Exact accommodation API, layout references, lifecycle, subscription scope and responsive behavior. See REQUIREMENTS.md REQ-002. Do not invent executable syntax or claim support."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-04"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Proposed; REQ-002. No executable implementation example yet."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

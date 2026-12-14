@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline04",
+        "name": "CG-04 — Encapsulation and exclusive architectural interfaces",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Components MUST expose capabilities through the declarative protocol and protected framework interfaces. Language features MUST NOT create undeclared architectural channels or bypass data authority, ownership, authorization, lifecycle or state machines.\n\nExamples of prohibited shortcuts across component boundaries include querying or mutating another component's DOM, native custom-event buses, global shared application state, direct implementation method calls, shared mutable objects, hidden observer synchronization and behavioral callbacks. Declared data callbacks resolve values; they are not behavioral control channels. Native UI events and scoped DOM operations may serve private rendering and interaction implementation, subject to the declared behavioral boundary.\n\nPrivate classes, closures, functions, objects, algorithms, libraries, timers and observers MAY be used within the component's responsibility. Global variables are discouraged even internally. Private implementation freedom ends where effects cross responsibility boundaries or violate security or framework guarantees. An IC cannot delegate forbidden API access to a helper to evade the restriction. Poor internal maintainability is a code-review concern, not automatically architectural noncompliance."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-04"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

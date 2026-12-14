@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "symptomPatching",
+        "name": "Symptom patching",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Correct the first authoritative divergence rather than concealing downstream symptoms."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "rootCauseTrace"
+        ]
+    }
+}

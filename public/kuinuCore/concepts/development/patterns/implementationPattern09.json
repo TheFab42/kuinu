@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "implementationPattern09",
+        "name": "IP-09 — Explicit declared class ownership and runtime ownership",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Implemented source pattern (REQ-001 #2); browser acceptance is separate.\n\n**Use case:** View the intended ownership hierarchy of registered component classes before their children have been instantiated. A page orchestrator creates a page lazily; a reusable IC appears in more than one class-specific ownership path.\n\n**Protocol and implementation:** Add a plain static declaration such as `ownership: {children: [\"kuinu.demo.PizzaFactoryPage\", \"kuinu.demo.SupplierOrchestrator\"]}` on the class responsible for creation. List actual registered qualified identities, never inferred class names, rendering relationships or domain containment. The Module Registry checks references at bootstrap and exposes only `declaredOwns` class edges via caller-bound `discovery.structure`. `owns` edges represent actually instantiated children and do not depend on declared class relationships.\n\n**Visualization:** The Ownership Tree uses the authorized projection, preserving separate paths for reused classes, 48px cards and recursive class-path termination; a component selected under more than one path still resolves to its single authorized class identity. Bounded displays are marked incomplete.\n\n**References:** [EntryOrchestrator](../public/domains/demo/orchestrators/EntryOrchestrator.js), [ModuleRegistry](../public/kuinuCore/ModuleRegistry.js), [declared ownership layout](../public/domains/demo/runtimeExplorer/declaredOwnershipLayout.js), [regressions](../tests/DeclaredOwnership.test.mjs).\n\n**Avoid:** Inferring ownership from runtime activation, passing raw registry declarations into the UI, interpreting a class declaration as a runtime instance or treating a cross-domain declaration as authorization."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-09"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Implemented source pattern (REQ-001 #2); browser acceptance is separate."
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Historical source status preserved; references and syntax require Nadira reconciliation"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach"
+        ]
+    }
+}

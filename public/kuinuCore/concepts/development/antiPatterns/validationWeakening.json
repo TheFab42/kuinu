@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "validationWeakening",
+        "name": "Validation weakening",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Do not suppress diagnostics or weaken contracts merely to pass verification."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline13",
+            "regressionComparison"
+        ]
+    }
+}

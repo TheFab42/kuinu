@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "knowledgeDuplication",
+        "name": "Knowledge duplication",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Avoid competing authoritative sources; derive views from source knowledge."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty",
+            "protoDecision01"
+        ]
+    }
+}

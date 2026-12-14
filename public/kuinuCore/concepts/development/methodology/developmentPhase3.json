@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "developmentPhase3",
+        "name": "Executable architecture",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Implement the agreed architecture as one coherent delivery step, not a series of per-file approval requests. Create or extend the actual Orchestrators, ICs, APIs, registry entries and necessary Workspace relationships. Establish the main contracts, fulfillment, subscriptions, authorization, state machines, mappings and presentation needed for the principal flows. Use actual framework mechanisms.\n\nProvide minimal identifiable visual placeholders, test buttons for main actions, state indicators, relevant data and actual intent responses where useful. Headless components remain headless; expose test controls through appropriate ICs. Clearly label stubbed service responses and incomplete behavior; never disguise failure or simulated behavior as real integration. The skeleton is the real application structure, not disposable mock components.\n\nRun KPA on the coherent skeleton, compare with baseline, investigate introduced incompatibilities and relevant unknowns, and exercise the main flows with appropriate smoke tests. If execution is unavailable, report that limitation and provide reproducible commands; do not claim the exit criterion has been verified."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentPhase"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        },
+        "sequence": {
+            "dataType": "string",
+            "value": "3"
+        },
+        "exitCriterion": {
+            "dataType": "string",
+            "value": "coherent executable architecture, principal flows demonstrated, main interfaces verified within available coverage, outstanding gaps recorded."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "developmentEvidence",
+            "developmentPhase2"
+        ]
+    }
+}

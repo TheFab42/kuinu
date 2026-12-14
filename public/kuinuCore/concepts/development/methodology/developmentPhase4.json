@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "developmentPhase4",
+        "name": "Functional completion",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Expand from main flows and states to all agreed flows and states. Complete data contracts and resolution, intent parameters/results, subscriptions, actions, transitions, guards, business logic, service integration, error handling and recovery. Replace placeholders with real functionality while preserving agreed architecture. Verify acceptance criteria, negative paths, boundary conditions and relevant concurrency/lifecycle behavior. Re-run KPA after architectural changes and before delivery; add targeted tests."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentPhase"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        },
+        "sequence": {
+            "dataType": "string",
+            "value": "4"
+        },
+        "exitCriterion": {
+            "dataType": "string",
+            "value": "agreed functionality and failure paths implemented and verified to the extent supported by available tests; remaining limitations explicit."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "developmentEvidence",
+            "developmentPhase3"
+        ]
+    }
+}

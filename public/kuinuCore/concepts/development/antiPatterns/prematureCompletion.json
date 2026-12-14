@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "prematureCompletion",
+        "name": "Premature completion",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Do not claim completion or verification without evidence."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEvidence"
+        ]
+    }
+}

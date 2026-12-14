@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "codingGuideline06",
+        "name": "CG-06 — Formatting and contribution style",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "All contributors SHOULD respect existing repository formatting and explicit declaration patterns. Use visual breathing room between logical operations, speaking identifiers, consistent indentation, and local, readable UI styles, contracts and state-machine declarations. Keep related configuration together so maintainers can make targeted changes quickly. Avoid extracting configuration into helpers or constants without tangible benefit. Do not optimize for compactness at the expense of human modification. Avoid unrelated reformatting and refactoring. These are contribution conventions, not restrictions on all Kuinu applications."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "contributionGuideline"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/CODING_GUIDELINES.md"
+        },
+        "guidelineId": {
+            "dataType": "string",
+            "value": "CG-06"
+        },
+        "normativity": {
+            "dataType": "string",
+            "value": "Preserve MUST, SHOULD and MAY distinctions in source statement"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source migrated; not independently verified"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "sharedDevelopmentKnowledge"
+        ]
+    }
+}

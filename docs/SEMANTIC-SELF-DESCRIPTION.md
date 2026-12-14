@@ -57,3 +57,7 @@ All 46 PROT-001–PROT-046 statements are registered under `kuinu.framework.rule
 ## Development knowledge foundation
 
 The maintainer approved five development approaches, shared human/AI knowledge, diagnostic workflow, knowledge sovereignty, efficiency, independent execution authorization and evidence-based verification. Initial entities are registered under `kuinu.development`. Existing five-phase methodology and issue lifecycle remain applicable to substantial development; detailed migration, playbooks, anti-patterns and KPA capabilities are pending. No tool capabilities or verification are implied.
+
+## Development guidelines, methodology and patterns
+
+Migrated CG-01–CG-16 plus CG-11.1, five maturity phases with explicit exit criteria, cross-phase rules, persistent issue lifecycle and continuous refinement, IP-01–IP-09 plus caller-authorized domain visualization, and nine approved anti-patterns. Source text and historical status retained; CG-11.1 extraction obligations, legacy examples and source paths require reconciliation. No runtime or KPA verification performed.

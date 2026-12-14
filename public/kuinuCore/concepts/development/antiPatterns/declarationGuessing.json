@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "declarationGuessing",
+        "name": "Declaration guessing",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Do not invent syntax; consult authoritative declarations and supported schema."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "codingGuideline13"
+        ]
+    }
+}

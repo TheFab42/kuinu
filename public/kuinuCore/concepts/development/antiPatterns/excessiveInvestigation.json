@@ -1,0 +1,25 @@
+{
+    "identity": {
+        "id": "excessiveInvestigation",
+        "name": "Excessive investigation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Avoid repeatedly rediscovering available knowledge; investigate unresolved evidence."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentAntiPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved development knowledge redesign"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEfficiency"
+        ]
+    }
+}

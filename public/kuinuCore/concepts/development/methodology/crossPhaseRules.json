@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "crossPhaseRules",
+        "name": "Cross-phase rules",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "- Requirements traceability: for substantial work maintain a lightweight mapping of requirement ID, responsible component/flow, acceptance criterion and verification evidence. This is development documentation, not a runtime protocol extension.\n- Contract first: establish interfaces before dependent private implementation. Do not weaken contracts to silence diagnostics.\n- Controlled iteration: revisit earlier stages when evidence warrants it. Obtain agreement for material changes to scope or architecture, update affected requirements/contracts and repeat relevant verification. This is not a rigid waterfall.\n- Coherent execution: after architectural approval, execute the agreed stage as a package. Internal implementation may involve multiple files or commits; do not equate one delivery step with one giant file or mandatory single commit. Pause for genuine blockers or consequential new decisions.\n- Verification evidence: use local KPA execution or the GitHub Actions KPA workflow for the exact baseline and candidate revisions. Retrieve actual execution evidence and compare diagnostic identities; pending or missing evidence does not satisfy verification. See AI_DEVELOPMENT.md for remote execution and reporting.\n- Verification throughout: KPA is a development-time aid, not a substitute for runtime tests. Follow KPA_ARCHITECTURE.md and AI_DEVELOPMENT.md for commands, coverage and reporting. Distinguish implemented, statically assessed, execution-tested and user-confirmed behavior.\n- Scale to scope: small fixes need not produce five separate artifacts or approval rounds. Existing agreed requirements and architecture remain valid unless affected.\n\nA future Kuinu-based requirements/architecture design tool could represent intended requirements and architecture and compare them with KPA's extracted graph. This is a concept, not an implemented capability or new runtime requirement."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentProcess"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "executionAuthorization",
+            "developmentEvidence"
+        ]
+    }
+}

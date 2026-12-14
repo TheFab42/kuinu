@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "developmentPhase1",
+        "name": "Requirements engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Transform an unstructured request into an agreed functional scope. Understand the purpose, actors, main user/business flows, information, actions, conditions, states, external integrations, layout and responsive needs, failure scenarios and acceptance criteria. Identify common versus specific elements, opportunities for reuse, and suitable existing implementation patterns. Inspect existing application capabilities where relevant. Do not require users to know Kuinu terminology or prematurely commit to a technical solution.\n\nDistinguish explicit requirements, inferred needs, proposed solutions, assumptions and open questions. Ask focused questions when ambiguity materially affects scope or architecture; otherwise propose reasonable defaults for confirmation. Assign stable requirement IDs where useful and record observable acceptance criteria. Preserve already agreed requirements and skip redundant elicitation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentPhase"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/DEVELOPMENT_METHODOLOGY.md"
+        },
+        "sequence": {
+            "dataType": "string",
+            "value": "1"
+        },
+        "exitCriterion": {
+            "dataType": "string",
+            "value": "agreed functional scope, main flows, shared/specific elements and acceptance criteria."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "developmentEvidence"
+        ]
+    }
+}
