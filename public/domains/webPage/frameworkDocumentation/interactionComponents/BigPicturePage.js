@@ -105,9 +105,9 @@ export class BigPicturePage extends InteractionComponent {
             },
             title: {
                 parent: "shell", className: "FabElement",
-                parameters: {tag: "h1", innerHTML: 'Kuinu Framework — The Big Picture<span aria-hidden="true" style="display:block;width:48px;height:3px;margin-top:10px;background:#91AD00"></span>'},
+                parameters: {tag: "h1", innerHTML: 'Kuinu Framework — The Big Picture<span aria-hidden="true" class="kuinu-title-accent"></span>'},
                 style: this.#styles(breakpoint => ({
-                    margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.25",
+                    margin: "0", paddingTop: "14px", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.25",
                     minWidth: "0"
                 }))
             },
