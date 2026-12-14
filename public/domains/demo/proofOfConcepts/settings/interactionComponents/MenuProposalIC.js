@@ -76,15 +76,17 @@ export class MenuProposalIC extends InteractionComponent {
         const overrideLabel = japanese ? "東京の言語を日本語に固定" : "Use Japanese locally in Tokyo"
         const inheritLabel = japanese ? "言語を外側のWorkspaceから継承" : "Inherit language from the enclosing Workspace"
 
-        return `<div>
-            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F !important">${renderSettingsSprite("language", 32)}Workspace 3 — Tokyo restaurant</div>
-            <h2 style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;font-size:20px;color:#252923 !important;font-weight:700">${renderSettingsSprite("language", 24)}${escapeSettingsText(menuTitle)}</h2>
+        return `<div style="position:relative;min-width:0">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F !important">Workspace 3 — Tokyo restaurant</div>
+            <h2 style="display:flex;align-items:center;gap:8px;margin:5px 0 10px;font-size:20px;color:#252923 !important;font-weight:700">${escapeSettingsText(menuTitle)}</h2>
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="flex:0 1 112px">${renderSettingsSprite("kuinu3", 112)}</div><div style="flex:1 1 230px;min-width:0">
             <p style="margin:0 0 10px">${escapeSettingsText(recommendation ?? "")}</p>
-            <p style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px"><strong>${escapeSettingsText(favoriteText)}:</strong>${renderSettingsSprite("nadira", 32)}${escapeSettingsText(waitress)}${renderSettingsSprite("heart", 18)}</p>
+            <p style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px"><strong>${escapeSettingsText(favoriteText)}:</strong>${renderSettingsSprite("nadira", 88)}${escapeSettingsText(waitress)}${renderSettingsSprite("heart", 30)}</p>
             <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #D5D7D0;border-radius:8px;background:#fff">
                 <input type="checkbox" data-tokyo-override aria-label="${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}" ${overrideEnabled ? "checked" : ""}>
                 ${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}
             </label>
+            </div></div>
         </div>
         <aside aria-label="Effective settings" style="border:1px solid #D8DEDA;border-radius:9px;background:#F7F9F5;padding:12px;color:#252923;line-height:1.4">
             <strong style="display:block;font-size:13px;margin-bottom:8px">Effective settings</strong>
