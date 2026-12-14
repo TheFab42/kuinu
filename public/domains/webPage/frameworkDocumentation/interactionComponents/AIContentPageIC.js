@@ -218,7 +218,7 @@ export class AIContentPageIC extends InteractionComponent {
     #contentMarkup() {
         const page = this.#pages[this.#selectedItemId]
         const grid = "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:start"
-        let markup = '<header style="display:grid;gap:10px"><h1 class="kuinu-page-title">' + this.#escape(page.title) + '</h1><span aria-hidden="true" style="width:48px;height:3px;background:#91AD00"></span></header>'
+        let markup = '<header style="display:grid;gap:0"><h1 class="kuinu-page-title">' + this.#escape(page.title) + '</h1><span aria-hidden="true" class="kuinu-title-accent"></span></header>'
         let intro = '<div style="display:grid;gap:16px"><h2 class="kuinu-page-subtitle">' + this.#escape(page.keyMessage) + '</h2>'
         if (page.subtitle) intro += '<p class="kuinu-page-subtitle">' + this.#escape(page.subtitle) + '</p>'
         intro += '<p class="kuinu-page-flow">' + this.#escape(page.intro) + '</p>'
