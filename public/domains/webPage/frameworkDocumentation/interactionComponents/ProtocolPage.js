@@ -60,7 +60,7 @@ export class ProtocolPage extends InteractionComponent {
             title: {
                 parent: "narrative",
                 className: "FabElement",
-                parameters: {tag: "h1", innerHTML: "The kuinu. Protocol"},
+                parameters: {tag: "h1", innerHTML: 'The kuinu<span style="color:#91AD00;font:inherit">.</span> Protocol'},
                 style: [{when: {}, style: {margin: "0", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", color: "var(--kuinu-page-heading-color)", lineHeight: "1.1", letterSpacing: "-0.02em"}}]
             },
             introduction: {
