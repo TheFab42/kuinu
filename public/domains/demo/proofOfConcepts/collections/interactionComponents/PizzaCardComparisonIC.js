@@ -10,7 +10,8 @@ export class PizzaCardComparisonIC extends InteractionComponent {
                 input: {value: {embedded: {dataType: "boolean", defaultValue: true}}, binding: {}, callback: {}},
                 output: {value: {}, binding: {}, callback: {}}
             },
-            intentContract: {inbound: {}, outbound: {}},
+            intentContract: {inbound: {}, outbound: {refreshBase: {}, refreshPremium: {}}},
+            subscriptions: {baseRefresh: {target: {entity: "PizzaCardIC"}, scope: "owned", outbound: ["refreshBase"]}, premiumRefresh: {target: {entity: "PremiumPizzaCardIC"}, scope: "owned", outbound: ["refreshBase", "refreshPremium"]}},
             intentMapping: {inbound: {}},
             dataModel: {
                 embedded: {dataType: "boolean", resolve: [{method: "value", source: "embedded"}]}
@@ -47,7 +48,7 @@ export class PizzaCardComparisonIC extends InteractionComponent {
                         await this.#refreshCards()
                     }
                 }}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", alignItems: "start", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0 auto", boxSizing: "border-box"}}))
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))", alignItems: "start", gap: "16px", width: "100%", maxWidth: "1000px", margin: "0", boxSizing: "border-box"}}))
             },
             controls: {
                 parent: "comparison",
@@ -131,8 +132,11 @@ export class PizzaCardComparisonIC extends InteractionComponent {
 
     async #refreshCards() {
         await this.#interactionComponent.refreshInteractionComponent("controls")
-        await this.#interactionComponent.refreshInteractionComponent("baseCard")
-        await this.#interactionComponent.refreshInteractionComponent("premiumCard")
+        const base = this.#interactionComponent.getInteractionComponent("baseCard")
+        const premium = this.#interactionComponent.getInteractionComponent("premiumCard")
+        await this.#interactionComponent.sendIntent({recipient: base, intentType: "refreshBase", targetLayer: "PizzaCardIC", intent: {}, async: true})
+        await this.#interactionComponent.sendIntent({recipient: premium, intentType: "refreshBase", targetLayer: "PizzaCardIC", intent: {}, async: true})
+        await this.#interactionComponent.sendIntent({recipient: premium, intentType: "refreshPremium", targetLayer: "PremiumPizzaCardIC", intent: {}, async: true})
         await this.#interactionComponent.refreshInteractionComponent("inspector")
     }
 
