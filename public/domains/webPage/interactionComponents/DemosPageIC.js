@@ -122,7 +122,7 @@ export class DemosPageIC extends InteractionComponent {
         {id: "componentOrchestration", headerId: "applicationArchitecture", label: "Component Orchestration"},
         {id: "dataBinding", headerId: "applicationArchitecture", label: "Inheritance & Derivation"},
         {id: "nestedCollections", headerId: "applicationArchitecture", label: "Composition & Collections"},
-        {id: "responsiveLayouts", headerId: "applicationArchitecture", label: "Responsive Layouts"},
+
         {id: "settingsLocalization", headerId: "applicationArchitecture", label: "Settings & Localization"},
         {id: "backendIntegration", headerId: "applicationArchitecture", label: "Backend Integration"},
         {id: "authenticationRecovery", headerId: "applicationArchitecture", label: "Authentication & Recovery"},
