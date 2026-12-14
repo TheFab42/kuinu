@@ -43,7 +43,7 @@ export class PizzaListIC extends InteractionComponent {
                 parent: this,
                 className: "Collection",
                 contractFulfillment: {
-                    value: {className: "PizzaItemIC", compositionMember: "PizzaItemIC", idField: "id"},
+                    value: {className: "PizzaItemIC", idField: "id"},
                     binding: {
                         items: async () => await this.#interactionComponent.data("pizzas"),
                         contractFulfillment: () => ({
