@@ -28,7 +28,8 @@ export class SettingsDemo extends InteractionComponent {
             intentContract: {
                 inbound: {},
                 outbound: {
-                    languageSelected: {parameters: {language: {dataType: "string"}}}
+                    languageSelected: {parameters: {language: {dataType: "string"}}},
+                    languageChanged: {parameters: {language: {dataType: "string"}}}
                 }
             },
 
@@ -137,6 +138,7 @@ export class SettingsDemo extends InteractionComponent {
                     parent: "localizedPanel",
                     className: "LanguageContent",
                     domain: "kuinu.demo.proofOfConcepts.settings",
+                    subscriptions: {outbound: [{intentType: "languageChanged", sourceLayer: "SettingsDemo", targetLayer: "LanguageContent"}]},
                     contractFulfillment: {value: {}, binding: {}, callback: {}},
                     style: [{when: {}, style: {display: "block"}}]
                 },
@@ -179,7 +181,14 @@ export class SettingsDemo extends InteractionComponent {
             async: true
         })
         if (response.outcome !== "executed") throw new Error("SettingsDemo | language selection was not executed")
-        await this.#interactionComponent.refreshInteractionComponent("languageContent")
+        const contentResponse = await this.#interactionComponent.sendIntent({
+            recipient: this.#interactionComponent.getInteractionComponent("languageContent"),
+            targetLayer: "LanguageContent",
+            intentType: "languageChanged",
+            intent: {language},
+            async: true
+        })
+        if (contentResponse.outcome !== "executed") throw new Error("SettingsDemo | language content update was not executed")
         await this.#interactionComponent.refreshInteractionComponent("languageButtons")
         await this.#interactionComponent.refreshInteractionComponent("themeRow")
         await this.#interactionComponent.refreshInteractionComponent("fontRow")

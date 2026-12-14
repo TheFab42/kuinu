@@ -135,7 +135,7 @@ export class TextElement extends InteractionComponent {
                     innerHTML: async ()=>{
                         return await this.#interactionComponent.data('text')
                     }
-                },  
+                },
             },                              
         }
     }

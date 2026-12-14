@@ -62,7 +62,7 @@ export class EntryOrchestrator extends Orchestrator {
                     target: {composition: "DemosOrchestrator"},
                     scope: "instance",
                     direction: "inbound",
-                    intents: ["demoLoading"]
+                    intents: ["demoLoading", "languageSelected"]
                 }
             },
 

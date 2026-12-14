@@ -59,6 +59,7 @@ export class DemosOrchestrator extends Orchestrator {
                     deactivate: {parameters: {embedded: {dataType: "boolean", optional: true}}},
                     setPresentationContext: {parameters: {context: {dataType: "string"}}},
                     demoLoading: {parameters: {visible: {dataType: "boolean"}}},
+                    languageSelected: {parameters: {language: {dataType: "string"}}},
                     selectPage: {parameters: {id: {dataType: "string"}}}
                 }
             },
@@ -165,11 +166,13 @@ export class DemosOrchestrator extends Orchestrator {
             Active_perspectiveSelected: async ({id, perspective}) => await this.#enqueueTransition(async () => await this.#selectPerspective(id, perspective)),
             Active_openDemo: async ({id}) => await this.#enqueueTransition(async () => await this.#openDemo(id)),
             Active_languageSelected: async ({language}) => await this.#enqueueTransition(async () => {
-                await this.#orchestrator.updateWorkspaceSettings({
-                    targetWorkspace: "EntryWorkspace",
-                    settings: {language}
+                const response = await this.#orchestrator.intent2Owner({
+                    type: "languageSelected",
+                    intent: {language},
+                    async: true
                 })
-                return {outcome: "executed", context: {language}}
+                if (response.outcome !== "executed") throw new Error("DemosOrchestrator | language selection was not executed")
+                return response
             })
         }
     })

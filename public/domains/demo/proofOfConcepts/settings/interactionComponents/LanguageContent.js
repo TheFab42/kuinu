@@ -33,6 +33,7 @@ export class LanguageContent extends InteractionComponent {
         layer: LanguageContent.declaration.identity.id,
         actions: {
             languageChanged: async ({language}) => {
+                console.log("LanguageContent languageChanged", language)
                 this.#language = language ?? null
                 await this.#interactionComponent.refreshInteractionComponent("content")
             }

@@ -86,15 +86,15 @@ export class LayoutComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },                 
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },
                     {
                     when: {breakpoint: "mobile"},
-                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid1", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center center"}
                     }
                 ],
             },         
@@ -117,15 +117,15 @@ export class LayoutComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },                 
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },
                     {
                     when: {breakpoint: "mobile"},
-                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid2", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center center"}
                     }
                 ],
             },        
@@ -153,15 +153,15 @@ export class LayoutComponent extends InteractionComponent {
                 style: [
                     {
                     when: {breakpoint: "screen"},  
-                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "0px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },                 
                     {
                     when: {breakpoint: "laptop"},
-                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center left"}
+                    style: {display: "inline", marginLeft: "25px", marginTop: "0px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center left"}
                     },
                     {
                     when: {breakpoint: "mobile"},
-                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto",  placeSelf: "center center"}
+                    style: {display: "inline", marginLeft: "0px", marginTop: "25px", gridArea: "mid3", color: "#000000", fontSize: "41px", width: "auto", minWidth: "0", maxWidth: "100%", boxSizing: "border-box", overflowWrap: "anywhere", placeSelf: "center center"}
                     }
                 ],
             },                      
