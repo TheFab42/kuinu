@@ -1,4 +1,4 @@
-import { PizzaCardIC, pizzaCardMarkup } from "./PizzaCardIC.js"
+import { PizzaCardIC } from "./PizzaCardIC.js"
 
 export class PremiumPizzaCardIC extends PizzaCardIC {
     static declaration = {
@@ -33,25 +33,13 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
     #interactionComponent = this.defineInteractionComponent({
         layer: PremiumPizzaCardIC.declaration.identity.id,
         UIdefinition: () => ({default: {
-            inheritedCard: {
-                parent: this,
-                className: "FabElement",
-                parameters: {tag: "div", innerHTML: async () => {
-                    const pizza = await this.#interactionComponent.data("pizza", "PizzaCardIC")
-                    const quantity = await this.#interactionComponent.data("quantity", "PizzaCardIC")
-                    const unitPrice = await this.#interactionComponent.data("unitPrice", "PizzaCardIC")
-                    const total = await this.#interactionComponent.data("totalPrice", "PizzaCardIC")
-                    return pizzaCardMarkup(pizza, quantity, unitPrice, total)
-                }},
-                style: [{when: {}, style: {width: "100%", border: "1px solid #E7F0F8", borderRadius: "8px", padding: "12px", boxSizing: "border-box"}}]
-            },
             premiumExtension: {
                 parent: this,
                 className: "FabElement",
                 parameters: {tag: "div", innerHTML: async () => await this.#premiumMarkup()},
                 style: [{when: {}, style: {
                     display: "grid", gap: "12px", width: "100%", boxSizing: "border-box",
-                    padding: "14px", border: "1px solid #C7F000", borderRadius: "8px", background: "#f7faec"
+                    marginTop: "8px", padding: "14px", border: "1px solid #C7F000", borderRadius: "8px", background: "#f7faec"
                 }}]
             }
         }}),
@@ -70,7 +58,7 @@ export class PremiumPizzaCardIC extends PizzaCardIC {
         const premiumTotal = await this.#interactionComponent.data("premiumTotalPrice")
         return "<div style='display:grid;gap:10px;text-align:left'>" +
             "<strong>Premium customization</strong>" +
-            "<span style='display:flex;align-items:center;gap:8px'><span aria-hidden='true' style='width:20px;height:20px;border-radius:4px;border:1px solid #718900;background:" + (extra ? "#C7F000" : "#ffffff") + "'></span>Extra cheese · CHF 2.00 / pizza</span>" +
+            "<button type='button' data-card-action='extra' aria-pressed='" + extra + "' style='cursor:pointer;text-align:left;padding:10px;border:1px solid #718900;border-radius:6px;background:" + (extra ? "#C7F000" : "#ffffff") + "'>Extra cheese · CHF 2.00 / pizza</button>" +
             "<strong style='font-size:20px'>Extended total: CHF " + premiumTotal.toFixed(2) + "</strong></div>"
     }
 }
