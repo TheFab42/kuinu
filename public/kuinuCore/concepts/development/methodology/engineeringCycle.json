@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "engineeringCycle",
+        "name": "Kuinu Engineering Cycle",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Idea is an unnumbered structured or unstructured starting point. Design iterates collaboratively through requirements and source-grounded architecture; its agreed output is the Kuinu Blueprint (AI JSON and human visual projection). Implement & Verify autonomously establishes executable architecture, completes functionality and visual refinement, integrating KPA and runtime verification throughout. Review & Evolve independently assesses functional acceptance and feeds new ideas into Design. Academy knowledge exchange is bidirectional; validate contributions before promoting them to authoritative knowledge.",
+        "guidance": "Map existing maturity phases 1–2 to Design, 3–4 and visual refinement work from phase 5 to Implement & Verify, and phase 5 acceptance to Review & Evolve. Preserve all maturity criteria without routine approval interruptions. Return consequential unapproved decisions to Design."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved AE-07–09"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "executionAuthorization",
+            "diagnosticWorkflow",
+            "aiArchitectureLearningPath",
+            "creativeEvolution"
+        ]
+    }
+}
