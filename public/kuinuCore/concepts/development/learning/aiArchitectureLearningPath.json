@@ -29,7 +29,15 @@
                         "declarativeBaseline",
                         "contextualEvolution"
                     ],
-                    "misconception": "A declaration is not a runtime instance; semantic meaning is not execution authority."
+                    "misconception": "A declaration is not a runtime instance; semantic meaning is not execution authority.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Identify class identity, declarative knowledge and named fulfillment. Does constructing a second oven change the class declaration?",
+                        "expected": "No. Class identity and declaration remain distinct from runtime instances.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "participants",
@@ -42,7 +50,18 @@
                         "collectionRole",
                         "visualElementRole"
                     ],
-                    "misconception": "Do not move API ownership into an InteractionComponent or treat a Collection as a new fundamental role."
+                    "misconception": "Do not move API ownership into an InteractionComponent or treat a Collection as a new fundamental role.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderAPI.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryWorkspace.js"
+                        ],
+                        "question": "Which participant records the order, captures the choice, invokes the external service and admits presentation?",
+                        "expected": "Orchestrator, IC, API and Workspace respectively; the Workspace example is setup for a runtime capability, not a new class.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "protocol",
@@ -55,7 +74,15 @@
                         "protocolRule008",
                         "protocolRule009"
                     ],
-                    "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment."
+                    "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Trace requestBaking and bakingStarted. Does requesting baking immediately transition to Baking?",
+                        "expected": "No. The owner confirms bakingStarted; the IC declares the transition. ovenName is an optional value with fallback, pizzaName a required binding.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "perspectives",
@@ -69,7 +96,16 @@
                         "kpaFindingSemantics",
                         "executionAuthorization"
                     ],
-                    "misconception": "A semantic edge is not ownership or permission; a compatible relationship is not proof of correct behavior."
+                    "misconception": "A semantic edge is not ownership or permission; a compatible relationship is not proof of correct behavior.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Distinguish ownership, composition, presentation and represents. Does any of these alone establish authorized communication?",
+                        "expected": "No. They express distinct relationships; authorization and subscriptions are separately established.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "compositionCommunication",
@@ -82,7 +118,16 @@
                         "presentationResolution",
                         "subscriptionProtocol"
                     ],
-                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization."
+                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaMenuCollection.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
+                        ],
+                        "question": "Who supplies the item list and per-item fulfillment? What does orderSubmitted establish?",
+                        "expected": "The owner supplies bindings; Collection reconciles item identities. The outbound intent requests owner behavior, not direct mutation.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "resolution",
@@ -95,7 +140,16 @@
                         "diagnoseData",
                         "executionAuthorization"
                     ],
-                    "misconception": "Do not assume the rejected contract or framework is defective."
+                    "misconception": "Do not assume the rejected contract or framework is defective.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js"
+                        ],
+                        "question": "Hypothetically, an orderSubmitted payload contains an integer instead of a string. Where should investigation start?",
+                        "expected": "Trace the sender's fulfillment against the established string contract; do not weaken the receiver contract without approved evolution.",
+                        "kind": "sourceReadingExercise"
+                    }
                 },
                 {
                     "id": "engineering",
@@ -109,13 +163,22 @@
                         "regressionComparison",
                         "kpaCoverageLimits"
                     ],
-                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority."
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
+                        ],
+                        "question": "Does a valid model proposal or successful dispatch establish that the requested order was fulfilled?",
+                        "expected": "No. The owner validates proposals; inspect execution outcome and independently verify functional acceptance.",
+                        "kind": "sourceReadingExercise"
+                    }
                 }
             ]
         },
         "status": {
             "dataType": "string",
-            "value": "Initial curriculum; authentic examples and bootstrap integration pending"
+            "value": "Initial curriculum with inspected documentation-page source exercises; bootstrap integration and verification pending"
         }
     },
     "relations": {
