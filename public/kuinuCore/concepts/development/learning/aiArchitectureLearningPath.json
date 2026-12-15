@@ -264,6 +264,27 @@
                     "question": "Does the response rule turn HTTP failure into a successful service result?",
                     "expected": "No. HTTP failure and behavioral outcomes are distinct.",
                     "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "agenticInteraction",
+                    "sources": [
+                        "public/domains/demo/agent/interactionComponents/AgentDemoPage.js",
+                        "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "interactionRole",
+                        "apiRole",
+                        "behavioralExecution",
+                        "intentCommunication"
+                    ],
+                    "trace": [
+                        "AgentDemoOrchestrator instantiates and presents the page.",
+                        "AgentDemoPage composes prompt, selector and response components, interprets model tool calls using an explicit allowlist and records outcomes.",
+                        "Current AgentDemoPage directly fetches agent.php from an IC; this is a source-observed architectural boundary discrepancy, not a recommended pattern."
+                    ],
+                    "question": "Should a new IC copy the direct agent.php fetch from this demo?",
+                    "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
+                    "kind": "sourceReadingExercise"
                 }
             ]
         }
