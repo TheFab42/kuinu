@@ -1419,6 +1419,9 @@
                             "developmentPhase1": {
                                 "path": "./concepts/development/methodology/developmentPhase1.json"
                             },
+                            "kuinuBlueprint": {
+                                "path": "./concepts/development/methodology/kuinuBlueprint.json"
+                            },
                             "engineeringCycle": {
                                 "path": "./concepts/development/methodology/engineeringCycle.json"
                             },
