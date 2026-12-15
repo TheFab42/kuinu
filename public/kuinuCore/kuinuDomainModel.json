@@ -1214,6 +1214,10 @@
                 "read": "global"
             },
             "domains": {
+                    "learning": {
+                        "discovery": {"read": "global"},
+                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}}}
+                    },
                 "approaches": {
                     "discovery": {
                         "read": "global"
