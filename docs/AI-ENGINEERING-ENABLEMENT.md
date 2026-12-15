@@ -1,0 +1,60 @@
+# AI engineering enablement — Nadira
+
+Status: AE-01–06 approved by maintainer, 2026-12-15. Implementation and verification pending. This is the initiative ledger, not a second normative handbook. Existing normative authority remains unchanged until the transition gate passes.
+
+## Approved decisions
+
+- AE-01: Semantic knowledge becomes authoritative after verified migration.
+- AE-02: Lean documentation provides bootstrap, navigation, governance and operational instructions; avoid duplicating semantic knowledge.
+- AE-03: Discoverable learning paths reference authoritative concepts and authentic implementations.
+- AE-04: Resolve intrinsic and fulfillment violations first; integrate by adapting to established contracts second; request contract evolution decisions third. All edits require scope authority. Prioritize actionable runtime blockers.
+- AE-05: Assignment scope distinguishes implementation permission from specified contract evolution permission. Outside scope, inspect and propose, never silently modify. Approved decisions extend scope explicitly.
+- AE-06: Substantial Phase 02 designs deliver a structured Semantic Design Blueprint for Phase 03: approved semantics, participants, principal contracts, composition, relationships, states, flows, scope, decisions and independent acceptance criteria. Distinguish approved, proposed and open details. Phase 03 completes rather than reinterprets the design.
+
+## Package 01 — knowledge ownership and reconciliation
+
+Initial inventory: main tree 317bb3539214a2ee586dcaac351651c93f1e1c77. Existing concepts live under public/kuinuCore/concepts/development. Reuse existing domains rather than create parallel handbooks.
+
+| Authority | Existing source / target | Action |
+| --- | --- | --- |
+| Bootstrap and commands | AGENTS.md, AI_DEVELOPMENT.md | Retain minimum independent discovery and fallback; shorten only after verified consumption |
+| Normative architecture | ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md; framework decisions/rules | Reconcile numbered and unnumbered rules, conflicts, examples and validator coverage before transfer |
+| Contribution rules | CODING_GUIDELINES.md; development/principles | Reconcile mandatory versus recommended guidance |
+| Composition | IMPLEMENTATION_PATTERNS.md; development/patterns | Verify source paths, current contracts and status; enrich complex examples |
+| Governance | DEVELOPMENT_METHODOLOGY.md; development/methodology and collaboration | Extend existing phase and authority concepts |
+| Resolution | development/diagnosis and analysis | Extend existing playbooks with responsibility, precedence, evidence and escalation |
+| Learning | development learning path (new) | Reference existing concepts, authentic protocols and patterns |
+| Blueprint | development/methodology | Define design artifact, not runtime protocol |
+| Technical truth | source, schemas, tests, KPA reports | Keep revision-bound evidence distinct from normative intent |
+| Historical evidence | SEMANTIC-SELF-DESCRIPTION.md, experiment reports | Retain history, not current verification |
+
+### Targeted reconciliation findings
+
+- semanticAuthorityTransition already defines the intended authority model. Its status remains proposed implementation; AE-01 approves direction, not completed migration.
+- semanticConsolidationChecks already specifies catalog integrity, coverage and conflict checks. Reuse as the transition gate.
+- aiAuthority and semanticBootstrapTarget correctly retain document authority today. Do not switch until gate passes.
+- executionAuthorization already separates phase from permission. Extend with explicit implementation and contract evolution scope.
+- diagnosticWorkflow already includes blocker-first, contract sovereignty, evidence and minimal correction. Add ordered resolution classification without duplicating operational steps.
+- developmentPhase2 and developmentPhase3 already describe architecture and executable skeleton; add structured handover and conformance requirements.
+- implementationPattern07 already describes skeleton-first development; link to blueprint rather than duplicate it. Its illustrative example is not a verified implementation.
+- Existing migration ledger reports unresolved unnumbered prose, legacy ownership/subscription examples and AD-14 behavioral state-machine reconciliation. These remain open, not newly verified.
+
+### Transition gate
+
+Inventory all normative statements and map each to a unique authoritative concept or explicit retained technical source. Resolve conflicts with maintainer where necessary. Verify registration, identities, references, vocabulary, discoverability without runtime startup, and representative AI retrieval. Run KPA tests and baseline/candidate comparison; record coverage and unknowns. Preserve original documents until approved transition. Then replace duplicate prose with references or generated views.
+
+### Packages
+
+1. Knowledge architecture: complete reconciliation, authority map and baseline experiment.
+2. AI education: crash course, perspectives and authentic composition patterns.
+3. Engineering governance: three resolution layers, scope, design authority and handbook.
+4. Semantic Design Blueprint: schema, phase handover and real-feature pilot.
+5. KPA engineering support: responsibility guidance, scope and change verification.
+6. Shared analysis infrastructure: CLI/runtime/Explorer/AI, prospective blueprint analysis.
+7. Autonomy and performance: repeated controlled experiments, isolated parallel work.
+
+Baseline experiment: use existing docs/KPA-COPILOT-EXPERIMENT.md; compare same revision, model, task, permissions and acceptance criteria in isolated branches. Record elapsed time, commands, interventions, first-pass errors, unauthorized changes, root-cause time, KPA comparison and functional acceptance. No measured baseline yet.
+
+## Evidence and open work
+
+Branch feature/ai-engineering-enablement created from main. Initial document/tree inventory and targeted inspection of nine concepts completed. Full concept-by-concept reconciliation, authentic source reference validation, experiment execution, KPA tests and authority transition remain outstanding. No runtime or executable contract changes authorized in Package 01.
