@@ -6,6 +6,8 @@ Use the verified repository root explicitly for every terminal call; cwd may not
 
 ## Semantic-first bootstrap
 
+Before substantive design or implementation, retrieve `node tools/kpa/analyze.mjs --describe aiArchitectureLearningPath` and establish its seven foundation objectives and perspective lesson. Reuse established understanding within the same assignment; retrieve referenced concepts and inspect authentic examples selectively for the actual task, rather than expanding every reference. For multi-participant changes, consult the relevant advanced case. For narrow corrections, prioritize the first runtime blocker and retrieve only relevant learning material. Distinguish declared architecture, runtime ownership, semantic knowledge, compatibility and engineering responsibility; resolve correctness before integration, and obtain authority for contract evolution. Existing normative authority and execution scope remain unchanged. If KPA is unavailable, read `public/kuinuCore/concepts/development/learning/aiArchitectureLearningPath.json` directly.
+
 Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (five maturity phases), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
 
 From the repository root, install the isolated development dependency if needed: `npm --prefix tools/kpa install`. Use:
