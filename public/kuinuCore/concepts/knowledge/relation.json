@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Directed reference expressing a relationship between entities."
+        "description": "Directed reference expressing a relationship between entities. Relationship semantics never grant authorization, ownership or execution. Relationship types are first-class entities; inverse navigation is derived from explicit inverseOf declarations subject to authorization. Mathematical characteristics are declared properties, not inferred from natural-language meaning."
     },
     "properties": {},
     "relations": {}
