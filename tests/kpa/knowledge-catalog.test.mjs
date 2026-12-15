@@ -33,3 +33,24 @@ test("discovery is concise, classified and bounded; incoming edges preserve dire
     assert.throws(()=>catalog.discover("intent",0))
     assert.throws(()=>catalog.discover("intent",20,"unknown"))
 })
+
+test("engineering knowledge consolidation is discoverable without runtime startup",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const cases=[
+        ["presentationResolution","capacity","parked"],
+        ["workspaceRole","notification","best effort"],
+        ["behavioralExecution","state machine","lifecycle hooks"],
+        ["composition","cardinality","immediate creation"],
+        ["contextualEvolution","baseline","observed knowledge"],
+        ["intendedSubscription","provenance","framework policy"],
+        ["dataResolution","nullable","omission"]
+    ]
+    for(const [identity,...terms] of cases){
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        const description=result.entry.semantics.description.toLowerCase()
+        for(const term of terms) assert.ok(description.includes(term.toLowerCase()),identity+": "+term)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
+    }
+})
