@@ -100,3 +100,15 @@ test("Academy brief projection preserves essential learning without duplicating 
     assert.ok(JSON.stringify(brief).length<JSON.stringify(full).length)
     assert.deepEqual(brief,briefKnowledge(full))
 })
+
+test("evolutionary engineering governance is discoverable with resolved relationships",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    for(const identity of ["engineeringCycle","creativeEvolution","executionAuthorization","diagnosticWorkflow","developmentApproach"]){
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity)
+    }
+    const academy=briefKnowledge(catalog.describe("aiArchitectureLearningPath"))
+    assert.ok(academy.modules.find(m=>m.id==="engineering").concepts.includes("creativeEvolution"))
+})
