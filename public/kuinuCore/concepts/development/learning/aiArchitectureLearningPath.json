@@ -179,6 +179,93 @@
         "status": {
             "dataType": "string",
             "value": "Initial curriculum with inspected documentation-page source exercises; bootstrap integration and verification pending"
+        },
+        "advancedCases": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "delegatedOrchestration",
+                    "sources": [
+                        "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
+                        "public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
+                        "public/domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "orchestratorRole",
+                        "composition",
+                        "behavioralExecution",
+                        "intendedSubscription"
+                    ],
+                    "trace": [
+                        "Factory declares supplier and consumer composition and subscriptions.",
+                        "Supplier creates and bakes; consumer admits receipt in its own state machine.",
+                        "Factory coordinates delivery attempts and Running/Paused behavior."
+                    ],
+                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?",
+                    "expected": "Inspect factory admission and delivery outcome, then trace the recipient's declared behavior; preserve independent state machines.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "nestedComposition",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
+                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
+                    ],
+                    "concepts": [
+                        "collectionRole",
+                        "composition",
+                        "contractFulfillment",
+                        "dataResolution"
+                    ],
+                    "trace": [
+                        "Inspect nested component declarations and each contractFulfillment.",
+                        "Trace binding values through each nested layer to their consumers."
+                    ],
+                    "question": "Does nesting eliminate the need to fulfill each child's input contract?",
+                    "expected": "No. Each boundary has its own declared expectations and fulfillment.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "contextualSettings",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
+                        "public/domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js"
+                    ],
+                    "concepts": [
+                        "workspaceRole",
+                        "packageSixProtocol",
+                        "contextualEvolution"
+                    ],
+                    "trace": [
+                        "Application provides language en; restaurant provides Meat; Tokyo provides ja and Nadira.",
+                        "Orchestrator updates or removes local Workspace settings.",
+                        "MenuProposalIC reads effective settings and provenance from settingsContext."
+                    ],
+                    "question": "What changes when the Tokyo language override is removed?",
+                    "expected": "Language inherits en from application; food preference and favorite waitress remain independently resolved.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "externalServiceBoundary",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
+                        "public/domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "apiRole",
+                        "behavioralExecution",
+                        "contractFulfillment"
+                    ],
+                    "trace": [
+                        "TestAPI declares services and a matching HTTP 401 response rule.",
+                        "The rule requests accessDenied behavior in AuthOrchestrator.",
+                        "AuthOrchestrator declares Activated to AccessDenied; credential recovery is not implemented."
+                    ],
+                    "question": "Does the response rule turn HTTP failure into a successful service result?",
+                    "expected": "No. HTTP failure and behavioral outcomes are distinct.",
+                    "kind": "sourceReadingExercise"
+                }
+            ]
         }
     },
     "relations": {
@@ -225,7 +312,8 @@
             "developmentPhase3",
             "aiVerificationWorkflow",
             "regressionComparison",
-            "kpaCoverageLimits"
+            "kpaCoverageLimits",
+            "packageSixProtocol"
         ]
     }
 }
