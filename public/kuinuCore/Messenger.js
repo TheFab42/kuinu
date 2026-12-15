@@ -46,7 +46,7 @@ export class Messenger {
         },
         "semantics": {
             "purpose": "Govern application intent exchange",
-            "description": "Registers contracts and subscriptions, validates authorization and compatibility, resolves recipients and dispatches intents with argument and result validation. Does not own business behavior or framework service invocation."
+            "description": "Registers contracts and subscriptions, validates authorization and compatibility, resolves recipients and dispatches intents with argument and result validation. Does not own business behavior or framework service invocation. Awaited dispatch accepts recipient outcomes executed, ignored or failed; executed results are validated against both declared result contracts. Non-awaited dispatch returns accepted, not completion, and logs asynchronous exceptions. Invalid identity, authorization, subscription, contract or response can throw; not all failures are normalized."
         },
         "properties": {},
         "relations": {
