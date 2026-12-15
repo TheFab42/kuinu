@@ -64,3 +64,6 @@ Compared all 15 AD decision-table statements and all 48 ARCH numbered rules agai
 
 ### Numbered protocol reconciliation
 Compared PROT-001–046 against their registered semantic descriptions, including indented normative qualifications. All 46 match after Markdown and whitespace normalization. Combined numbered coverage: 109/109 statements, zero substantive textual differences. Nine supplemental sections and unnumbered prose remain outstanding. This does not establish runtime conformance or authority transition readiness.
+
+### Supplemental protocol reconciliation
+All nine supplemental concept descriptions occur in PROTOCOL.md after Markdown/whitespace normalization. Initial inventory comparison complete: 118/118, zero substantive source-text differences. This is not proof of exhaustive source coverage. Knowledge cohesion findings: declaredOwnershipProtocol duplicates PROT-035–039; exposureProtocol includes state-machine implementation examples; subscriptionProtocol includes execution-response vocabulary. Reconcile these through authoritative references and independently discoverable knowledge, preserving source meaning and checking current implementation before changing examples. Unnumbered source coverage, catalog relationships, KPA consumption and authority transition remain open.
