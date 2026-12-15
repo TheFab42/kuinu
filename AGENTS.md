@@ -8,7 +8,7 @@ Use the verified repository root explicitly for every terminal call; cwd may not
 
 Before substantive design or implementation, retrieve `node tools/kpa/analyze.mjs --describe aiArchitectureLearningPath --brief` and establish its seven foundation objectives and perspective lesson. Reuse established understanding within the same assignment; retrieve referenced concepts and inspect authentic examples selectively for the actual task, rather than expanding every reference. For multi-participant changes, retrieve the full learning path without --brief and consult the relevant advanced case. For narrow corrections, prioritize the first runtime blocker and retrieve only relevant learning material. Distinguish declared architecture, runtime ownership, semantic knowledge, compatibility and engineering responsibility; resolve correctness before integration, and obtain authority for contract evolution. Existing normative authority and execution scope remain unchanged. If KPA is unavailable, read `public/kuinuCore/concepts/development/learning/aiArchitectureLearningPath.json` directly.
 
-Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (five maturity phases), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
+Select the appropriate approach: Correction (diagnose, correct, verify), Refinement (inspect, modify, verify), Development (Design, Implement & Verify, Review & Evolve; five underlying maturity disciplines), Architecture (investigate, design, decide, migrate, verify), or Investigation (discover, trace, establish evidence). Read the relevant approach using KPA Describe. Use targeted knowledge discovery rather than reading every document upfront.
 
 From the repository root, install the isolated development dependency if needed: `npm --prefix tools/kpa install`. Use:
 
@@ -39,7 +39,9 @@ After edits, reproduce with fresh browser modules and fresh error observations. 
 
 ## Execution and evidence
 
-Apply the selected approach; substantial development retains the five phases and persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
+Use `--describe engineeringCycle,creativeEvolution,executionAuthorization --brief` for substantial development. Implementation authority preserves established obligations; contract evolution requires explicit authorized deltas. KPA supports engineering throughout, not only final verification. The Kuinu Blueprint schema is pending; use the approved design and existing issue ledger until available.
+
+Apply the selected approach; substantial development follows the engineering cycle, retains five maturity disciplines and the persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
 
 For declaration or relationship changes, capture full baseline and candidate JSON reports, run KPA tests independently, and compare:
 
