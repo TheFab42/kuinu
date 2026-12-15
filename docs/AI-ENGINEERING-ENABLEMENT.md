@@ -58,3 +58,6 @@ Baseline experiment: use existing docs/KPA-COPILOT-EXPERIMENT.md; compare same r
 ## Evidence and open work
 
 Branch feature/ai-engineering-enablement created from main. Initial document/tree inventory and targeted inspection of nine concepts completed. Full concept-by-concept reconciliation, authentic source reference validation, experiment execution, KPA tests and authority transition remain outstanding. No runtime or executable contract changes authorized in Package 01.
+
+## Package 01.1 — numbered architecture reconciliation
+Compared all 15 AD decision-table statements and all 48 ARCH numbered rules against their registered concept descriptions. All 63 preserve source content; normalization removes Markdown formatting and whitespace, with heading-to-colon conversion for ARCH-013–016. No substantive differences. Corrected older functional-layer state-machine wording in PROTOCOL.md to behavioral-layer wording per AD-14 (144915a4). This is textual coverage evidence only; supplementary prose, relationships, implementation conformance, remaining protocol rules and KPA execution are not verified by this audit.
