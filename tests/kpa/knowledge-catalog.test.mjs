@@ -54,3 +54,19 @@ test("engineering knowledge consolidation is discoverable without runtime startu
         assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
     }
 })
+
+test("engineering problem keywords discover relevant semantic knowledge",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const cases=[
+        ["cardinality immediate creation","composition"],
+        ["nullable omission defaultValue","dataResolution"],
+        ["parked claims capacity","presentationResolution"],
+        ["subscription provenance framework policy","intendedSubscription"]
+    ]
+    for(const [query,identity] of cases){
+        const discovery=catalog.discover(query,20,"concept")
+        assert.ok(discovery.matches.some(match=>match.identity.id===identity),query+": "+identity)
+        assert.deepEqual(discovery,catalog.discover(query,20,"concept"))
+    }
+})
