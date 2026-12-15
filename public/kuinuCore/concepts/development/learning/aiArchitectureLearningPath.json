@@ -163,7 +163,8 @@
                         "regressionComparison",
                         "kpaCoverageLimits",
                         "engineeringCycle",
-                        "creativeEvolution"
+                        "creativeEvolution",
+                        "kuinuBlueprint"
                     ],
                     "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority.",
                     "example": {
@@ -445,7 +446,8 @@
             "kpaCoverageLimits",
             "packageSixProtocol",
             "engineeringCycle",
-            "creativeEvolution"
+            "creativeEvolution",
+            "kuinuBlueprint"
         ]
     }
 }
