@@ -259,7 +259,7 @@ The current Orchestrator layer capability exposes destroyOwnedInstance(entity) a
 
 ### Verified source example: demo navigation
 
-Source: public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js, NavItem.js; public/kuinuCore/Collection.js; public/domains/demo/orchestrators/EntryOrchestrator.js.
+Source: public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js, NavItem.js; public/kuinuCore/Collection.js; public/domains/webPage/orchestrators/EntryOrchestrator.js.
 
 1. EntryOrchestrator instantiates NavigationInteractionComponent with menu items supplied through its input contract.
 2. NavigationInteractionComponent declares two class subscriptions in its initialization:
