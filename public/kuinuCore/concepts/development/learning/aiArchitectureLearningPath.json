@@ -287,6 +287,113 @@
                     "kind": "sourceReadingExercise"
                 }
             ]
+        },
+        "perspectiveLesson": {
+            "dataType": "object",
+            "value": {
+                "scenario": "Pizza Factory: one supplier, one consumer and their coordinating factory. Use the advanced delegatedOrchestration case's source references. Runtime examples below are hypothetical observations, not captured traces.",
+                "perspectives": [
+                    {
+                        "id": "declaredArchitecture",
+                        "question": "What is declared possible and permitted?",
+                        "evidence": [
+                            "registered identities",
+                            "composition",
+                            "contracts",
+                            "domain authorization",
+                            "subscription declarations"
+                        ],
+                        "example": "Factory declares supplier and consumer composition entries and outbound subscriptions.",
+                        "notEvidenceOf": "Actual instantiation, established runtime connections or successful execution."
+                    },
+                    {
+                        "id": "runtimeOwnership",
+                        "question": "Which instances actually exist and who owns them?",
+                        "evidence": [
+                            "authorized structural projection",
+                            "instanceOf",
+                            "owns"
+                        ],
+                        "example": "An activated factory may own instantiated supplier and consumer orchestrators.",
+                        "notEvidenceOf": "Semantic equivalence, presentation placement or communication permission."
+                    },
+                    {
+                        "id": "semanticKnowledge",
+                        "question": "What do entities and relationships mean?",
+                        "evidence": [
+                            "identity",
+                            "semantics",
+                            "properties",
+                            "relations",
+                            "contextual provenance"
+                        ],
+                        "example": "A pizza is food; a supplier creates pizza and a consumer consumes it.",
+                        "notEvidenceOf": "Authorization or successful delivery."
+                    },
+                    {
+                        "id": "protocolCompatibility",
+                        "question": "Are declared expectations and available fulfillment compatible?",
+                        "evidence": [
+                            "KPA findings",
+                            "contract declarations",
+                            "relationship evidence",
+                            "coverage"
+                        ],
+                        "example": "Compare the factory's receivePizza request with the consumer's inbound declaration.",
+                        "notEvidenceOf": "Actual receipt, correct pizza choice or functional acceptance."
+                    },
+                    {
+                        "id": "engineeringResponsibility",
+                        "question": "What must be corrected, and what may this assignment change?",
+                        "evidence": [
+                            "approved intent",
+                            "established obligations",
+                            "assignment scope",
+                            "baseline",
+                            "observed divergence"
+                        ],
+                        "example": "A new sender must adapt to an established recipient contract unless evolution is explicitly authorized.",
+                        "notEvidenceOf": "Permission to change a protected contract merely because a mismatch exists."
+                    }
+                ],
+                "resolutionOrder": [
+                    {
+                        "layer": "correctness",
+                        "rule": "Correct intrinsic and fulfillment violations at the responsible participant, within authorized scope."
+                    },
+                    {
+                        "layer": "integration",
+                        "rule": "Resolve relationship incompatibilities by adapting the assigned change to established obligations."
+                    },
+                    {
+                        "layer": "evolution",
+                        "rule": "If established obligations must change, use explicit contract evolution authority or request a design decision."
+                    }
+                ],
+                "exercise": {
+                    "scenario": "Hypothetical: factory sends a pizza identifier as an integer while the consumer expects a string. The actual demo contract must be inspected separately.",
+                    "cases": [
+                        {
+                            "assignment": "New factory integration; consumer unchanged",
+                            "expected": "Adapt factory fulfillment to the established consumer contract."
+                        },
+                        {
+                            "assignment": "New consumer integration; factory has an established integer contract",
+                            "expected": "Adapt the new consumer to the approved existing obligation, unless the approved design specifies otherwise."
+                        },
+                        {
+                            "assignment": "Existing participants; intended representation unclear",
+                            "expected": "Inspect semantic intent and baseline; do not infer responsibility from mismatch alone. Escalate unresolved design ambiguity."
+                        },
+                        {
+                            "assignment": "Approved migration of both contracts",
+                            "expected": "Implement the authorized coordinated evolution and verify affected relationships."
+                        }
+                    ],
+                    "acceptance": "Even if all contracts match, delivering the wrong pizza fails functional acceptance."
+                },
+                "principle": "Perspective changes interpretation and authorized resolution, not architectural truth. The five perspectives are educational distinctions; engineering responsibility is not asserted to be an implemented Explorer view."
+            }
         }
     },
     "relations": {
