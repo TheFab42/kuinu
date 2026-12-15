@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Introduce functional capabilities through the existing five maturity phases.",
-        "guidance": "Requirements; architecture; executable architecture; functional completion; visual refinement."
+        "description": "Introduce and evolve functional capabilities through Design, Implement & Verify, and Review & Evolve.",
+        "guidance": "Use engineeringCycle as the primary collaboration model; retain the five maturity disciplines and their evidence criteria. Scale to scope; no routine approval interruptions. The Kuinu Blueprint schema is pending Package 04."
     },
     "properties": {
         "knowledgeKind": {
@@ -18,5 +18,11 @@
             "value": "Maintainer-approved development knowledge redesign"
         }
     },
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "engineeringCycle",
+            "creativeEvolution",
+            "executionAuthorization"
+        ]
+    }
 }
