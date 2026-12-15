@@ -5,13 +5,16 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Authorized access to a bounded knowledge or structural projection; not execution permission."
+        "description": "Authorized access to a bounded knowledge or structural projection; not execution permission. Structural and semantic discovery are independently authorized. Structural projections must not expose raw instances, contracts, semantics, capabilities, state or execution handles. Both relationship endpoints require authorization; unauthorized endpoints must be excluded before visible edges and counts are computed. Bounded or incomplete projections must explicitly disclose incompleteness. Domain membership, presentation and communication do not establish ownership."
     },
     "properties": {},
     "relations": {
         "distinguishesFrom": [
             "authorization",
             "exposure"
+        ],
+        "refersTo": [
+            "structuralDiscoveryProtocol"
         ]
     }
 }
