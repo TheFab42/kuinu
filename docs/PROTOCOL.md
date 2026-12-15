@@ -13,7 +13,7 @@ MUST and MUST NOT express normative rules; SHOULD expresses recommended practice
 - PROT-003 — Class declarations specify contracts and semantics; instance definitions implement their fulfillment and behavior. Contract structure MUST remain stable during an instance lifetime.
 - PROT-004 — Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.
 
-Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every functional layer explicitly declares a state machine. Legacy string-layer declarations remain supported.
+Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every behavioral layer explicitly declares a state machine with a valid default state (AD-14). Service-only layers do not require a behavioral state machine; APIs prohibit behavioral state machines. Legacy string-layer declarations remain supported.
 
 Entity knowledge uses the common `{identity, semantics, properties, relations}`
 shape. Relationship type entities are ordinary concepts. `KnowledgeResolver`
