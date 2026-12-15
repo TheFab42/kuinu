@@ -76,3 +76,7 @@ All nine supplemental concept descriptions occur in PROTOCOL.md after Markdown/w
 - Corrected the navigation example's EntryOrchestrator source path. Legacy examples and remaining implementation notes still require reconciliation; source inspection is not runtime verification.
 - Character knowledge separately enriched with maintainer-approved wäh-wäh semantics.
 - No executable behavior or contracts changed. Semantic registration/reference checks, KPA baseline comparison, tests, full reverse coverage and authority transition remain pending.
+
+### Package 01.3 — verification evidence
+
+Baseline 317bb353: CI run 49530136795, 52/52 KPA tests, 1595 compatible, 0 incompatible, 13 indeterminate. Candidate 95fd7c3: CI run 49539391798, all steps passed, 53/53 KPA tests, 1616 compatible, 0 incompatible, 13 indeterminate. Generated protocol documentation synchronized after initial CI failure. Seven enriched concepts resolve by identity with expected content and resolved outgoing relationships in knowledge-only mode. Problem-keyword discovery regression added; execution pending. This verifies static catalog retrieval, not autonomous AI reasoning or exhaustive normative coverage. Authority transition remains gated on reverse coverage and remaining knowledge ownership reconciliation.
