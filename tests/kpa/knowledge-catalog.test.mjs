@@ -70,3 +70,18 @@ test("engineering problem keywords discover relevant semantic knowledge",async()
         assert.deepEqual(discovery,catalog.discover(query,20,"concept"))
     }
 })
+
+test("Academy curriculum resolves concepts and exposes architectural perspectives",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const lesson=catalog.describe("aiArchitectureLearningPath")
+    assert.equal(lesson.status,"resolved")
+    const properties=lesson.entry.properties
+    assert.equal(properties.modules.value.length,7)
+    assert.equal(properties.advancedCases.value.length,5)
+    assert.equal(properties.perspectiveLesson.value.perspectives.length,5)
+    assert.ok(lesson.relationships.every(r=>r.status==="resolved"))
+    for(const module of [...properties.modules.value,...properties.advancedCases.value]){
+        for(const identity of module.concepts) assert.equal(catalog.describe(identity).status,"resolved",identity)
+    }
+})
