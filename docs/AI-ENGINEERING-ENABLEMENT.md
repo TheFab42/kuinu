@@ -67,3 +67,12 @@ Compared PROT-001–046 against their registered semantic descriptions, includin
 
 ### Supplemental protocol reconciliation
 All nine supplemental concept descriptions occur in PROTOCOL.md after Markdown/whitespace normalization. Initial inventory comparison complete: 118/118, zero substantive source-text differences. This is not proof of exhaustive source coverage. Knowledge cohesion findings: declaredOwnershipProtocol duplicates PROT-035–039; exposureProtocol includes state-machine implementation examples; subscriptionProtocol includes execution-response vocabulary. Reconcile these through authoritative references and independently discoverable knowledge, preserving source meaning and checking current implementation before changing examples. Unnumbered source coverage, catalog relationships, KPA consumption and authority transition remain open.
+
+### Package 01.2 — reconciliation progress
+
+- Removed duplicated ownership rules from declaredOwnershipProtocol; separated state-machine and Messenger outcome knowledge from exposure and subscription supplements.
+- Enriched lifetime, discovery, styleset, taxonomy, evolution, presentation, API and settings knowledge. Presentation resolution and asynchronous notification guarantees checked against PresentationResolver, Workspace, Orchestrator and StateMachine source.
+- Reviewed seven additional PROTOCOOOL clusters: identity, relations, values, behavior, composition, subscriptions and contextual evolution. Open target-design questions remain explicitly open.
+- Corrected the navigation example's EntryOrchestrator source path. Legacy examples and remaining implementation notes still require reconciliation; source inspection is not runtime verification.
+- Character knowledge separately enriched with maintainer-approved wäh-wäh semantics.
+- No executable behavior or contracts changed. Semantic registration/reference checks, KPA baseline comparison, tests, full reverse coverage and authority transition remain pending.
