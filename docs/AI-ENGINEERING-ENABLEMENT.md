@@ -61,3 +61,6 @@ Branch feature/ai-engineering-enablement created from main. Initial document/tre
 
 ## Package 01.1 — numbered architecture reconciliation
 Compared all 15 AD decision-table statements and all 48 ARCH numbered rules against their registered concept descriptions. All 63 preserve source content; normalization removes Markdown formatting and whitespace, with heading-to-colon conversion for ARCH-013–016. No substantive differences. Corrected older functional-layer state-machine wording in PROTOCOL.md to behavioral-layer wording per AD-14 (144915a4). This is textual coverage evidence only; supplementary prose, relationships, implementation conformance, remaining protocol rules and KPA execution are not verified by this audit.
+
+### Numbered protocol reconciliation
+Compared PROT-001–046 against their registered semantic descriptions, including indented normative qualifications. All 46 match after Markdown and whitespace normalization. Combined numbered coverage: 109/109 statements, zero substantive textual differences. Nine supplemental sections and unnumbered prose remain outstanding. This does not establish runtime conformance or authority transition readiness.
