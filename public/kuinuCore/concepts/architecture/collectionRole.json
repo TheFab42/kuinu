@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Identity-based reconciliation of repeated interaction children without ownership of application data."
+        "description": "Identity-based reconciliation of repeated interaction children without ownership of application data. Collection is a composition mechanism, not an additional fundamental application role."
     },
     "properties": {},
     "relations": {}
