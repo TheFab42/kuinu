@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Change architectural concepts or guarantees.",
+        "description": "Change architectural concepts or guarantees. Preserve architectural boundaries and selective adoption. Build applications with Kuinu, identify reusable mechanisms from demonstrated application needs, and incorporate proven mechanisms into Kuinu. Record architectural decisions with rationale; distinguish future requirements, current implementation status and architecture. Report discrepancies rather than silently redefining architecture.",
         "guidance": "Investigate; design; decide; migrate; verify."
     },
     "properties": {
