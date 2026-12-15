@@ -1419,6 +1419,12 @@
                             "developmentPhase1": {
                                 "path": "./concepts/development/methodology/developmentPhase1.json"
                             },
+                            "engineeringCycle": {
+                                "path": "./concepts/development/methodology/engineeringCycle.json"
+                            },
+                            "creativeEvolution": {
+                                "path": "./concepts/development/methodology/creativeEvolution.json"
+                            },
                             "developmentPhase2": {
                                 "path": "./concepts/development/methodology/developmentPhase2.json"
                             },
