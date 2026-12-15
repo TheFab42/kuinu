@@ -96,3 +96,15 @@ Baseline 317bb353: CI run 49530136795, 52/52 KPA tests, 1595 compatible, 0 incom
 | Historical decisions and migration evidence | Revision-bound ledgers and decision records | Preserve provenance and historical status |
 
 Package 02 can proceed on the verified catalog without globally transferring normative authority. Do not remove normative source text or change AGENTS.md authority instructions until outstanding coverage is reconciled. Learning paths must distinguish approved architecture, current implementation, target design and unresolved questions.
+
+## Approved evolutionary engineering cycle — Package 03 entry
+
+AE-07 (maintainer approved): Idea is an unnumbered starting point, accepting structured or unstructured input. Three iterative steps: Design (human + AI, self-iteration, requirements and architecture), Implement & Verify (AI engineer, executable architecture and fulfillment with integrated KPA and functional verification), Review & Evolve (human + AI, acceptance and new opportunities). Existing five maturity phases remain engineering disciplines mapped 1–2 to Design, 3–4 to Implement & Verify, 5 to Review & Evolve; do not introduce routine approval interruptions. Consequential unapproved decisions return to Design.
+
+AE-08 (maintainer approved): Kuinu Blueprint is the name of the AE-06 handover artifact. One agreed design, AI-optimized JSON and a human visual projection; standardized execution prompt. Schema remains Package 04 work.
+
+AE-09 (maintainer approved): Creative Evolution embraces new ideas emerging from experience with a working solution. Distinguish correction of agreed behavior, refinement and new functional intent. The return arrow from Review & Evolve to Design carries a light bulb and the exact caption “YAY! Just one more thing... :D🍕”. The initial Idea also carries a light bulb. Academy spans all three steps with bidirectional knowledge exchange; validate contributions before promoting them to authoritative knowledge. Website tabs: Idea, Design, Implement & Verify, Review & Evolve.
+
+Package 02: Academy registered, seven foundation modules, five advanced cases, perspective lesson, compact bootstrap and AGENTS integration; CI 49541775675 passed at d88da2e. Practical pilot replaces immediate repeated benchmark runs: implement the Engineering Approach subpage using Academy, governance and Blueprint after Packages 03–04. Retain controlled experiment protocol as optional later evidence. No measured performance claim.
+
+Package 03 starts with explicit scope authority and resolution precedence, followed by semantic cycle and Creative Evolution concepts, methodology mapping, handbook enrichment and verification. Existing normative authority remains in force until reconciled. No application page implementation yet.
