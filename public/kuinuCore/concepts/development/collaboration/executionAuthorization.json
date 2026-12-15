@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Authorization is independent of development approach and maturity phase.",
-        "guidance": "Proceed within explicit approved boundaries; escalate consequential changes or genuine blockers; do not treat phase checkpoints as new approval gates."
+        "description": "Authorization is independent of development approach and maturity phase. Implementation permission authorizes fulfillment and integration within the agreed assignment while preserving established obligations. Contract evolution permission separately identifies which established contracts may change and the approved intended delta. Outside scope, inspect and propose but do not modify. An approved design decision explicitly extends scope; a compatibility finding alone never grants authority.",
+        "guidance": "Proceed within explicit approved boundaries; escalate consequential changes or genuine blockers; do not treat phase checkpoints as new approval gates. Resolve intrinsic and fulfillment violations first, integration incompatibilities second, and contract evolution only with explicit authority. Return consequential unapproved choices to Design; routine implementation and verification proceed autonomously. Creative new ideas are welcome, but do not silently expand the current assignment."
     },
     "properties": {
         "knowledgeKind": {
