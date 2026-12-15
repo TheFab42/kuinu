@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Pure resolution of presentation claims by visibility, priority, sequence and capacity, without DOM changes."
+        "description": "Pure resolution of presentation claims by visibility, priority, sequence and capacity, without DOM changes. Visible claims are ranked by descending finite priority and newest sequence. Coexist admits and continues; Replace admits and stops lower-ranked admission; Stay admits only if no higher-ranked claim has been admitted. Capacity independently limits admission; excess claims remain parked. Output preserves original structural order, not ranking order. Capacity is a positive safe integer or Infinity."
     },
     "properties": {},
     "relations": {}
