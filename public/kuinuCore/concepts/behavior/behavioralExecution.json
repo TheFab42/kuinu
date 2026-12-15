@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Execution of declared state-dependent actions with guards and recipient-controlled transitions. Guards run before state mutation under a duplicate-action lock. Revision checks prevent stale guard admission and stale transition completion. Failed actions do not implicitly roll back intermediate states. Static layer declarations name actions and guards; instance fulfillment resolves them to functions."
+        "description": "Execution of declared state-dependent actions with guards and recipient-controlled transitions. Guards run before state mutation under a duplicate-action lock. Revision checks prevent stale guard admission and stale transition completion. Failed actions do not implicitly roll back intermediate states. Static layer declarations name actions and guards; instance fulfillment resolves them to functions. Every behavioral action belongs to an explicitly declared state machine; an action need not cause a transition. Internal functions, lifecycle hooks, data modifiers and service fulfillment are not behavioral actions. Intent mappings to behavioral actions must resolve within the corresponding declared state machine."
     },
     "properties": {},
     "relations": {
