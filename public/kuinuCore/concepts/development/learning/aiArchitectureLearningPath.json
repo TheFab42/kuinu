@@ -153,7 +153,7 @@
                 },
                 {
                     "id": "engineering",
-                    "objective": "Select the approach, establish scope, verify evidence and preserve functional intent.",
+                    "objective": "Apply Design, Implement & Verify, and Review & Evolve; establish scope, verify evidence and welcome creative evolution while preserving functional intent.",
                     "concepts": [
                         "developmentApproach",
                         "correctionApproach",
@@ -161,7 +161,9 @@
                         "developmentPhase3",
                         "aiVerificationWorkflow",
                         "regressionComparison",
-                        "kpaCoverageLimits"
+                        "kpaCoverageLimits",
+                        "engineeringCycle",
+                        "creativeEvolution"
                     ],
                     "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority.",
                     "example": {
@@ -441,7 +443,9 @@
             "aiVerificationWorkflow",
             "regressionComparison",
             "kpaCoverageLimits",
-            "packageSixProtocol"
+            "packageSixProtocol",
+            "engineeringCycle",
+            "creativeEvolution"
         ]
     }
 }
