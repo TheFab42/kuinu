@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {fileURLToPath} from "node:url"
 import {ProtocolAnalyzer} from "../../tools/kpa/engine/ProtocolAnalyzer.js"
+import {briefKnowledge} from "../../tools/kpa/engine/ReportView.js"
 import {KnowledgeCatalog} from "../../tools/kpa/engine/KnowledgeCatalog.js"
 test("discovers registered knowledge and describes classes and playbooks",async()=>{
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url))})
@@ -84,4 +85,18 @@ test("Academy curriculum resolves concepts and exposes architectural perspective
     for(const module of [...properties.modules.value,...properties.advancedCases.value]){
         for(const identity of module.concepts) assert.equal(catalog.describe(identity).status,"resolved",identity)
     }
+})
+
+test("Academy brief projection preserves essential learning without duplicating exercises",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const full=new KnowledgeCatalog(report).describe("aiArchitectureLearningPath")
+    const brief=briefKnowledge(full)
+    assert.equal(brief.modules.length,7)
+    assert.equal(brief.perspectives.length,5)
+    assert.equal(brief.resolutionOrder.length,3)
+    assert.equal(brief.advancedCases.length,5)
+    assert.equal(brief.acceptance,full.entry.properties.perspectiveLesson.value.exercise.acceptance)
+    assert.ok(brief.modules.every(m=>m.example===undefined && m.concepts.length))
+    assert.ok(JSON.stringify(brief).length<JSON.stringify(full).length)
+    assert.deepEqual(brief,briefKnowledge(full))
 })
