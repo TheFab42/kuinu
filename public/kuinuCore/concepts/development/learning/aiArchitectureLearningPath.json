@@ -1,0 +1,168 @@
+{
+    "identity": {
+        "id": "aiArchitectureLearningPath",
+        "name": "AI Architecture Learning Path",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered compact architectural learning path for AI engineers before substantive Kuinu development. Learn participant responsibilities, protocol obligations, independent perspectives and evidence before modifying code. Retrieve referenced concepts through KPA; normative documents retain authority during migration.",
+        "guidance": "Complete the modules in order. Retrieve relevant concepts by identity in batches; inspect authentic declarations for the assignment. Do not treat this learning path as a replacement for normative rules or execution authorization."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningPath"
+        },
+        "modules": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "mentalModel",
+                    "objective": "Distinguish intrinsic entity identity, registration, instance, declaration and fulfillment.",
+                    "concepts": [
+                        "entity",
+                        "identity",
+                        "registration",
+                        "instance",
+                        "declaration",
+                        "fulfillment",
+                        "declarativeBaseline",
+                        "contextualEvolution"
+                    ],
+                    "misconception": "A declaration is not a runtime instance; semantic meaning is not execution authority."
+                },
+                {
+                    "id": "participants",
+                    "objective": "Identify the responsible participant before selecting an implementation mechanism.",
+                    "concepts": [
+                        "orchestratorRole",
+                        "interactionRole",
+                        "workspaceRole",
+                        "apiRole",
+                        "collectionRole",
+                        "visualElementRole"
+                    ],
+                    "misconception": "Do not move API ownership into an InteractionComponent or treat a Collection as a new fundamental role."
+                },
+                {
+                    "id": "protocol",
+                    "objective": "Read declared contracts, resolution and behavior before writing fulfillment.",
+                    "concepts": [
+                        "contractFulfillment",
+                        "dataResolution",
+                        "behavioralExecution",
+                        "protoDecision14",
+                        "protocolRule008",
+                        "protocolRule009"
+                    ],
+                    "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment."
+                },
+                {
+                    "id": "perspectives",
+                    "objective": "Separate declared structure, live ownership, semantic relations and compatibility evidence; establish assignment scope separately.",
+                    "concepts": [
+                        "composition",
+                        "ownership",
+                        "relation",
+                        "discovery",
+                        "intendedSubscription",
+                        "kpaFindingSemantics",
+                        "executionAuthorization"
+                    ],
+                    "misconception": "A semantic edge is not ownership or permission; a compatible relationship is not proof of correct behavior."
+                },
+                {
+                    "id": "compositionCommunication",
+                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently.",
+                    "concepts": [
+                        "composition",
+                        "cardinality",
+                        "intendedSubscription",
+                        "intentCommunication",
+                        "presentationResolution",
+                        "subscriptionProtocol"
+                    ],
+                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization."
+                },
+                {
+                    "id": "resolution",
+                    "objective": "Trace the first blocking divergence to its responsible fulfiller and preserve established obligations.",
+                    "concepts": [
+                        "diagnosticWorkflow",
+                        "rootCauseTrace",
+                        "diagnoseDeclaration",
+                        "diagnoseIntent",
+                        "diagnoseData",
+                        "executionAuthorization"
+                    ],
+                    "misconception": "Do not assume the rejected contract or framework is defective."
+                },
+                {
+                    "id": "engineering",
+                    "objective": "Select the approach, establish scope, verify evidence and preserve functional intent.",
+                    "concepts": [
+                        "developmentApproach",
+                        "correctionApproach",
+                        "developmentPhase2",
+                        "developmentPhase3",
+                        "aiVerificationWorkflow",
+                        "regressionComparison",
+                        "kpaCoverageLimits"
+                    ],
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority."
+                }
+            ]
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Initial curriculum; authentic examples and bootstrap integration pending"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "identity",
+            "registration",
+            "instance",
+            "declaration",
+            "fulfillment",
+            "declarativeBaseline",
+            "contextualEvolution",
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole",
+            "collectionRole",
+            "visualElementRole",
+            "contractFulfillment",
+            "dataResolution",
+            "behavioralExecution",
+            "protoDecision14",
+            "protocolRule008",
+            "protocolRule009",
+            "composition",
+            "ownership",
+            "relation",
+            "discovery",
+            "intendedSubscription",
+            "kpaFindingSemantics",
+            "executionAuthorization",
+            "cardinality",
+            "intentCommunication",
+            "presentationResolution",
+            "subscriptionProtocol",
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "diagnoseDeclaration",
+            "diagnoseIntent",
+            "diagnoseData",
+            "developmentApproach",
+            "correctionApproach",
+            "developmentPhase2",
+            "developmentPhase3",
+            "aiVerificationWorkflow",
+            "regressionComparison",
+            "kpaCoverageLimits"
+        ]
+    }
+}
