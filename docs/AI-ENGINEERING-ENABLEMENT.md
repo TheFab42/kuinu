@@ -80,3 +80,19 @@ All nine supplemental concept descriptions occur in PROTOCOL.md after Markdown/w
 ### Package 01.3 — verification evidence
 
 Baseline 317bb353: CI run 49530136795, 52/52 KPA tests, 1595 compatible, 0 incompatible, 13 indeterminate. Candidate 95fd7c3: CI run 49539391798, all steps passed, 53/53 KPA tests, 1616 compatible, 0 incompatible, 13 indeterminate. Generated protocol documentation synchronized after initial CI failure. Seven enriched concepts resolve by identity with expected content and resolved outgoing relationships in knowledge-only mode. Problem-keyword discovery regression added; execution pending. This verifies static catalog retrieval, not autonomous AI reasoning or exhaustive normative coverage. Authority transition remains gated on reverse coverage and remaining knowledge ownership reconciliation.
+
+### Authority disposition for subsequent packages
+
+| Knowledge category | Intended authoritative source | Current disposition |
+| --- | --- | --- |
+| Approved architecture and protocol | Registered AD, ARCH and PROT concepts and reconciled supplemental concepts | Numbered coverage verified; retain normative documents for remaining unnumbered material and conflicts |
+| Contribution rules and patterns | Registered development principles and patterns | Retain CODING_GUIDELINES.md and IMPLEMENTATION_PATTERNS.md pending coverage and example verification |
+| Engineering methodology and delegated authority | Registered methodology and collaboration concepts | Retain existing normative instructions; extend in Packages 03 and 04 |
+| Bootstrap, fallback and execution commands | AGENTS.md and operational documentation | Retain directly accessible instructions; avoid requiring successful application startup |
+| Supported declaration syntax | Actual validators, schemas and implementation | Retain as technical authority; illustrative examples are not independent syntax authorities |
+| Learning paths and diagnostic guidance | Registered learning concepts and diagnostic playbooks | Educational interpretation; reference normative rules rather than override them |
+| Assignment intent, scope and acceptance | Approved issue/design and future JSON blueprint | Assignment-specific authority within established architecture |
+| Implementation evidence | Revision-bound source, tests, KPA and runtime observations | Never substitute evidence of compatibility for functional acceptance |
+| Historical decisions and migration evidence | Revision-bound ledgers and decision records | Preserve provenance and historical status |
+
+Package 02 can proceed on the verified catalog without globally transferring normative authority. Do not remove normative source text or change AGENTS.md authority instructions until outstanding coverage is reconciled. Learning paths must distinguish approved architecture, current implementation, target design and unresolved questions.
