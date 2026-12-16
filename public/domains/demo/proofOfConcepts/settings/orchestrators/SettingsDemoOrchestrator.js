@@ -194,7 +194,7 @@ export class SettingsDemoOrchestrator extends Orchestrator {
             id: "TokyoRestaurantWorkspace",
             contract: {
                 underlyingWorkspace: this.#restaurantWorkspace,
-                settings: {language: "ja", favoriteWaitress: "Nadira"},
+                settings: {favoriteWaitress: "Nadira"},
                 settingsContract: {
                     language: {dataType: "string", enum: ["en", "ja"]},
                     foodPreference: {dataType: "string", enum: ["Meat", "Veggie", "Vegan"]},
