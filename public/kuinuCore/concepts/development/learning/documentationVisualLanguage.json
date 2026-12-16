@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "documentationVisualLanguage",
+        "name": "Documentation visual language",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "For Kuinu documentation diagrams use Orchestrator warm beige #F4EFE4, InteractionComponent pale blue #E7F0F8, Workspace neutral grey #E1E1E1, API pale purple #E4D6F5; active selection NPG #C7F000. These are approved pilot palette proposals, not universal framework defaults. Page title, subtitle and body use existing kuinu-page-title, kuinu-page-subtitle and kuinu-page-flow roles; preserve responsive typography. Icons communicate action or participant meaning; reuse existing icon vocabulary, avoid decorative duplication, retain accessible labels. Verify contrast and responsive layout."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignEngineering",
+            "stylesetProtocol"
+        ]
+    }
+}
