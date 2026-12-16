@@ -1,0 +1,35 @@
+{
+    "identity": {
+        "id": "implementationPattern10",
+        "name": "IP-10 — Prefer lightweight IC composition over Workspace orchestration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "**Status:** Approved recommended design pattern; specific embedded-demo integration requires verification.\n\n**Use case:** Tabs, conditional sections, grids and lightweight composition within an InteractionComponent.\n\nPrefer ordinary IC composition, FabElements, internal presentation properties (such as selectedTab), and declarative conditional stylesets (such as display: none). Introduce a Workspace only when its architectural presentation capabilities are needed, for example independently orchestrated presentation, named targets, resolution or priority policies. Conditional visibility alone does not justify a Workspace.\n\nPreserve declared ownership, contracts, subscriptions and business responsibility. Do not treat an IC as a Workspace target or transfer orchestration responsibilities into an IC merely to avoid a Workspace. Hiding an IC does not deactivate, destroy or suspend it; explicitly manage lifecycle and ongoing behavior where required. Verify responsive layout, hidden-content accessibility, state retention and activation behavior. If independent orchestration cannot be supported by ordinary composition, use an established Workspace pattern and explain the constraint.\n\n**Avoid:** Additional wrapper Workspaces for layout alone, unsupported presentation targets, and conflating visual composition with ownership or lifecycle."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/IMPLEMENTATION_PATTERNS.md"
+        },
+        "patternId": {
+            "dataType": "string",
+            "value": "IP-10"
+        },
+        "sourceStatus": {
+            "dataType": "string",
+            "value": "Approved recommended design pattern; specific embedded-demo integration requires verification."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "workspaceRole",
+            "stylesetProtocol"
+        ]
+    }
+}
