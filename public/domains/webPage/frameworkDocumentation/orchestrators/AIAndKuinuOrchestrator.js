@@ -67,6 +67,7 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
                         definition: {id: 0, priority: -1},
                         actions: {
                             activate: {target: "Active", action: "Instantiated_activate"},
+                            deactivate: {action: "Instantiated_deactivate"},
                             setPizzaVisibility: {action: "Instantiated_setPizzaVisibility"},
                             documentationNavigate: {action: "Instantiated_documentationNavigate"}
                         }
@@ -75,7 +76,7 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
                         definition: {id: 1, priority: -1},
                         actions: {
                             activate: {action: "Active_activate"},
-                            deactivate: {action: "Active_deactivate"},
+                            deactivate: {target: "Instantiated", action: "Active_deactivate"},
                             setPizzaVisibility: {action: "Active_setPizzaVisibility"},
                             documentationNavigate: {action: "Active_documentationNavigate"}
                         }
@@ -95,9 +96,10 @@ export class AIAndKuinuOrchestrator extends Orchestrator {
         layer: AIAndKuinuOrchestrator.declaration.identity.id,
         actions: {
             Instantiated_activate: async () => await this.#present(),
+            Instantiated_deactivate: async () => ({outcome: "executed", context: {unchanged: true}}),
             Instantiated_setPizzaVisibility: async ({visible}) => await this.#handlePizzaVisibility({visible}),
             Instantiated_documentationNavigate: async ({id}) => await this.#handleDocumentationNavigate({id}),
-            Active_activate: async () => await this.#present(),
+            Active_activate: async () => ({outcome: "executed", context: {unchanged: true}}),
             Active_deactivate: async () => await this.#deactivate(),
             Active_setPizzaVisibility: async ({visible}) => await this.#handlePizzaVisibility({visible}),
             Active_documentationNavigate: async ({id}) => await this.#handleDocumentationNavigate({id})

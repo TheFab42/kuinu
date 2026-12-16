@@ -1,6 +1,10 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
+const pizzaImage = new URL("../../landingPage/resources/kuinuLandingpagePizza.png", import.meta.url).href
+
 export class PizzaSelectionIC extends InteractionComponent {
+    #addedPizzaId = ""
+
     static declaration = {
         identity: {id: "PizzaSelectionIC", name: "Pizza Selection", type: "InteractionComponent"},
         semantics: {
@@ -62,9 +66,9 @@ export class PizzaSelectionIC extends InteractionComponent {
                 className: "FabElement",
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid",
-                    gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "minmax(0,1fr) minmax(0,1fr)",
+                    gridTemplateColumns: breakpoint === "mobile" ? "minmax(0,1fr)" : "minmax(0,.92fr) minmax(0,1.08fr)",
                     alignItems: "start",
-                    gap: breakpoint === "mobile" ? "12px" : "18px",
+                    gap: breakpoint === "mobile" ? "16px" : "24px",
                     width: "100%",
                     minWidth: "0"
                 }}))
@@ -92,7 +96,7 @@ export class PizzaSelectionIC extends InteractionComponent {
                 parent: "detailColumn",
                 className: "FabElement",
                 parameters: {tag: "section", innerHTML: async () => this.#detailMarkup()},
-                style: [{when: {}, style: {display: "grid", gap: "12px", width: "100%", minWidth: "0", padding: "18px", border: "1px solid #dfe3da", borderRadius: "10px", background: "#ffffff"}}]
+                style: [{when: {}, style: {display: "grid", gap: "10px", width: "100%", minWidth: "0", padding: "0", borderLeft: "0", background: "transparent"}}]
             },
             ingredientRows: {
                 parent: "detailColumn",
@@ -143,18 +147,27 @@ export class PizzaSelectionIC extends InteractionComponent {
         const selected = await this.#interactionComponent.data("selectedPizza")
         const store = await this.#interactionComponent.data("selectedStore")
         const storeName = store?.name ? this.#escape(store.name) : "your selected store"
-        if (!selected) return `<div><h2 class="kuinu-page-subtitle" style="margin:0">Choose a pizza</h2><p class="kuinu-page-flow" style="margin:8px 0 0">Browse the menu to see ingredients from ${storeName}.</p></div>`
+        if (!selected) return `<div class="kuinu-pizza-detail"><div class="kuinu-pizza-detail-copy"><h2 class="kuinu-page-subtitle">Choose a pizza</h2><p class="kuinu-page-flow">Select a pie to see its ingredients from ${storeName}.</p></div><img class="kuinu-pizza-art" src="${pizzaImage}" alt="Illustration of a pizza slice"></div>`
         const price = `${this.#currency()} ${selected.price.toFixed(2)}`
-        return `<h2 class="kuinu-page-subtitle" style="margin:0">${this.#escape(selected.name)}</h2>
-            <p class="kuinu-page-flow" style="margin:0">From ${storeName}: ${this.#escape(selected.description)}</p>
-            <strong style="font-size:20px">${price}</strong>
-            <h3 style="margin:4px 0 0;font-size:16px">Ingredients</h3>`
+        return `<div class="kuinu-pizza-detail">
+                <div class="kuinu-pizza-detail-copy">
+                    <h2 class="kuinu-page-subtitle">${this.#escape(selected.name)}</h2>
+                    <p class="kuinu-page-flow">${this.#escape(selected.description)}</p>
+                    <strong class="kuinu-pizza-detail-price">${price}</strong>
+                </div>
+                <img class="kuinu-pizza-art" src="${pizzaImage}" alt="Illustration of a pizza slice">
+                <h3 style="grid-column:1/-1;margin:4px 0 0;font-size:14px">Ingredients</h3>
+            </div>`
     }
 
     async #actionsMarkup() {
         if (await this.#interactionComponent.data("stage") !== "PizzaSelection") return ""
         const selected = await this.#interactionComponent.data("selectedPizza")
-        return `<button type="button" data-add-pizza ${selected ? "" : "disabled"} style="justify-self:start;border:0;border-radius:6px;padding:10px 16px;background:${selected ? "#718900" : "#e5e5e5"};color:${selected ? "#fff" : "#555"};font-weight:700;cursor:${selected ? "pointer" : "not-allowed"}">Add to cart</button>`
+        if (!selected) return '<button class="kuinu-ordering-button kuinu-ordering-button--primary" type="button" data-add-pizza disabled>Add to cart</button>'
+        const confirmation = this.#addedPizzaId === selected.id
+            ? `<p class="kuinu-pizza-added" role="status">${this.#escape(selected.name)} added to your cart.</p>`
+            : ""
+        return `<button class="kuinu-ordering-button kuinu-ordering-button--primary" type="button" data-add-pizza>Add to cart</button>${confirmation}`
     }
 
     async #refreshList(id) {
@@ -168,6 +181,7 @@ export class PizzaSelectionIC extends InteractionComponent {
     }
 
     async #pizzaSelected(pizzaId) {
+        this.#addedPizzaId = ""
         const response = await this.#interactionComponent.intent2Owner({
             type: "pizzaSelected",
             intent: {pizzaId},
@@ -185,6 +199,8 @@ export class PizzaSelectionIC extends InteractionComponent {
             async: true
         })
         if (response?.outcome !== "executed") throw new Error("PizzaSelectionIC | add-to-cart was not executed")
+        this.#addedPizzaId = pizzaId
+        await this.#interactionComponent.refreshInteractionComponent("actions")
     }
 
     #escape(value) {

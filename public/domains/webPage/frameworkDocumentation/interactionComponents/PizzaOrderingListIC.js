@@ -84,7 +84,21 @@ export class PizzaOrderingListIC extends InteractionComponent {
                     },
                     callback: {}
                 },
-                style: [{when: {}, style: {display: "grid", gap: "7px", width: "100%", minWidth: "0"}}]
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({
+                    when: {breakpoint},
+                    style: {
+                        display: "grid",
+                        gridTemplateColumns: async () => {
+                            const mode = await this.#interactionComponent.data("mode")
+                            return mode === "store" && breakpoint !== "mobile"
+                                ? "repeat(3,minmax(0,1fr))"
+                                : "minmax(0,1fr)"
+                        },
+                        gap: async () => await this.#interactionComponent.data("mode") === "store" ? "12px" : "8px",
+                        width: "100%",
+                        minWidth: "0"
+                    }
+                }))
             }
         }}),
         actions: {

@@ -53,9 +53,9 @@ export class StoreSelectionIC extends InteractionComponent {
                 className: "FabElement",
                 parameters: {tag: "section", innerHTML: async () => {
                     if (await this.#interactionComponent.data("stage") !== "StoreSelection") return ""
-                    return '<h2 class="kuinu-page-subtitle" style="margin:0">Choose your fictional pizza store</h2><p class="kuinu-page-flow" style="margin:0 0 12px">Pick a local store to see its menu.</p>'
+                    return '<div class="kuinu-ordering-section-heading"><h2 class="kuinu-page-subtitle">Choose your pizzeria</h2><p class="kuinu-page-flow">Pick a neighborhood shop to explore its menu.</p></div>'
                 }},
-                style: [{when: {}, style: {display: "grid", gap: "8px", width: "100%", minWidth: "0", padding: "18px", border: "1px solid #dfe3da", borderRadius: "10px", background: "#ffffff"}}]
+                style: [{when: {}, style: {display: "grid", gap: "8px", width: "100%", minWidth: "0", padding: "4px 0 0", background: "transparent"}}]
             },
             storeRows: {
                 parent: this,

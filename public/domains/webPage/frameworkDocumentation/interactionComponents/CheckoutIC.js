@@ -64,7 +64,7 @@ export class CheckoutIC extends InteractionComponent {
                 parent: this,
                 className: "FabElement",
                 parameters: {tag: "section", innerHTML: async () => this.#headerMarkup()},
-                style: [{when: {}, style: {display: "grid", gap: "14px", width: "100%", minWidth: "0", padding: "18px", border: "1px solid #dfe3da", borderRadius: "10px", background: "#ffffff"}}]
+                style: [{when: {}, style: {display: "grid", gap: "10px", width: "100%", minWidth: "0", padding: "4px 0 0", background: "transparent"}}]
             },
             cartRows: {
                 parent: this,
@@ -89,7 +89,7 @@ export class CheckoutIC extends InteractionComponent {
                         if (event.target.closest("[data-complete-order]")) await this.#completeOrder()
                     }}
                 ],
-                style: [{when: {}, style: {display: "grid", gap: "12px", width: "100%", minWidth: "0", padding: "18px", border: "1px solid #dfe3da", borderRadius: "10px", background: "#ffffff"}}]
+                style: [{when: {}, style: {display: "grid", gap: "12px", width: "100%", minWidth: "0", padding: "16px 0 0", borderTop: "1px solid #e8ebe3", background: "transparent"}}]
             }
         }}),
         actions: {
@@ -116,8 +116,14 @@ export class CheckoutIC extends InteractionComponent {
         const cart = await this.#interactionComponent.data("cart")
         const store = await this.#interactionComponent.data("selectedStore")
         const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0)
-        return `<h2 class="kuinu-page-subtitle" style="margin:0">Review your order</h2>
-            <p class="kuinu-page-flow" style="margin:0">Store: <strong>${this.#escape(store?.name ?? "Not selected")}</strong> · ${itemCount} ${itemCount === 1 ? "pizza" : "pizzas"}</p>`
+        const emptyState = itemCount === 0
+            ? '<p class="kuinu-cart-empty" role="status">Your cart is empty. Choose “Continue ordering” above to add a pizza.</p>'
+            : ""
+        return `<div class="kuinu-cart-heading">
+            <h2 class="kuinu-page-subtitle">Your cart</h2>
+            <p class="kuinu-cart-meta">From <strong>${this.#escape(store?.name ?? "your selected store")}</strong> · ${itemCount} ${itemCount === 1 ? "pizza" : "pizzas"}</p>
+            ${emptyState}
+        </div>`
     }
 
     async #summaryMarkup() {
@@ -125,8 +131,10 @@ export class CheckoutIC extends InteractionComponent {
         const total = await this.#interactionComponent.data("total")
         const disabled = !(await this.#interactionComponent.data("cart")).length
         return `
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #dfe3da;padding-top:12px"><strong style="font-size:20px">Total: ${this.#currency()} ${total.toFixed(2)}</strong><button type="button" data-complete-order ${disabled ? "disabled" : ""} style="border:0;border-radius:6px;padding:11px 16px;background:${disabled ? "#e5e5e5" : "#718900"};color:${disabled ? "#555" : "#fff"};font-weight:700;cursor:${disabled ? "not-allowed" : "pointer"}">Complete order</button></div>
-            ${disabled ? '<p class="kuinu-page-flow" style="margin:0;color:#62675f">Add at least one pizza before completing the order.</p>' : ""}`
+            <div class="kuinu-cart-summary">
+                <div class="kuinu-cart-total"><span>Order total</span><strong>${this.#currency()} ${total.toFixed(2)}</strong></div>
+                <button class="kuinu-ordering-button kuinu-ordering-button--primary" type="button" data-complete-order ${disabled ? "disabled" : ""}>Place order</button>
+            </div>`
     }
 
     async #quantityChanged(pizzaId, quantity) {

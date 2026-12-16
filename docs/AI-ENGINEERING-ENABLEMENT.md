@@ -109,6 +109,30 @@ Package 02: Academy registered, seven foundation modules, five advanced cases, p
 
 Package 03 starts with explicit scope authority and resolution precedence, followed by semantic cycle and Creative Evolution concepts, methodology mapping, handbook enrichment and verification. Existing normative authority remains in force until reconciled. Application-page work has begun: the Engineering Approach subpage and landing-page implementation exist; browser acceptance, full website consistency and inventory reconciliation remain open.
 
+### Review & Evolve engineering reflection — visual cycle
+
+Validated observations:
+- The Academy's composition and encapsulation guidance correctly preserved Layout/IC sovereignty and prevented a framework communication workaround.
+- KPA and targeted tests provide architectural evidence, but neither proves visual quality or functional acceptance.
+- The approved lifecycle and pizza artwork are strong when they are presented at a restrained scale.
+- The initial page presentation overused tall explanatory text, repeated borders and dense Blueprint/verification sections. Tab wrapping and the mobile page remained usable but visually secondary to the established documentation language.
+- A working server and actual browser screenshots exposed rendered assets, responsive composition and the existing navigation constraints more reliably than source or viewport measurements alone.
+
+Knowledge gaps and concrete difficulties:
+- Concept discovery initially returned broad relationship knowledge; targeted KPA discovery by visual, efficiency and verification identities resolved the useful sources.
+- Module IDs and concept identities are distinct; the Academy now references concept identities rather than presenting module names as architecture.
+- The existing server can stop between browser sessions. Demo operations now require an explicit managed frontend server, readiness check and fresh reload.
+- The first browser page inherited a stopped server and showed missing assets; it did not establish an application defect and was replaced by a fresh verified server.
+- Several verification results from earlier cycles are revision-bound and could not be reused as a current baseline after further worktree changes.
+
+Efficiency improvements contributed:
+- Establish repository state, entry point and server once.
+- Start from Blueprint scope and acceptance; query only registered concepts and authentic precedents needed for the next unresolved action.
+- Use targeted implementation checks between coherent visual edits and full desktop/laptop/mobile review at delivery.
+- Reuse existing page roles and components; return only a framework capability gap to Design rather than modifying the framework for presentation.
+
+Known limitations remain explicit: static server POST 501, pre-existing framework test failures and unverified structural-discovery behavior are not success-shaped evidence. Consequential architectural changes remain outside this presentation scope.
+
 ### Separately authorized external blockers
 
 The approved pizza Blueprint did not authorize general framework changes. The maintainer separately authorized exactly two external blocking corrections: (1) retarget the core navigation component's semantic relation from a website-owned concept to the existing framework `visualElementRole` concept, preserving domain sovereignty; and (2) correct laptop navigation stacking locally after identifying the actual hit-test cause. The navigation widget owns both defects: its previous relation crossed into the website domain, and its 65px vertical laptop menu overflowed the 65px header into the later main slot. The authorized correction adds relative positioning and a local stacking level only to the laptop `innerShell`; it does not change global z-order or page behavior. Browser verification at 1024px confirmed the navigation click reaches the requested page. This limited authority is not permission for unrelated framework infrastructure changes.

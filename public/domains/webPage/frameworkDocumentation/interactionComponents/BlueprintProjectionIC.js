@@ -73,13 +73,13 @@ export class BlueprintProjectionIC extends InteractionComponent {
         )
         const statuses = ["approved", "proposed", "open"]
         const statusLabel = status => `<span style="display:inline-block;padding:3px 8px;border-radius:12px;background:${status === "approved" ? "#e5ecd3" : status === "open" ? "#f8e9d8" : "#e7f0f8"};font-size:12px;font-weight:700">${this.#escape(status)}</span>`
-        const participantMarkup = participants.map(participant => `<details style="padding:12px;border:1px solid #dfe3da;border-radius:7px;background:#fff">
+        const participantMarkup = participants.map(participant => `<details style="padding:10px 12px;border:0;border-top:1px solid #dfe3da;background:transparent">
             <summary style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer"><strong>${this.#escape(participant.id)}</strong>${statusLabel(participant.status)}</summary>
             <p class="kuinu-page-flow" style="margin:10px 0">${this.#escape(participant.responsibility)}</p>
             <pre style="overflow:auto;max-height:320px;margin:0;padding:12px;border-radius:5px;background:#151713;color:#edf2e8;white-space:pre-wrap">${this.#escape(JSON.stringify(participant.declaration ?? {identity: {id: participant.id}}, null, 2))}</pre>
         </details>`).join("")
         const relationshipMarkup = relationships.map(relationship => `<li><code>${this.#escape(relationship.source)}</code> → <code>${this.#escape(relationship.target)}</code> <span>(${this.#escape(relationship.kind)}, ${this.#escape(relationship.status)})</span></li>`).join("")
-        const workflowMarkup = workflows.map(workflow => `<details style="padding:10px 12px;border:1px solid #dfe3da;border-radius:7px;background:#fff">
+        const workflowMarkup = workflows.map(workflow => `<details style="padding:10px 12px;border:0;border-top:1px solid #dfe3da;background:transparent">
             <summary style="cursor:pointer"><strong>${this.#escape(workflow.id)}</strong> — ${this.#escape(workflow.trigger)} ${statusLabel(workflow.status)}</summary>
             <ol style="display:grid;gap:6px;padding-left:22px">${workflow.steps.map(step => `<li><strong>${this.#escape(step.participant)}</strong>: ${this.#escape(step.behavior)}</li>`).join("")}</ol>
         </details>`).join("")

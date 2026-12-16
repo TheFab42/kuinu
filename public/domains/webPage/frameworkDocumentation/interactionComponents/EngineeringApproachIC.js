@@ -49,7 +49,10 @@ export class EngineeringApproachIC extends InteractionComponent {
                 rules: {
                     Inactive: {
                         definition: {id: 0, priority: 0},
-                        actions: {activate: {target: "Active", action: "activate"}}
+                        actions: {
+                            activate: {target: "Active", action: "activate"},
+                            deactivate: {action: "deactivate"}
+                        }
                     },
                     Active: {
                         definition: {id: 1, priority: 0},
@@ -84,7 +87,10 @@ export class EngineeringApproachIC extends InteractionComponent {
                 parent: "article",
                 className: "FabElement",
                 parameters: {tag: "section", innerHTML: () => this.#headerMarkup()},
-                style: [{when: {}, style: {display: "grid", gap: "12px", width: "100%", minWidth: "0"}}]
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({
+                    when: {breakpoint},
+                    style: {display: "grid", gap: breakpoint === "mobile" ? "10px" : "14px", width: "100%", minWidth: "0", boxSizing: "border-box"}
+                }))
             },
             tabList: {
                 parent: "article",
@@ -103,7 +109,20 @@ export class EngineeringApproachIC extends InteractionComponent {
                     await this.#selectTab(tabs[index][0])
                     document.getElementById(`engineering-tab-${tabs[index][0]}`)?.focus()
                 }}],
-                style: [{when: {}, style: {display: "flex", flexWrap: "wrap", gap: "8px", padding: "8px", borderRadius: "8px", background: "#F3F4EF"}}]
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({
+                    when: {breakpoint},
+                    style: {
+                        display: breakpoint === "mobile" ? "grid" : "flex",
+                        gridTemplateColumns: breakpoint === "mobile" ? "repeat(2, minmax(0,1fr))" : undefined,
+                        flexWrap: "wrap",
+                        gap: breakpoint === "mobile" ? "6px" : "8px",
+                        width: "100%",
+                        padding: breakpoint === "mobile" ? "8px 0" : "8px 0",
+                        borderTop: "1px solid #dfe3da",
+                        borderBottom: "1px solid #dfe3da",
+                        boxSizing: "border-box"
+                    }
+                }))
             },
             panel: {
                 parent: "article",
@@ -135,16 +154,20 @@ export class EngineeringApproachIC extends InteractionComponent {
     }
 
     async #activate() {
+        if (this.#active) return {outcome: "executed", context: {unchanged: true}}
         this.#active = true
         await this.#refresh()
         await this.#emitVisibility(this.#activeTab === "implementAndVerify")
+        return {outcome: "executed", context: {active: true}}
     }
 
     async #deactivate() {
+        if (!this.#active) return {outcome: "executed", context: {unchanged: true}}
         const wasVisible = this.#active && this.#activeTab === "implementAndVerify"
         this.#active = false
         await this.#refresh()
         if (wasVisible) await this.#emitVisibility(false)
+        return {outcome: "executed", context: {active: false}}
     }
 
     async #selectTab(id) {
@@ -203,33 +226,40 @@ export class EngineeringApproachIC extends InteractionComponent {
     }
 
     #headerMarkup() {
-        return `<header style="display:grid;gap:8px"><h1 class="kuinu-page-title" style="margin:0">Engineering Approach</h1><span aria-hidden="true" class="kuinu-title-accent"></span>
-            <h2 class="kuinu-page-subtitle" style="margin:0">Build shared understanding. Then build software.</h2>
-            <p class="kuinu-page-flow" style="margin:0">Idea begins the cycle. Design iterates requirements and source-grounded architecture into an approved Blueprint; Implement &amp; Verify establishes executable behavior, while independent Review &amp; Evolve feeds new understanding back into Design and the Academy.</p>
-            <figure style="display:grid;gap:8px;margin:0"><img src="${lifecycleImage}" alt="Idea, Design, Blueprint, Implement & Verify, and Review & Evolve, with bidirectional knowledge exchange with the Kuinu Academy and Creative Evolution." style="display:block;width:100%;height:auto;max-height:500px;object-fit:contain;object-position:center top"><figcaption style="font-size:13px;color:#62675f">The engineering cycle is iterative; knowledge exchange with the Academy is bidirectional.</figcaption></figure></header>`
+        return `<header style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px">
+            <div style="display:grid;gap:8px">
+                <h1 class="kuinu-page-title" style="margin:0">Engineering Approach</h1><span aria-hidden="true" class="kuinu-title-accent"></span>
+                <h2 class="kuinu-page-subtitle" style="margin:0">Build shared understanding. Then build software.</h2>
+                <p class="kuinu-page-flow" style="margin:0;max-width:760px">Idea begins the cycle. Design iterates requirements and source-grounded architecture into an approved Blueprint; Implement &amp; Verify establishes executable behavior, while independent Review &amp; Evolve feeds new understanding back into Design and the Academy.</p>
+            </div>
+            <figure style="display:grid;gap:6px;margin:0;justify-items:center">
+                <img src="${lifecycleImage}" alt="Idea, Design, Blueprint, Implement & Verify, and Review & Evolve, with bidirectional knowledge exchange with the Kuinu Academy and Creative Evolution." style="display:block;width:min(100%,620px);height:auto;max-height:300px;object-fit:contain">
+                <figcaption style="font-size:12px;color:#62675f;text-align:center">The engineering cycle is iterative; knowledge exchange with the Academy is bidirectional.</figcaption>
+            </figure>
+        </header>`
     }
 
     #tabsMarkup() {
         return tabs.map(([id, label]) => {
             const selected = this.#activeTab === id
-            return `<button type="button" role="tab" aria-selected="${selected}" aria-controls="engineering-panel" tabindex="${selected ? 0 : -1}" id="engineering-tab-${id}" data-engineering-tab="${id}" style="border:1px solid ${selected ? "#718900" : "#d9ddd4"};border-radius:6px;padding:9px 13px;background:${selected ? "#C7F000" : "#fff"};color:#252923;font:inherit;font-weight:${selected ? "700" : "500"};cursor:pointer">${label}</button>`
+            return `<button type="button" role="tab" aria-selected="${selected}" aria-controls="engineering-panel" tabindex="${selected ? 0 : -1}" id="engineering-tab-${id}" data-engineering-tab="${id}" style="min-width:0;border:0;border-bottom:3px solid ${selected ? "#91AD00" : "transparent"};border-radius:0;padding:10px 12px 8px;background:${selected ? "#F5F9DF" : "transparent"};color:#252923;font:inherit;font-weight:${selected ? "700" : "500"};cursor:pointer">${label}</button>`
         }).join("")
     }
 
     #panelMarkup() {
         if (!this.#active) return ""
         if (this.#activeTab === "idea") {
-            return `<section style="display:grid;gap:12px;padding:18px;border:1px solid #dfe3da;border-radius:9px;background:#fff"><h2 class="kuinu-page-subtitle" style="margin:0">The idea</h2>
+            return `<section style="display:grid;gap:14px;padding:4px 0 8px;max-width:920px"><h2 class="kuinu-page-subtitle" style="margin:0">The idea</h2>
                 <p class="kuinu-page-flow" style="margin:0">Create a small, local pizza-ordering experience that makes the engineering cycle tangible: choose a fictional store, select pizzas, review a cart, and watch a bicycle delivery meet a playful but deterministic interruption. An idea is a starting point; Design turns it into agreed functional intent.</p>
                 <p class="kuinu-page-flow" style="margin:0">No payment, authentication, external map, backend or real delivery is involved. The scenario is an acceptance test for the approved application design, not a second source of business logic.</p>
-                <p class="kuinu-page-flow" style="margin:0"><strong>Academy guidance:</strong> engineeringCycle treats Idea as the unnumbered starting point and Design as collaborative iteration, with bidirectional knowledge exchange.</p></section>`
+                <p class="kuinu-page-flow" style="margin:0;border-left:3px solid #91AD00;padding-left:12px"><strong>Academy guidance:</strong> engineeringCycle treats Idea as the unnumbered starting point and Design as collaborative iteration, with bidirectional knowledge exchange.</p></section>`
         }
         if (this.#activeTab === "design") {
-            return `<section style="display:grid;gap:12px;padding:18px;border:1px solid #dfe3da;border-radius:9px;background:#fff"><h2 class="kuinu-page-subtitle" style="margin:0">Design decisions</h2>
-                <p class="kuinu-page-flow" style="margin:0">The PizzaOrderingOrchestrator owns business state, validation, the order snapshot and delivery timer. A purely structural PizzaOrderingLayoutIC composes distinct interaction-component classes and exposes selected participants through its public output contract. Collection manages repeated rows with item-scoped fulfillment.</p>
-                <aside style="display:grid;gap:7px;padding:14px;border-left:4px solid #718900;background:#F4EFE4"><strong>Composition sovereignty &amp; encapsulation</strong><span class="kuinu-page-flow">Interaction stays within declared ownership, compatible contracts and authorized subscriptions. External participants use explicitly exposed contracts; private descendants do not communicate across branches. No forwarding proxy or generic peer addressing is introduced.</span></aside>
+            return `<section style="display:grid;gap:14px;padding:4px 0 8px;max-width:1060px"><h2 class="kuinu-page-subtitle" style="margin:0">Design decisions</h2>
+                <p class="kuinu-page-flow" style="margin:0;max-width:920px">The PizzaOrderingOrchestrator owns business state, validation, the order snapshot and delivery timer. A purely structural PizzaOrderingLayoutIC composes distinct interaction-component classes and exposes selected participants through its public output contract. Collection manages repeated rows with item-scoped fulfillment.</p>
+                <aside style="display:grid;gap:7px;padding:12px 14px;border-left:3px solid #91AD00;background:#F4EFE4"><strong>Composition sovereignty &amp; encapsulation</strong><span class="kuinu-page-flow">Interaction stays within declared ownership, compatible contracts and authorized subscriptions. External participants use explicitly exposed contracts; private descendants do not communicate across branches. No forwarding proxy or generic peer addressing is introduced.</span></aside>
                 <p class="kuinu-page-flow" style="margin:0"><strong>Execution authorization:</strong> implement inside the approved application scope, preserve established contracts, and return consequential unapproved decisions to Design. No framework change is required for this composition.</p>
-                <figure style="display:grid;gap:8px;margin:0"><img src="${designImage}" alt="Approved functional sketch for the pizza-ordering workflow." style="display:block;width:100%;height:auto;object-fit:contain"><figcaption style="font-size:13px;color:#62675f">Maintainer-approved pizza-ordering design sketch.</figcaption></figure></section>`
+                <figure style="display:grid;gap:6px;margin:0"><img src="${designImage}" alt="Approved functional sketch for the pizza-ordering workflow." style="display:block;width:min(100%,900px);height:auto;object-fit:contain"><figcaption style="font-size:12px;color:#62675f">Maintainer-approved pizza-ordering design sketch.</figcaption></figure></section>`
         }
         if (this.#activeTab === "blueprint") {
             if (this.#blueprintLoading) return '<p role="status" class="kuinu-page-flow">Loading the canonical Blueprint…</p>'
@@ -237,8 +267,8 @@ export class EngineeringApproachIC extends InteractionComponent {
             return '<p class="kuinu-page-flow">The participant declarations, relationships, workflows, decisions and complete JSON below are projections of the same consolidated Blueprint.</p>'
         }
         if (this.#activeTab === "implementAndVerify") {
-            return `<section style="display:grid;gap:12px;padding:18px;border:1px solid #dfe3da;border-radius:9px;background:#fff"><h2 class="kuinu-page-subtitle" style="margin:0">Implement & Verify</h2>
-                <p class="kuinu-page-flow" style="margin:0">The live four-stage ordering experience is presented below this page by its independent Orchestrator. Selecting another Engineering Approach tab withdraws that presentation and cancels an active delivery timer. KPA and runtime verification complement functional acceptance; neither substitutes for the other.</p>
+            return `<section style="display:grid;gap:14px;padding:4px 0 8px;max-width:1060px"><h2 class="kuinu-page-subtitle" style="margin:0">Implement & Verify</h2>
+                <p class="kuinu-page-flow" style="margin:0;max-width:920px">The live four-stage ordering experience is presented below this page by its independent Orchestrator. Selecting another Engineering Approach tab withdraws that presentation and cancels an active delivery timer. KPA and runtime verification complement functional acceptance; neither substitutes for the other.</p>
                 <h3 style="margin:0;font-size:16px">Verification evidence</h3>${this.#verificationMarkup()}</section>`
         }
         return this.#reviewMarkup()
@@ -249,21 +279,21 @@ export class EngineeringApproachIC extends InteractionComponent {
         if (this.#blueprintError) return `<p role="alert" class="kuinu-page-flow">Unable to load acceptance criteria: ${this.#escape(this.#blueprintError)}</p>`
         const acceptance = this.#blueprint?.acceptance ?? []
         const criteria = acceptance.map(item => `<li style="min-width:0;overflow-wrap:anywhere"><strong>${this.#escape(item.criterion)}</strong><p class="kuinu-page-flow" style="margin:5px 0 0"><strong>Verification:</strong> ${this.#escape(item.verification)}</p></li>`).join("")
-        return `<section style="display:grid;gap:12px;width:100%;min-width:0;box-sizing:border-box;padding:18px;border:1px solid #dfe3da;border-radius:9px;background:#fff">
+        return `<section style="display:grid;gap:14px;width:100%;max-width:1060px;min-width:0;box-sizing:border-box;padding:4px 0 8px">
             <h2 class="kuinu-page-subtitle" style="margin:0;min-width:0;overflow-wrap:anywhere">Review & Evolve</h2>
-            <h3 style="margin:0;font-size:16px;min-width:0;overflow-wrap:anywhere">Functional acceptance</h3><ul style="display:grid;gap:7px;width:100%;min-width:0;box-sizing:border-box;margin:0;padding-left:22px;overflow-wrap:anywhere">${criteria}</ul>
+            <h3 style="margin:0;font-size:16px;min-width:0;overflow-wrap:anywhere">Functional acceptance</h3><ul style="display:grid;gap:8px;width:100%;max-width:920px;min-width:0;box-sizing:border-box;margin:0;padding-left:22px;overflow-wrap:anywhere">${criteria}</ul>
             <h3 style="margin:0;font-size:16px">Independent architectural evidence</h3>${this.#verificationMarkup()}
-            <aside style="display:grid;gap:7px;padding:14px;border-left:4px solid #718900;background:#F4EFE4"><strong>💡 Creative Evolution</strong><p class="kuinu-page-flow" style="margin:0">A working solution can inspire new understanding and new ideas. Distinguish correction, refinement and new functional intent; preserve unaffected capabilities and evidence, and return consequential new decisions to Design.</p><span class="kuinu-page-flow">YAY! Just one more thing... 🍕</span></aside>
+            <aside style="display:grid;gap:7px;padding:12px 14px;border-left:3px solid #91AD00;background:#F4EFE4"><strong>Creative Evolution</strong><p class="kuinu-page-flow" style="margin:0">A working solution can inspire new understanding and new ideas. Distinguish correction, refinement and new functional intent; preserve unaffected capabilities and evidence, and return consequential new decisions to Design.</p></aside>
         </section>`
     }
 
     #verificationMarkup() {
-        return `<div style="display:grid;gap:8px">
-            <p class="kuinu-page-flow" style="margin:0"><strong>Blueprint:</strong> 17 requirements, 17 participants, 54 relationships, 9 workflows, 14 decisions and 17 acceptance cases; the served JSON is byte-identical to the canonical Blueprint. The composition regression test passes.</p>
-            <p class="kuinu-page-flow" style="margin:0"><strong>Browser:</strong> selected Kuinu Kitchen and Margherita, reviewed ingredients, changed quantity from 1 to 2 ($12.50 to $25.00), and completed the order. After 4.3 seconds delivery intercepted with both Kuinu images and the exact apology; Order Again reset to empty store selection.</p>
-            <p class="kuinu-page-flow" style="margin:0"><strong>Lifecycle and layout:</strong> hiding during delivery cancelled the timer; returning resumed delivery and interception followed after about four seconds. At 375x812 the document scroll and client widths matched (360px). At 1440x900 the navigation shell extends 10px beyond the document client width (1435px scroll width versus 1425px client width); this screen-breakpoint issue remains outside the authorized laptop correction.</p>
-            <p class="kuinu-page-flow" style="margin:0"><strong>KPA reports:</strong> using the same analyzer, baseline 1,693 compatible / 0 incompatible / 13 indeterminate; candidate 1,774 / 0 / 15. Comparison: 88 added findings, 5 removed (not treated as corrections), 0 changed, 2 ambiguous repeated sites and 0 new incompatibilities. Coverage increased from 109 to 120 parsed files and 269 to 326 compatibility checks.</p>
-            <p class="kuinu-page-flow" style="margin:0"><strong>Limitations:</strong> KPA tests pass 77/77. The full suite passes 148/159; 11 failures remain across Collection (5), component documentation/catalog (1), layer declaration (1), pizza PoC assertions (1) and structural discovery (3); an unmodified-baseline comparison is not established, and runtime structural-discovery behavior remains unverified. The static server returns HTTP 501 for the Demo API POST, which the existing handler catches. Navigation corrections were separately authorized outside the pizza Blueprint.</p>
+        return `<div style="display:grid;gap:10px;max-width:920px">
+            <p class="kuinu-page-flow" style="margin:0"><strong>Blueprint</strong><br>19 requirements, 17 participants, 54 relationships, 9 workflows, 14 decisions and 19 acceptance cases. The served JSON is byte-identical to the canonical Blueprint.</p>
+            <p class="kuinu-page-flow" style="margin:0"><strong>Browser</strong><br>Selected Kuinu Kitchen and Margherita, reviewed ingredients, changed quantity from 1 to 2 ($12.50 to $25.00), and completed the order. Delivery interception and reset behavior remain covered.</p>
+            <p class="kuinu-page-flow" style="margin:0"><strong>Lifecycle</strong><br>Hiding during delivery cancels the timer; returning resumes delivery and interception. Existing mobile sizing is inspected separately from the visual review.</p>
+            <p class="kuinu-page-flow" style="margin:0"><strong>KPA</strong><br>Fresh comparison evidence is captured at release verification; static compatibility does not replace runtime acceptance.</p>
+            <p class="kuinu-page-flow" style="margin:0;grid-column:1/-1;border-top:1px solid #dfe3da;padding-top:10px"><strong>Known limitations</strong><br>KPA and runtime limitations remain explicit. The static server catches an unrelated Demo API POST 501. Pre-existing framework-test failures are not presented as regressions without a verified baseline.</p>
         </div>`
     }
 

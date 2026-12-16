@@ -2,10 +2,10 @@
   "schemaVersion": "1.0",
   "assignment": {
     "id": "engineering-approach-reference",
-    "revision": 4,
+    "revision": 5,
     "repository": "TheFab42/kuinu",
     "baseline": "5a8792538eae2621fe6dcec1ec6f789b5fda2d08",
-    "objective": "Extend the AI & Kuinu Engineering Approach page with the approved engineering lifecycle and an independently presented pizza-ordering acceptance scenario using existing Kuinu composition and lifecycle capabilities.",
+    "objective": "Refine the Engineering Approach pizza-ordering experience, correct its declared lifecycle coordination, and present KPA as an implemented, bounded engineering companion.",
     "requiredParticipants": [
       "kuinu.Workspace",
       "kuinu.Collection"
@@ -70,7 +70,7 @@
     {
       "id": "R4",
       "status": "approved",
-      "description": "Entering delivery automatically animates bicycle; after four seconds stop and show both Kuinus eating pizza and exact apology."
+      "description": "Confirm the order and animate the bicycle along a clear route; reveal both authentic Kuinus near the route, stop at interception and show the exact apology after the existing four-second journey."
     },
     {
       "id": "R5",
@@ -90,7 +90,7 @@
     {
       "id": "E1",
       "status": "approved",
-      "description": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; extend engineeringApproach only."
+      "description": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; refine Engineering Approach and KPA presentation only."
     },
     {
       "id": "E2",
@@ -110,7 +110,7 @@
     {
       "id": "E5",
       "status": "approved",
-      "description": "Implement & Verify embeds functioning four-stage pizza workflow and actual verification evidence, not a screenshot or fabricated results."
+      "description": "Implement & Verify embeds the functioning four-stage workflow, actual verification evidence and independently managed delivery lifecycle, not a screenshot or fabricated results."
     },
     {
       "id": "E6",
@@ -125,17 +125,27 @@
     {
       "id": "E8",
       "status": "approved",
-      "description": "Responsive page uses existing typography, sidebar, green accent and native Kuinu components. Embedded workflow is independent of documentation context."
+      "description": "Responsive page uses existing typography, sidebar, green accent and native Kuinu components. Embedded workflow is independent of documentation context and preserves timer cancellation when hidden."
     },
     {
       "id": "R-VISUAL",
       "status": "approved",
-      "description": "Apply discoverable semantic visual design and verify the resulting appearance."
+      "description": "Deliver a compact, centered and cohesive responsive ordering application with clear stage hierarchy, accessible actions and a coherent delivery story; inspect the rendered experience at desktop, laptop and mobile sizes."
     },
     {
       "id": "E9",
       "status": "approved",
       "description": "Preserve composition sovereignty and encapsulation: interaction follows declared ownership, authorization, compatible contracts and subscriptions; structural indirection is exposed explicitly, with no private cross-branch communication or generic peer addressing."
+    },
+    {
+      "id": "E10",
+      "status": "approved",
+      "description": "Declare active and inactive lifecycle transitions for the documentation page, Engineering Approach and AI & Kuinu Orchestrator. Repeated activation/deactivation is idempotent; tab changes, repeated/rapid navigation and leaving during delivery preserve presentation ownership, visibility and timer cancellation."
+    },
+    {
+      "id": "E11",
+      "status": "approved",
+      "description": "Present KPA's implemented discovery, guidance, static analysis, assignment-scoped perspective and report comparison; explain Academy/Blueprint/KPA roles, distinguish architectural from functional/runtime/visual evidence, identify richer domain-oriented perspectives and runtime analysis as unimplemented, and retain only suitable illustrations with bounded captions."
     }
   ],
   "participants": [
@@ -4181,7 +4191,7 @@
         "R4"
       ],
       "criterion": "Entering delivery automatically animates bicycle; after four seconds stop and show both Kuinus eating pizza and exact apology.",
-      "verification": "Browser pass: after 4.3 seconds delivery intercepted, both Kuinu images appeared, and the exact apology was shown."
+      "verification": "Browser pass: the bicycle moved along the route, the black and white Kuinu GIFs appeared separately, and at 4.15 seconds the courier was intercepted and the exact apology appeared."
     },
     {
       "id": "A5",
@@ -4205,14 +4215,14 @@
         "R7"
       ],
       "criterion": "Responsive list/detail and cart/summary layout.",
-      "verification": "Browser pass: requested 375x812 and 1440x900 viewports had measured document scroll/client widths of 288/288 and 1140/1140; no horizontal overflow."
+      "verification": "Browser pass: at 375px mobile and 1024px laptop widths, document scroll/client widths matched (360/360 and 1009/1009); menu, ingredients and cart rows fit without overlap or app overflow."
     },
     {
       "id": "A-E1",
       "requirements": [
         "E1"
       ],
-      "criterion": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; extend engineeringApproach only.",
+      "criterion": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; refine Engineering Approach and KPA presentation only.",
       "verification": "Source/test pass: existing routes and non-engineering branches remain declared; AI & Kuinu sidebar navigation opened the page. A top-level pointer click remains intercepted by the existing main-slot overlay."
     },
     {
@@ -4277,7 +4287,7 @@
         "R-VISUAL"
       ],
       "criterion": "All presentationDesign acceptance criteria are met.",
-      "verification": "Browser visual review passed at requested 375x812 and 1440x900 viewports; document scroll/client widths matched at 288 and 1140. Approved media rendered; no horizontal overflow. Integrated browser CSS inner widths were constrained to 300 and 1152."
+      "verification": "Visual review captured desktop menu/interception, 1024px laptop interception, and 375px mobile menu/cart/interception. The mobile Collection row overlap was corrected; the ordering surface remains centered and overflow-free. A pre-existing 10px overflow remains in the host NavigationInteractionComponent at 1440px, outside this assignment."
     },
     {
       "id": "A-E9",
@@ -4286,6 +4296,22 @@
       ],
       "criterion": "Authorized structural communication succeeds through explicit contracts and instance exposure; private cross-branch communication is denied; repeated same-class recipients are addressed deterministically; route/tab and delivery lifecycle remain correct.",
       "verification": "Partial: authorized workflow dispatch, structural placement, exact exposed stage instances and timer cancellation/resume passed in browser. Stage classes are distinct; repeated rows use Collection item scoping, and CompositionDeclaration.test.mjs rejects duplicate registrations. Cross-branch denial is not independently verified: five DeclaredOwnership.test.mjs cases fail under the pre-existing modified ModuleRegistry behavior."
+    },
+    {
+      "id": "A-E10",
+      "requirements": [
+        "E10"
+      ],
+      "criterion": "Repeated activation and deactivation, tab switching, leaving and returning, leaving during delivery, and rapid navigation keep declared state and actual presentation lifecycle aligned without redundant operations or unsuccessful outcomes.",
+      "verification": "Browser pass: repeated navigation away and back, tab switches, and rapid 30ms route changes produced no lifecycle errors or actionNotAvailable warnings. Leaving during delivery kept it paused beyond four seconds; returning started a new epoch and interception completed only after the fresh journey."
+    },
+    {
+      "id": "A-E11",
+      "requirements": [
+        "E11"
+      ],
+      "criterion": "The concise KPA page accurately presents implemented capabilities and boundaries, complements the Academy and Blueprint, and distinguishes future work from shipped behavior.",
+      "verification": "Source/browser pass: implemented capabilities and static-analysis boundaries are stated; assignment-scoped perspective does not change diagnostic status; four focused KPA test files pass. AI-09 remains with a bounded caption; AI-08's binary success-flow illustration was removed."
     }
   ],
   "presentationDesign": {
@@ -4296,10 +4322,12 @@
     ],
     "guidance": "Discover registered visual concepts before implementation. Apply documentation visual language to architecture diagrams and existing typography roles to the page. Preserve approved media. Reuse existing icons and widgets; clarify consequential visual ambiguities before implementation. Do not modify global CSS or framework rendering.",
     "acceptance": [
-      "Architecture diagrams use semantic participant colors and NPG for active selection.",
-      "Titles, subtitles and body text reuse existing responsive documentation typography.",
-      "Icons communicate purpose and retain accessible labels.",
-      "Verify desktop and mobile layout, contrast, and consistency with approved visual specification."
+      "The ordering experience is a compact, centered, consistently aligned application with one clear primary action at each stage.",
+      "The stepper distinguishes completed, current and upcoming stages; store, menu and cart interactions provide visible keyboard and pointer feedback.",
+      "Menu, cart and checkout layouts adapt naturally across desktop, laptop and mobile widths without horizontal overflow.",
+      "The four-second delivery uses a clear route, destination, moving bicycle and both authentic Kuinu eating animations; interception and apology have intentional timing.",
+      "Respect reduced-motion preferences without changing delivery timer or cancellation behavior; inspect hierarchy, contrast, focus and visual balance at desktop, laptop and mobile sizes.",
+      "The KPA page remains concise and consistent with documentation typography; illustration captions make the bounded static-analysis examples clear."
     ]
   }
 }

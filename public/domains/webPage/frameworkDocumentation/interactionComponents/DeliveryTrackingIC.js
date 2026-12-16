@@ -1,7 +1,8 @@
 import { InteractionComponent } from "kuinu/InteractionComponent.js"
 
 const resourceURL = new URL("../../../../kuinuCore/resources/", import.meta.url)
-const kuinuImage = new URL("kuinuBlackMunching.gif", resourceURL).href
+const blackKuinuImage = new URL("kuinuBlackMunching.gif", resourceURL).href
+const whiteKuinuImage = new URL("kuinuWhiteMunching.gif", resourceURL).href
 
 export class DeliveryTrackingIC extends InteractionComponent {
     static declaration = {
@@ -51,7 +52,7 @@ export class DeliveryTrackingIC extends InteractionComponent {
                         if (event.target.closest("[data-order-again]")) await this.#orderAgain()
                     }}
                 ],
-                style: [{when: {}, style: {display: "grid", gap: "16px", width: "100%", minWidth: "0", padding: "18px", border: "1px solid #dfe3da", borderRadius: "10px", background: "#ffffff"}}]
+                style: [{when: {}, style: {display: "grid", gap: "16px", width: "100%", minWidth: "0", padding: "18px 0 8px", background: "transparent"}}]
             }
         }}),
         actions: {refreshStage: async () => await this.#interactionComponent.refreshInteractionComponent("panel")}
@@ -62,24 +63,59 @@ export class DeliveryTrackingIC extends InteractionComponent {
         const status = await this.#interactionComponent.data("deliveryStatus")
         const order = await this.#interactionComponent.data("orderSnapshot")
         if (status === "Intercepted") {
-            return `<h2 class="kuinu-page-subtitle" style="margin:0">Delivery intercepted</h2>
-                <p class="kuinu-page-flow" style="margin:0">Your bicycle delivery has stopped.</p>
-                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px"><img src="${kuinuImage}" alt="Kuinu eating pizza" style="width:100px;height:auto"><img src="${kuinuImage}" alt="A second Kuinu eating pizza" style="width:100px;height:auto"></div>
-                <p role="status" class="kuinu-page-flow" style="margin:0;padding:14px;border-left:4px solid #91AD00;background:#F4EFE4">We apologize for the inconvenience. The pizza will not arrive at its intended destination. Please order again.</p>
-                <button type="button" data-order-again style="justify-self:start;border:0;border-radius:6px;padding:11px 16px;background:#718900;color:#fff;font-weight:700;cursor:pointer">Order again</button>`
+            return `<div class="kuinu-delivery-copy">
+                <h2 class="kuinu-page-subtitle">A surprise interruption</h2>
+                <p class="kuinu-page-flow">Two Kuinus intercepted the courier and happily finished the pizza.</p>
+            </div>
+            ${await this.#sceneMarkup("Intercepted", order)}
+            <p role="status" class="kuinu-delivery-apology">We apologize for the inconvenience. The pizza will not arrive at its intended destination. Please order again.</p>
+            <div class="kuinu-delivery-actions"><button class="kuinu-ordering-button kuinu-ordering-button--primary" type="button" data-order-again>Order again</button></div>`
         }
         if (status === "Paused") {
-            return `<h2 class="kuinu-page-subtitle" style="margin:0">Delivery paused</h2><p class="kuinu-page-flow" style="margin:0">The fictional delivery timer was cancelled while this experience was hidden. Return to Implement &amp; Verify to restart it.</p>`
+            return `<div class="kuinu-delivery-copy">
+                <h2 class="kuinu-page-subtitle">Delivery paused</h2>
+                <p class="kuinu-page-flow">The delivery timer was cancelled while this experience was hidden. Return to Implement &amp; Verify to restart it.</p>
+            </div>`
         }
+        const orderName = order?.store?.name ?? "the selected store"
+        return `<div class="kuinu-delivery-copy">
+                <h2 class="kuinu-page-subtitle">Your pizza is on its way</h2>
+                <p class="kuinu-page-flow">A bicycle courier is making the local trip from ${this.#escape(orderName)}.</p>
+            </div>
+            ${await this.#sceneMarkup("InTransit", order)}
+            <p class="kuinu-delivery-caption"><span>A fictional, local route</span><span class="kuinu-delivery-order-id">Order ${this.#escape(order?.id ?? "pending")}</span></p>`
+    }
+
+    async #sceneMarkup(status, order) {
         const orderName = this.#escape(order?.store?.name ?? "the selected store")
         const epoch = await this.#interactionComponent.data("deliveryEpoch")
-        return `<h2 class="kuinu-page-subtitle" style="margin:0">Your pizza is on its way</h2>
-            <p class="kuinu-page-flow" style="margin:0">A local bicycle courier is travelling from ${orderName}. This is a fictional route; no map or delivery service is used.</p>
-            <div style="position:relative;overflow:hidden;height:155px;border:1px solid #dfe3da;border-radius:10px;background:linear-gradient(180deg,#edf2e8 0 58%,#e1e8dc 58% 100%)">
-                <span aria-hidden="true" style="position:absolute;left:8%;top:70px;font-size:28px">🏠</span><span aria-hidden="true" style="position:absolute;right:8%;top:70px;font-size:28px">📍</span>
-                <span key="${epoch}" aria-label="Bicycle delivery in progress" style="position:absolute;left:8%;top:65px;font-size:34px;animation:pizza-bike-${epoch} 4s linear forwards">🚲</span>
-                <style>@keyframes pizza-bike-${epoch}{from{left:8%}to{left:82%}}</style>
-            </div><p class="kuinu-page-flow" style="margin:0">Order reference: ${this.#escape(order?.id ?? "pending")}</p>`
+        const sceneDescription = status === "Intercepted"
+            ? "The bicycle courier has been stopped on the route; two Kuinus are eating the pizza."
+            : `A bicycle courier is travelling from ${orderName} towards the delivery destination.`
+        return `<div class="kuinu-delivery-scene" data-delivery-status="${status}" data-delivery-epoch="${epoch}" role="group" aria-label="${sceneDescription}">
+            <div class="kuinu-delivery-route-surface" aria-hidden="true"></div>
+            <div class="kuinu-delivery-route-dashes" aria-hidden="true"></div>
+            <div class="kuinu-delivery-marker kuinu-delivery-marker--store" aria-hidden="true">
+                <span class="kuinu-delivery-marker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-2-6H5l-2 6Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span>
+                <span>Store</span>
+            </div>
+            <div class="kuinu-delivery-marker kuinu-delivery-marker--home" aria-hidden="true">
+                <span class="kuinu-delivery-marker-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/></svg></span>
+                <span>Destination</span>
+            </div>
+            <div class="kuinu-delivery-bike" aria-hidden="true">
+                <svg viewBox="0 0 62 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="13" cy="35" r="9"/><circle cx="49" cy="35" r="9"/>
+                    <path d="m13 35 12-18 11 18H13m11-18h9l5 8m-14-8h-6m17 18 9-18 5 18"/>
+                    <circle cx="34" cy="8" r="4" fill="currentColor" stroke="none"/>
+                    <path d="m32 13-7 7 8 4 5-7m-13 3-5-3"/>
+                </svg>
+            </div>
+            <div class="kuinu-delivery-kuinus" aria-hidden="true">
+                <img src="${blackKuinuImage}" alt="Black Kuinu happily munching pizza">
+                <img src="${whiteKuinuImage}" alt="White Kuinu happily munching pizza">
+            </div>
+        </div>`
     }
 
     async #orderAgain() {

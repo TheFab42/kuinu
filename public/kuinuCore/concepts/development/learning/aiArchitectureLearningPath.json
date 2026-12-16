@@ -196,13 +196,15 @@
                 },
                 {
                     "id": "visualDesign",
-                    "objective": "Discover application visual language, clarify missing preferences, approve visual design and verify appearance.",
+                    "objective": "Acquire only sufficient visual and engineering knowledge, discover application visual language, refine deliberately, and verify the rendered experience.",
                     "concepts": [
                         "visualDesignEngineering",
                         "documentationVisualLanguage",
-                        "stylesetProtocol"
+                        "stylesetProtocol",
+                        "developmentEfficiency",
+                        "developmentEvidence"
                     ],
-                    "misconception": "Do not invent local styling or treat visual acceptance as optional."
+                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality. Do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty."
                 }
             ]
         },

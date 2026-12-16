@@ -66,8 +66,6 @@ export class PizzaOrderingItemIC extends InteractionComponent {
         const item = await this.#interactionComponent.data("item")
         const selectedId = await this.#interactionComponent.data("selectedId")
         const selected = String(item.id) === String(selectedId)
-        const border = selected ? "#718900" : "#dfe3da"
-        const background = selected ? "#f5f8e9" : "#ffffff"
         const name = this.#escape(item.name)
         const description = this.#escape(item.description ?? "")
         const price = Number.isFinite(item.price)
@@ -75,23 +73,29 @@ export class PizzaOrderingItemIC extends InteractionComponent {
             : ""
 
         if (mode === "ingredient") {
-            return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid #e6e9e2;color:#41463e"><span>${name}</span><span>${this.#escape(item.quantity ?? "")}</span></div>`
+            return `<div class="kuinu-ingredient-row"><span>${name}</span><span>${this.#escape(item.quantity ?? "")}</span></div>`
         }
 
         if (mode === "cart") {
             const quantity = Number.isSafeInteger(item.quantity) ? item.quantity : 0
-            return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid ${border};border-radius:8px;background:${background};color:#252923">
-                <span><strong style="display:block">${name}</strong><span style="font-size:13px;color:#62675f">${price}</span></span>
-                <span style="display:flex;align-items:center;gap:8px"><button type="button" data-quantity="-1" aria-label="Decrease ${name} quantity" style="border:1px solid #cbd1c4;border-radius:4px;padding:5px 10px;background:#fff;cursor:pointer">−</button><span aria-live="polite">${quantity}</span><button type="button" data-quantity="1" aria-label="Increase ${name} quantity" style="border:1px solid #cbd1c4;border-radius:4px;padding:5px 10px;background:#fff;cursor:pointer">+</button></span>
+            const subtotal = `${this.#escape(await this.#interactionComponent.data("currencyDisplay"))} ${(item.price * quantity).toFixed(2)}`
+            return `<div class="kuinu-cart-row">
+                <span class="kuinu-cart-item-copy"><strong>${name}</strong><span class="kuinu-cart-unit-price">${price} each</span></span>
+                <span class="kuinu-quantity-control">
+                    <button class="kuinu-quantity-button" type="button" data-quantity="-1" aria-label="Decrease ${name} quantity">−</button>
+                    <span class="kuinu-quantity-value" aria-live="polite">${quantity}</span>
+                    <button class="kuinu-quantity-button" type="button" data-quantity="1" aria-label="Increase ${name} quantity">+</button>
+                </span>
+                <strong class="kuinu-cart-subtotal">${subtotal}</strong>
             </div>`
         }
 
-        const detail = mode === "store"
-            ? `<span style="display:block;font-size:13px;color:#62675f">${description}</span>`
-            : `<span style="display:block;font-size:13px;color:#62675f">${description}</span>`
-        return `<button type="button" data-select-row style="display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:12px;border:1px solid ${border};border-radius:8px;background:${background};color:#252923;text-align:left;font-family:var(--kuinu-page-font);cursor:pointer">
-            <span aria-hidden="true" style="display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F4EFE4;font-size:20px">${mode === "store" ? "🏠" : "🍕"}</span>
-            <span><strong style="display:block">${name}</strong>${detail}</span>${price}
+        const detail = `<span>${description}</span>`
+        const action = mode === "store" ? "Choose store" : selected ? "Selected" : "View details"
+        const symbol = this.#escape(String(item.name).trim().charAt(0).toUpperCase())
+        return `<button class="kuinu-ordering-option" type="button" data-select-row aria-pressed="${selected}">
+            <span class="kuinu-ordering-symbol" aria-hidden="true">${symbol}</span>
+            <span class="kuinu-ordering-option-copy"><strong>${name}</strong>${detail}<span class="kuinu-ordering-option-action">${action}</span></span>${price}
         </button>`
     }
 

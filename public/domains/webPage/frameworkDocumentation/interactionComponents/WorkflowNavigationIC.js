@@ -45,7 +45,7 @@ export class WorkflowNavigationIC extends InteractionComponent {
                 className: "FabElement",
                 parameters: {tag: "nav", accessibleLabel: "Pizza ordering stages", innerHTML: async () => this.#markup()},
                 events: [{event: "click", function: async event => await this.#navigate(event)}],
-                style: [{when: {}, style: {display: "grid", gap: "10px", padding: "14px", borderRadius: "10px", background: "#F4EFE4", color: "#252923"}}]
+                style: [{when: {}, style: {display: "grid", gap: "10px", padding: "12px 0", borderTop: "1px solid #dfe3da", borderBottom: "1px solid #dfe3da", background: "transparent", color: "#252923"}}]
             }
         }}),
         actions: {refreshStage: async () => await this.#interactionComponent.refreshInteractionComponent("navigation")}
@@ -56,21 +56,36 @@ export class WorkflowNavigationIC extends InteractionComponent {
         const hasStore = await this.#interactionComponent.data("hasStore")
         const hasCart = await this.#interactionComponent.data("hasCart")
         const stages = [
-            ["StoreSelection", "1. Store"],
-            ["PizzaSelection", "2. Pizza"],
-            ["Checkout", "3. Checkout"],
-            ["Delivery", "4. Delivery"]
+            ["StoreSelection", "Store"],
+            ["PizzaSelection", "Menu"],
+            ["Checkout", "Cart"],
+            ["Delivery", "Delivery"]
         ]
         const progress = stages.map(([id, label], index) => {
             const current = id === stage
-            const complete = stages.findIndex(([candidate]) => candidate === stage) > index
-            return `<span aria-current="${current ? "step" : "false"}" style="padding:7px 10px;border-radius:20px;background:${current ? "#C7F000" : complete ? "#e5ecd3" : "#ffffff"};font-weight:${current ? "700" : "500"}">${label}</span>`
+            const currentIndex = stages.findIndex(([candidate]) => candidate === stage)
+            const complete = currentIndex > index
+            const state = current ? "current" : complete ? "complete" : "upcoming"
+            const marker = complete ? "✓" : String(index + 1)
+            return `<li class="kuinu-ordering-step" data-state="${state}" ${current ? 'aria-current="step"' : ""}>
+                <span class="kuinu-ordering-step-marker" aria-hidden="true">${marker}</span>
+                <span class="kuinu-ordering-step-label">${label}</span>
+            </li>`
         }).join("")
         let back = ""
-        if (stage === "PizzaSelection" && !hasCart) back = '<button type="button" data-navigation="navigateToStore">← Change store</button>'
-        if (stage === "Checkout") back = '<button type="button" data-navigation="navigateToPizza">← Back to pizzas</button>'
-        if (stage === "PizzaSelection" && hasCart) back = '<button type="button" data-navigation="navigateToCheckout">Review cart →</button>'
-        return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div style="display:flex;flex-wrap:wrap;gap:7px">${progress}</div>${back}</div>`
+        if (stage === "PizzaSelection" && !hasCart) {
+            back = '<button class="kuinu-ordering-button kuinu-ordering-button--secondary" type="button" data-navigation="navigateToStore">Change store</button>'
+        }
+        if (stage === "Checkout") {
+            back = '<button class="kuinu-ordering-button kuinu-ordering-button--secondary" type="button" data-navigation="navigateToPizza">Continue ordering</button>'
+        }
+        if (stage === "PizzaSelection" && hasCart) {
+            back = '<button class="kuinu-ordering-button kuinu-ordering-button--secondary" type="button" data-navigation="navigateToCheckout">View cart</button>'
+        }
+        return `<div class="kuinu-ordering-nav">
+            <ol class="kuinu-ordering-steps" aria-label="Order progress">${progress}</ol>
+            <div class="kuinu-ordering-actions">${back}</div>
+        </div>`
     }
 
     async #navigate(event) {
