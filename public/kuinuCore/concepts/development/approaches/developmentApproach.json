@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Introduce and evolve functional capabilities through Design, Implement & Verify, and Review & Evolve.",
-        "guidance": "Use engineeringCycle as the primary collaboration model; retain the five maturity disciplines and their evidence criteria. Scale to scope; no routine approval interruptions. Record assignment scope and authority in a validated Kuinu Blueprint; follow executionAuthorization for normative policy."
+        "guidance": "Use engineeringCycle as the primary collaboration model; develop the whole application through maturity stages rather than completing isolated components one by one, and do not repeat already agreed work. Retain the five maturity disciplines and their evidence criteria. Scale to scope; no routine approval interruptions. Record assignment scope and authority in a validated Kuinu Blueprint; follow executionAuthorization for normative policy."
     },
     "properties": {
         "knowledgeKind": {
