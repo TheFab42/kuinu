@@ -176,6 +176,16 @@
                         "expected": "No. The owner validates proposals; inspect execution outcome and independently verify functional acceptance.",
                         "kind": "sourceReadingExercise"
                     }
+                },
+                {
+                    "id": "visualDesign",
+                    "objective": "Discover application visual language, clarify missing preferences, approve visual design and verify appearance.",
+                    "concepts": [
+                        "visualDesignEngineering",
+                        "documentationVisualLanguage",
+                        "stylesetProtocol"
+                    ],
+                    "misconception": "Do not invent local styling or treat visual acceptance as optional."
                 }
             ]
         },
@@ -447,7 +457,9 @@
             "packageSixProtocol",
             "engineeringCycle",
             "creativeEvolution",
-            "kuinuBlueprint"
+            "kuinuBlueprint",
+            "visualDesignEngineering",
+            "documentationVisualLanguage"
         ]
     }
 }
