@@ -204,3 +204,14 @@ Use the existing registry-bound `Orchestrator.discoverDomainModel({limit})`, not
 
 **Reference:** `public/kuinuCore/ModuleRegistry.js`, `public/domains/demo/runtimeExplorer/authorizedProjection.js`, `public/domains/demo/runtimeExplorer/domainModelLayout.js`, `public/domains/demo/runtimeExplorer/interactionComponents/RuntimeGraphIC.js`, and `tests/DomainModelProjection.test.mjs`.
 
+## IP-10 — Prefer lightweight IC composition over Workspace orchestration
+
+**Status:** Approved recommended design pattern; specific embedded-demo integration requires verification.
+
+**Use case:** Tabs, conditional sections, grids and lightweight composition within an InteractionComponent.
+
+Prefer ordinary IC composition, FabElements, internal presentation properties (such as selectedTab), and declarative conditional stylesets (such as display: none). Introduce a Workspace only when its architectural presentation capabilities are needed, for example independently orchestrated presentation, named targets, resolution or priority policies. Conditional visibility alone does not justify a Workspace.
+
+Preserve declared ownership, contracts, subscriptions and business responsibility. Do not treat an IC as a Workspace target or transfer orchestration responsibilities into an IC merely to avoid a Workspace. Hiding an IC does not deactivate, destroy or suspend it; explicitly manage lifecycle and ongoing behavior where required. Verify responsive layout, hidden-content accessibility, state retention and activation behavior. If independent orchestration cannot be supported by ordinary composition, use an established Workspace pattern and explain the constraint.
+
+**Avoid:** Additional wrapper Workspaces for layout alone, unsupported presentation targets, and conflating visual composition with ownership or lifecycle.
