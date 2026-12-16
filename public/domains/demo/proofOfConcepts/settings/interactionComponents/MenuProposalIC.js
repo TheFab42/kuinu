@@ -78,8 +78,7 @@ export class MenuProposalIC extends InteractionComponent {
                 : "Recommended: Hawaii (vegan pineapple pizza)"
         }
         const recommendation = recommendations[preference]
-        const overrideLabel = japanese ? "東京の言語を日本語に固定" : "Use Japanese locally in Tokyo"
-        const inheritLabel = japanese ? "言語を外側のWorkspaceから継承" : "Inherit language from the enclosing Workspace"
+        const overrideLabel = "Override language with Japanese / 日本語に固定"
 
         return `<div style="position:relative;min-width:0">
             <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#66705F !important">Workspace 3 — Tokyo restaurant</div>
@@ -89,8 +88,8 @@ export class MenuProposalIC extends InteractionComponent {
             <strong>${escapeSettingsText(favoriteText)}</strong>
             <div role="group" aria-label="${escapeSettingsText(favoriteText)}" style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px">${["Nadira", "Dania", "Kay", "Mika", "Monique"].map(name => `<button type="button" data-waitress="${name}" aria-pressed="${waitress === name}" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border:1px solid #D5D7D0;border-radius:8px;cursor:pointer;color:#252923 !important;background:${waitress === name ? "#C7F000" : "#fff"}">${renderSettingsSprite(name.toLowerCase(), 52)}${name}</button>`).join("")}</div>
             <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #D5D7D0;border-radius:8px;background:#fff">
-                <input type="checkbox" data-tokyo-override aria-label="${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}" ${overrideEnabled ? "checked" : ""}>
-                ${escapeSettingsText(overrideEnabled ? overrideLabel : inheritLabel)}
+                <input type="checkbox" data-tokyo-override aria-label="${escapeSettingsText(overrideLabel)}" ${overrideEnabled ? "checked" : ""}>
+                ${escapeSettingsText(overrideLabel)}
             </label>
             </div>
         </div>

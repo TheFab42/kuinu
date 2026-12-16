@@ -99,14 +99,17 @@ export async function inspectProtocol(sourceURL) {
         if (!declaration.size || !definition.size) throw new Error("Protocol definition not found in expected source format")
         body.textContent = ""
         const module = await import(sourceURL.href)
-        const component = Object.values(module).find(value => typeof value === "function" && value.declaration?.layer === sourceURL.pathname.split("/").pop().replace(/\.js$/, ""))
+        const name = sourceURL.pathname.split("/").pop().replace(/\.js$/, "")
+        const component = Object.values(module).find(value => typeof value === "function" &&
+            (value.declaration?.identity?.id === name || value.declaration?.layer === name))
         const actualDeclaration = component?.declaration
         if (actualDeclaration) {
             const heading = document.createElement("h3")
             heading.style.cssText = "font:600 17px system-ui;color:#C7F000;margin:0 0 16px"
             heading.textContent = "Agent-exposed capabilities"
             body.append(heading)
-            const capabilities = Object.entries(actualDeclaration.intentContract?.inbound ?? {}).filter(([, contract]) => contract.agent?.exposed === true)
+            const capabilities = Object.entries(actualDeclaration.layer?.intentContract?.inbound ??
+                actualDeclaration.intentContract?.inbound ?? {}).filter(([, contract]) => contract.agent?.exposed === true)
             if (!capabilities.length) {
                 const empty = document.createElement("p")
                 empty.textContent = "No agent-exposed inbound intents declared."

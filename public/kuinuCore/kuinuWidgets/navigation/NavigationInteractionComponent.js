@@ -45,7 +45,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
             description: "Composes home and navigation items, manages selection markers and forwards selection to the owner.",
             guidance: "The owner decides destination routing."
         },
-        relations: {represents: ["kuinu.webPage.frameworkDocumentation:widget", "kuinu.webPage:navigation"]},
+        relations: {represents: ["kuinu.framework.presentation:visualElementRole"]},
         layer: {
             ownership: {children: ["kuinu.Collection"]},
         dataContract: {
@@ -209,7 +209,7 @@ export class NavigationInteractionComponent extends InteractionComponent {
                         style: { display: "inline-block", clear: "none", float: "left", width: "100%", height: 'fit-content', marginLeft: "10px", marginTop: "10px"}},
                     {
                         when: {breakpoint: "laptop"},
-                        style: {display: "inline-block", clear: "none", float: "left", marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
+                        style: {display: "inline-block", clear: "none", float: "left", position: "relative", zIndex: 1, marginLeft: "20px", marginRight: "20px", width: async ()=>{return await this.#interactionComponent.data('height')}, height: async ()=>{return await this.#interactionComponent.data('height')}}},
                     {
                         when: {breakpoint: "mobile"},
                         style: {display: "inline-block", gridArea: "row1", placeSelf: "center center", marginTop: "25px", width: "100px", height: "100px", backgroundColor: "transparent", backgroundSize: "100% 100%"},

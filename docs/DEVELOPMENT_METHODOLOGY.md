@@ -2,6 +2,12 @@
 
 Applies to human and AI-assisted application development. ARCHITECTURE.md and PROTOCOL.md remain normative; CODING_GUIDELINES.md defines contribution obligations. The methodology develops the whole application through maturity stages rather than completing isolated components one by one. Scale the process to the task; do not repeat already agreed work.
 
+## Primary engineering cycle (AE-07–09)
+
+Idea is an unnumbered starting point, structured or unstructured. Design combines requirements and architectural design (phases 1–2), iterating with the maintainer until agreed. Its handover is the Kuinu Blueprint: AI-optimized JSON and human visual projection; exact schema pending Package 04. Implement & Verify combines executable architecture, functional completion and visual refinement (phases 3–5 implementation activities), with KPA integrated throughout and independent runtime verification. Review & Evolve evaluates acceptance and welcomes new ideas into Design. Academy knowledge flows in both directions; validate contributions before promoting them to authoritative knowledge.
+
+The following five phases are retained maturity disciplines and evidence criteria, not competing collaboration steps or routine approval gates. Explicit implementation scope preserves established contracts; separately authorized contract evolution specifies permitted changes. Consequential unapproved decisions return to Design. See KPA Describe engineeringCycle, creativeEvolution, executionAuthorization and diagnosticWorkflow.
+
 ## Phase 1 — Requirements engineering
 
 Transform an unstructured request into an agreed functional scope. Understand the purpose, actors, main user/business flows, information, actions, conditions, states, external integrations, layout and responsive needs, failure scenarios and acceptance criteria. Identify common versus specific elements, opportunities for reuse, and suitable existing implementation patterns. Inspect existing application capabilities where relevant. Do not require users to know Kuinu terminology or prematurely commit to a technical solution.

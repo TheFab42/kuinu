@@ -2,7 +2,7 @@
 const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value==="object" ? Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])) : value
 const key = value => JSON.stringify(canonical(value))
 function identity(finding) {
-    const {status,evidence,relationship,...context}=finding
+    const {status,evidence,relationship,responsibility,...context}=finding
     // Symbolic site identifiers embed source positions. Retain the site context
     // but remove coordinates; repeated indistinguishable sites remain ambiguous.
     let site=relationship

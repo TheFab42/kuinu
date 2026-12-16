@@ -11,17 +11,22 @@ import { parseArgs } from "node:util"
 
 import { explainDiagnostic } from "./engine/DiagnosticKnowledge.js"
 import { KnowledgeCatalog } from "./engine/KnowledgeCatalog.js"
+import { agentPerspectiveView, applyEngineeringPerspective } from "./engine/EngineeringPerspective.js"
 
-const help = "Usage: node analyze.mjs (--all | --doctor | --changed | --class <registered-id> | --discover <query> | --describe <identity[,identity...]> | --locate <identity> | --trace <error> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--timing] [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
+const help = "Usage: node analyze.mjs (--all | --doctor | --changed | --class <registered-id> | --discover <query> | --describe <identity[,identity...]> | --locate <identity> | --trace <error> | --explain <diagnostic-code> | --schema <entity-type> | --report <file> | --compare <baseline.json> --candidate <candidate.json>) [--perspective <blueprint-or-perspective.json>] [--agent] [--timing] [--summary] [--status <status>] [--code <code>] [--brief] [--dependencies] [--kind <knowledge-kind>] [--limit <1-100>] [--format text|json] [--root <path>]"
 try {
-    const {values} = parseArgs({options: {all:{type:"boolean"},doctor:{type:"boolean"},changed:{type:"boolean"},timing:{type:"boolean"},locate:{type:"string"},trace:{type:"string"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
+    const {values} = parseArgs({options: {all:{type:"boolean"},doctor:{type:"boolean"},changed:{type:"boolean"},timing:{type:"boolean"},locate:{type:"string"},trace:{type:"string"},report:{type:"string"},summary:{type:"boolean"},status:{type:"string"},code:{type:"string"},brief:{type:"boolean"},discover:{type:"string"},kind:{type:"string"},limit:{type:"string"},describe:{type:"string"},explain:{type:"string"},schema:{type:"string"},compare:{type:"string"},candidate:{type:"string"},class:{type:"string"},dependencies:{type:"boolean"},perspective:{type:"string"},agent:{type:"boolean"},format:{type:"string",default:"text"},root:{type:"string"},help:{type:"boolean",short:"h"}},strict:true})
     if (values.help) console.log(help)
     else {
         if ((values.kind !== undefined || values.limit !== undefined) && !values.discover) throw new Error("--kind and --limit require --discover")
         if ([values.all, values.doctor, values.changed, values.class, values.discover, values.describe, values.explain, values.schema, values.compare, values.report, values.locate, values.trace].filter(Boolean).length !== 1 || (values.dependencies && !values.class) || !["text","json"].includes(values.format)) throw new Error(help)
         if (Boolean(values.compare)!==Boolean(values.candidate)) throw new Error("--compare and --candidate must be supplied together")
+        if (values.agent && !values.perspective) throw new Error("--agent requires --perspective")
+        if (values.perspective && !(values.all || values.class || values.report || values.compare)) throw new Error("--perspective requires --all, --class, --report or --compare")
+        const perspective = values.perspective ? JSON.parse(readFileSync(values.perspective, "utf8")) : null
         const view = values.summary || values.status !== undefined || values.code !== undefined
         if (view && !(values.all || values.class || values.report)) throw new Error("Report filters require --all, --class or --report")
+        if (values.agent && view) throw new Error("--agent cannot be combined with report filters")
         if (values.brief && !(values.describe || values.explain)) throw new Error("--brief requires --describe or --explain")
         if (values.timing && (values.report || values.compare || values.schema || values.doctor)) throw new Error("--timing requires a live analysis or knowledge query")
         if (values.doctor) {
@@ -31,13 +36,22 @@ try {
             process.exitCode=result.status==="ready"?0:2
         } else if (values.report) {
             if (values.root) throw new Error("--root is unsupported for saved reports")
-            const report=JSON.parse(readFileSync(values.report,"utf8"))
-            console.log(JSON.stringify(reportView(report,{status:values.status,code:values.code,summary:values.summary}),null,2))
+            let report=JSON.parse(readFileSync(values.report,"utf8"))
+            if (perspective) report=applyEngineeringPerspective(report,perspective)
+            const output=values.agent?agentPerspectiveView(report):reportView(report,{status:values.status,code:values.code,summary:values.summary})
+            console.log(JSON.stringify(output,null,2))
             process.exitCode=report.diagnostics.findings.some(f=>f.status==="incompatible")?1:0
         } else if (values.compare) {
             if(values.root) throw new Error("--root is unsupported for report comparison")
-            const result=compareReports(JSON.parse(readFileSync(values.compare,"utf8")),JSON.parse(readFileSync(values.candidate,"utf8")))
-            console.log(JSON.stringify(result,null,2))
+            let baseline=JSON.parse(readFileSync(values.compare,"utf8"))
+            let candidate=JSON.parse(readFileSync(values.candidate,"utf8"))
+            if (perspective) {
+                baseline=applyEngineeringPerspective(baseline,perspective)
+                candidate=applyEngineeringPerspective(candidate,perspective)
+            }
+            const result=compareReports(baseline,candidate)
+            const output=values.agent?{comparison:result,candidate:agentPerspectiveView(candidate)}:result
+            console.log(JSON.stringify(output,null,2))
             process.exitCode=result.summary.candidateIncompatible?1:0
         } else if (values.schema) {
             if (values.root) throw new Error("Schema describes the installed validator version; --root is unsupported")
@@ -47,7 +61,8 @@ try {
         const knowledgeOnly=Boolean(values.describe||values.discover||values.locate||values.trace)
         const files=values.changed?changedFiles(root):null
         const {ProtocolAnalyzer}=await import("./engine/ProtocolAnalyzer.js")
-        const report = await new ProtocolAnalyzer().analyze({root,knowledgeOnly,onTiming:values.timing?timing=>console.error("KPA timing: "+JSON.stringify(timing)):undefined})
+        let report = await new ProtocolAnalyzer().analyze({root,knowledgeOnly,onTiming:values.timing?timing=>console.error("KPA timing: "+JSON.stringify(timing)):undefined})
+        if (perspective) report=applyEngineeringPerspective(report,perspective)
         let revision = {status:"unavailable",commit:null,dirty:null}
         try {
             const git = args => execFileSync("git",args,{cwd:root,encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trim()
@@ -99,7 +114,17 @@ try {
         const findings = report.diagnostics.findings.filter(finding => !values.class || selected.has(finding.provider ?? finding.evidence?.moduleId ?? finding.consumer) || finding.consumer === values.class)
         const summary = {compatible:0,incompatible:0,indeterminate:0}
         for (const finding of findings) summary[finding.status]++
-        const output = {schemaVersion:report.schemaVersion,revision,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId))}
+        if (values.agent) {
+            const output=agentPerspectiveView({...report,revision,diagnostics:{summary,findings}})
+            console.log(JSON.stringify(output,null,2))
+            process.exitCode=summary.incompatible?1:0
+        } else {
+        const output = {schemaVersion:report.schemaVersion,revision,scope:{class:values.class ?? null,dependencies:Boolean(values.dependencies),selectedClasses:values.class?[...selected]:null},coverage:report.coverage,diagnostics:{summary,findings},contracts:report.contracts.filter(contract=>!values.class||selected.has(contract.moduleId)),
+            ...(values.perspective?{perspective:report.perspective,catalog:{
+                domains:report.catalog.domains.map(({id,parent})=>({id,parent})),
+                modules:report.catalog.modules.map(({id,className,domain,file})=>({id,className,domain,file})),
+                unavailableModules:report.catalog.unavailableModules
+            },knowledgeEntries:report.knowledgeEntries}: {})}
         if (view) console.log(JSON.stringify(reportView(output,{status:values.status,code:values.code,summary:values.summary}),null,2))
         else if (values.format === "json") console.log(JSON.stringify(output,null,2))
         else {
@@ -112,6 +137,7 @@ try {
             }
         }
         process.exitCode = summary.incompatible ? 1 : 0
+        }
         }
         }
     }

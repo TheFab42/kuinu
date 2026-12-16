@@ -1214,6 +1214,10 @@
                 "read": "global"
             },
             "domains": {
+                    "learning": {
+                        "discovery": {"read": "global"},
+                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}, "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"}, "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"}}}
+                    },
                 "approaches": {
                     "discovery": {
                         "read": "global"
@@ -1415,6 +1419,15 @@
                             "developmentPhase1": {
                                 "path": "./concepts/development/methodology/developmentPhase1.json"
                             },
+                            "kuinuBlueprint": {
+                                "path": "./concepts/development/methodology/kuinuBlueprint.json"
+                            },
+                            "engineeringCycle": {
+                                "path": "./concepts/development/methodology/engineeringCycle.json"
+                            },
+                            "creativeEvolution": {
+                                "path": "./concepts/development/methodology/creativeEvolution.json"
+                            },
                             "developmentPhase2": {
                                 "path": "./concepts/development/methodology/developmentPhase2.json"
                             },
@@ -1472,6 +1485,7 @@
                             "implementationPattern09": {
                                 "path": "./concepts/development/patterns/implementationPattern09.json"
                             },
+                        "implementationPattern10": {"path": "./concepts/development/patterns/implementationPattern10.json"},
                             "patternDomainVisualization": {
                                 "path": "./concepts/development/patterns/patternDomainVisualization.json"
                             }

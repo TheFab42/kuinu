@@ -1,0 +1,485 @@
+{
+    "identity": {
+        "id": "aiArchitectureLearningPath",
+        "name": "AI Architecture Learning Path",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered compact architectural learning path for AI engineers before substantive Kuinu development. Learn participant responsibilities, protocol obligations, independent perspectives and evidence before modifying code. Retrieve referenced concepts through KPA; normative documents retain authority during migration.",
+        "guidance": "Complete the modules in order. Retrieve relevant concepts by identity in batches; inspect authentic declarations for the assignment. Do not treat this learning path as a replacement for normative rules or execution authorization."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningPath"
+        },
+        "modules": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "mentalModel",
+                    "objective": "Distinguish intrinsic entity identity, registration, instance, declaration and fulfillment.",
+                    "concepts": [
+                        "entity",
+                        "identity",
+                        "registration",
+                        "instance",
+                        "declaration",
+                        "fulfillment",
+                        "declarativeBaseline",
+                        "contextualEvolution"
+                    ],
+                    "misconception": "A declaration is not a runtime instance; semantic meaning is not execution authority.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Identify class identity, declarative knowledge and named fulfillment. Does constructing a second oven change the class declaration?",
+                        "expected": "No. Class identity and declaration remain distinct from runtime instances.",
+                        "kind": "sourceReadingExercise"
+                    }
+                },
+                {
+                    "id": "participants",
+                    "objective": "Identify the responsible participant before selecting an implementation mechanism.",
+                    "concepts": [
+                        "orchestratorRole",
+                        "interactionRole",
+                        "workspaceRole",
+                        "apiRole",
+                        "collectionRole",
+                        "visualElementRole"
+                    ],
+                    "misconception": "Do not move API ownership into an InteractionComponent or treat a Collection as a new fundamental role.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderAPI.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryWorkspace.js"
+                        ],
+                        "question": "Which participant records the order, captures the choice, invokes the external service and admits presentation?",
+                        "expected": "Orchestrator, IC, API and Workspace respectively; the Workspace example is setup for a runtime capability, not a new class.",
+                        "kind": "sourceReadingExercise"
+                    }
+                },
+                {
+                    "id": "protocol",
+                    "objective": "Read declared contracts, resolution and behavior before writing fulfillment.",
+                    "concepts": [
+                        "contractFulfillment",
+                        "dataResolution",
+                        "behavioralExecution",
+                        "protoDecision14",
+                        "protocolRule008",
+                        "protocolRule009"
+                    ],
+                    "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Trace requestBaking and bakingStarted. Does requesting baking immediately transition to Baking?",
+                        "expected": "No. The owner confirms bakingStarted; the IC declares the transition. ovenName is an optional value with fallback, pizzaName a required binding.",
+                        "kind": "sourceReadingExercise"
+                    }
+                },
+                {
+                    "id": "perspectives",
+                    "objective": "Separate declared structure, live ownership, semantic relations and compatibility evidence; interpret KPA responsibility through the assignment's authoritative scope.",
+                    "concepts": [
+                        "composition",
+                        "ownership",
+                        "relation",
+                        "discovery",
+                        "intendedSubscription",
+                        "kpaFindingSemantics",
+                        "executionAuthorization"
+                    ],
+                    "misconception": "A semantic edge is not ownership or permission; perspective changes responsibility, not architectural validity.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                            "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                        ],
+                        "question": "Distinguish ownership, composition, presentation and represents. Does any of these alone establish authorized communication?",
+                        "expected": "No. They express distinct relationships; authorization and subscriptions are separately established.",
+                        "kind": "sourceReadingExercise"
+                    }
+                },
+                {
+                    "id": "compositionCommunication",
+                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently. Choose the lowest sufficient composition level: ordinary IC, Layout IC, or Workspace. Preserve IC encapsulation and distinguish composition authority from subscription admission.",
+                    "concepts": [
+                        "composition",
+                        "cardinality",
+                        "intendedSubscription",
+                        "intentCommunication",
+                        "presentationResolution",
+                        "subscriptionProtocol",
+                        "implementationPattern10"
+                    ],
+                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership. Common ancestry, domain permission and compatible contracts do not authorize access to private descendants.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaMenuCollection.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
+                        ],
+                        "question": "Who supplies the item list and per-item fulfillment? What does orderSubmitted establish?",
+                        "expected": "The owner supplies bindings; Collection reconciles item identities. The outbound intent requests owner behavior, not direct mutation. Study the Collection precedent for exposed items, class subscriptions and scoped fulfillment; verify actual source before generalizing.",
+                        "kind": "sourceReadingExercise"
+                    },
+                    "designExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "A pizza ordering demo must appear inside an engineering tab while retaining independent business orchestration. Which composition level is sufficient?",
+                        "expected": "Keep the pizza workflow within its own ownership hierarchy. Apply the Collection precedent to a purely structural Layout IC exposing distinct child classes; prefer explicit Layout contract routing for repeated-class interaction when selection is needed. Resolve independent embedding separately; use a Workspace only if its presentation capability is required."
+                    },
+                    "compositionAuthorityExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "Classify four cases: A subscribes by class to exposed B/C under a purely structural Layout; A directly interacts with B/C; A establishes a subscription between directly owned D/E; private descendants of D and E communicate across branches. What changes if B and C share a class?",
+                        "expected": "First three are permissible design patterns subject to explicit exposure or direct composition authority, domain authorization and compatible contracts. Fourth is forbidden: private encapsulation is not bypassed by common ancestry. Prefer Layout public-contract routing for repeated-class interaction requiring selection; preserve the Collection scoped fulfillment precedent. These are design examples, not verified runtime results."
+                    }
+                },
+                {
+                    "id": "resolution",
+                    "objective": "Trace the first blocking divergence to its responsible fulfiller and preserve established obligations. Identify and verify the blocking architectural premise before exploring alternative architectures.",
+                    "concepts": [
+                        "diagnosticWorkflow",
+                        "rootCauseTrace",
+                        "diagnoseDeclaration",
+                        "diagnoseIntent",
+                        "diagnoseData",
+                        "executionAuthorization"
+                    ],
+                    "misconception": "Do not assume the rejected contract or framework is defective. Do not infer a global communication restriction from a single ownership-based addressing mechanism.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js"
+                        ],
+                        "question": "Hypothetically, an orderSubmitted payload contains an integer instead of a string. Where should investigation start?",
+                        "expected": "Trace the sender's fulfillment against the established string contract; do not weaken the receiver contract without approved evolution.",
+                        "kind": "sourceReadingExercise"
+                    },
+                    "architecturalPremiseExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "Two participants are in separate ownership branches. Does failure of ancestor addressing prove they cannot communicate?",
+                        "expected": "No. Independently inspect ownership, composition, addressing, intended subscription, authorization and contract compatibility. Verify actual runtime admission and target resolution using source and KPA evidence. Identify the first blocking premise before considering proxies, ownership changes or Workspaces. Distinguish intended architecture from implemented capabilities; escalate only the precise unsupported requirement. Do not assume ownership-independent addressing is desirable: first establish legitimate composition authority and explicit structural exposure. Never weaken encapsulation to make a feature work."
+                    }
+                },
+                {
+                    "id": "engineering",
+                    "objective": "Apply Design, Implement & Verify, and Review & Evolve; use semantic authority and KPA finding guidance to preserve scope, evidence and functional intent.",
+                    "concepts": [
+                        "developmentApproach",
+                        "correctionApproach",
+                        "developmentPhase2",
+                        "developmentPhase3",
+                        "aiVerificationWorkflow",
+                        "regressionComparison",
+                        "kpaFindingSemantics",
+                        "kpaCoverageLimits",
+                        "engineeringCycle",
+                        "creativeEvolution",
+                        "kuinuBlueprint"
+                    ],
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority.",
+                    "example": {
+                        "sources": [
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
+                            "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
+                        ],
+                        "question": "Does a valid model proposal or successful dispatch establish that the requested order was fulfilled?",
+                        "expected": "No. The owner validates proposals; inspect execution outcome and independently verify functional acceptance.",
+                        "kind": "sourceReadingExercise"
+                    }
+                },
+                {
+                    "id": "visualDesign",
+                    "objective": "Acquire only sufficient visual and engineering knowledge, discover application visual language, refine deliberately, and verify the rendered experience.",
+                    "concepts": [
+                        "visualDesignEngineering",
+                        "documentationVisualLanguage",
+                        "stylesetProtocol",
+                        "developmentEfficiency",
+                        "developmentEvidence"
+                    ],
+                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality. Do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty."
+                }
+            ]
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Initial curriculum with inspected documentation-page source exercises; bootstrap integration and verification pending"
+        },
+        "advancedCases": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "delegatedOrchestration",
+                    "sources": [
+                        "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
+                        "public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
+                        "public/domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "orchestratorRole",
+                        "composition",
+                        "behavioralExecution",
+                        "intendedSubscription"
+                    ],
+                    "trace": [
+                        "Factory declares supplier and consumer composition and subscriptions.",
+                        "Supplier creates and bakes; consumer admits receipt in its own state machine.",
+                        "Factory coordinates delivery attempts and Running/Paused behavior."
+                    ],
+                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?",
+                    "expected": "Inspect factory admission and delivery outcome, then trace the recipient's declared behavior; preserve independent state machines.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "nestedComposition",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
+                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
+                    ],
+                    "concepts": [
+                        "collectionRole",
+                        "composition",
+                        "contractFulfillment",
+                        "dataResolution"
+                    ],
+                    "trace": [
+                        "Inspect nested component declarations and each contractFulfillment.",
+                        "Trace binding values through each nested layer to their consumers."
+                    ],
+                    "question": "Does nesting eliminate the need to fulfill each child's input contract?",
+                    "expected": "No. Each boundary has its own declared expectations and fulfillment.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "contextualSettings",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
+                        "public/domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js"
+                    ],
+                    "concepts": [
+                        "workspaceRole",
+                        "packageSixProtocol",
+                        "contextualEvolution"
+                    ],
+                    "trace": [
+                        "Application provides language en; restaurant provides Meat; Tokyo provides ja and Nadira.",
+                        "Orchestrator updates or removes local Workspace settings.",
+                        "MenuProposalIC reads effective settings and provenance from settingsContext."
+                    ],
+                    "question": "What changes when the Tokyo language override is removed?",
+                    "expected": "Language inherits en from application; food preference and favorite waitress remain independently resolved.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "externalServiceBoundary",
+                    "sources": [
+                        "public/domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
+                        "public/domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "apiRole",
+                        "behavioralExecution",
+                        "contractFulfillment"
+                    ],
+                    "trace": [
+                        "TestAPI declares services and a matching HTTP 401 response rule.",
+                        "The rule requests accessDenied behavior in AuthOrchestrator.",
+                        "AuthOrchestrator declares Activated to AccessDenied; credential recovery is not implemented."
+                    ],
+                    "question": "Does the response rule turn HTTP failure into a successful service result?",
+                    "expected": "No. HTTP failure and behavioral outcomes are distinct.",
+                    "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "agenticInteraction",
+                    "sources": [
+                        "public/domains/demo/agent/interactionComponents/AgentDemoPage.js",
+                        "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js"
+                    ],
+                    "concepts": [
+                        "interactionRole",
+                        "apiRole",
+                        "behavioralExecution",
+                        "intentCommunication"
+                    ],
+                    "trace": [
+                        "AgentDemoOrchestrator instantiates and presents the page.",
+                        "AgentDemoPage composes prompt, selector and response components, interprets model tool calls using an explicit allowlist and records outcomes.",
+                        "Current AgentDemoPage directly fetches agent.php from an IC; this is a source-observed architectural boundary discrepancy, not a recommended pattern."
+                    ],
+                    "question": "Should a new IC copy the direct agent.php fetch from this demo?",
+                    "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
+                    "kind": "sourceReadingExercise"
+                }
+            ]
+        },
+        "perspectiveLesson": {
+            "dataType": "object",
+            "value": {
+                "scenario": "Pizza Factory: one supplier, one consumer and their coordinating factory. Use the advanced delegatedOrchestration case's source references. Runtime examples below are hypothetical observations, not captured traces.",
+                "perspectives": [
+                    {
+                        "id": "declaredArchitecture",
+                        "question": "What is declared possible and permitted?",
+                        "evidence": [
+                            "registered identities",
+                            "composition",
+                            "contracts",
+                            "domain authorization",
+                            "subscription declarations"
+                        ],
+                        "example": "Factory declares supplier and consumer composition entries and outbound subscriptions.",
+                        "notEvidenceOf": "Actual instantiation, established runtime connections or successful execution."
+                    },
+                    {
+                        "id": "runtimeOwnership",
+                        "question": "Which instances actually exist and who owns them?",
+                        "evidence": [
+                            "authorized structural projection",
+                            "instanceOf",
+                            "owns"
+                        ],
+                        "example": "An activated factory may own instantiated supplier and consumer orchestrators.",
+                        "notEvidenceOf": "Semantic equivalence, presentation placement or communication permission."
+                    },
+                    {
+                        "id": "semanticKnowledge",
+                        "question": "What do entities and relationships mean?",
+                        "evidence": [
+                            "identity",
+                            "semantics",
+                            "properties",
+                            "relations",
+                            "contextual provenance"
+                        ],
+                        "example": "A pizza is food; a supplier creates pizza and a consumer consumes it.",
+                        "notEvidenceOf": "Authorization or successful delivery."
+                    },
+                    {
+                        "id": "protocolCompatibility",
+                        "question": "Are declared expectations and available fulfillment compatible?",
+                        "evidence": [
+                            "KPA findings",
+                            "contract declarations",
+                            "relationship evidence",
+                            "coverage"
+                        ],
+                        "example": "Compare the factory's receivePizza request with the consumer's inbound declaration.",
+                        "notEvidenceOf": "Actual receipt, correct pizza choice or functional acceptance."
+                    },
+                    {
+                        "id": "engineeringResponsibility",
+                        "question": "What must be corrected, and what may this assignment change?",
+                        "evidence": [
+                            "approved intent",
+                            "established obligations",
+                            "assignment scope",
+                            "baseline",
+                            "observed divergence"
+                        ],
+                        "example": "A new sender must adapt to an established recipient contract unless evolution is explicitly authorized.",
+                        "notEvidenceOf": "Permission to change a protected contract merely because a mismatch exists."
+                    }
+                ],
+                "resolutionOrder": [
+                    {
+                        "layer": "correctness",
+                        "rule": "Correct intrinsic and fulfillment violations at the responsible participant, within authorized scope."
+                    },
+                    {
+                        "layer": "integration",
+                        "rule": "Resolve relationship incompatibilities by adapting the assigned change to established obligations."
+                    },
+                    {
+                        "layer": "evolution",
+                        "rule": "If established obligations must change, use explicit contract evolution authority or request a design decision."
+                    }
+                ],
+                "exercise": {
+                    "scenario": "Hypothetical: factory sends a pizza identifier as an integer while the consumer expects a string. The actual demo contract must be inspected separately.",
+                    "cases": [
+                        {
+                            "assignment": "New factory integration; consumer unchanged",
+                            "expected": "Adapt factory fulfillment to the established consumer contract."
+                        },
+                        {
+                            "assignment": "New consumer integration; factory has an established integer contract",
+                            "expected": "Adapt the new consumer to the approved existing obligation, unless the approved design specifies otherwise."
+                        },
+                        {
+                            "assignment": "Existing participants; intended representation unclear",
+                            "expected": "Inspect semantic intent and baseline; do not infer responsibility from mismatch alone. Escalate unresolved design ambiguity."
+                        },
+                        {
+                            "assignment": "Approved migration of both contracts",
+                            "expected": "Implement the authorized coordinated evolution and verify affected relationships."
+                        }
+                    ],
+                    "acceptance": "Even if all contracts match, delivering the wrong pizza fails functional acceptance."
+                },
+                "principle": "Perspective changes interpretation and authorized resolution, not architectural truth. The five perspectives are educational distinctions; engineering responsibility is not asserted to be an implemented Explorer view."
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "identity",
+            "registration",
+            "instance",
+            "declaration",
+            "fulfillment",
+            "declarativeBaseline",
+            "contextualEvolution",
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole",
+            "collectionRole",
+            "visualElementRole",
+            "contractFulfillment",
+            "dataResolution",
+            "behavioralExecution",
+            "protoDecision14",
+            "protocolRule008",
+            "protocolRule009",
+            "composition",
+            "ownership",
+            "relation",
+            "discovery",
+            "intendedSubscription",
+            "kpaFindingSemantics",
+            "executionAuthorization",
+            "cardinality",
+            "intentCommunication",
+            "presentationResolution",
+            "subscriptionProtocol",
+            "diagnosticWorkflow",
+            "rootCauseTrace",
+            "diagnoseDeclaration",
+            "diagnoseIntent",
+            "diagnoseData",
+            "developmentApproach",
+            "correctionApproach",
+            "developmentPhase2",
+            "developmentPhase3",
+            "aiVerificationWorkflow",
+            "regressionComparison",
+            "kpaCoverageLimits",
+            "packageSixProtocol",
+            "engineeringCycle",
+            "creativeEvolution",
+            "kuinuBlueprint",
+            "visualDesignEngineering",
+            "documentationVisualLanguage",
+            "implementationPattern10"
+        ]
+    }
+}

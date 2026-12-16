@@ -75,7 +75,24 @@ export class ProtocolAnalyzer {
             const declaration = source?.classes.find(item => item.name === module.className && item.exported && item.exportKind === "named")
             const classId = declaration ? "class:" + source.file + "#" + declaration.name : null
             graph.addNode({...module, moduleType: module.type, type: "registeredClass", classId})
-            if (!classId) unknown("KPA-EXPORT", "Named class export not resolved: " + module.id, {file: module.file, moduleId: module.id})
+            if (!source) {
+                diagnostics.add({code: "KPA-REGISTRATION", status: "incompatible",
+                    message: "Registered component source cannot be loaded or parsed: " + module.id,
+                    evidence: {file: module.file, moduleId: module.id, domainId: module.domain}})
+            }
+            if (!classId) diagnostics.add({code: "KPA-EXPORT", status: source ? "incompatible" : "indeterminate",
+                message: "Named class export not resolved: " + module.id, evidence: {file: module.file, moduleId: module.id}})
+        }
+        for (const unavailable of catalog.unavailableModules ?? []) {
+            diagnostics.add({
+                code: "KPA-REGISTRATION",
+                status: "incompatible",
+                message: "Component registration rejected: " + unavailable.reason,
+                evidence: {file: unavailable.modelFile, moduleId: unavailable.id, domainId: unavailable.domain, source: unavailable.file}
+            })
+            if (!catalog.modules.some(module => module.id === unavailable.id)) {
+                graph.addNode({...unavailable, type: "unavailableRegistration"})
+            }
         }
         // Map iteration includes newly discovered base classes. Each file is parsed once.
         for (const entry of classes.values()) {
@@ -112,7 +129,7 @@ export class ProtocolAnalyzer {
             // Describe retains normalized contracts, but skips behavioral compatibility checks.
             const contracts = new InheritedContractResolver().resolve({graph, diagnostics})
             mark("contractResolution")
-            const result={schemaVersion:1,catalog,knowledgeEntries,contracts,graph:graph.toJSON(),diagnostics:diagnostics.toJSON(),coverage:{phase:"knowledge",...semanticCoverage,parsedFiles:new Set([...sources.values()].filter(Boolean)).size,javascriptClasses:classes.size,registeredClasses:catalog.modules.length}}
+            const result={schemaVersion:1,catalog,knowledgeEntries,contracts,graph:graph.toJSON(),diagnostics:diagnostics.toJSON(),coverage:{phase:"knowledge",...semanticCoverage,parsedFiles:new Set([...sources.values()].filter(Boolean)).size,javascriptClasses:classes.size,registeredClasses:catalog.modules.length,unavailableRegistrations:catalog.unavailableModules?.length ?? 0}}
             mark("reportAssembly")
             onTiming?.({mode:"knowledge",stages:timings,totalMs:Number((performance.now()-started).toFixed(3))})
             return result
@@ -126,7 +143,7 @@ export class ProtocolAnalyzer {
         const intentCoverage = new IntentAnalyzer().analyze({graph, contracts, diagnostics})
         const authorizationCoverage = new DomainAuthorizationAnalyzer().analyze({graph, catalog, diagnostics})
         mark("compatibilityValidation")
-        const result = {schemaVersion: 1, catalog, knowledgeEntries, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length}}
+        const result = {schemaVersion: 1, catalog, knowledgeEntries, contracts, graph: graph.toJSON(), diagnostics: diagnostics.toJSON(), coverage: {phase: "fulfillment", ...semanticCoverage, ...relationshipCoverage, ...collectionCoverage, ...fulfillmentCoverage, ...intentCoverage, ...authorizationCoverage, parsedFiles: new Set([...sources.values()].filter(Boolean)).size, javascriptClasses: classes.size, registeredClasses: catalog.modules.length, unavailableRegistrations: catalog.unavailableModules?.length ?? 0}}
         mark("reportAssembly")
         onTiming?.({mode:"full",stages:timings,totalMs:Number((performance.now()-started).toFixed(3))})
         return result

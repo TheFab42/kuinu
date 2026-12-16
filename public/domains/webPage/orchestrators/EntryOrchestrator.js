@@ -60,6 +60,12 @@ export class EntryOrchestrator extends Orchestrator {
                     scope: "instance",
                     direction: "inbound",
                     intents: ["demoLoading", "languageSelected"]
+                },
+                aiNavigation: {
+                    target: {composition: "AIAndKuinuOrchestrator"},
+                    scope: "instance",
+                    direction: "inbound",
+                    intents: ["documentationNavigate"]
                 }
             },
 
@@ -356,6 +362,17 @@ export class EntryOrchestrator extends Orchestrator {
         if (response.outcome !== "executed") throw new Error("EntryOrchestrator | demo presentation withdrawal was not executed")
     }
 
+    async #deactivateAIAndKuinu() {
+        if (!this.#aiAndKuinuOrchestrator) return
+        const response = await this.#orchestrator.sendIntent({
+            recipient: this.#aiAndKuinuOrchestrator,
+            intentType: "deactivate",
+            intent: {},
+            async: true
+        })
+        if (response?.outcome !== "executed") throw new Error("EntryOrchestrator | AI and Kuinu presentation withdrawal was not executed")
+    }
+
     async #showLanding() {
         if (!this.#landingPageOrchestrator) {
             this.#landingPageOrchestrator = await this.#orchestrator.instantiate({component: "LandingPageOrchestrator", 
@@ -391,6 +408,7 @@ export class EntryOrchestrator extends Orchestrator {
 
     async #navigateDestination({id, element}) {
         if (id === "agentPrompt") id = "agent"
+        if (id !== "aiAndKuinu") await this.#deactivateAIAndKuinu()
         if (!["demos", "pizzaFactory", "agent"].includes(id)) await this.#deactivateDemos()
         if (id === "settingsDemo") {
             const activation = await this.#activateDemos()
@@ -410,7 +428,7 @@ export class EntryOrchestrator extends Orchestrator {
                     component: "AIAndKuinuOrchestrator",
                     id: "AIAndKuinuOrchestrator",
                     targetWorkspace: "EntryWorkspace",
-                    subscriptions: {outbound: ["activate"]}
+                    subscriptions: {outbound: ["activate", "deactivate"]}
                 })
             }
             return await this.#orchestrator.sendIntent({

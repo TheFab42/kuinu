@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Authorized contextual knowledge and runtime evidence evolving from a declarative baseline without silently changing identity or contracts."
+        "description": "Authorized contextual knowledge and runtime evidence evolving from a declarative baseline without silently changing identity or contracts. Multiple instances and contexts may evolve independently from the same immutable revision baseline. Declared, derived, acquired and observed knowledge remain distinguishable. AI interpretation may contribute context but is not deterministic resolution."
     },
     "properties": {},
     "relations": {

@@ -1,3 +1,21 @@
+/**
+ * @kuinuComponent
+ * @name SemanticGraph
+ * @file public/kuinuCore/SemanticGraph.js
+ * @purpose
+ * Project trusted registry snapshots into semantic nodes and relationships.
+ * @responsibilities
+ * - Build entity, registration, domain and instance nodes
+ * - Connect declared semantic and registration relationships
+ * @interfaces
+ * - KnowledgeResolver: graph projection for authorized filtering
+ * - SemanticIdentity: typed graph identifiers
+ * @architecturalContext
+ * Graph construction is trusted and does not authorize disclosure.
+ * @internalStructure
+ * - Immutable node and edge indexes
+ * - Declaration and registration projection
+ */
 import { SemanticIdentity as identity } from "./SemanticIdentity.js"
 
 // Trusted infrastructure projection of the common entity catalog.

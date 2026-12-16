@@ -12,11 +12,27 @@ export function reportView(report,{status,code,summary=false}={}) {
         groups[f.code]??={compatible:0,incompatible:0,indeterminate:0}
         groups[f.code][f.status]++
     }
-    return {schemaVersion:1,mode:"reportView",revision:report.revision,scope:report.scope,summary:report.diagnostics.summary,selectedSummary:counts,groups,...(summary?{}:{findings:selected})}
+    const responsibilitySummary = {}
+    for (const finding of selected) {
+        const category = finding.responsibility?.classification
+        if (category) responsibilitySummary[category] = (responsibilitySummary[category] ?? 0) + 1
+    }
+    return {schemaVersion:1,mode:"reportView",revision:report.revision,scope:report.scope,perspective:report.perspective,
+        summary:report.diagnostics.summary,selectedSummary:counts,responsibilitySummary,groups,...(summary?{}:{findings:selected})}
 }
 export function briefKnowledge(output) {
     const {entry,relationships,playbooks,findings,...rest}=output
     const base={schemaVersion:output.schemaVersion,revision:output.revision,mode:output.mode,status:output.status,semanticDiagnostics:output.semanticDiagnostics}
+    if(entry?.identity?.id==="aiArchitectureLearningPath" && entry.properties?.modules?.value && entry.properties?.perspectiveLesson?.value) {
+        const {modules,advancedCases,perspectiveLesson}=entry.properties
+        const lesson=perspectiveLesson.value
+        return {...base,identity:entry.identity,semantics:entry.semantics,
+            modules:modules.value.map(({id,objective,concepts,misconception})=>({id,objective,concepts,misconception})),
+            perspectives:lesson.perspectives.map(({id,question,notEvidenceOf})=>({id,question,notEvidenceOf})),
+            resolutionOrder:lesson.resolutionOrder,principle:lesson.principle,acceptance:lesson.exercise.acceptance,
+            advancedCases:advancedCases.value.map(({id,question})=>({id,question})),
+            detail:"Use --describe aiArchitectureLearningPath without --brief for source exercises and complete lesson."}
+    }
     if(entry) return {...base,identity:entry.identity,semantics:entry.semantics,properties:entry.properties,relatedKnowledge:relationships?.map(({relation,target,status})=>({relation,target,status}))}
     if(playbooks) return {...base,code:output.code,interpretation:output.interpretation,summary:output.summary,findings,playbooks:playbooks.map(p=>({identity:p.identity,semantics:p.semantics,properties:p.properties,status:p.status}))}
     return {...base,query:rest.query,matches:rest.matches,availableCodes:rest.availableCodes}

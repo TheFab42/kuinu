@@ -1,3 +1,21 @@
+/**
+ * @kuinuComponent
+ * @name LayerDeclaration
+ * @file public/kuinuCore/LayerDeclaration.js
+ * @purpose
+ * Normalize and validate functional layer declarations.
+ * @responsibilities
+ * - Validate contracts, state machines and declaration references
+ * - Resolve model types and named implementation fulfillment
+ * @interfaces
+ * - ModuleRegistry: declaration validation
+ * - InteractionComponent and Orchestrator: layer fulfillment
+ * @architecturalContext
+ * Each layer retains its own declarations and fulfillment obligations.
+ * @internalStructure
+ * - Section normalization and reference validation
+ * - Data model inference and fulfillment binding
+ */
 import { DeclarationConstraints } from "./DeclarationConstraints.js"
 import { ValueDeclaration } from "./ValueDeclaration.js"
 import { SubscriptionDeclaration } from "./SubscriptionDeclaration.js"

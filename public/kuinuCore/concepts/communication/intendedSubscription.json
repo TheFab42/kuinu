@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Declared intended communication with a target, scope, direction and intent set; not itself authorization."
+        "description": "Declared intended communication with a target, scope, direction and intent set; not itself authorization. Application declarations, explicit runtime declarations and automatic owned-component subscriptions are distinct provenance sources resolved through Messenger. Automatic owner subscriptions are framework policy. Established relationships are distinct from behavioral availability and are removed on participant disposal."
     },
     "properties": {},
     "relations": {}

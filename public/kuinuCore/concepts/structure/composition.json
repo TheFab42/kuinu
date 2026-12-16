@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Declared possible structural membership constraining instantiation."
+        "description": "Declared possible structural membership constraining instantiation. Cardinality constrains possible structure; it is not an immediate creation requirement. Dynamic type selection, registration ambiguity and cardinality enforcement timing remain open in the target specification."
     },
     "properties": {},
     "relations": {

@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Ordered resolution of internal data attributes from declared sources and defaults."
+        "description": "Ordered resolution of internal data attributes from declared sources and defaults. Unified value declaration vocabulary distinguishes optional (omission), nullable (explicit null) and defaultValue (fallback upon omission). Not every declaration field applies in every context. Type inference requires unambiguous authoritative sources; incomplete evidence must remain unresolved where appropriate. Exact generalized resolution and defaulting semantics remain open in the target specification."
     },
     "properties": {},
     "relations": {

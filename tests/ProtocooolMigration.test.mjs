@@ -123,22 +123,23 @@ test("LayoutComponent grants only the explicit requesting domain", () => {
         ]
     })
 
-    test("Root presentation targets the bootstrap Workspace and never itself", () => {
-        const text = source("webPage/orchestrators/EntryOrchestrator.js")
-        assert.match(text, /entryWorkspace:\s*\{component:\s*"EntryWorkspace",\s*workspace:\s*"kuinuRootShell"/)
-    })
+})
 
-    test("Runtime Explorer exposes capabilities generically without Pizza Factory intents", () => {
-        const text = source("runtimeExplorer/orchestrators/ExplorerOrchestrator.js")
-        assert.doesNotMatch(text, /createPizza|bakePizza|workflowAction|requestFood/)
-        assert.match(text, /discoverAgenticCapabilities/)
-        assert.match(text, /executeAgenticCapability/)
-    })
+test("Root presentation targets the bootstrap Workspace and never itself", () => {
+    const text = source("webPage/orchestrators/EntryOrchestrator.js")
+    assert.match(text, /entryWorkspace:\s*\{component:\s*"EntryWorkspace",\s*workspace:\s*"kuinuRootShell"/)
+})
 
-    test("Subscription declarations use runtime identities and unsubscribe reconciles refresh", () => {
-        const text = readFileSync(resolve("public/kuinuCore/Messenger.js"), "utf8")
-        assert.match(text, /runtime:\"\s*\+\s*runtimeId/)
-        assert.match(text, /application:\"\s*\+\s*runtimeId/)
-        assert.match(text, /#reconcileUnifiedSubscriptions\(retained\)/)
-    })
+test("Runtime Explorer exposes capabilities generically without Pizza Factory intents", () => {
+    const text = source("runtimeExplorer/orchestrators/ExplorerOrchestrator.js")
+    assert.doesNotMatch(text, /createPizza|bakePizza|workflowAction|requestFood/)
+    assert.match(text, /discoverAgenticCapabilities/)
+    assert.match(text, /executeAgenticCapability/)
+})
+
+test("Subscription declarations use runtime identities and unsubscribe reconciles refresh", () => {
+    const text = readFileSync(resolve("public/kuinuCore/Messenger.js"), "utf8")
+    assert.match(text, /runtime:\"\s*\+\s*runtimeId/)
+    assert.match(text, /application:\"\s*\+\s*runtimeId/)
+    assert.match(text, /#reconcileUnifiedSubscriptions\(retained\)/)
 })

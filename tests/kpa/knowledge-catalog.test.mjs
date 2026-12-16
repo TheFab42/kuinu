@@ -2,7 +2,20 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {fileURLToPath} from "node:url"
 import {ProtocolAnalyzer} from "../../tools/kpa/engine/ProtocolAnalyzer.js"
+import {briefKnowledge} from "../../tools/kpa/engine/ReportView.js"
 import {KnowledgeCatalog} from "../../tools/kpa/engine/KnowledgeCatalog.js"
+
+const academyModules = [
+    "mentalModel",
+    "participants",
+    "protocol",
+    "perspectives",
+    "compositionCommunication",
+    "resolution",
+    "engineering",
+    "visualDesign"
+]
+
 test("discovers registered knowledge and describes classes and playbooks",async()=>{
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url))})
     const catalog=new KnowledgeCatalog(report)
@@ -32,4 +45,82 @@ test("discovery is concise, classified and bounded; incoming edges preserve dire
     assert.equal(catalog.describe("diagnoseIntent").relationships[0].target,"test:subscription")
     assert.throws(()=>catalog.discover("intent",0))
     assert.throws(()=>catalog.discover("intent",20,"unknown"))
+})
+
+test("engineering knowledge consolidation is discoverable without runtime startup",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const cases=[
+        ["presentationResolution","capacity","parked"],
+        ["workspaceRole","notification","best effort"],
+        ["behavioralExecution","state machine","lifecycle hooks"],
+        ["composition","cardinality","immediate creation"],
+        ["contextualEvolution","baseline","observed knowledge"],
+        ["intendedSubscription","provenance","framework policy"],
+        ["dataResolution","nullable","omission"]
+    ]
+    for(const [identity,...terms] of cases){
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        const description=result.entry.semantics.description.toLowerCase()
+        for(const term of terms) assert.ok(description.includes(term.toLowerCase()),identity+": "+term)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
+    }
+})
+
+test("engineering problem keywords discover relevant semantic knowledge",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const cases=[
+        ["cardinality immediate creation","composition"],
+        ["nullable omission defaultValue","dataResolution"],
+        ["parked claims capacity","presentationResolution"],
+        ["subscription provenance framework policy","intendedSubscription"]
+    ]
+    for(const [query,identity] of cases){
+        const discovery=catalog.discover(query,20,"concept")
+        assert.ok(discovery.matches.some(match=>match.identity.id===identity),query+": "+identity)
+        assert.deepEqual(discovery,catalog.discover(query,20,"concept"))
+    }
+})
+
+test("Academy curriculum resolves concepts and exposes architectural perspectives",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const lesson=catalog.describe("aiArchitectureLearningPath")
+    assert.equal(lesson.status,"resolved")
+    const properties=lesson.entry.properties
+    assert.deepEqual(properties.modules.value.map(module=>module.id),academyModules)
+    assert.equal(properties.advancedCases.value.length,5)
+    assert.equal(properties.perspectiveLesson.value.perspectives.length,5)
+    assert.ok(lesson.relationships.every(r=>r.status==="resolved"))
+    for(const module of [...properties.modules.value,...properties.advancedCases.value]){
+        for(const identity of module.concepts) assert.equal(catalog.describe(identity).status,"resolved",identity)
+    }
+})
+
+test("Academy brief projection preserves essential learning without duplicating exercises",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const full=new KnowledgeCatalog(report).describe("aiArchitectureLearningPath")
+    const brief=briefKnowledge(full)
+    assert.deepEqual(brief.modules.map(module=>module.id),academyModules)
+    assert.equal(brief.perspectives.length,5)
+    assert.equal(brief.resolutionOrder.length,3)
+    assert.equal(brief.advancedCases.length,5)
+    assert.equal(brief.acceptance,full.entry.properties.perspectiveLesson.value.exercise.acceptance)
+    assert.ok(brief.modules.every(m=>m.example===undefined && m.concepts.length))
+    assert.ok(JSON.stringify(brief).length<JSON.stringify(full).length)
+    assert.deepEqual(brief,briefKnowledge(full))
+})
+
+test("evolutionary engineering governance is discoverable with resolved relationships",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    for(const identity of ["engineeringCycle","creativeEvolution","executionAuthorization","diagnosticWorkflow","developmentApproach"]){
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity)
+    }
+    const academy=briefKnowledge(catalog.describe("aiArchitectureLearningPath"))
+    assert.ok(academy.modules.find(m=>m.id==="engineering").concepts.includes("creativeEvolution"))
 })

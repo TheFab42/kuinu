@@ -1,3 +1,18 @@
+/**
+ * @kuinuComponent
+ * @name SubscriptionDeclaration
+ * @file public/kuinuCore/SubscriptionDeclaration.js
+ * @purpose
+ * Normalize declared communication subscriptions.
+ * @responsibilities
+ * - Validate subscription target, scope, direction and intent names
+ * @interfaces
+ * - LayerDeclaration and Messenger: normalized subscription declarations
+ * @architecturalContext
+ * A declaration does not itself authorize or establish communication.
+ * @internalStructure
+ * - Subscription validation and normalization
+ */
 export class SubscriptionDeclaration {
     static declaration = {
         "identity": {

@@ -1,0 +1,23 @@
+{
+    "identity": {
+        "id": "visualDesignEngineering",
+        "name": "Visual design engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover application visual semantics and existing widgets before design. Ask for missing user preferences; approve a visual specification before implementation. Reuse established presentation roles and verify rendered appearance at supported breakpoints. Do not invent local styling or change global styles without authority.",
+        "guidance": "Treat visual quality as an independent acceptance dimension. Inspect actual screenshots for hierarchy, typography, alignment, spacing, balance, imagery, interaction clarity, responsive composition and aesthetic coherence. Functional correctness and absence of overflow do not establish visual quality. Use meaningful checkpoints: compare targeted implementation screenshots after a coherent visual change, then perform full desktop, laptop and mobile integration inspection. Reuse existing visual roles and participants; prefer restrained composition over decorative cards, borders, badges or nested panels."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "stylesetProtocol",
+            "executionAuthorization"
+        ]
+    }
+}

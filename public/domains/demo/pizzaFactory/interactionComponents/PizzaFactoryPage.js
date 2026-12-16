@@ -166,22 +166,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                     gridTemplateAreas: this.#embedded
                         ? breakpoint === "mobile" ? '"prompt" "response" "mainOrchIC"' : '"prompt response" "mainOrchIC mainOrchIC"'
                         : breakpoint === "mobile" ? '"eyebrow" "title" "intro" "prompt" "response" "mainOrchIC"' : '"eyebrow eyebrow" "title title" "intro intro" "prompt response" "mainOrchIC mainOrchIC"'}}))
-            },
-            eyebrow: {
-                parent: "shell", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "DEMO 01 - AGENTIC VS UI INTERACTION"},
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
-                },
-            title: {
-                parent: "shell", className: "FabElement",
-                parameters: {tag: "span", innerHTML: 'One protocol. Multiple ways to interact.<span class="kuinu-title-accent" aria-hidden="true"></span>'}, 
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
-            },
-            intro: {
-                parent: "shell", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
-            },      
+            }, 
             prompt: {
                 parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, fillHeight: false, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}},
                 style: [{when: {}, style: {gridArea: "prompt", minWidth: "0"}}]
@@ -340,23 +325,23 @@ export class PizzaFactoryPage extends InteractionComponent {
     async #interpret(prompt) {
         if (this.#agentBusy || typeof prompt !== "string" || !prompt.trim()) return
         this.#agentBusy = true
-        const capabilities = new Map()
-        for (const [workflow, declaration] of [["main", PizzaFactoryOrchestrator.declaration], ["supplier", SupplierOrchestrator.declaration], ["consumer", ConsumerOrchestrator.declaration]]) {
-            for (const [action, contract] of Object.entries(declaration.intentContract.inbound)) {
-                if (contract.agent?.exposed !== true) continue
-                capabilities.set(workflow + "_" + action, {workflow, action, contract})
-            }
-        }
-        const tools = Array.from(capabilities, ([name, {contract}]) => ({
-            type: "function", name, description: contract.semantics, strict: true,
-            parameters: {type: "object", properties: Object.fromEntries(Object.entries(contract.parameters ?? {}).map(([name, parameter]) => [name, {type: parameter.dataType, ...(parameter.enum ? {enum: parameter.enum} : {})}])), required: Object.keys(contract.parameters ?? {}), additionalProperties: false}
-        }))
-        const input = [{role: "user", content: prompt}]
         const showMessage = async message => await this.#interactionComponent.sendIntent({
             recipient: this.#interactionComponent.getInteractionComponent("agentResponse"),
             intentType: "showAgentResponse", intent: {message}
         })
         try {
+            const capabilities = new Map()
+            for (const [workflow, declaration] of [["main", PizzaFactoryOrchestrator.declaration], ["supplier", SupplierOrchestrator.declaration], ["consumer", ConsumerOrchestrator.declaration]]) {
+                for (const [action, contract] of Object.entries(declaration.layer.intentContract.inbound)) {
+                    if (contract.agent?.exposed !== true) continue
+                    capabilities.set(workflow + "_" + action, {workflow, action, contract})
+                }
+            }
+            const tools = Array.from(capabilities, ([name, {contract}]) => ({
+                type: "function", name, description: contract.semantics, strict: true,
+                parameters: {type: "object", properties: Object.fromEntries(Object.entries(contract.parameters ?? {}).map(([name, parameter]) => [name, {type: parameter.dataType, ...(parameter.enum ? {enum: parameter.enum} : {})}])), required: Object.keys(contract.parameters ?? {}), additionalProperties: false}
+            }))
+            const input = [{role: "user", content: prompt}]
             await showMessage("Thinking...")
             const toolHistory = []
             for (let round = 0; round < 20; round++) {

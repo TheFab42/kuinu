@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Subscription declarations are named Messenger declarations, independent of\ndomain authorization and behavioral state availability. Their target may\nreference a named composition entry, an entity or an instance:\n\n```js\nsubscriptions: {\n    activateItems: {\n        target: {entity: \"ActiveInactiveItem\"},\n        scope: \"descendants\",\n        direction: \"outbound\",\n        intents: [\"activate\", \"inactivate\"]\n    }\n}\n```\n\nSupported scopes are `owned`, `descendants`, `instance` and `context`.\n`inbound` means eligible targets publish to the declaring subscriber;\n`outbound` means the declarer publishes to eligible targets. Both directions\nrequire independent declarations. Context participation must be explicit.\n\nLegacy instantiation and class subscription APIs remain compatibility inputs\nwhile declarative subscriptions migrate. Messenger exposes discovery through\n`discoverSubscriptions()` for authorized Orchestrators and\nInteractionComponents. The result distinguishes declarations, established\nrelationships and provenance.\n\nCurrent runtime response vocabulary: executed (with result and context), ignored (behavioral rejection, with reason/context), failed (execution failure), accepted (asynchronous dispatch, not completion). Certain invalid requests throw exceptions. These are implementation identifiers, not a claim that every failure path is normalized. A complete response-path audit remains necessary."
+        "description": "Subscription declarations are named Messenger declarations, independent of\ndomain authorization and behavioral state availability. Their target may\nreference a named composition entry, an entity or an instance:\n\n```js\nsubscriptions: {\n    activateItems: {\n        target: {entity: \"ActiveInactiveItem\"},\n        scope: \"descendants\",\n        direction: \"outbound\",\n        intents: [\"activate\", \"inactivate\"]\n    }\n}\n```\n\nSupported scopes are `owned`, `descendants`, `instance` and `context`.\n`inbound` means eligible targets publish to the declaring subscriber;\n`outbound` means the declarer publishes to eligible targets. Both directions\nrequire independent declarations. Context participation must be explicit.\n\nLegacy instantiation and class subscription APIs remain compatibility inputs\nwhile declarative subscriptions migrate. Messenger exposes discovery through\n`discoverSubscriptions()` for authorized Orchestrators and\nInteractionComponents. The result distinguishes declarations, established\nrelationships and provenance.\n\nNamed declarations require exactly one target reference, a nonempty list of unique intent names and inbound or outbound direction. Composition references must resolve to declared composition entries. Lower-level mutual subscription support does not authorize mutual direction in named declarations."
     },
     "properties": {
         "source": {
@@ -25,7 +25,9 @@
         "refersTo": [
             "SubscriptionDeclaration",
             "Messenger",
-            "protoDecision10"
+            "protoDecision10",
+            "intendedSubscription",
+            "behavioralExecution"
         ]
     }
 }

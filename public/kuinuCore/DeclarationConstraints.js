@@ -1,3 +1,18 @@
+/**
+ * @kuinuComponent
+ * @name DeclarationConstraints
+ * @file public/kuinuCore/DeclarationConstraints.js
+ * @purpose
+ * Share declaration section and property allowlists.
+ * @responsibilities
+ * - Provide immutable structural constraints to validators
+ * @interfaces
+ * - EntityDeclaration and LayerDeclaration: structural allowlists
+ * @architecturalContext
+ * Allowlists support validators; they do not replace behavioral validation.
+ * @internalStructure
+ * - Frozen named arrays of permitted declaration keys
+ */
 // Shared structural allowlists used directly by the authoritative validators.
 export const DeclarationConstraints = Object.freeze(Object.fromEntries(Object.entries({
     "contractDirection": [

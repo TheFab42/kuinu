@@ -24,7 +24,8 @@ test("pizza menu uses a genuine Collection and independent child contracts", () 
     assert.match(menu, /callback: \{pizzaSelected:/)
     assert.match(list, /className: "Collection"/)
     assert.match(list, /idField: "id"/)
-    assert.match(list, /compositionMember: "PizzaItemIC"/)
+    assert.match(list, /value:\s*\{className: "PizzaItemIC", idField: "id"\}/)
+    assert.match(list, /target:\s*\{entity: "PizzaItemIC"\}, scope: "descendants"/)
 })
 
 test("premium pizza card genuinely derives from the base card", () => {

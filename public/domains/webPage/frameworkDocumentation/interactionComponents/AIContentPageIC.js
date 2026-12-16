@@ -20,8 +20,7 @@ const illustrations = {
     "AI-06": ["Kuinu Protocol Concept Map-6.png", "Kuinu architectural principles and the Kuinu Protocol"],
     "AI-06B": ["Kuinu Protocol Knowledge Flow-1.png", "Knowledge flow through Kuinu Protocol declarations and implementation"],
     "AI-07": ["Iterative Engineering Lifecycle Sketch-2.png", "Collaborative engineering knowledge lifecycle"],
-    "AI-08": ["Hand-Drawn KPA Verification Flowchart-3.png", "Independent architectural verification by KPA"],
-    "AI-09": ["kpa.png", "Declarative protocol connections and architectural consistency analysis"]
+    "AI-09": ["kpa.png", "A representative static check of supported protocol declarations, not a live runtime guarantee"]
 }
 
 export class AIContentPageIC extends InteractionComponent {
@@ -34,7 +33,7 @@ export class AIContentPageIC extends InteractionComponent {
         },
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
         layer: {
-            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC", "kuinu.webPage.frameworkDocumentation.EngineeringApproachIC"]},
             exposure: {
                 selectOverview: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "overview"}},
                 selectAgenticInteraction: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "agenticInteraction"}},
@@ -46,19 +45,61 @@ export class AIContentPageIC extends InteractionComponent {
                 selectKPA: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "kpa"}}
             },
             intentContract: {
-                inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
+                inbound: {
+                    activate: {},
+                    deactivate: {},
+                    itemClick: {parameters: {id: {dataType: "string"}}},
+                    pizzaDemoVisibilityChanged: {parameters: {visible: {dataType: "boolean"}}}
+                },
                 outbound: {
+                    activate: {},
+                    deactivate: {},
                     refreshSelection: {},
-                    documentationNavigate: {parameters: {id: {dataType: "string"}}}
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}},
+                    pizzaDemoVisibilityChanged: {parameters: {visible: {dataType: "boolean"}}}
                 }
             },
-            intentMapping: {inbound: {itemClick: [{action: "selectPage"}]}},
+            subscriptions: {
+                engineeringApproachEvents: {
+                    target: {entity: "EngineeringApproachIC"},
+                    scope: "owned",
+                    direction: "inbound",
+                    intents: ["pizzaDemoVisibilityChanged"]
+                },
+                engineeringApproachControls: {
+                    target: {entity: "EngineeringApproachIC"},
+                    scope: "owned",
+                    direction: "outbound",
+                    intents: ["activate", "deactivate"]
+                }
+            },
+            intentMapping: {inbound: {
+                activate: [{action: "activate"}],
+                deactivate: [{action: "deactivate"}],
+                itemClick: [{action: "selectPage"}],
+                pizzaDemoVisibilityChanged: [{action: "forwardPizzaDemoVisibilityChanged"}]
+            }},
             dataModel: {},
-            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {selectPage: {action: "Available_selectPage"}}}}}
+            stateMachine: {defaultState: "Inactive", rules: {
+                Inactive: {definition: {id: 0, priority: 0}, actions: {
+                    activate: {target: "Active", action: "setPageActive"},
+                    deactivate: {action: "setPageInactive"},
+                    selectPage: {action: "selectPage"},
+                    forwardPizzaDemoVisibilityChanged: {action: "forwardPizzaDemoVisibilityChanged"}
+                }},
+                Active: {definition: {id: 1, priority: 0}, actions: {
+                    activate: {action: "setPageActive"},
+                    deactivate: {target: "Inactive", action: "setPageInactive"},
+                    selectPage: {action: "selectPage"},
+                    forwardPizzaDemoVisibilityChanged: {action: "forwardPizzaDemoVisibilityChanged"}
+                }}
+            }}
         }
     }
 
     #selectedItemId = "overview"
+    #pageActive = false
+    #transition = Promise.resolve()
     #margheritaSituation = "t0"
     #accessSituation = "data"
 
@@ -156,15 +197,17 @@ export class AIContentPageIC extends InteractionComponent {
             ]
         },
         kpa: {
-            title: "KPA", keyMessage: "The Kuinu Protocol guides development. KPA makes architectural consistency independently verifiable.",
-            intro: "The Kuinu Protocol gives humans and AI explicit architectural guidance throughout development. KPA — the Kuinu Protocol Analyzer — enables deterministic, independent assessment of supported architectural declarations and contracts at any time, helping identify inconsistencies and guide corrections.",
-            summary: [["Deterministic analysis", "reproducible findings for the same source and configuration."], ["Protocol awareness", "analysis grounded in declarations and protocol concepts."], ["Independent verification", "separate implementation from architectural assessment."], ["Explicit uncertainty", "distinguish compatible, incompatible and indeterminate findings."], ["Actionable evidence", "support human and AI-driven correction."]],
-            illustrations: ["AI-08", "AI-09"], related: [["protocol", "Kuinu Protocol main page"], ["engineeringApproach", "Engineering Approach"]],
+            title: "KPA", keyMessage: "A deterministic engineering companion for humans and AI.",
+            intro: "The Academy teaches Kuinu. The Blueprint describes the intended solution and authorized scope. KPA — the Kuinu Protocol Analyzer — helps engineers discover, understand and independently assess supported architecture throughout the engineering cycle. It provides evidence, not a substitute for AI reasoning or human judgment.",
+            summary: [
+                ["Discover & understand", "Explore registered concepts, principles, patterns, participants and relationships; inspect protocols, contracts, responsibilities, ownership and dependencies."],
+                ["Find guidance & verify", "Retrieve authoritative semantic and correction guidance, then deterministically assess supported declarations, contracts and relationships."],
+                ["Scope & compare", "Separate architectural validity from engineering scope, correction responsibility and execution authority; compare revision reports to distinguish existing from newly observed findings without assuming causation."]
+            ],
+            illustrations: ["AI-09"], related: [["protocol", "Kuinu Protocol main page"], ["engineeringApproach", "Engineering Approach"]],
             sections: [
-                ["From architectural intention to evidence", "Declarations enable analysis of contracts, communication relationships, ownership and fulfillment expectations."],
-                ["A complementary role to AI", "AI can reason about declared capabilities, contracts and relationships while developing solutions. KPA independently evaluates supported architectural aspects of the implementation and provides actionable evidence for corrections."],
-                ["Being explicit about uncertainty", "Static analysis cannot establish every property of a dynamic application. Compatible, incompatible and indeterminate findings are intentionally distinct."],
-                ["Current status", "KPA is implemented as a development-only headless analyzer. It complements functional testing, runtime verification and human judgment; it does not replace them."]
+                ["Different evidence, separate checks", "Architectural verification does not establish functional acceptance, runtime behavior or visual quality. KPA is static: compatible, incompatible and indeterminate findings describe supported checks, not a complete application verdict."],
+                ["Implemented now; planned next", "KPA provides semantic discovery and description, architectural analysis, diagnostic guidance, report comparison and an optional assignment-scoped perspective. That perspective annotates responsibility without changing whether a finding is compatible, incompatible or indeterminate. Richer domain-oriented perspectives and runtime analysis are planned, not implemented."]
             ]
         }
     }
@@ -176,6 +219,7 @@ export class AIContentPageIC extends InteractionComponent {
                 parent: this, className: "BasicInteractionComponent",
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {
                     display: "grid", gridTemplateColumns: breakpoint === "screen" ? "240px minmax(0, 1fr) 260px" : breakpoint === "laptop" ? "200px minmax(0, 1fr)" : "minmax(0, 1fr)",
+                    gridTemplateAreas: breakpoint === "screen" ? '"sidebar main exploration"' : breakpoint === "laptop" ? '"sidebar main" "sidebar exploration"' : '"sidebar" "main" "exploration"',
                     maxWidth: "2048px", margin: "0 auto", alignItems: "start", gap: breakpoint === "mobile" ? "12px" : breakpoint === "laptop" ? "16px" : "24px", width: "100%", padding: breakpoint === "mobile" ? "8px" : breakpoint === "laptop" ? "16px" : "24px", boxSizing: "border-box"
                 }}))
             },
@@ -183,12 +227,16 @@ export class AIContentPageIC extends InteractionComponent {
                 parent: "shell", className: "SidebarIC",
                 subscriptions: {outbound: [{intentType: "refreshSelection", sourceLayer: "AIContentPageIC", targetLayer: "SidebarIC"}]},
                 contractFulfillment: {layerContracts: {SidebarIC: {value: {headers: this.#headers, items: this.#items}, binding: {selectedItemId: () => this.#selectedItemId}, callback: {}}}},
-                style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
+                style: [{when: {}, style: {gridArea: "sidebar", width: "100%", minWidth: "0"}}]
             },
-            content: {parent: "shell", className: "FabElement", parameters: {tag: "article", innerHTML: async () => this.#contentMarkup()}, events: [
+            mainContent: {
+                parent: "shell", className: "FabElement",
+                style: [{when: {}, style: {gridArea: "main", display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]
+            },
+            content: {parent: "mainContent", className: "FabElement", parameters: {tag: "article", innerHTML: async () => this.#contentMarkup()}, events: [
                 {event: "click", function: async event => {
                     const target = event.target.closest("[data-ai-target]")
-                    if (target) await this.#select(target.dataset.aiTarget)
+                    if (target) await this.#selectPage(target.dataset.aiTarget)
                     if (event.target.closest("[data-margherita]")) {
                         this.#margheritaSituation = event.target.closest("[data-margherita]").dataset.margherita
                         await this.#interactionComponent.refreshInteractionComponent("content")
@@ -198,21 +246,72 @@ export class AIContentPageIC extends InteractionComponent {
                         await this.#interactionComponent.refreshInteractionComponent("content")
                     }
                 }}
-            ], style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]},
+            ], style: [{when: {}, style: {display: async () => this.#pageActive && this.#selectedItemId !== "engineeringApproach" ? "grid" : "none", gap: "24px", minWidth: "0", width: "100%", boxSizing: "border-box"}}]},
+            engineeringApproach: {
+                parent: "mainContent",
+                className: "EngineeringApproachIC",
+                style: [{when: {}, style: {display: async () => this.#pageActive && this.#selectedItemId === "engineeringApproach" ? "block" : "none", width: "100%", minWidth: "0"}}]
+            },
             exploration: {
                 parent: "shell", className: "FabElement",
                 parameters: {tag: "aside", innerHTML: () => this.#explorationMarkup()},
                 events: [{event: "click", function: async event => {
                     const target = event.target.closest("[data-ai-target]")
-                    if (target) await this.#select(target.dataset.aiTarget)
+                    if (target) await this.#selectPage(target.dataset.aiTarget)
                 }}],
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {minWidth: "0", width: "100%", gridColumn: breakpoint === "laptop" ? "2" : "auto", position: breakpoint === "screen" ? "sticky" : "static", top: "24px", boxSizing: "border-box"}}))
+                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {gridArea: "exploration", minWidth: "0", width: "100%", gridColumn: breakpoint === "laptop" ? "2" : "auto", position: breakpoint === "screen" ? "sticky" : "static", top: "24px", boxSizing: "border-box"}}))
             }
         }}),
         actions: {
-            Available_selectPage: async ({id}) => await this.#select(id)
+            setPageActive: async () => await this.#enqueueTransition(async () => await this.#setPageActive(true)),
+            setPageInactive: async () => await this.#enqueueTransition(async () => await this.#setPageActive(false)),
+            selectPage: async ({id}) => await this.#selectPage(id),
+            forwardPizzaDemoVisibilityChanged: async ({visible}) => {
+                const response = await this.#interactionComponent.intent2Owner({
+                    type: "pizzaDemoVisibilityChanged",
+                    intent: {visible},
+                    async: true
+                })
+                if (response?.outcome !== "executed") throw new Error("AIContentPageIC | pizza presentation request was not delivered to its owner")
+                return response
+            }
         }
     })
+
+    #enqueueTransition(action) {
+        const transition = this.#transition.then(action, action)
+        this.#transition = transition.catch(() => {})
+        return transition
+    }
+
+    async #selectPage(id) {
+        if (id === "agentPrompt" || id === "pizzaFactory" || id === "runtimeExplorer" || id === "protocol") {
+            return await this.#select(id)
+        }
+        return await this.#enqueueTransition(async () => await this.#select(id))
+    }
+
+    async #setPageActive(active) {
+        if (this.#pageActive === active) return {outcome: "executed", context: {unchanged: true}}
+        if (this.#selectedItemId === "engineeringApproach") await this.#setEngineeringActive(active)
+        this.#pageActive = active
+        await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.refreshInteractionComponent("engineeringApproach")
+        return {outcome: "executed", context: {active}}
+    }
+
+    async #setEngineeringActive(active) {
+        const response = await this.#interactionComponent.sendIntent({
+            recipient: this.#interactionComponent.getInteractionComponent("engineeringApproach"),
+            intentType: active ? "activate" : "deactivate",
+            intent: {},
+            async: true
+        })
+        if (response?.outcome !== "executed") {
+            throw new Error(`AIContentPageIC | Engineering Approach ${active ? "activation" : "deactivation"} was not executed`)
+        }
+        return response
+    }
 
     async #select(id) {
         if (id === "agentPrompt" || id === "pizzaFactory" || id === "runtimeExplorer" || id === "protocol") {
@@ -221,10 +320,16 @@ export class AIContentPageIC extends InteractionComponent {
         }
         if (!this.#pages[id]) return {outcome: "ignored", context: {reason: "unknownAIPage", id}}
         if (this.#selectedItemId === id) return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
+        const wasEngineeringApproach = this.#selectedItemId === "engineeringApproach"
+        if (this.#pageActive && wasEngineeringApproach) await this.#setEngineeringActive(false)
         this.#selectedItemId = id
         await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.refreshInteractionComponent("engineeringApproach")
         await this.#interactionComponent.refreshInteractionComponent("exploration")
         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("sidebar"), targetLayer: "SidebarIC", intentType: "refreshSelection", intent: {}})
+        if (this.#pageActive && id === "engineeringApproach") {
+            await this.#setEngineeringActive(true)
+        }
     }
 
     #contentMarkup() {

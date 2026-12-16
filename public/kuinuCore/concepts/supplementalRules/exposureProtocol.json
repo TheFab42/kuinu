@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Functional layers may declare `exposure`, keyed by stable capability name:\n\n```js\nexposure: {\n    createPizza: {\n        visual: true,\n        agentic: true,\n        intent: \"workflowAction\",\n        arguments: {workflow: \"supplier\", action: \"createPizza\"}\n    }\n}\n```\n\nThe default for agentic exposure is false. Exposure intersects with, but does\nnot replace, domain authorization, intent contract validation, subscriptions,\nguards and state-machine availability. Agentic discovery consumes the same\nauthorized entity knowledge and exposes no arbitrary methods or private API\ninstances. Execution uses named Messenger intents or the recipient's ordinary\nbehavioral route and returns the established structured execution outcome.\n\nCurrent StateMachine.js uses defaultState, rules, actions, guard, interState, target and action; duplicate running actions are prevented and revision checks prevent an older transition from overwriting a newer transition. Target static declarations store the machine structure, while instance fulfillment supplies named action and guard functions. Example:\n\n```js\nstateMachine: {\n    defaultState: \"Idle\",\n    rules: {\n        Idle: {\n            definition: {id: 0, priority: 0},\n            actions: {\n                bake: {\n                    interState: \"Baking\",\n                    target: \"Ready\",\n                    action: \"bake\"\n                }\n            }\n        },\n        Baking: {definition: {id: 1, priority: 0}, actions: {}},\n        Ready: {definition: {id: 2, priority: 0}, actions: {}}\n    }\n}\n```"
+        "description": "Functional layers may declare `exposure`, keyed by stable capability name:\n\n```js\nexposure: {\n    createPizza: {\n        visual: true,\n        agentic: true,\n        intent: \"workflowAction\",\n        arguments: {workflow: \"supplier\", action: \"createPizza\"}\n    }\n}\n```\n\nThe default for agentic exposure is false. Exposure intersects with, but does\nnot replace, domain authorization, intent contract validation, subscriptions,\nguards and state-machine availability. Agentic discovery consumes the same\nauthorized entity knowledge and exposes no arbitrary methods or private API\ninstances. Execution uses named Messenger intents or the recipient's ordinary\nbehavioral route and returns the established structured execution outcome."
     },
     "properties": {
         "source": {
@@ -24,7 +24,10 @@
     "relations": {
         "refersTo": [
             "protoDecision15",
-            "exposure"
+            "exposure",
+            "behavioralExecution",
+            "StateMachine",
+            "LayerDeclaration"
         ]
     }
 }

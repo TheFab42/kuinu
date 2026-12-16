@@ -1,3 +1,20 @@
+/**
+ * @kuinuComponent
+ * @name EntityDeclaration
+ * @file public/kuinuCore/EntityDeclaration.js
+ * @purpose
+ * Validate common entity metadata.
+ * @responsibilities
+ * - Validate identities, properties and relation references
+ * - Distinguish concept and executable declarations
+ * @interfaces
+ * - ModuleRegistry: entity declaration validation
+ * - DeclarationConstraints: supported sections
+ * @architecturalContext
+ * Entity metadata does not grant execution or discovery authority.
+ * @internalStructure
+ * - Identity, section, relationship and property checks
+ */
 import { DeclarationConstraints } from "./DeclarationConstraints.js"
 // Common entity metadata, independent of executable layer fulfillment.
 export class EntityDeclaration {

@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Adapter for external services through declared parameters, results and technical fulfillment."
+        "description": "Adapter for external services through declared parameters, results and technical fulfillment. A service result contract, when declared, validates the fulfilled result; omission imposes no result constraint. In HTTP request or response parsing failure, error-rule execution failure is logged without replacing the original exception. HTTP failure and behavioral execution outcomes are distinct."
     },
     "properties": {},
     "relations": {}

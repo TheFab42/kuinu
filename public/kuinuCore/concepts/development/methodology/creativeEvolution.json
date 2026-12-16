@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "creativeEvolution",
+        "name": "Creative Evolution",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Experience with a working solution inspires new understanding and new ideas. Welcome creativity as an integral part of engineering, not a failure of requirements engineering.",
+        "guidance": "Distinguish correction of agreed behavior, refinement and new functional intent. Preserve unaffected capabilities and evidence; agree material scope changes before implementation. Return new ideas to Design. Visual expression: light bulb and YAY! Just one more thing... :D🍕"
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved AE-07–09"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "engineeringCycle",
+            "executionAuthorization"
+        ]
+    }
+}

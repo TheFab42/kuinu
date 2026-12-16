@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Compatible means the specific analyzed check matches under its stated assumptions; it does not certify a component or runtime execution. Incompatible means a demonstrated mismatch under the analyzer's supported rules. Indeterminate means evidence is insufficient. A potential subscription is not proof of runtime establishment. Inferred data model types depend on runtime validation. Missing analysis coverage is not necessarily represented by a diagnostic. Counts are findings, not percentages of protocol completeness."
+        "description": "Compatible means the specific analyzed check matches under its stated assumptions; it does not certify a component or runtime execution. Incompatible means a demonstrated mismatch under the analyzer's supported rules. Indeterminate means evidence is insufficient. An engineering perspective may classify a finding as within scope, integration-related, an external objective blocker, unrelated external, or indeterminate; that classification changes responsibility, never architectural validity. External correction authority remains independently declared and defaults to report only. Compare a baseline before attributing a finding to current work; a newly observed finding is not by itself proof of causation. A potential subscription is not proof of runtime establishment. Inferred data model types depend on runtime validation. Missing analysis coverage is not necessarily represented by a diagnostic. Counts are findings, not percentages of protocol completeness."
     },
     "properties": {
         "knowledgeKind": {
@@ -23,7 +23,8 @@
     },
     "relations": {
         "refersTo": [
-            "developmentEvidence"
+            "developmentEvidence",
+            "executionAuthorization"
         ]
     }
 }

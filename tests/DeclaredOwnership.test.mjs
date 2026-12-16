@@ -10,10 +10,12 @@ import {expandDeclaredOwnership} from "../public/domains/runtimeExplorer/declare
 
 const fixtureUrl = new URL("./fixtures/DeclaredOwnershipComponents.mjs", import.meta.url).href
 const module = name => ({path:fixtureUrl})
-const makeModel = ({bad = false, malformed = false} = {}) => ({
+const makeModel = ({bad = false, malformed = false, mandatoryOwner = false, optionalOwner = false} = {}) => ({
     discovery:{structure:{scope:"explicit",domains:["kuinu.demo"]}},
     infrastructure:{Root:module("Root"),...(bad ? {Bad:module("Bad")} : {}),
-        ...(malformed ? {Malformed:module("Malformed")} : {})},
+        ...(malformed ? {Malformed:module("Malformed")} : {}),
+        ...(mandatoryOwner ? {MandatoryOwner:module("MandatoryOwner")} : {}),
+        ...(optionalOwner ? {OptionalOwner:module("OptionalOwner")} : {})},
     domains:{
         demo:{
             discovery:{structure:"self"},
@@ -119,10 +121,37 @@ test("multiple class ownership paths and recursive composition remain bounded", 
 })
 
 test("unresolved ownership references are rejected at registry load", async () => {
-    await assert.rejects(() => setup({bad:true}),/invalid declared ownership target/)
+    const {invoke} = await setup({bad:true})
+    const snapshot = await invoke("semanticSnapshot")
+    assert.ok(snapshot.classes.some(entry => entry.id === "kuinu.demo.Viewer"))
+    assert.ok(!snapshot.classes.some(entry => entry.id === "kuinu.Bad"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry =>
+        entry.entity === "kuinu.Bad" && entry.reason.includes("invalid declared ownership target")))
 })
 test("malformed ownership declarations are rejected before class publication", async () => {
-    await assert.rejects(() => setup({malformed:true}),/invalid ownership children/)
+    const {invoke} = await setup({malformed:true})
+    const snapshot = await invoke("semanticSnapshot")
+    assert.ok(snapshot.classes.some(entry => entry.id === "kuinu.demo.Viewer"))
+    assert.ok(!snapshot.classes.some(entry => entry.id === "kuinu.Malformed"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry =>
+        entry.entity === "kuinu.Malformed" && entry.reason.includes("invalid ownership children")))
+})
+test("mandatory composition failure rejects only the dependent owner", async () => {
+    const {invoke} = await setup({mandatoryOwner:true})
+    const snapshot = await invoke("semanticSnapshot")
+    assert.ok(snapshot.classes.some(entry => entry.id === "kuinu.demo.Viewer"))
+    assert.ok(!snapshot.classes.some(entry => entry.id === "kuinu.MandatoryOwner"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry =>
+        entry.entity === "kuinu.MandatoryOwner" && entry.reason.includes("mandatory composition participant unavailable")))
+})
+test("optional composition failure removes the member and retains its owner", async () => {
+    const {invoke} = await setup({optionalOwner:true})
+    const snapshot = await invoke("semanticSnapshot")
+    const owner = snapshot.classes.find(entry => entry.id === "kuinu.OptionalOwner")
+    assert.ok(owner)
+    assert.deepEqual(owner.entityDeclaration.layer.composition, {})
+    assert.ok(snapshot.registrationDiagnostics.some(entry =>
+        entry.entity === "kuinu.OptionalOwner" && entry.reason.includes("optional composition participant unavailable")))
 })
 test("caller binding and runtime ownership remain independent", async () => {
     const {viewer,invoke} = await setup()

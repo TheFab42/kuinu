@@ -28,8 +28,8 @@ export class InteractionComponent {
             destructionStatus: entity => ({state: this.status.get(entity)}),
             reorderOwnedChildren: async ({children}) => {this.order = [...children];},
             stateChange: async ({action}) => {
-                const rule = definition.stateMachine().rules[this.current].actions[action];
-                await rule.action();
+                const rule = this.constructor.declaration.layer.stateMachine.rules[this.current].actions[action];
+                await definition.actions[rule.action]();
                 this.current = rule.target;
             }
         };

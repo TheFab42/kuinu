@@ -1,0 +1,541 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Kuinu Blueprint",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schemaVersion",
+        "assignment",
+        "requirements",
+        "participants",
+        "relationships",
+        "workflows",
+        "authority",
+        "acceptance"
+    ],
+    "properties": {
+        "schemaVersion": {
+            "const": "1.0"
+        },
+        "assignment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "revision",
+                "repository",
+                "baseline",
+                "objective",
+                "scope"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "repository": {
+                    "type": "string"
+                },
+                "baseline": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "objective": {
+                    "type": "string"
+                },
+                "issue": {
+                    "type": "string"
+                },
+                "scope": {
+                    "$ref": "#/$defs/scope"
+                },
+                "requiredParticipants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                }
+            }
+        },
+        "requirements": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/statement"
+            },
+            "minItems": 1
+        },
+        "participants": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/participant"
+            }
+        },
+        "relationships": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "status",
+                    "source",
+                    "target",
+                    "kind",
+                    "description"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/$defs/status"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "enum": [
+                            "ownership",
+                            "composition",
+                            "presentation",
+                            "subscription",
+                            "authorization",
+                            "data",
+                            "intent",
+                            "service",
+                            "semantic"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "declaration": {
+                        "type": "object"
+                    }
+                }
+            }
+        },
+        "workflows": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "status",
+                    "trigger",
+                    "steps",
+                    "postconditions"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "$ref": "#/$defs/status"
+                    },
+                    "trigger": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "participant",
+                                "behavior"
+                            ],
+                            "properties": {
+                                "participant": {
+                                    "type": "string"
+                                },
+                                "behavior": {
+                                    "type": "string"
+                                },
+                                "intent": {
+                                    "type": "string"
+                                },
+                                "action": {
+                                    "type": "string"
+                                },
+                                "state": {
+                                    "type": "string"
+                                },
+                                "parameters": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "postconditions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "authority": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "implementation",
+                "contractEvolution",
+                "protected",
+                "frameworkChanges",
+                "externalCorrection"
+            ],
+            "properties": {
+                "implementation": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "contractEvolution": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "participant",
+                            "path",
+                            "delta"
+                        ],
+                        "properties": {
+                            "participant": {
+                                "type": "string"
+                            },
+                            "path": {
+                                "type": "string"
+                            },
+                            "delta": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "protected": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "frameworkChanges": {
+                    "type": "boolean"
+                },
+                "implementationDomains": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "implementationComponents": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "implementationFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "externalCorrection": {
+                    "$ref": "#/$defs/externalCorrection"
+                }
+            }
+        },
+        "decisions": {
+            "type": "array",
+            "items": {
+                "$ref": "#/$defs/statement"
+            }
+        },
+        "acceptance": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "requirements",
+                    "criterion",
+                    "verification"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "requirements": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "criterion": {
+                        "type": "string"
+                    },
+                    "verification": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "presentationDesign": {
+            "type": "object",
+            "required": [
+                "concepts",
+                "guidance",
+                "acceptance"
+            ],
+            "properties": {
+                "concepts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "guidance": {
+                    "type": "string"
+                },
+                "acceptance": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    },
+    "$defs": {
+        "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "domains",
+                "includeSubdomains",
+                "components",
+                "files"
+            ],
+            "properties": {
+                "domains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "includeSubdomains": {
+                    "type": "boolean"
+                },
+                "components": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "files": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                }
+            }
+        },
+        "externalCorrection": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["policy"],
+            "properties": {
+                "policy": {
+                    "enum": ["report-only", "blocking-corrections", "authorized-corrections"]
+                },
+                "delegatedDomains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedParticipants": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedComponents": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedFiles": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedDomains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedParticipants": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedComponents": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedFiles": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                }
+            }
+        },
+        "status": {
+            "enum": [
+                "approved",
+                "proposed",
+                "open"
+            ]
+        },
+        "statement": {
+            "type": "object",
+            "required": [
+                "id",
+                "status",
+                "description"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/$defs/status"
+                },
+                "description": {
+                    "type": "string"
+                }
+            }
+        },
+        "participant": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "change",
+                "status",
+                "responsibility"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "change": {
+                    "enum": [
+                        "new",
+                        "reuse",
+                        "extend",
+                        "modify"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/status"
+                },
+                "responsibility": {
+                    "type": "string"
+                },
+                "registration": {
+                    "type": "string"
+                },
+                "declaration": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "identity": {
+                            "type": "object"
+                        },
+                        "semantics": {
+                            "type": "object"
+                        },
+                        "relations": {
+                            "type": "object"
+                        },
+                        "layer": {
+                            "type": "object"
+                        }
+                    }
+                },
+                "deltas": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "path",
+                            "status",
+                            "description"
+                        ],
+                        "properties": {
+                            "path": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "$ref": "#/$defs/status"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "value": {}
+                        }
+                    }
+                },
+                "elementStatus": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/status"
+                    }
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "change": {
+                                "enum": [
+                                    "reuse",
+                                    "extend"
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": ["registration"]
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {"change": {"const": "modify"}}
+                    },
+                    "then": {"required": ["registration", "declaration"]}
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "change": {
+                                "const": "new"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "declaration"
+                        ]
+                    }
+                }
+            ]
+        }
+    }
+}

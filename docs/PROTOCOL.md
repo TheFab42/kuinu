@@ -13,12 +13,20 @@ MUST and MUST NOT express normative rules; SHOULD expresses recommended practice
 - PROT-003 — Class declarations specify contracts and semantics; instance definitions implement their fulfillment and behavior. Contract structure MUST remain stable during an instance lifetime.
 - PROT-004 — Communication and contract resolution MUST identify the applicable layer unambiguously. Explicit layer selection is supported; defaults must be deterministic.
 
-Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every functional layer explicitly declares a state machine. Legacy string-layer declarations remain supported.
+Current JavaScript pattern: static declaration = {identity: {...}, semantics: {...}, layer: {stateMachine: {...}, dataContract: {...}, intentContract: {...}}}; instance definition via defineInteractionComponent or defineOrchestrator, referencing the stable identity ID. Every behavioral layer explicitly declares a state machine with a valid default state (AD-14). Service-only layers do not require a behavioral state machine; APIs prohibit behavioral state machines. Legacy string-layer declarations remain supported.
 
 Entity knowledge uses the common `{identity, semantics, properties, relations}`
 shape. Relationship type entities are ordinary concepts. `KnowledgeResolver`
 provides authorized discovery, description and deterministic property
 resolution. It does not grant execution authority.
+
+The same class may have one semantic identity and multiple domain-specific
+registrations; different sources claiming the same identity are rejected.
+Discovery exposes only registrations individually authorized for the caller.
+During framework-only bootstrap, a class whose qualified relationship target's
+domain has not loaded remains registered, but its entity knowledge is unavailable
+and diagnosed as incomplete. Application-model loading revalidates the complete
+catalog and rejects unresolved dependencies.
 
 ## 2. Semantics
 
@@ -259,7 +267,7 @@ The current Orchestrator layer capability exposes destroyOwnedInstance(entity) a
 
 ### Verified source example: demo navigation
 
-Source: public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js, NavItem.js; public/kuinuCore/Collection.js; public/domains/demo/orchestrators/EntryOrchestrator.js.
+Source: public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js, NavItem.js; public/kuinuCore/Collection.js; public/domains/webPage/orchestrators/EntryOrchestrator.js.
 
 1. EntryOrchestrator instantiates NavigationInteractionComponent with menu items supplied through its input contract.
 2. NavigationInteractionComponent declares two class subscriptions in its initialization:

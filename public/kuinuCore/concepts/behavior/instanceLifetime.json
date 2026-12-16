@@ -5,12 +5,15 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Framework instance admission, ownership and permanent destruction, independent of application behavioral state."
+        "description": "Framework instance admission, ownership and permanent destruction, independent of application behavioral state. Destruction is owner-authorized and permanent. Admission closes immediately for the target and its ownership subtree; acceptance is distinct from terminal completion. Previously admitted execution may settle cooperatively; new work and communication involving the closing subtree must be rejected. Structural preparation must preserve surviving instances before physical resource release, which proceeds descendants before owners. Closing instances are ineligible for presentation admission. Never await destruction completion from execution whose settlement is required for that destruction. These guarantees do not imply forced cancellation or transactional rollback. Hide and withdrawal affect presentation only; dematerialization is distinct from destruction and reusable dematerialization remains deferred."
     },
     "properties": {},
     "relations": {
         "uses": [
             "ownership"
+        ],
+        "refersTo": [
+            "destructionProtocol"
         ]
     }
 }
