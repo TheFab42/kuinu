@@ -1,0 +1,2638 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": {
+    "id": "engineering-approach-reference",
+    "revision": 3,
+    "repository": "TheFab42/kuinu",
+    "baseline": "5a8792538eae2621fe6dcec1ec6f789b5fda2d08",
+    "objective": "Extend the existing AI & Kuinu Engineering Approach subpage with a semantic-led engineering lifecycle and an independently reusable embedded pizza ordering demonstration."
+  },
+  "requirements": [
+    {
+      "id": "R1",
+      "status": "approved",
+      "description": "Choose a fictional pizza store."
+    },
+    {
+      "id": "R2",
+      "status": "approved",
+      "description": "Display pizza list and ingredients detail; add selected pizza to cart."
+    },
+    {
+      "id": "R3",
+      "status": "approved",
+      "description": "Review quantities and totals; complete nonempty order."
+    },
+    {
+      "id": "R4",
+      "status": "approved",
+      "description": "Entering delivery automatically animates bicycle; after four seconds stop and show both Kuinus eating pizza and exact apology."
+    },
+    {
+      "id": "R5",
+      "status": "approved",
+      "description": "Order again returns to store selection with empty cart."
+    },
+    {
+      "id": "R6",
+      "status": "approved",
+      "description": "Local deterministic demo; no payment, authentication, external map or backend."
+    },
+    {
+      "id": "R7",
+      "status": "approved",
+      "description": "Responsive list/detail and cart/summary layout."
+    },
+    {
+      "id": "E1",
+      "status": "approved",
+      "description": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; extend engineeringApproach only."
+    },
+    {
+      "id": "E2",
+      "status": "approved",
+      "description": "Show concise engineering approach introduction and approved wide lifecycle illustration: Idea, Design, Blueprint, Implement & Verify, Review & Evolve, Academy bidirectional knowledge and Creative Evolution. Use the approved asset public/domains/webPage/frameworkDocumentation/resources/engineering-cycle.png."
+    },
+    {
+      "id": "E3",
+      "status": "approved",
+      "description": "Provide five tabs: Idea, Design, Kuinu Blueprint, Implement & Verify, Review & Evolve. Idea shows original pizza idea; Design shows functional sketch and design decisions. Use the approved design asset public/domains/webPage/frameworkDocumentation/resources/pizza-ordering-design.png."
+    },
+    {
+      "id": "E4",
+      "status": "approved",
+      "description": "Blueprint tab displays actual pizza subsystem declarations and human projection derived from the consolidated canonical JSON, with full consolidated JSON available; distinguish proposed/open/approved."
+    },
+    {
+      "id": "E5",
+      "status": "approved",
+      "description": "Implement & Verify embeds functioning four-stage pizza workflow and actual verification evidence, not a screenshot or fabricated results."
+    },
+    {
+      "id": "E6",
+      "status": "approved",
+      "description": "Review & Evolve shows acceptance criteria, actual results when available, and creative evolution; distinguish KPA evidence from functional acceptance."
+    },
+    {
+      "id": "E7",
+      "status": "approved",
+      "description": "Use registered Academy, engineeringCycle, creativeEvolution, kuinuBlueprint and executionAuthorization knowledge as authoritative educational sources; preserve existing authority boundaries."
+    },
+    {
+      "id": "E8",
+      "status": "approved",
+      "description": "Responsive page uses existing typography, sidebar, green accent and native Kuinu components. Embedded workflow is independent of documentation context."
+    },
+    {
+      "id": "R-VISUAL",
+      "status": "approved",
+      "description": "Apply discoverable semantic visual design and verify the resulting appearance."
+    }
+  ],
+  "participants": [
+    {
+      "id": "PizzaOrderingOrchestrator",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Own selected store, cart, workflow and order snapshot",
+      "declaration": {
+        "identity": {
+          "id": "PizzaOrderingOrchestrator",
+          "name": "PizzaOrderingOrchestrator",
+          "type": "Orchestrator"
+        },
+        "semantics": {
+          "description": "Own selected store, cart, workflow and order snapshot",
+          "purpose": "Own selected store, cart, workflow and order snapshot"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "storeChosen": {
+                "parameters": {
+                  "storeId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "orderCompleted": {
+                "parameters": {}
+              },
+              "orderAgain": {
+                "parameters": {}
+              },
+              "navigate": {
+                "parameters": {
+                  "stage": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              },
+              "activate": {},
+              "deactivate": {}
+            },
+            "outbound": {
+              "activate": {},
+              "deactivate": {}
+            }
+          },
+          "composition": {
+            "navigation": {
+              "entity": "WorkflowNavigationIC",
+              "cardinality": "1"
+            },
+            "stage1": {
+              "entity": "StoreSelectionOrchestrator",
+              "cardinality": "1"
+            },
+            "stage2": {
+              "entity": "PizzaSelectionOrchestrator",
+              "cardinality": "1"
+            },
+            "stage3": {
+              "entity": "CheckoutOrchestrator",
+              "cardinality": "1"
+            },
+            "stage4": {
+              "entity": "DeliveryOrchestrator",
+              "cardinality": "1"
+            }
+          },
+          "stateMachine": {
+            "defaultState": "StoreSelection",
+            "rules": {
+              "StoreSelection": {
+                "definition": {
+                  "id": 0,
+                  "priority": 0
+                },
+                "actions": {
+                  "storeChosen": {
+                    "action": "StoreSelection_storeChosen",
+                    "interState": "PizzaSelection",
+                    "target": "PizzaSelection"
+                  }
+                }
+              },
+              "PizzaSelection": {
+                "definition": {
+                  "id": 1,
+                  "priority": 0
+                },
+                "actions": {
+                  "navigate": {
+                    "action": "PizzaSelection_navigate"
+                  },
+                  "pizzaAdded": {
+                    "action": "PizzaSelection_pizzaAdded"
+                  }
+                }
+              },
+              "Checkout": {
+                "definition": {
+                  "id": 2,
+                  "priority": 0
+                },
+                "actions": {
+                  "navigate": {
+                    "action": "Checkout_navigate"
+                  },
+                  "quantityChanged": {
+                    "action": "Checkout_quantityChanged"
+                  },
+                  "orderCompleted": {
+                    "action": "Checkout_orderCompleted",
+                    "interState": "Delivery",
+                    "target": "Delivery"
+                  }
+                }
+              },
+              "Delivery": {
+                "definition": {
+                  "id": 3,
+                  "priority": 0
+                },
+                "actions": {
+                  "orderAgain": {
+                    "action": "Delivery_orderAgain",
+                    "interState": "StoreSelection",
+                    "target": "StoreSelection"
+                  },
+                  "navigate": {
+                    "action": "Delivery_navigate"
+                  }
+                }
+              }
+            }
+          },
+          "intentMapping": {
+            "inbound": {
+              "storeChosen": [
+                {
+                  "action": "storeChosen"
+                }
+              ],
+              "navigate": [
+                {
+                  "action": "navigate"
+                }
+              ],
+              "pizzaAdded": [
+                {
+                  "action": "pizzaAdded"
+                }
+              ],
+              "quantityChanged": [
+                {
+                  "action": "quantityChanged"
+                }
+              ],
+              "orderCompleted": [
+                {
+                  "action": "orderCompleted"
+                }
+              ],
+              "orderAgain": [
+                {
+                  "action": "orderAgain"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed",
+        "layer.stateMachine": "proposed"
+      }
+    },
+    {
+      "id": "WorkflowNavigationIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render available stages and request navigation",
+      "declaration": {
+        "identity": {
+          "id": "WorkflowNavigationIC",
+          "name": "WorkflowNavigationIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render available stages and request navigation",
+          "purpose": "Render available stages and request navigation"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "stage": {
+                  "dataType": "string"
+                },
+                "availableStages": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "navigate": {
+                "parameters": {
+                  "stage": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "StoreSelectionOrchestrator",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Own store selection interaction",
+      "declaration": {
+        "identity": {
+          "id": "StoreSelectionOrchestrator",
+          "name": "StoreSelectionOrchestrator",
+          "type": "Orchestrator"
+        },
+        "semantics": {
+          "description": "Own store selection interaction",
+          "purpose": "Own store selection interaction"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "stores": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "storeChosen": {
+                "parameters": {
+                  "storeId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "activate": {},
+              "deactivate": {}
+            },
+            "outbound": {
+              "storeChosen": {
+                "parameters": {
+                  "storeId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          },
+          "composition": {
+            "view": {
+              "entity": "StoreSelectionIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "PizzaSelectionOrchestrator",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Own selected pizza and menu interaction",
+      "declaration": {
+        "identity": {
+          "id": "PizzaSelectionOrchestrator",
+          "name": "PizzaSelectionOrchestrator",
+          "type": "Orchestrator"
+        },
+        "semantics": {
+          "description": "Own selected pizza and menu interaction",
+          "purpose": "Own selected pizza and menu interaction"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "menu": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "pizzaSelected": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "activate": {},
+              "deactivate": {}
+            },
+            "outbound": {
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          },
+          "composition": {
+            "view": {
+              "entity": "PizzaSelectionIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "CheckoutOrchestrator",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Coordinate cart review and completion",
+      "declaration": {
+        "identity": {
+          "id": "CheckoutOrchestrator",
+          "name": "CheckoutOrchestrator",
+          "type": "Orchestrator"
+        },
+        "semantics": {
+          "description": "Coordinate cart review and completion",
+          "purpose": "Coordinate cart review and completion"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "cart": {
+                  "dataType": "array"
+                },
+                "total": {
+                  "dataType": "number"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "orderCompleted": {
+                "parameters": {}
+              },
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              },
+              "activate": {},
+              "deactivate": {}
+            },
+            "outbound": {
+              "orderCompleted": {
+                "parameters": {}
+              },
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              }
+            }
+          },
+          "composition": {
+            "view": {
+              "entity": "CheckoutIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "DeliveryOrchestrator",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Own four-second simulation lifecycle; cancel stale timers",
+      "declaration": {
+        "identity": {
+          "id": "DeliveryOrchestrator",
+          "name": "DeliveryOrchestrator",
+          "type": "Orchestrator"
+        },
+        "semantics": {
+          "description": "Own four-second simulation lifecycle; cancel stale timers",
+          "purpose": "Own four-second simulation lifecycle; cancel stale timers"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "orderAgain": {
+                "parameters": {}
+              },
+              "activate": {},
+              "deactivate": {}
+            },
+            "outbound": {
+              "orderAgain": {
+                "parameters": {}
+              }
+            }
+          },
+          "composition": {
+            "view": {
+              "entity": "DeliveryTrackingIC",
+              "cardinality": "1"
+            }
+          },
+          "stateMachine": {
+            "defaultState": "Inactive",
+            "rules": {
+              "Inactive": {
+                "definition": {
+                  "id": 0,
+                  "priority": 0
+                },
+                "actions": {
+                  "activate": {
+                    "action": "Inactive_activate",
+                    "interState": "InTransit",
+                    "target": "InTransit"
+                  }
+                }
+              },
+              "InTransit": {
+                "definition": {
+                  "id": 1,
+                  "priority": 0
+                },
+                "actions": {
+                  "deactivate": {
+                    "action": "InTransit_deactivate",
+                    "interState": "Inactive",
+                    "target": "Inactive"
+                  },
+                  "intercept": {
+                    "action": "InTransit_intercept",
+                    "interState": "Intercepted",
+                    "target": "Intercepted"
+                  }
+                }
+              },
+              "Intercepted": {
+                "definition": {
+                  "id": 2,
+                  "priority": 0
+                },
+                "actions": {
+                  "deactivate": {
+                    "action": "Intercepted_deactivate",
+                    "interState": "Inactive",
+                    "target": "Inactive"
+                  },
+                  "orderAgain": {
+                    "action": "Intercepted_orderAgain"
+                  }
+                }
+              }
+            }
+          },
+          "intentMapping": {
+            "inbound": {
+              "activate": [
+                {
+                  "action": "activate"
+                }
+              ],
+              "deactivate": [
+                {
+                  "action": "deactivate"
+                }
+              ],
+              "orderAgain": [
+                {
+                  "action": "orderAgain"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed",
+        "layer.stateMachine": "proposed"
+      }
+    },
+    {
+      "id": "StoreSelectionIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Display stores and forward chosen identity",
+      "declaration": {
+        "identity": {
+          "id": "StoreSelectionIC",
+          "name": "StoreSelectionIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Display stores and forward chosen identity",
+          "purpose": "Display stores and forward chosen identity"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "stores": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "storeChosen": {
+                "parameters": {
+                  "storeId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "PizzaSelectionIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Responsive list and detail composition",
+      "declaration": {
+        "identity": {
+          "id": "PizzaSelectionIC",
+          "name": "PizzaSelectionIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Responsive list and detail composition",
+          "purpose": "Responsive list and detail composition"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "menu": {
+                  "dataType": "array"
+                },
+                "selectedPizza": {
+                  "dataType": "object"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "pizzaSelected": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            },
+            "outbound": {
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              },
+              "pizzaSelected": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          },
+          "composition": {
+            "list": {
+              "entity": "PizzaListIC",
+              "cardinality": "1"
+            },
+            "detail": {
+              "entity": "PizzaDetailIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "PizzaListIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render menu through Collection; forward selected identity",
+      "declaration": {
+        "identity": {
+          "id": "PizzaListIC",
+          "name": "PizzaListIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render menu through Collection; forward selected identity",
+          "purpose": "Render menu through Collection; forward selected identity"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "menu": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "pizzaSelected": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "PizzaDetailIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render selected pizza, ingredients collection and add action",
+      "declaration": {
+        "identity": {
+          "id": "PizzaDetailIC",
+          "name": "PizzaDetailIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render selected pizza, ingredients collection and add action",
+          "purpose": "Render selected pizza, ingredients collection and add action"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "pizza": {
+                  "dataType": "object"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "pizzaAdded": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "CheckoutIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Compose cart and order summary",
+      "declaration": {
+        "identity": {
+          "id": "CheckoutIC",
+          "name": "CheckoutIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Compose cart and order summary",
+          "purpose": "Compose cart and order summary"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "cart": {
+                  "dataType": "array"
+                },
+                "total": {
+                  "dataType": "number"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              },
+              "orderCompleted": {
+                "parameters": {}
+              }
+            },
+            "outbound": {
+              "orderCompleted": {
+                "parameters": {}
+              },
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              }
+            }
+          },
+          "composition": {
+            "cart": {
+              "entity": "CartListIC",
+              "cardinality": "1"
+            },
+            "summary": {
+              "entity": "OrderSummaryIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "CartListIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render cart collection and quantity controls",
+      "declaration": {
+        "identity": {
+          "id": "CartListIC",
+          "name": "CartListIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render cart collection and quantity controls",
+          "purpose": "Render cart collection and quantity controls"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "cart": {
+                  "dataType": "array"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "quantityChanged": {
+                "parameters": {
+                  "pizzaId": {
+                    "dataType": "string"
+                  },
+                  "quantity": {
+                    "dataType": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "OrderSummaryIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Show total and completion action",
+      "declaration": {
+        "identity": {
+          "id": "OrderSummaryIC",
+          "name": "OrderSummaryIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Show total and completion action",
+          "purpose": "Show total and completion action"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "total": {
+                  "dataType": "number"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "orderCompleted": {
+                "parameters": {}
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "DeliveryTrackingIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Compose fictional map and incident notification",
+      "declaration": {
+        "identity": {
+          "id": "DeliveryTrackingIC",
+          "name": "DeliveryTrackingIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Compose fictional map and incident notification",
+          "purpose": "Compose fictional map and incident notification"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "deliveryState": {
+                  "dataType": "string"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {
+              "orderAgain": {
+                "parameters": {}
+              }
+            },
+            "outbound": {
+              "orderAgain": {
+                "parameters": {}
+              }
+            }
+          },
+          "composition": {
+            "map": {
+              "entity": "DeliveryMapIC",
+              "cardinality": "1"
+            },
+            "incident": {
+              "entity": "DeliveryIncidentIC",
+              "cardinality": "1"
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "DeliveryMapIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Animate bicycle for four seconds then show mascots eating pizza",
+      "declaration": {
+        "identity": {
+          "id": "DeliveryMapIC",
+          "name": "DeliveryMapIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Animate bicycle for four seconds then show mascots eating pizza",
+          "purpose": "Animate bicycle for four seconds then show mascots eating pizza"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "deliveryState": {
+                  "dataType": "string"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {}
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "DeliveryIncidentIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Show apology and order again only after interception",
+      "declaration": {
+        "identity": {
+          "id": "DeliveryIncidentIC",
+          "name": "DeliveryIncidentIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Show apology and order again only after interception",
+          "purpose": "Show apology and order again only after interception"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {},
+              "binding": {
+                "deliveryState": {
+                  "dataType": "string"
+                }
+              },
+              "callback": {}
+            },
+            "output": {
+              "value": {},
+              "binding": {},
+              "callback": {}
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "orderAgain": {
+                "parameters": {}
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "AIAndKuinuOrchestrator",
+      "change": "extend",
+      "status": "proposed",
+      "responsibility": "Existing page presentation owner",
+      "registration": "kuinu.webPage.frameworkDocumentation.AIAndKuinuOrchestrator",
+      "deltas": [
+        {
+          "path": "implementation",
+          "status": "proposed",
+          "description": "Own and coordinate embedded pizza orchestrator lifecycle; preserve activate and documentationNavigate contracts and existing EntryWorkspace presentation."
+        },
+        {
+          "path": "layer.intentContract.inbound.pizzaDemoVisibilityChanged",
+          "status": "proposed",
+          "description": "Add visibility notification only; preserve existing contracts",
+          "value": {
+            "parameters": {
+              "visible": {
+                "dataType": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "AIContentPageIC",
+      "change": "extend",
+      "status": "proposed",
+      "responsibility": "Existing sidebar and documentation content shell",
+      "registration": "kuinu.webPage.frameworkDocumentation.AIContentPageIC",
+      "deltas": [
+        {
+          "path": "implementation",
+          "status": "proposed",
+          "description": "Replace only engineeringApproach content branch with native child IC; preserve sidebar itemClick, refreshSelection and documentationNavigate contracts. Notify owner when embedded demo becomes visible or hidden via approved new integration contracts."
+        },
+        {
+          "path": "layer.intentContract.inbound.pizzaDemoVisibilityChanged",
+          "status": "proposed",
+          "description": "Add visibility notification only; preserve existing contracts",
+          "value": {
+            "parameters": {
+              "visible": {
+                "dataType": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "path": "layer.intentContract.outbound.pizzaDemoVisibilityChanged",
+          "status": "proposed",
+          "description": "Add visibility notification only; preserve existing contracts",
+          "value": {
+            "parameters": {
+              "visible": {
+                "dataType": "boolean"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "SidebarIC",
+      "change": "reuse",
+      "status": "proposed",
+      "responsibility": "Existing navigation, unchanged",
+      "registration": "kuinu.webPage.frameworkDocumentation.SidebarIC"
+    },
+    {
+      "id": "EngineeringApproachIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render lifecycle overview and five tabs; own selected educational tab, not pizza state",
+      "declaration": {
+        "identity": {
+          "id": "EngineeringApproachIC",
+          "name": "EngineeringApproachIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render lifecycle overview and five tabs; own selected educational tab, not pizza state",
+          "purpose": "Render lifecycle overview and five tabs; own selected educational tab, not pizza state"
+        },
+        "layer": {
+          "composition": {
+            "blueprint": {
+              "entity": "BlueprintProjectionIC",
+              "cardinality": "1"
+            },
+            "demoHost": {
+              "entity": "PizzaOrderingHostIC",
+              "cardinality": "1"
+            }
+          },
+          "intentContract": {
+            "inbound": {},
+            "outbound": {
+              "pizzaDemoVisibilityChanged": {
+                "parameters": {
+                  "visible": {
+                    "dataType": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "BlueprintProjectionIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Render human projection and raw canonical JSON from owner-provided data; filter pizza subsystem without duplicating declarations",
+      "declaration": {
+        "identity": {
+          "id": "BlueprintProjectionIC",
+          "name": "BlueprintProjectionIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Render human projection and raw canonical JSON from owner-provided data; filter pizza subsystem without duplicating declarations",
+          "purpose": "Render human projection and raw canonical JSON from owner-provided data; filter pizza subsystem without duplicating declarations"
+        },
+        "layer": {
+          "dataContract": {
+            "input": {
+              "value": {
+                "blueprint": {
+                  "dataType": "object"
+                }
+              },
+              "binding": {},
+              "callback": {}
+            }
+          }
+        }
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    },
+    {
+      "id": "PizzaOrderingHostIC",
+      "change": "new",
+      "status": "proposed",
+      "responsibility": "Provide embedded presentation host; no order or cart ownership",
+      "declaration": {
+        "identity": {
+          "id": "PizzaOrderingHostIC",
+          "name": "PizzaOrderingHostIC",
+          "type": "InteractionComponent"
+        },
+        "semantics": {
+          "description": "Provide embedded presentation host; no order or cart ownership",
+          "purpose": "Provide embedded presentation host; no order or cart ownership"
+        },
+        "layer": {}
+      },
+      "elementStatus": {
+        "layer": "proposed"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "L001",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "WorkflowNavigationIC",
+      "kind": "composition",
+      "description": "navigation : 1"
+    },
+    {
+      "id": "L002",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "WorkflowNavigationIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L003",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "composition",
+      "description": "stage1 : 1"
+    },
+    {
+      "id": "L004",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L005",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "composition",
+      "description": "stage2 : 1"
+    },
+    {
+      "id": "L006",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L007",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "composition",
+      "description": "stage3 : 1"
+    },
+    {
+      "id": "L008",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L009",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "DeliveryOrchestrator",
+      "kind": "composition",
+      "description": "stage4 : 1"
+    },
+    {
+      "id": "L010",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "DeliveryOrchestrator",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L011",
+      "status": "proposed",
+      "source": "WorkflowNavigationIC",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "navigate(stage)"
+    },
+    {
+      "id": "L012",
+      "status": "proposed",
+      "source": "StoreSelectionOrchestrator",
+      "target": "StoreSelectionIC",
+      "kind": "composition",
+      "description": "view : 1"
+    },
+    {
+      "id": "L013",
+      "status": "proposed",
+      "source": "StoreSelectionOrchestrator",
+      "target": "StoreSelectionIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L014",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "intent",
+      "description": "activate",
+      "declaration": {
+        "intent": "activate"
+      }
+    },
+    {
+      "id": "L015",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "subscription",
+      "description": "Explicit owner-to-stage activate and deactivate subscription"
+    },
+    {
+      "id": "L016",
+      "status": "proposed",
+      "source": "StoreSelectionOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "storeChosen with matching parameters"
+    },
+    {
+      "id": "L017",
+      "status": "proposed",
+      "source": "StoreSelectionIC",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "intent",
+      "description": "storeChosen with matching parameters"
+    },
+    {
+      "id": "L018",
+      "status": "proposed",
+      "source": "PizzaSelectionOrchestrator",
+      "target": "PizzaSelectionIC",
+      "kind": "composition",
+      "description": "view : 1"
+    },
+    {
+      "id": "L019",
+      "status": "proposed",
+      "source": "PizzaSelectionOrchestrator",
+      "target": "PizzaSelectionIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L020",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "intent",
+      "description": "activate",
+      "declaration": {
+        "intent": "activate"
+      }
+    },
+    {
+      "id": "L021",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "subscription",
+      "description": "Explicit owner-to-stage activate and deactivate subscription"
+    },
+    {
+      "id": "L022",
+      "status": "proposed",
+      "source": "PizzaSelectionOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "pizzaAdded with matching parameters"
+    },
+    {
+      "id": "L023",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "intent",
+      "description": "pizzaAdded with matching parameters"
+    },
+    {
+      "id": "L024",
+      "status": "proposed",
+      "source": "CheckoutOrchestrator",
+      "target": "CheckoutIC",
+      "kind": "composition",
+      "description": "view : 1"
+    },
+    {
+      "id": "L025",
+      "status": "proposed",
+      "source": "CheckoutOrchestrator",
+      "target": "CheckoutIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L026",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "intent",
+      "description": "activate",
+      "declaration": {
+        "intent": "activate"
+      }
+    },
+    {
+      "id": "L027",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "subscription",
+      "description": "Explicit owner-to-stage activate and deactivate subscription"
+    },
+    {
+      "id": "L028",
+      "status": "proposed",
+      "source": "CheckoutOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "orderCompleted with matching parameters"
+    },
+    {
+      "id": "L029",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "CheckoutOrchestrator",
+      "kind": "intent",
+      "description": "orderCompleted with matching parameters"
+    },
+    {
+      "id": "L030",
+      "status": "proposed",
+      "source": "DeliveryOrchestrator",
+      "target": "DeliveryTrackingIC",
+      "kind": "composition",
+      "description": "view : 1"
+    },
+    {
+      "id": "L031",
+      "status": "proposed",
+      "source": "DeliveryOrchestrator",
+      "target": "DeliveryTrackingIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L032",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "DeliveryOrchestrator",
+      "kind": "intent",
+      "description": "activate",
+      "declaration": {
+        "intent": "activate"
+      }
+    },
+    {
+      "id": "L033",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "DeliveryOrchestrator",
+      "kind": "subscription",
+      "description": "Explicit owner-to-stage activate and deactivate subscription"
+    },
+    {
+      "id": "L034",
+      "status": "proposed",
+      "source": "DeliveryOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "orderAgain with matching parameters"
+    },
+    {
+      "id": "L035",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryOrchestrator",
+      "kind": "intent",
+      "description": "orderAgain with matching parameters"
+    },
+    {
+      "id": "L036",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaListIC",
+      "kind": "composition",
+      "description": "list : 1"
+    },
+    {
+      "id": "L037",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaListIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L038",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaDetailIC",
+      "kind": "composition",
+      "description": "detail : 1"
+    },
+    {
+      "id": "L039",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaDetailIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L040",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "CartListIC",
+      "kind": "composition",
+      "description": "cart : 1"
+    },
+    {
+      "id": "L041",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "CartListIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L042",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "OrderSummaryIC",
+      "kind": "composition",
+      "description": "summary : 1"
+    },
+    {
+      "id": "L043",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "OrderSummaryIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L044",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryMapIC",
+      "kind": "composition",
+      "description": "map : 1"
+    },
+    {
+      "id": "L045",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryMapIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L046",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryIncidentIC",
+      "kind": "composition",
+      "description": "incident : 1"
+    },
+    {
+      "id": "L047",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryIncidentIC",
+      "kind": "ownership",
+      "description": "Owner creates and destroys child"
+    },
+    {
+      "id": "L048",
+      "status": "proposed",
+      "source": "PizzaListIC",
+      "target": "PizzaSelectionIC",
+      "kind": "intent",
+      "description": "pizzaSelected"
+    },
+    {
+      "id": "L049",
+      "status": "proposed",
+      "source": "PizzaDetailIC",
+      "target": "PizzaSelectionIC",
+      "kind": "intent",
+      "description": "pizzaAdded"
+    },
+    {
+      "id": "L050",
+      "status": "proposed",
+      "source": "CartListIC",
+      "target": "CheckoutIC",
+      "kind": "intent",
+      "description": "quantityChanged"
+    },
+    {
+      "id": "L051",
+      "status": "proposed",
+      "source": "OrderSummaryIC",
+      "target": "CheckoutIC",
+      "kind": "intent",
+      "description": "orderCompleted"
+    },
+    {
+      "id": "L052",
+      "status": "proposed",
+      "source": "DeliveryIncidentIC",
+      "target": "DeliveryTrackingIC",
+      "kind": "intent",
+      "description": "orderAgain"
+    },
+    {
+      "id": "L053",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "intent",
+      "description": "pizzaSelected"
+    },
+    {
+      "id": "L054",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "CheckoutOrchestrator",
+      "kind": "intent",
+      "description": "quantityChanged"
+    },
+    {
+      "id": "L055",
+      "status": "proposed",
+      "source": "CheckoutOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "quantityChanged"
+    },
+    {
+      "id": "E-L56",
+      "status": "proposed",
+      "source": "AIAndKuinuOrchestrator",
+      "target": "AIContentPageIC",
+      "kind": "ownership",
+      "description": "Existing page ownership preserved"
+    },
+    {
+      "id": "E-L57",
+      "status": "proposed",
+      "source": "AIContentPageIC",
+      "target": "SidebarIC",
+      "kind": "ownership",
+      "description": "Existing sidebar ownership preserved"
+    },
+    {
+      "id": "E-L58",
+      "status": "proposed",
+      "source": "AIContentPageIC",
+      "target": "EngineeringApproachIC",
+      "kind": "ownership",
+      "description": "Own lifecycle"
+    },
+    {
+      "id": "E-L59",
+      "status": "proposed",
+      "source": "AIContentPageIC",
+      "target": "EngineeringApproachIC",
+      "kind": "composition",
+      "description": "One child, instantiate when required"
+    },
+    {
+      "id": "E-L60",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "BlueprintProjectionIC",
+      "kind": "ownership",
+      "description": "Own lifecycle"
+    },
+    {
+      "id": "E-L61",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "BlueprintProjectionIC",
+      "kind": "composition",
+      "description": "One child, instantiate when required"
+    },
+    {
+      "id": "E-L62",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "PizzaOrderingHostIC",
+      "kind": "ownership",
+      "description": "Own lifecycle"
+    },
+    {
+      "id": "E-L63",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "PizzaOrderingHostIC",
+      "kind": "composition",
+      "description": "One child, instantiate when required"
+    },
+    {
+      "id": "E-L64",
+      "status": "proposed",
+      "source": "AIAndKuinuOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "ownership",
+      "description": "Own lifecycle"
+    },
+    {
+      "id": "E-L65",
+      "status": "proposed",
+      "source": "AIAndKuinuOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "composition",
+      "description": "One child, instantiate when required"
+    },
+    {
+      "id": "E-L66",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaOrderingHostIC",
+      "kind": "presentation",
+      "description": "Present through supported embedded workspace target; resolve actual host mechanism before coding; no direct IC mutation"
+    },
+    {
+      "id": "E-L67",
+      "status": "proposed",
+      "source": "AIContentPageIC",
+      "target": "AIAndKuinuOrchestrator",
+      "kind": "intent",
+      "description": "pizzaDemoVisibilityChanged(visible: boolean); additive contract proposed for approval"
+    },
+    {
+      "id": "E-L68",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "AIContentPageIC",
+      "kind": "intent",
+      "description": "pizzaDemoVisibilityChanged(visible: boolean); additive contract proposed for approval"
+    },
+    {
+      "id": "E-L69",
+      "status": "proposed",
+      "source": "EngineeringApproachIC",
+      "target": "BlueprintProjectionIC",
+      "kind": "data",
+      "description": "Supply canonical Blueprint object from build-time/static asset through owner fulfillment"
+    },
+    {
+      "id": "R2-L70",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "intent",
+      "description": "deactivate"
+    },
+    {
+      "id": "R2-L71",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "intent",
+      "description": "deactivate"
+    },
+    {
+      "id": "R2-L72",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "intent",
+      "description": "deactivate"
+    },
+    {
+      "id": "R2-L73",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "DeliveryOrchestrator",
+      "kind": "intent",
+      "description": "deactivate"
+    },
+    {
+      "id": "R2-L74",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "WorkflowNavigationIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: stage, availableStages"
+    },
+    {
+      "id": "R2-L75",
+      "status": "proposed",
+      "source": "StoreSelectionOrchestrator",
+      "target": "StoreSelectionIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: stores"
+    },
+    {
+      "id": "R2-L76",
+      "status": "proposed",
+      "source": "PizzaSelectionOrchestrator",
+      "target": "PizzaSelectionIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: menu, selectedPizza"
+    },
+    {
+      "id": "R2-L77",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaListIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: menu"
+    },
+    {
+      "id": "R2-L78",
+      "status": "proposed",
+      "source": "PizzaSelectionIC",
+      "target": "PizzaDetailIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: pizza"
+    },
+    {
+      "id": "R2-L79",
+      "status": "proposed",
+      "source": "CheckoutOrchestrator",
+      "target": "CheckoutIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: cart, total"
+    },
+    {
+      "id": "R2-L80",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "CartListIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: cart"
+    },
+    {
+      "id": "R2-L81",
+      "status": "proposed",
+      "source": "CheckoutIC",
+      "target": "OrderSummaryIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: total"
+    },
+    {
+      "id": "R2-L82",
+      "status": "proposed",
+      "source": "DeliveryOrchestrator",
+      "target": "DeliveryTrackingIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: deliveryState"
+    },
+    {
+      "id": "R2-L83",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryMapIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: deliveryState"
+    },
+    {
+      "id": "R2-L84",
+      "status": "proposed",
+      "source": "DeliveryTrackingIC",
+      "target": "DeliveryIncidentIC",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: deliveryState"
+    },
+    {
+      "id": "R2-L85",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "StoreSelectionOrchestrator",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: stores"
+    },
+    {
+      "id": "R2-L86",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "PizzaSelectionOrchestrator",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: menu"
+    },
+    {
+      "id": "R2-L87",
+      "status": "proposed",
+      "source": "PizzaOrderingOrchestrator",
+      "target": "CheckoutOrchestrator",
+      "kind": "data",
+      "description": "Owner fulfills input bindings: cart, total"
+    },
+    {
+      "id": "R2-L88",
+      "status": "proposed",
+      "source": "AIAndKuinuOrchestrator",
+      "target": "PizzaOrderingOrchestrator",
+      "kind": "intent",
+      "description": "activate/deactivate; owner explicitly subscribes; embedded presentation target remains open"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "W1",
+      "status": "proposed",
+      "trigger": "Choose store",
+      "steps": [
+        {
+          "participant": "StoreSelectionIC",
+          "behavior": "Send chosen store identity"
+        },
+        {
+          "participant": "StoreSelectionOrchestrator",
+          "behavior": "Relay choice"
+        },
+        {
+          "participant": "PizzaOrderingOrchestrator",
+          "behavior": "Record store and enter pizza selection"
+        }
+      ],
+      "postconditions": [
+        "Store selected"
+      ],
+      "requirements": [
+        "R1"
+      ]
+    },
+    {
+      "id": "W2",
+      "status": "proposed",
+      "trigger": "Select pizza and add",
+      "steps": [
+        {
+          "participant": "PizzaListIC",
+          "behavior": "Send selected pizza identity"
+        },
+        {
+          "participant": "PizzaSelectionIC",
+          "behavior": "Relay selection"
+        },
+        {
+          "participant": "PizzaSelectionOrchestrator",
+          "behavior": "Resolve selected pizza details"
+        },
+        {
+          "participant": "PizzaDetailIC",
+          "behavior": "Request add to cart"
+        },
+        {
+          "participant": "PizzaSelectionIC",
+          "behavior": "Relay add"
+        },
+        {
+          "participant": "PizzaSelectionOrchestrator",
+          "behavior": "Relay add"
+        },
+        {
+          "participant": "PizzaOrderingOrchestrator",
+          "behavior": "Increment cart quantity and derive total"
+        }
+      ],
+      "postconditions": [
+        "Cart updated"
+      ],
+      "requirements": [
+        "R2",
+        "R7"
+      ]
+    },
+    {
+      "id": "W3",
+      "status": "proposed",
+      "trigger": "Complete order",
+      "steps": [
+        {
+          "participant": "CheckoutIC",
+          "behavior": "Relay completion request"
+        },
+        {
+          "participant": "CheckoutOrchestrator",
+          "behavior": "Relay request"
+        },
+        {
+          "participant": "PizzaOrderingOrchestrator",
+          "behavior": "Validate nonempty cart and freeze order snapshot; enter delivery"
+        }
+      ],
+      "postconditions": [
+        "Order snapshot exists"
+      ],
+      "requirements": [
+        "R3"
+      ]
+    },
+    {
+      "id": "W4",
+      "status": "proposed",
+      "trigger": "Enter delivery",
+      "steps": [
+        {
+          "participant": "DeliveryOrchestrator",
+          "behavior": "Start one cancellable four-second timer"
+        },
+        {
+          "participant": "DeliveryMapIC",
+          "behavior": "Animate bike along fictional route"
+        },
+        {
+          "participant": "DeliveryOrchestrator",
+          "behavior": "Transition to Intercepted after four seconds"
+        },
+        {
+          "participant": "DeliveryMapIC",
+          "behavior": "Stop bike and reveal both eating Kuinus"
+        },
+        {
+          "participant": "DeliveryIncidentIC",
+          "behavior": "We apologize for the inconvenience. The pizza will not arrive at its intended destination. Please order again."
+        }
+      ],
+      "postconditions": [
+        "Intercepted; no actual delivery"
+      ],
+      "requirements": [
+        "R4",
+        "R6"
+      ]
+    },
+    {
+      "id": "W5",
+      "status": "proposed",
+      "trigger": "Order again",
+      "steps": [
+        {
+          "participant": "DeliveryIncidentIC",
+          "behavior": "Request restart"
+        },
+        {
+          "participant": "DeliveryTrackingIC",
+          "behavior": "Relay restart"
+        },
+        {
+          "participant": "DeliveryOrchestrator",
+          "behavior": "Cancel pending timer and relay restart"
+        },
+        {
+          "participant": "PizzaOrderingOrchestrator",
+          "behavior": "Clear cart, snapshot and store; enter store selection"
+        }
+      ],
+      "postconditions": [
+        "Empty cart; store selection"
+      ],
+      "requirements": [
+        "R5"
+      ]
+    },
+    {
+      "id": "E-W1",
+      "status": "proposed",
+      "trigger": "Select existing engineeringApproach sidebar item",
+      "steps": [
+        {
+          "participant": "AIContentPageIC",
+          "behavior": "Select existing route and display educational child"
+        },
+        {
+          "participant": "EngineeringApproachIC",
+          "behavior": "Render overview and Idea tab"
+        }
+      ],
+      "postconditions": [
+        "Existing sidebar and other routes preserved"
+      ],
+      "requirements": [
+        "E1",
+        "E2",
+        "E3"
+      ]
+    },
+    {
+      "id": "E-W2",
+      "status": "proposed",
+      "trigger": "Select Kuinu Blueprint tab",
+      "steps": [
+        {
+          "participant": "EngineeringApproachIC",
+          "behavior": "Select tab and fulfill canonical JSON input"
+        },
+        {
+          "participant": "BlueprintProjectionIC",
+          "behavior": "Render pizza subsystem architecture, workflows, authority, acceptance and full JSON"
+        }
+      ],
+      "postconditions": [
+        "Projection and JSON share one source"
+      ],
+      "requirements": [
+        "E4"
+      ]
+    },
+    {
+      "id": "E-W3",
+      "status": "proposed",
+      "trigger": "Enter or leave Implement & Verify tab or Engineering Approach subpage",
+      "steps": [
+        {
+          "participant": "EngineeringApproachIC",
+          "behavior": "Relay visibility change"
+        },
+        {
+          "participant": "AIContentPageIC",
+          "behavior": "Notify owner through approved boundary"
+        },
+        {
+          "participant": "AIAndKuinuOrchestrator",
+          "behavior": "Activate or deactivate embedded pizza workflow through supported presentation context"
+        },
+        {
+          "participant": "PizzaOrderingOrchestrator",
+          "behavior": "Present or withdraw workflow and cancel active delivery timer on exit"
+        }
+      ],
+      "postconditions": [
+        "No stale timers or duplicate instances; independent workflow"
+      ],
+      "requirements": [
+        "E5",
+        "E8"
+      ]
+    }
+  ],
+  "authority": {
+    "implementation": [
+      "PizzaOrderingOrchestrator",
+      "WorkflowNavigationIC",
+      "StoreSelectionOrchestrator",
+      "PizzaSelectionOrchestrator",
+      "CheckoutOrchestrator",
+      "DeliveryOrchestrator",
+      "StoreSelectionIC",
+      "PizzaSelectionIC",
+      "PizzaListIC",
+      "PizzaDetailIC",
+      "CheckoutIC",
+      "CartListIC",
+      "OrderSummaryIC",
+      "DeliveryTrackingIC",
+      "DeliveryMapIC",
+      "DeliveryIncidentIC",
+      "AIAndKuinuOrchestrator",
+      "AIContentPageIC",
+      "EngineeringApproachIC",
+      "BlueprintProjectionIC",
+      "PizzaOrderingHostIC"
+    ],
+    "contractEvolution": [
+      {
+        "participant": "AIContentPageIC",
+        "path": "layer.intentContract.inbound.pizzaDemoVisibilityChanged",
+        "delta": "Proposed addition only; effective upon maintainer approval of revision 2."
+      },
+      {
+        "participant": "AIContentPageIC",
+        "path": "layer.intentContract.outbound.pizzaDemoVisibilityChanged",
+        "delta": "Proposed addition only; effective upon maintainer approval of revision 2."
+      },
+      {
+        "participant": "AIAndKuinuOrchestrator",
+        "path": "layer.intentContract.inbound.pizzaDemoVisibilityChanged",
+        "delta": "Proposed addition only; effective upon maintainer approval of revision 2."
+      }
+    ],
+    "protected": [
+      "SidebarIC"
+    ],
+    "frameworkChanges": false
+  },
+  "decisions": [
+    {
+      "id": "D1",
+      "status": "proposed",
+      "description": "Use existing Collection mechanism for store, pizza, ingredient and cart rows; resolve registered identity and item fulfillment before implementation."
+    },
+    {
+      "id": "D3",
+      "status": "proposed",
+      "description": "Main workflow states StoreSelection, PizzaSelection, Checkout, Delivery; delivery states Inactive, InTransit, Intercepted. Cancel timer on exit; restart on reentry. No stale completion."
+    },
+    {
+      "id": "D4",
+      "status": "proposed",
+      "description": "Declare and verify domain authorization, owner subscriptions, binding fulfillment and presentation claims against actual registry before implementation."
+    },
+    {
+      "id": "D5",
+      "status": "proposed",
+      "description": "Changing store clears cart after confirmation; navigation to delivery requires completed order. No external services."
+    },
+    {
+      "id": "E-D1",
+      "status": "proposed",
+      "description": "Existing AIAndKuinuOrchestrator owns independent pizza orchestrator; AIContentPageIC owns educational child. Use supported embedded workspace pattern; no new Workspace class assumed. Preserve existing public contracts; any new or changed existing contract requires explicit design authority before implementation. Revision 2 proposes narrowly scoped additive visibility contracts; approval of this revision is required before exercising that authority."
+    },
+    {
+      "id": "E-D2",
+      "status": "open",
+      "description": "Resolve exact embedded presentation, domain registration/authorization, lifecycle visibility and canonical JSON asset loading using authentic existing patterns. Do not fetch APIs from ICs. No framework edits."
+    },
+    {
+      "id": "E-D3",
+      "status": "proposed",
+      "description": "Use existing resource Iterative Engineering Lifecycle Sketch-2.png only if it matches approved new illustration; otherwise maintainer supplies updated asset. Design sketch asset also supplied by maintainer. Do not substitute outdated art silently."
+    },
+    {
+      "id": "E-D4",
+      "status": "approved",
+      "description": "One consolidated Blueprint; pizza subsystem projection is filtered view of same artifact, not nested Blueprint."
+    },
+    {
+      "id": "E-D5",
+      "status": "open",
+      "description": "Resolve precise new registration paths, item classes, typed contracts and state machine declarations; no unauthorized contract evolution. Existing domain model changes limited to necessary new registrations and scoped authorization; seek approval for broader changes."
+    },
+    {
+      "id": "R2-D1",
+      "status": "proposed",
+      "description": "Main owns cart and order snapshot. Stage orchestrators receive read bindings and relay mutations; selection orchestrator owns selected pizza. Main rejects invalid stage navigation, unknown IDs and noninteger or negative quantities; checkout requires nonempty cart; delivery requires frozen order. Delivery timer starts on entry and cancels on exit; stale callbacks cannot change state."
+    },
+    {
+      "id": "R2-D2",
+      "status": "open",
+      "description": "Resolve actual embedded Workspace target, registry and authorization from authentic repository examples before writing presentation declarations. Do not invent a Workspace class or allow IC to own an orchestrator. If existing contracts need additional changes, return to Design."
+    },
+    {
+      "id": "R2-D3",
+      "status": "proposed",
+      "description": "No fabricated verification evidence. KPA baseline success is not candidate success. Validate Blueprint and analyze implemented declarations separately."
+    },
+    {
+      "id": "R2-D4",
+      "status": "open",
+      "description": "Principal state machines are partial design declarations. Complete lifecycle and guarded navigation mappings, all inbound intent fulfillment, subscriptions, domain authorization and Collection item contracts before executable verification."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "A1",
+      "requirements": [
+        "R1"
+      ],
+      "criterion": "Choose a fictional pizza store.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A2",
+      "requirements": [
+        "R2"
+      ],
+      "criterion": "Display pizza list and ingredients detail; add selected pizza to cart.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A3",
+      "requirements": [
+        "R3"
+      ],
+      "criterion": "Review quantities and totals; complete nonempty order.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A4",
+      "requirements": [
+        "R4"
+      ],
+      "criterion": "Entering delivery automatically animates bicycle; after four seconds stop and show both Kuinus eating pizza and exact apology.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A5",
+      "requirements": [
+        "R5"
+      ],
+      "criterion": "Order again returns to store selection with empty cart.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A6",
+      "requirements": [
+        "R6"
+      ],
+      "criterion": "Local deterministic demo; no payment, authentication, external map or backend.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A7",
+      "requirements": [
+        "R7"
+      ],
+      "criterion": "Responsive list/detail and cart/summary layout.",
+      "verification": "Exercise functional behavior in browser; compare KPA baseline and candidate; inspect scope and lifecycle evidence."
+    },
+    {
+      "id": "A-E1",
+      "requirements": [
+        "E1"
+      ],
+      "criterion": "Preserve existing AI & Kuinu sidebar, routes, other subpages and presentation context; extend engineeringApproach only.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E2",
+      "requirements": [
+        "E2"
+      ],
+      "criterion": "Show concise engineering approach introduction and approved wide lifecycle illustration: Idea, Design, Blueprint, Implement & Verify, Review & Evolve, Academy bidirectional knowledge and Creative Evolution.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E3",
+      "requirements": [
+        "E3"
+      ],
+      "criterion": "Provide five tabs: Idea, Design, Kuinu Blueprint, Implement & Verify, Review & Evolve. Idea shows original pizza idea; Design shows functional sketch and design decisions.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E4",
+      "requirements": [
+        "E4"
+      ],
+      "criterion": "Blueprint tab displays actual pizza subsystem declarations and human projection derived from the consolidated canonical JSON, with full consolidated JSON available; distinguish proposed/open/approved.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E5",
+      "requirements": [
+        "E5"
+      ],
+      "criterion": "Implement & Verify embeds functioning four-stage pizza workflow and actual verification evidence, not a screenshot or fabricated results.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E6",
+      "requirements": [
+        "E6"
+      ],
+      "criterion": "Review & Evolve shows acceptance criteria, actual results when available, and creative evolution; distinguish KPA evidence from functional acceptance.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E7",
+      "requirements": [
+        "E7"
+      ],
+      "criterion": "Use registered Academy, engineeringCycle, creativeEvolution, kuinuBlueprint and executionAuthorization knowledge as authoritative educational sources; preserve existing authority boundaries.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-E8",
+      "requirements": [
+        "E8"
+      ],
+      "criterion": "Responsive page uses existing typography, sidebar, green accent and native Kuinu components. Embedded workflow is independent of documentation context.",
+      "verification": "Browser functional review and source inspection; compare baseline and candidate KPA findings; verify relevant actual evidence."
+    },
+    {
+      "id": "A-VISUAL",
+      "requirements": [
+        "R-VISUAL"
+      ],
+      "criterion": "All presentationDesign acceptance criteria are met.",
+      "verification": "Inspect rendered desktop and mobile page against visual concepts and approved design; record screenshots and deviations."
+    }
+  ],
+  "presentationDesign": {
+    "concepts": [
+      "visualDesignEngineering",
+      "documentationVisualLanguage",
+      "stylesetProtocol"
+    ],
+    "guidance": "Discover registered visual concepts before implementation. Apply documentation visual language to architecture diagrams and existing typography roles to the page. Preserve approved media. Reuse existing icons and widgets; clarify consequential visual ambiguities before implementation. Do not modify global CSS or framework rendering.",
+    "acceptance": [
+      "Architecture diagrams use semantic participant colors and NPG for active selection.",
+      "Titles, subtitles and body text reuse existing responsive documentation typography.",
+      "Icons communicate purpose and retain accessible labels.",
+      "Verify desktop and mobile layout, contrast, and consistency with approved visual specification."
+    ]
+  }
+}
