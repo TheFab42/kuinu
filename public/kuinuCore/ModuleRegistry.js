@@ -371,7 +371,12 @@ export class ModuleRegistry {
                 }
                 for (const metadata of node.modules.values()) {
                     for (const declaration of Object.values(metadata.declarations)) {
-                        for (const reference of declaration.semantics?.concepts ?? []) validateConcept(reference)
+                        for (const reference of declaration.semantics?.concepts ?? []) {
+                            try { validateConcept(reference) }
+                            catch (error) {
+                                console.error(`Registry | incomplete descriptive knowledge [${metadata.id}]`, error)
+                            }
+                        }
                     }
                 }
             }
@@ -669,9 +674,14 @@ export class ModuleRegistry {
             let metadata = domain[section]
             if (section === "knowledge" && Object.hasOwn(metadata, "concepts")) {
                 this.#assertObject(metadata.concepts, "knowledge concepts")
-                const concepts = await Promise.all(Object.entries(metadata.concepts).map(async ([name, concept]) => {
+                const conceptEntries = Object.entries(metadata.concepts)
+                const results = await Promise.allSettled(conceptEntries.map(async ([name, concept]) => {
                     this.#assertObject(concept, "knowledge concept")
-                    if (!Object.hasOwn(concept, "path")) return [name, concept]
+                    SemanticIdentity.concept(domainId, name)
+                    if (!Object.hasOwn(concept, "path")) {
+                        if (Object.hasOwn(concept, "identity")) EntityDeclaration.validate(concept, {concept: true})
+                        return [name, this.#snapshotDeclaration(concept, domainId + ":" + name)]
+                    }
                     if (Object.keys(concept).length !== 1 || typeof concept.path !== "string" || !concept.path.trim()) {
                         throw new Error("Registry | invalid concept file reference: " + domainId + ":" + name)
                     }
@@ -681,8 +691,15 @@ export class ModuleRegistry {
                     const declaration = await response.json()
                     this.#assertObject(declaration, "knowledge concept file")
                     if (Object.hasOwn(declaration, "path")) throw new Error("Registry | nested concept file reference")
-                    return [name, declaration]
+                    if (Object.hasOwn(declaration, "identity")) EntityDeclaration.validate(declaration, {concept: true})
+                    return [name, this.#snapshotDeclaration(declaration, domainId + ":" + name)]
                 }))
+                const concepts = []
+                for (let index = 0; index < results.length; index++) {
+                    const result = results[index]
+                    if (result.status === "fulfilled") concepts.push(result.value)
+                    else console.error(`Registry | concept rejected [${domainId}:${conceptEntries[index][0]}]`, result.reason)
+                }
                 metadata = {...metadata, concepts: Object.fromEntries(concepts)}
             }
             semanticMetadata[section] = this.#snapshotDeclaration(metadata, domainId + "." + section)
