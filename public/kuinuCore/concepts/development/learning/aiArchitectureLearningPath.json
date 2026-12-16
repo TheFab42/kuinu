@@ -109,7 +109,7 @@
                 },
                 {
                     "id": "compositionCommunication",
-                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently. Choose the lowest sufficient composition level: ordinary IC, Layout IC, or Workspace.",
+                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently. Choose the lowest sufficient composition level: ordinary IC, Layout IC, or Workspace. Preserve IC encapsulation and distinguish composition authority from subscription admission.",
                     "concepts": [
                         "composition",
                         "cardinality",
@@ -119,20 +119,25 @@
                         "subscriptionProtocol",
                         "implementationPattern10"
                     ],
-                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership.",
+                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership. Common ancestry, domain permission and compatible contracts do not authorize access to private descendants.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaMenuCollection.js",
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
                         ],
                         "question": "Who supplies the item list and per-item fulfillment? What does orderSubmitted establish?",
-                        "expected": "The owner supplies bindings; Collection reconciles item identities. The outbound intent requests owner behavior, not direct mutation.",
+                        "expected": "The owner supplies bindings; Collection reconciles item identities. The outbound intent requests owner behavior, not direct mutation. Study the Collection precedent for exposed items, class subscriptions and scoped fulfillment; verify actual source before generalizing.",
                         "kind": "sourceReadingExercise"
                     },
                     "designExercise": {
                         "kind": "designReasoningExercise",
                         "question": "A pizza ordering demo must appear inside an engineering tab while retaining independent business orchestration. Which composition level is sufficient?",
-                        "expected": "Use ordinary IC composition for local visibility; assess a structural Layout IC with declared subcomponents and subscriptions for coordinated layout; use a Workspace only if actual presentation management is needed. Verify supported ownership and mounting contracts before choosing."
+                        "expected": "Keep the pizza workflow within its own ownership hierarchy. Apply the Collection precedent to a purely structural Layout IC exposing distinct child classes; prefer explicit Layout contract routing for repeated-class interaction when selection is needed. Resolve independent embedding separately; use a Workspace only if its presentation capability is required."
+                    },
+                    "compositionAuthorityExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "Classify four cases: A subscribes by class to exposed B/C under a purely structural Layout; A directly interacts with B/C; A establishes a subscription between directly owned D/E; private descendants of D and E communicate across branches. What changes if B and C share a class?",
+                        "expected": "First three are permissible design patterns subject to explicit exposure or direct composition authority, domain authorization and compatible contracts. Fourth is forbidden: private encapsulation is not bypassed by common ancestry. Prefer Layout public-contract routing for repeated-class interaction requiring selection; preserve the Collection scoped fulfillment precedent. These are design examples, not verified runtime results."
                     }
                 },
                 {
@@ -159,7 +164,7 @@
                     "architecturalPremiseExercise": {
                         "kind": "designReasoningExercise",
                         "question": "Two participants are in separate ownership branches. Does failure of ancestor addressing prove they cannot communicate?",
-                        "expected": "No. Independently inspect ownership, composition, addressing, intended subscription, authorization and contract compatibility. Verify actual runtime admission and target resolution using source and KPA evidence. Identify the first blocking premise before considering proxies, ownership changes or Workspaces. Distinguish intended architecture from implemented capabilities; escalate only the precise unsupported requirement."
+                        "expected": "No. Independently inspect ownership, composition, addressing, intended subscription, authorization and contract compatibility. Verify actual runtime admission and target resolution using source and KPA evidence. Identify the first blocking premise before considering proxies, ownership changes or Workspaces. Distinguish intended architecture from implemented capabilities; escalate only the precise unsupported requirement. Do not assume ownership-independent addressing is desirable: first establish legitimate composition authority and explicit structural exposure. Never weaken encapsulation to make a feature work."
                     }
                 },
                 {
