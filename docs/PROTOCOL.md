@@ -20,6 +20,14 @@ shape. Relationship type entities are ordinary concepts. `KnowledgeResolver`
 provides authorized discovery, description and deterministic property
 resolution. It does not grant execution authority.
 
+The same class may have one semantic identity and multiple domain-specific
+registrations; different sources claiming the same identity are rejected.
+Discovery exposes only registrations individually authorized for the caller.
+During framework-only bootstrap, a class whose qualified relationship target's
+domain has not loaded remains registered, but its entity knowledge is unavailable
+and diagnosed as incomplete. Application-model loading revalidates the complete
+catalog and rejects unresolved dependencies.
+
 ## 2. Semantics
 
 - PROT-005 — Semantics describe purpose, user goals and guidance. They do not grant authority or substitute for formal contracts or state machine constraints.

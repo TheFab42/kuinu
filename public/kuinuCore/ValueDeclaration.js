@@ -1,3 +1,20 @@
+/**
+ * @kuinuComponent
+ * @name ValueDeclaration
+ * @file public/kuinuCore/ValueDeclaration.js
+ * @purpose
+ * Validate declared values and input omission.
+ * @responsibilities
+ * - Check value types, formats and enumerations
+ * - Resolve optional values and validated defaults
+ * @interfaces
+ * - ContractHandler and LayerDeclaration: value validation
+ * @architecturalContext
+ * Validation preserves declared contracts and legacy null-default semantics.
+ * @internalStructure
+ * - Value and structured format validation
+ * - Input omission and default resolution
+ */
 // Shared value validation. Legacy null-default behavior is retained unless nullable is explicit.
 export class ValueDeclaration {
     static declaration = {

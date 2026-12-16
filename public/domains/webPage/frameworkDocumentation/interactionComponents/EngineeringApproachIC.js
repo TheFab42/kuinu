@@ -81,7 +81,7 @@ export class EngineeringApproachIC extends InteractionComponent {
             article: {
                 parent: this,
                 className: "FabElement",
-                style: [{when: {}, style: {display: async () => this.#active ? "grid" : "none", gap: "20px", width: "100%", minWidth: "0", color: "#252923"}}]
+                style: [{when: {}, style: {display: async () => this.#active ? "grid" : "none", gridTemplateColumns: "minmax(0, 1fr)", gap: "20px", width: "100%", minWidth: "0", color: "#252923"}}]
             },
             header: {
                 parent: "article",
@@ -128,7 +128,7 @@ export class EngineeringApproachIC extends InteractionComponent {
                 parent: "article",
                 className: "FabElement",
                 parameters: {tag: "section", role: "tabpanel", id: "engineering-panel", innerHTML: () => this.#panelMarkup()},
-                style: [{when: {}, style: {display: "grid", gap: "14px", width: "100%", minWidth: "0"}}]
+                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "14px", width: "100%", minWidth: "0"}}]
             },
             blueprintProjection: {
                 parent: "article",
@@ -156,7 +156,7 @@ export class EngineeringApproachIC extends InteractionComponent {
     async #activate() {
         if (this.#active) return {outcome: "executed", context: {unchanged: true}}
         this.#active = true
-        await this.#refresh()
+        await this.#refresh({visibility: true})
         await this.#emitVisibility(this.#activeTab === "implementAndVerify")
         return {outcome: "executed", context: {active: true}}
     }
@@ -165,7 +165,7 @@ export class EngineeringApproachIC extends InteractionComponent {
         if (!this.#active) return {outcome: "executed", context: {unchanged: true}}
         const wasVisible = this.#active && this.#activeTab === "implementAndVerify"
         this.#active = false
-        await this.#refresh()
+        await this.#refresh({visibility: true})
         if (wasVisible) await this.#emitVisibility(false)
         return {outcome: "executed", context: {active: false}}
     }
@@ -205,15 +205,13 @@ export class EngineeringApproachIC extends InteractionComponent {
             } finally {
                 this.#blueprintLoading = false
                 this.#blueprintPromise = null
-                await this.#refresh()
             }
         })()
         return await this.#blueprintPromise
     }
 
-    async #refresh() {
-        await this.#interactionComponent.refreshInteractionComponent("article")
-        await this.#interactionComponent.refreshInteractionComponent("header")
+    async #refresh({visibility = false} = {}) {
+        if (visibility) await this.#interactionComponent.refreshInteractionComponent("article")
         await this.#interactionComponent.refreshInteractionComponent("tabList")
         await this.#interactionComponent.refreshInteractionComponent("panel")
         const response = await this.#interactionComponent.sendIntent({

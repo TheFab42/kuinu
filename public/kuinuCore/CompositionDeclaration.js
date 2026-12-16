@@ -1,3 +1,20 @@
+/**
+ * @kuinuComponent
+ * @name CompositionDeclaration
+ * @file public/kuinuCore/CompositionDeclaration.js
+ * @purpose
+ * Validate and plan declared composition.
+ * @responsibilities
+ * - Validate members, cardinality and subscription references
+ * - Resolve a unique registration for a named member
+ * @interfaces
+ * - ModuleRegistry: composition validation and planning
+ * @architecturalContext
+ * Planning does not instantiate components or grant authorization.
+ * @internalStructure
+ * - Composition validation and cardinality bounds
+ * - Registration and subscription planning
+ */
 // Pure composition planning. Does not instantiate or grant authorization.
 export class CompositionDeclaration {
     static declaration = {

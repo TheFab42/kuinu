@@ -135,3 +135,139 @@ test("parallel Pizza Ordering, Runtime Explorer and Academy domains survive a re
     assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering:referencesRejected"))
     assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering:shared"))
 })
+
+const entityModule = source => "data:text/javascript," + encodeURIComponent(source)
+
+async function loadIdentityModel(model) {
+    const host = {id:"host"}, token = {}
+    const gate = new Gate({parent:host,parentClass:"Kuinu",accessToken:token,
+        accept:{connectRegistry2Kuinu:{localId:"registry",level:"instance"}}})
+    host.accept = connection => gate.accept({accessToken:token,connection})
+    const registry = new ModuleRegistry({kuinu:host,instanceLifecycle:new InstanceLifecycle()})
+    const invoke = (functionname,args = {}) => gate.invoke({entity:registry,service:"registry",functionname,args})
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async url => ({ok:true,url:String(url),json:async()=>model})
+    try { await invoke("loadKuinuDomainModel",{path:"https://fixture.invalid/domain.json"}) }
+    finally { globalThis.fetch = originalFetch }
+    return {host,invoke}
+}
+
+test("one class has one entity and independently authorized domain registrations", async () => {
+    const path = entityModule(`export class Shared {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Shared",name:"Shared",type:"Workspace"}}
+    }`)
+    const {host,invoke} = await loadIdentityModel({domains:{
+        alpha:{discovery:{read:"self"},infrastructure:{Shared:{path,discovery:{structure:"self",read:"self"}}}},
+        beta:{infrastructure:{Shared:{path,discovery:{structure:"global",read:"self"},access:{instantiate:"global"}}}}
+    }})
+    const snapshot = await invoke("semanticSnapshot")
+    const shared = snapshot.entities.filter(entry => entry.entityId === "Shared")
+    assert.equal(shared.length,1)
+    assert.deepEqual(shared[0].registrations,["kuinu.alpha.Shared","kuinu.beta.Shared"])
+    assert.ok(!snapshot.registrationDiagnostics.some(entry => entry.reason.includes("duplicate entity identity")))
+    const alpha = {id:"alpha"}, beta = {id:"beta"}
+    await invoke("registerInstance",{entity:alpha,owner:host,moduleId:"kuinu.alpha.Shared"})
+    await invoke("registerInstance",{entity:beta,owner:host,moduleId:"kuinu.beta.Shared"})
+    const alphaView = await invoke("discoverStructure",{requester:alpha})
+    const betaView = await invoke("discoverStructure",{requester:beta})
+    assert.ok(alphaView.nodes.some(node => node.classId === "kuinu.alpha.Shared"))
+    assert.ok(alphaView.nodes.some(node => node.classId === "kuinu.beta.Shared"))
+    assert.ok(!betaView.nodes.some(node => node.classId === "kuinu.alpha.Shared"))
+    assert.equal(await invoke("authorizeSemanticRead",{requester:alpha,semanticId:id.class("kuinu.beta.Shared")}),false)
+    assert.equal(await invoke("authorizeSemanticRead",{requester:beta,semanticId:id.class("kuinu.beta.Shared")}),true)
+    const resolver = new SemanticResolver({readSnapshot:()=>invoke("semanticSnapshot"),
+        canRead:({requester},node)=>invoke("authorizeSemanticRead",{requester,semanticId:node.id})})
+    const entities = await resolver.discover({requester:alpha},{kind:"entity"})
+    assert.deepEqual(entities.find(entry => entry.entityId === "Shared").registrations,["kuinu.alpha.Shared"])
+    await assert.rejects(() => invoke("getModule",{className:"Shared",domain:"kuinu.alpha",requestor:beta}),/instantiation denied/)
+    assert.equal((await invoke("getModule",{className:"Shared",domain:"kuinu.beta",requestor:alpha})).id,"kuinu.beta.Shared")
+})
+
+test("missing external knowledge is unavailable during framework bootstrap and rejected after application load", async () => {
+    const path = entityModule(`export class Shared {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Shared",name:"Shared",type:"Workspace"},
+            relations:{represents:["kuinu.external:missing"]}}
+    }`)
+    const invalid = entityModule(`export class Invalid {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Invalid",name:"Invalid",type:"Workspace"},
+            relations:{represents:["kuinu.external:missing","Missing"]}}
+    }`)
+    const mixed = entityModule(`export class Mixed {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Mixed",name:"Mixed",type:"Workspace"},
+            relations:{represents:["kuinu.external:missing"],uses:["Invalid"]}}
+    }`)
+    const model = {domains:{
+        alpha:{infrastructure:{Shared:{path},Mixed:{path:mixed},Invalid:{path:invalid}}},
+        beta:{infrastructure:{Shared:{path}}}
+    }}
+    const {invoke} = await loadIdentityModel(model)
+    const bootstrap = await invoke("semanticSnapshot")
+    assert.deepEqual(bootstrap.classes.map(entry => entry.id),["kuinu.alpha.Shared","kuinu.beta.Shared"])
+    assert.ok(!bootstrap.entities.some(entry => entry.entityId === "Shared"))
+    assert.ok(bootstrap.registrationDiagnostics.some(entry => entry.entity === "kuinu.alpha.Invalid" &&
+        entry.status === "unavailable" && entry.reason.includes("Missing")))
+    assert.ok(bootstrap.registrationDiagnostics.some(entry => entry.entity === "kuinu.alpha.Mixed" &&
+        entry.status === "unavailable" && entry.reason.includes("Invalid")))
+    for (const entity of ["kuinu.alpha.Shared","kuinu.beta.Shared"]) {
+        assert.ok(bootstrap.registrationDiagnostics.some(entry => entry.entity === entity && entry.status === "incomplete"))
+    }
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async url => ({ok:true,url:String(url),json:async()=>({})})
+    try { await invoke("loadDomainModel",{path:"https://fixture.invalid/application.json"}) }
+    finally { globalThis.fetch = originalFetch }
+    const complete = await invoke("semanticSnapshot")
+    assert.deepEqual(complete.classes,[])
+    for (const entity of ["kuinu.alpha.Shared","kuinu.beta.Shared"]) {
+        assert.ok(complete.registrationDiagnostics.some(entry => entry.entity === entity && entry.status === "unavailable"))
+    }
+})
+
+test("conflicting sources and rejected relationships remain contained across repeated registrations", async () => {
+    const shared = entityModule(`export class Shared {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Conflict",name:"Conflict",type:"Workspace"}}
+    }`)
+    const other = entityModule(`export class Other {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Conflict",name:"Conflict",type:"Workspace"}}
+    }`)
+    const broken = entityModule(`export class Broken {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Broken",name:"Broken",type:"Workspace"},relations:{uses:["Missing"]}}
+    }`)
+    const healthy = entityModule(`export class Healthy {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Healthy",name:"Healthy",type:"Workspace"}}
+    }`)
+    const owner = entityModule(`export class Owner {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Owner",name:"Owner",type:"Workspace"},
+            layer:{serviceContract:{health:{parameters:{}}},composition:{child:{entity:"Healthy",cardinality:"1"}}}}
+    }`)
+    const concept = (name,target) => ({identity:{id:name,name,type:"Concept"},relations:{uses:[target]}})
+    const {invoke} = await loadIdentityModel({
+        infrastructure:{Owner:{path:owner}},
+        knowledge:{concepts:{dependsConflict:concept("dependsConflict","Conflict"),dependsBroken:concept("dependsBroken","Broken")}},
+        domains:{
+            alpha:{infrastructure:{Shared:{path:shared},Broken:{path:broken},Healthy:{path:healthy}}},
+            beta:{infrastructure:{Shared:{path:shared},Other:{path:other},Broken:{path:broken},Healthy:{path:healthy}}}
+        }
+    })
+    const snapshot = await invoke("semanticSnapshot")
+    assert.deepEqual(snapshot.classes.map(entry => entry.id).sort(),["kuinu.alpha.Healthy","kuinu.beta.Healthy"])
+    for (const entity of ["kuinu.alpha.Shared","kuinu.beta.Shared","kuinu.beta.Other"]) {
+        assert.ok(snapshot.registrationDiagnostics.some(entry => entry.entity === entity && entry.reason.includes("duplicate entity identity")))
+    }
+    for (const entity of ["kuinu.alpha.Broken","kuinu.beta.Broken","kuinu:dependsConflict","kuinu:dependsBroken"]) {
+        assert.ok(snapshot.registrationDiagnostics.some(entry => entry.entity === entity))
+    }
+    assert.ok(snapshot.registrationDiagnostics.some(entry => entry.entity === "kuinu.Owner" &&
+        entry.reason.includes("mandatory composition participant unavailable")))
+    assert.ok(!snapshot.entities.some(entry => ["Conflict","Broken","dependsConflict","dependsBroken"].includes(entry.entityId)))
+    assert.deepEqual(snapshot.entities.find(entry => entry.entityId === "Healthy").registrations,
+        ["kuinu.alpha.Healthy","kuinu.beta.Healthy"])
+})

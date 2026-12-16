@@ -1,3 +1,20 @@
+/**
+ * @kuinuComponent
+ * @name SemanticIdentity
+ * @file public/kuinuCore/SemanticIdentity.js
+ * @purpose
+ * Construct and validate typed semantic graph identifiers.
+ * @responsibilities
+ * - Preserve distinct entity, registration and runtime namespaces
+ * - Parse and validate concept and entity references
+ * @interfaces
+ * - Registry and semantic graph: canonical identifier construction
+ * @architecturalContext
+ * An identifier does not grant access to its referenced entity.
+ * @internalStructure
+ * - Identifier validation and typed key encoding
+ * - Semantic reference parsing
+ */
 // Typed graph keys preserve registry identifiers without conflating namespaces.
 const local = value => {
     if (typeof value !== "string" || !value || /[.:\s]/.test(value) ||

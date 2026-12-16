@@ -1,3 +1,18 @@
+/**
+ * @kuinuComponent
+ * @name SemanticResolver
+ * @file public/kuinuCore/SemanticResolver.js
+ * @purpose
+ * Provide the existing semantic discovery interface.
+ * @responsibilities
+ * - Delegate discovery, description and resolution to KnowledgeResolver
+ * @interfaces
+ * - KnowledgeResolver: authorized semantic knowledge operations
+ * @architecturalContext
+ * The compatibility facade does not add discovery or execution authority.
+ * @internalStructure
+ * - Resolver delegation methods
+ */
 import { KnowledgeResolver } from "./KnowledgeResolver.js"
 
 // Compatibility facade for existing semantic discovery callers.

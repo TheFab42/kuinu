@@ -515,8 +515,12 @@ export class ModuleRegistry {
             candidatesById.get(candidate.id).push(candidate)
         }
         const rejectedEntities = new Set()
+        const entities = new Map()
         for (const [id, candidates] of candidatesById) {
-            if (candidates.length < 2) continue
+            if (candidates.every(candidate => candidate.source === candidates[0].source)) {
+                entities.set(id, {...candidates[0], registrations: candidates.flatMap(candidate => candidate.registrations)})
+                continue
+            }
             rejectedEntities.add(id)
             for (const candidate of candidates) {
                 const reason = "duplicate entity identity: " + id
@@ -525,9 +529,6 @@ export class ModuleRegistry {
                 else this.#rejectModule(candidate.metadata, reason, registrationDiagnostics, domainsById, moduleRegistry)
             }
         }
-        const entities = new Map(entityCandidates
-            .filter(candidate => !rejectedEntities.has(candidate.id))
-            .map(candidate => [candidate.id, candidate]))
         const foundationalRelations = new Set([
             "contains","represents","produces","requires","hasIngredient","uses","refersTo",
             "associatedWith","instanceOf","inverseOf","bakes","bakedBy","consumes","fedBy","feeds"
@@ -535,8 +536,9 @@ export class ModuleRegistry {
         let changed = true
         while (changed) {
             changed = false
+            const pendingEntities = []
             for (const candidate of [...entities.values()]) {
-                let reason
+                let reason, pendingReason
                 for (const [relation, targets] of Object.entries(candidate.declaration.relations ?? {})) {
                     const relationMatches = [...entities.values()].filter(entry =>
                         entry.declaration.identity.type === "Concept" &&
@@ -550,19 +552,40 @@ export class ModuleRegistry {
                             ? [...entities.values()].filter(entry => entry.registrations.includes(target))
                             : entities.has(target) ? [entities.get(target)] : []
                         if (matches.length !== 1) {
-                            reason = "missing, ambiguous or rejected relationship target: " + relation + " -> " + target
+                            const failure = "missing, ambiguous or rejected relationship target: " + relation + " -> " + target
+                            if (!userUrl && !candidate.node && target.includes(":") &&
+                                !domainsById.has(target.split(":")[0])) {
+                                pendingReason ??= failure
+                                continue
+                            }
+                            reason = failure
                             break
                         }
                     }
                     if (reason) break
                 }
-                if (!reason) continue
+                if (!reason && !pendingReason) continue
+                if (!reason) {
+                    pendingEntities.push({candidate, reason: pendingReason})
+                    continue
+                }
                 entities.delete(candidate.id)
-                rejectedEntities.add(candidate.id)
                 changed = true
+                rejectedEntities.add(candidate.id)
                 if (candidate.node) this.#rejectConcept(candidate.node, candidate.conceptName, reason,
                     undefined, registrationDiagnostics)
                 else this.#rejectModule(candidate.metadata, reason, registrationDiagnostics, domainsById, moduleRegistry)
+            }
+            if (!changed && pendingEntities.length) {
+                for (const {candidate, reason} of pendingEntities) {
+                    entities.delete(candidate.id)
+                    for (const registration of candidate.registrations) {
+                        const metadata = moduleRegistry.get(registration)
+                        this.#recordKnowledgeDiagnostic(domainsById.get(metadata.domain), registration,
+                            metadata.url, reason, registrationDiagnostics)
+                    }
+                }
+                changed = true
             }
         }
         // Rejecting a relationship target invalidates only its declaring entity.

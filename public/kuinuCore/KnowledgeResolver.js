@@ -1,4 +1,23 @@
+/**
+ * @kuinuComponent
+ * @name KnowledgeResolver
+ * @file public/kuinuCore/KnowledgeResolver.js
+ * @purpose
+ * Resolve authorized semantic knowledge.
+ * @responsibilities
+ * - Filter graph nodes and edges by read authorization
+ * - Discover and describe knowledge and resolve properties and capabilities
+ * @interfaces
+ * - SemanticGraph: trusted graph projection
+ * - Registry callbacks: snapshot and caller-bound authorization
+ * @architecturalContext
+ * Knowledge resolution does not grant execution authority.
+ * @internalStructure
+ * - Authorized graph filtering
+ * - Knowledge and property resolution
+ */
 import { SemanticGraph } from "./SemanticGraph.js"
+import { SemanticIdentity } from "./SemanticIdentity.js"
 import { ValueDeclaration } from "./ValueDeclaration.js"
 
 // Authorized, deterministic entity knowledge resolution.
@@ -294,7 +313,11 @@ export class KnowledgeResolver {
             id: node.id, kind: node.kind,
             ...(node.kind === "entity" ? {
                 entityId: node.entityId, name: node.name, entityType: node.entityType,
-                domain: node.domain, registrations: node.registrations
+                domain: node.domain, registrations: Object.freeze((node.registrations ?? []).filter(registration => {
+                    const [domain, name] = registration.split(":")
+                    const id = name === undefined ? SemanticIdentity.class(registration) : SemanticIdentity.concept(domain, name)
+                    return graph.edges.some(edge => edge.from === node.id && edge.type === "registeredAs" && edge.to === id)
+                }))
             } : {}),
             ...(node.kind === "class" && typeof node.qualifiedId === "string" ? {classId: node.qualifiedId} : {}),
             ...(node.kind === "class" && typeof node.componentType === "string" ? {componentType: node.componentType} : {}),

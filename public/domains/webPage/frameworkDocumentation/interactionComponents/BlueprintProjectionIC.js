@@ -39,7 +39,7 @@ export class BlueprintProjectionIC extends InteractionComponent {
                 parent: this,
                 className: "FabElement",
                 parameters: {tag: "section", innerHTML: async () => await this.#markup()},
-                style: [{when: {}, style: {display: "grid", gap: "14px", width: "100%", minWidth: "0"}}]
+                style: [{when: {}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "14px", width: "100%", minWidth: "0"}}]
             }
         }}),
         actions: {
@@ -73,10 +73,10 @@ export class BlueprintProjectionIC extends InteractionComponent {
         )
         const statuses = ["approved", "proposed", "open"]
         const statusLabel = status => `<span style="display:inline-block;padding:3px 8px;border-radius:12px;background:${status === "approved" ? "#e5ecd3" : status === "open" ? "#f8e9d8" : "#e7f0f8"};font-size:12px;font-weight:700">${this.#escape(status)}</span>`
-        const participantMarkup = participants.map(participant => `<details style="padding:10px 12px;border:0;border-top:1px solid #dfe3da;background:transparent">
+        const participantMarkup = participants.map(participant => `<details style="min-width:0;padding:10px 12px;border:0;border-top:1px solid #dfe3da;background:transparent">
             <summary style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;cursor:pointer"><strong>${this.#escape(participant.id)}</strong>${statusLabel(participant.status)}</summary>
             <p class="kuinu-page-flow" style="margin:10px 0">${this.#escape(participant.responsibility)}</p>
-            <pre style="overflow:auto;max-height:320px;margin:0;padding:12px;border-radius:5px;background:#151713;color:#edf2e8;white-space:pre-wrap">${this.#escape(JSON.stringify(participant.declaration ?? {identity: {id: participant.id}}, null, 2))}</pre>
+            <pre style="min-width:0;max-width:100%;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;max-height:320px;margin:0;padding:12px;border-radius:5px;background:#151713;color:#edf2e8;white-space:pre-wrap">${this.#escape(JSON.stringify(participant.declaration ?? {identity: {id: participant.id}}, null, 2))}</pre>
         </details>`).join("")
         const relationshipMarkup = relationships.map(relationship => `<li><code>${this.#escape(relationship.source)}</code> → <code>${this.#escape(relationship.target)}</code> <span>(${this.#escape(relationship.kind)}, ${this.#escape(relationship.status)})</span></li>`).join("")
         const workflowMarkup = workflows.map(workflow => `<details style="padding:10px 12px;border:0;border-top:1px solid #dfe3da;background:transparent">
@@ -88,11 +88,11 @@ export class BlueprintProjectionIC extends InteractionComponent {
         const legend = statuses.map(status => `${statusLabel(status)} <span>${this.#escape(status)}</span>`).join("")
 
         return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><strong>Design status:</strong>${legend}</div>
-            <section style="display:grid;gap:9px"><h2 class="kuinu-page-subtitle" style="margin:0">Pizza subsystem participants</h2>${participantMarkup}</section>
-            <section style="display:grid;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Declared relationships</h2><ul style="display:grid;gap:7px;margin:0;padding-left:22px">${relationshipMarkup}</ul></section>
-            <section style="display:grid;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Functional workflows</h2>${workflowMarkup}</section>
-            <section style="display:grid;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Decisions</h2><ul style="display:grid;gap:8px;margin:0;padding-left:20px">${decisionMarkup}</ul></section>
-            <details style="padding:12px;border:1px solid #dfe3da;border-radius:7px;background:#fff"><summary style="cursor:pointer;font-weight:700">Full consolidated canonical Blueprint JSON</summary><pre style="overflow:auto;max-height:600px;margin:12px 0 0;padding:14px;border-radius:5px;background:#151713;color:#edf2e8;white-space:pre-wrap">${rawBlueprint}</pre></details>`
+            <section style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:9px"><h2 class="kuinu-page-subtitle" style="margin:0">Pizza subsystem participants</h2>${participantMarkup}</section>
+            <section style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Declared relationships</h2><ul style="display:grid;gap:7px;margin:0;padding-left:22px">${relationshipMarkup}</ul></section>
+            <section style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Functional workflows</h2>${workflowMarkup}</section>
+            <section style="display:grid;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere;gap:8px"><h2 class="kuinu-page-subtitle" style="margin:0">Decisions</h2><ul style="display:grid;gap:8px;margin:0;padding-left:20px">${decisionMarkup}</ul></section>
+            <details style="min-width:0;padding:12px;border:1px solid #dfe3da;border-radius:7px;background:#fff"><summary style="cursor:pointer;font-weight:700">Full consolidated canonical Blueprint JSON</summary><pre style="min-width:0;max-width:100%;box-sizing:border-box;overflow:auto;overflow-wrap:anywhere;max-height:600px;margin:12px 0 0;padding:14px;border-radius:5px;background:#151713;color:#edf2e8;white-space:pre-wrap">${rawBlueprint}</pre></details>`
     }
 
     #escape(value) {
