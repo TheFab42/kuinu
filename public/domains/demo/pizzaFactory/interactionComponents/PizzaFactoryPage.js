@@ -146,9 +146,7 @@ export class PizzaFactoryPage extends InteractionComponent {
             promptSubmitted: async ({prompt}) => await this.#interpret(prompt),
             setEmbedded: async ({embedded}) => {
                 this.#embedded = embedded
-                for (const id of ["shell", "eyebrow", "title", "intro"]) {
-                    await this.#interactionComponent.refreshInteractionComponent(id)
-                }
+                await this.#interactionComponent.refreshInteractionComponent("shell")
             },
             showFactoryStatus: async ({state, message, supplierStarted, consumerStarted}) => {
                 this.#paused = state === "Paused"

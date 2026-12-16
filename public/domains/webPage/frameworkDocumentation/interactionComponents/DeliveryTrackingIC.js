@@ -67,8 +67,11 @@ export class DeliveryTrackingIC extends InteractionComponent {
                 <h2 class="kuinu-page-subtitle">A surprise interruption</h2>
                 <p class="kuinu-page-flow">Two Kuinus intercepted the courier and happily finished the pizza.</p>
             </div>
+            <p role="status" class="kuinu-delivery-apology">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+                <span>We apologize for the inconvenience. The pizza will not arrive at its intended destination. Please order again.</span>
+            </p>
             ${await this.#sceneMarkup("Intercepted", order)}
-            <p role="status" class="kuinu-delivery-apology">We apologize for the inconvenience. The pizza will not arrive at its intended destination. Please order again.</p>
             <div class="kuinu-delivery-actions"><button class="kuinu-ordering-button kuinu-ordering-button--primary" type="button" data-order-again>Order again</button></div>`
         }
         if (status === "Paused") {

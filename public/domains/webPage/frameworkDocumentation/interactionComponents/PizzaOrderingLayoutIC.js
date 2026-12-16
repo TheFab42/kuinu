@@ -100,7 +100,8 @@ const orderingStyles = `
 .kuinu-delivery-scene[data-delivery-status="Intercepted"] .kuinu-delivery-bike{left:45%}
 .kuinu-delivery-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;color:#62675f;font-size:12px;line-height:1.45}
 .kuinu-delivery-order-id{white-space:nowrap;color:#777c74;font-size:11px}
-.kuinu-delivery-apology{margin:2px 0 0;padding:13px 15px;border-left:3px solid #91AD00;border-radius:0 10px 10px 0;background:#f5f7ef;color:#343a31;font-size:14px;line-height:1.55}
+.kuinu-delivery-apology{display:flex;align-items:flex-start;gap:10px;margin:2px 0 0;padding:13px 15px;border:2px solid #bd3f35;border-radius:10px;background:#fff3f1;color:#762a24;font-size:14px;font-weight:700;line-height:1.55}
+.kuinu-delivery-apology svg{display:block;flex:none;width:20px;height:20px;margin-top:1px}
 /* Normalize generated Collection shells locally so their inline sizing cannot constrain the app grid. */
 [id="[PizzaOrderingLayoutIC]"] [id="[storeRows]"] [id="[collection]"]{display:block!important}
 .kuinu-delivery-actions{display:flex;justify-content:flex-start}

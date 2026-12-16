@@ -69,6 +69,18 @@ Compatible means the specific analyzed check matches under its stated assumption
 
 Maintainer-confirmed: 30 KPA tests passed, zero failed/skipped, 504.530375 ms. Full analysis: 49 parsed files, 51 JavaScript classes, 48 registered classes, 160 symbolic UI sites, 3 Collection member sites, 166 fulfillment checks, 7 potential class subscription sites, 8 intent checks, 165 authorization checks. Findings: 330 compatible, 0 incompatible, 13 indeterminate (4 UI structures, 4 fulfillment values, 5 subscription arguments). Coverage phase label currently remains "fulfillment" despite additional validators. This is separate from runtime regression results.
 
+## Nadira v5.1.0 indeterminate findings
+
+The release stabilization baseline produced 15 indeterminate findings. They remain visible; none is a compatibility claim:
+
+- Three UI findings: `PicElement` and `TextElement` use instance-derived child keys; `PizzaFactoryPage` selects a UI branch from the instance ID and methods. KPA cannot fully resolve these structures statically.
+- Five array fulfillment findings: the `headers` and `items` private fields in `ComponentsPageIC` and `AIContentPageIC`, and `OrderProcessingIC`'s `orders`, are initialized as arrays. The order workflow mutates its array in place. KPA does not establish those private-field values at the fulfillment sites.
+- Two `MainWorkflowIC` state-machine fulfillments pass promises from asynchronous `data()` calls. The receiver's data resolution awaits the fulfillment before checking the resolved model value. KPA does not infer that resolved value; its finding also does not prove that every possible provider supplies a valid state machine.
+- Two `PizzaOrderingListIC` collection-member values (`mode` and `currencyDisplay`) have inferred string types but unresolved nullability. The current store, pizza, ingredient and cart sites provide strings; runtime contract validation remains necessary for other providers.
+- Three subscription findings: `EntryOrchestrator` obtains a target dynamically, and the two `ComponentVisualization` subscriptions construct a class selector from runtime component data. KPA cannot establish those dynamic endpoints or their authorization statically.
+
+These assessments identify why the current sites are indeterminate, not a blanket exemption for future changes. Runtime behavior and authorization must still be verified independently.
+
 ## Known limitations and next work
 
 - Dynamic UI branches, method-generated structures, unresolved spreads and nested/derived Collection expansion are incomplete.
