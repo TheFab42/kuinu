@@ -5,15 +5,21 @@ export class SemanticReferenceAnalyzer {
     async analyze({graph, catalog, loader, diagnostics, knowledgeEntries}) {
         const entities = new Map()
         const registrations = new Map()
+        const rejectedRegistrations = new Set()
+        const invalidSources = new Set()
         let incomplete = false
         let semanticReferenceChecks = 0
         const report = (status, message, evidence) =>
             diagnostics.add({code: "KPA-SEMANTIC-REFERENCE", status, message, evidence})
+        for (const diagnostic of catalog.knowledgeImportDiagnostics ?? []) {
+            incomplete = true
+            report("incompatible", diagnostic.reason, {file: diagnostic.file, domainId: diagnostic.domainId})
+        }
         const register = (identity, relations, source, registration, evidence, properties = {}, semantics = {}) => {
             if (!identity || typeof identity.id !== "string") return
             let entry = entities.get(identity.id)
             if (!entry) entities.set(identity.id, entry = new Map())
-            if (!entry.has(source)) entry.set(source, {identity, relations, evidence, properties, semantics})
+            if (!entry.has(source)) entry.set(source, {identity, relations, evidence, properties, semantics, source})
             if (!registrations.has(registration)) registrations.set(registration, new Set())
             registrations.get(registration).add(source)
         }
@@ -30,11 +36,13 @@ export class SemanticReferenceAnalyzer {
                     } catch (error) {
                         report("incompatible", error.message, {file: loaded.file, domainId: domain.id})
                         incomplete = true
+                        rejectedRegistrations.add(registration)
                         continue
                     }
                     register(loaded.model.identity, loaded.model.relations, registration, registration, {file: loaded.file, domainId: domain.id}, loaded.model.properties, loaded.model.semantics)
                 } catch (error) {
                     incomplete = true
+                    rejectedRegistrations.add(registration)
                     report("incompatible", error.message, {file: domain.file, domainId: domain.id})
                 }
             }
@@ -80,48 +88,88 @@ export class SemanticReferenceAnalyzer {
         const foundational = new Set(["represents", "produces", "requires", "hasIngredient", "uses", "refersTo", "associatedWith", "instanceOf", "inverseOf", "bakes", "bakedBy", "consumes", "fedBy", "feeds"])
         let semanticVocabularyChecks = 0
         for (const [id, entries] of entities) {
-            if (entries.size > 1) report("incompatible", "Duplicate entity identity: " + id, entries.values().next().value.evidence)
+            if (entries.size > 1) {
+                report("incompatible", "Duplicate entity identity: " + id, entries.values().next().value.evidence)
+                for (const entry of entries.values()) invalidSources.add(entry.source)
+            }
             for (const entry of entries.values()) {
                 for (const [relation, targets] of Object.entries(entry.relations ?? {})) {
                     semanticVocabularyChecks++
-                    const vocabulary = resolve(relation)
+                    const vocabulary = resolve(relation).filter(candidate => !invalidSources.has(candidate.source))
                     if (vocabulary.length !== 1 || vocabulary[0].identity.type !== "Concept") {
                         if (!(vocabulary.length === 0 && foundational.has(relation))) {
                             report(vocabulary.length > 1 || !incomplete ? "incompatible" : "indeterminate", "Unknown or ambiguous relation type: " + relation, entry.evidence)
+                            invalidSources.add(entry.source)
                         }
                     }
                     if (relation === "inverseOf" && Array.isArray(targets)) {
-                        if (targets.length !== 1) report("incompatible", "Expected one inverse relation: " + id, entry.evidence)
+                        if (targets.length !== 1) {
+                            report("incompatible", "Expected one inverse relation: " + id, entry.evidence)
+                            invalidSources.add(entry.source)
+                        }
                         for (const target of targets) {
                             const inverse = resolve(target)
                             if (inverse.length === 1 && (inverse[0].identity.type !== "Concept" ||
                                 !Array.isArray(inverse[0].relations?.inverseOf) ||
                                 !inverse[0].relations.inverseOf.some(back => resolve(back).includes(entry)))) {
                                 report("incompatible", "Non-reciprocal inverse relation: " + id + " -> " + target, entry.evidence)
+                                invalidSources.add(entry.source)
                             }
                         }
                     }
                     if (!Array.isArray(targets)) {
                         report("incompatible", "Invalid semantic relationship: " + id + "." + relation, entry.evidence)
+                        invalidSources.add(entry.source)
                         continue
                     }
                     for (const target of targets) {
                         semanticReferenceChecks++
-                        const count = typeof target !== "string" ? 0 : target.includes(":")
-                            ? registrations.get(target)?.size ?? 0
-                            : entities.get(target)?.size ?? 0
+                        const resolved = resolve(target).filter(candidate => !invalidSources.has(candidate.source))
+                        const count = typeof target !== "string" ? 0 : resolved.length
                         // Qualified concept references are fully known when their registration is absent.
                         const missingQualified = typeof target === "string" && target.includes(":") &&
                             !catalog.domains.some(domain => Object.keys(domain.concepts ?? {}).some(name => domain.id + ":" + name === target))
-                        const status = count === 1 ? "compatible" : count > 1 || missingQualified || !incomplete ? "incompatible" : "indeterminate"
+                        const rejectedTarget = typeof target === "string" &&
+                            (target.includes(":") ? rejectedRegistrations.has(target) ||
+                                [...(registrations.get(target) ?? [])].some(source => invalidSources.has(source))
+                                : [...(entities.get(target)?.values() ?? [])].some(candidate => invalidSources.has(candidate.source)))
+                        const status = count === 1 ? "compatible" : count > 1 || missingQualified || rejectedTarget || !incomplete ? "incompatible" : "indeterminate"
                         report(status, (count === 1 ? "Resolved entity reference: " : "Unresolved or ambiguous entity reference: ") +
                             id + "." + relation + " -> " + target, entry.evidence)
+                        if (status !== "compatible") invalidSources.add(entry.source)
                     }
                 }
             }
         }
+        let cascaded
+        do {
+            cascaded = false
+            for (const entries of entities.values()) {
+                for (const entry of entries.values()) {
+                    if (invalidSources.has(entry.source)) continue
+                    for (const [relation, targets] of Object.entries(entry.relations ?? {})) {
+                        const vocabulary = resolve(relation).filter(candidate => !invalidSources.has(candidate.source))
+                        if ((vocabulary.length !== 1 || vocabulary[0].identity.type !== "Concept") &&
+                            !(vocabulary.length === 0 && foundational.has(relation))) {
+                            report("incompatible", "Relationship depends on rejected vocabulary: " + relation, entry.evidence)
+                            invalidSources.add(entry.source)
+                            cascaded = true
+                            break
+                        }
+                        if (Array.isArray(targets) && targets.some(target =>
+                            resolve(target).filter(candidate => !invalidSources.has(candidate.source)).length !== 1)) {
+                            report("incompatible", "Relationship depends on rejected knowledge: " + entry.identity.id + "." + relation, entry.evidence)
+                            invalidSources.add(entry.source)
+                            cascaded = true
+                            break
+                        }
+                    }
+                }
+            }
+        } while (cascaded)
         if (knowledgeEntries) {
             for (const entries of entities.values()) for (const [source, entry] of entries) {
+                if (invalidSources.has(source)) continue
                 knowledgeEntries.push({...entry, source, registrations: [...registrations].filter(([, sources]) => sources.has(source)).map(([id]) => id).sort()})
             }
         }

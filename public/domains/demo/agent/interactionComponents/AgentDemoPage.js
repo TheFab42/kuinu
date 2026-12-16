@@ -64,25 +64,10 @@ export class AgentDemoPage extends InteractionComponent {
                 shell: {
                     parent: this, className: "BasicInteractionComponent", 
                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({
-                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: () => this.#embedded ? "0" : breakpoint === "mobile" ? "12px" : "40px", width: "100%", minWidth: "0", maxWidth: () => this.#embedded ? "1000px" : "1200px", boxSizing: "border-box", margin: () => this.#embedded ? "0" : "auto", justifySelf: () => this.#embedded ? "start" : "center", alignItems: "start",
+                        when: {breakpoint}, style: {display: "grid", gridTemplateColumns: breakpoint === "mobile" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))", gap: "12px", padding: () => this.#embedded ? "0" : breakpoint === "mobile" ? "12px" : "40px", width: "100%", minWidth: "0", maxWidth: () => this.#embedded ? "1000px" : "1200px", boxSizing: "border-box", margin: "0px", justifySelf: "start", alignItems: "start",
                         gridTemplateAreas: () => this.#embedded
                             ? breakpoint === "mobile" ? '"selector" "prompt" "response" "result"' : '"selector prompt" "selector response" "result result"'
-                            : breakpoint === "mobile" ? '"eyebrow" "title" "intro" "selector" "prompt" "response" "result"' : '"eyebrow eyebrow" "title title" "intro intro" "selector prompt" "selector response" "result result"'}}))
-                },
-                eyebrow: {
-                    parent: "shell", className: "FabElement", 
-                    parameters: {tag: "span", innerHTML: "DEMO 01 - AGENTIC VS UI INTERACTION"},
-                     style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
-                    },
-                title: {
-                    parent: "shell", className: "FabElement",
-                    parameters: {tag: "span", innerHTML: 'One protocol. Multiple ways to interact.<span class="kuinu-title-accent" aria-hidden="true"></span>'}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
-                },
-                intro: {
-                    parent: "shell", className: "FabElement", 
-                    parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
+                            : breakpoint === "mobile" ? '"selector" "prompt" "response" "result"' : '"selector prompt" "selector response" "result result"'}}))
                 },
                 prompt: {
                     parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the pizza agent", compact: true, fillHeight: false, guidance: "Ask about available pizzas or request a selection."}, binding: {}, callback: {}}, 
@@ -110,10 +95,6 @@ export class AgentDemoPage extends InteractionComponent {
             Default_pizzaRequested: async ({pizza}) => await this.#show("manual", await this.#call("selectPizza", {pizza})),
             Default_faubiTimeRequested: async () => await this.#show("manual", await this.#call("toggleFaubiTime")),
             Default_setEmbedded: async ({embedded}) => {
-                this.#embedded = embedded
-                for (const id of ["shell", "eyebrow", "title", "intro"]) {
-                    await this.#interactionComponent.refreshInteractionComponent(id)
-                }
             }
         }
     })

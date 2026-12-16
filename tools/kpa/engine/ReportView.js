@@ -12,7 +12,13 @@ export function reportView(report,{status,code,summary=false}={}) {
         groups[f.code]??={compatible:0,incompatible:0,indeterminate:0}
         groups[f.code][f.status]++
     }
-    return {schemaVersion:1,mode:"reportView",revision:report.revision,scope:report.scope,summary:report.diagnostics.summary,selectedSummary:counts,groups,...(summary?{}:{findings:selected})}
+    const responsibilitySummary = {}
+    for (const finding of selected) {
+        const category = finding.responsibility?.classification
+        if (category) responsibilitySummary[category] = (responsibilitySummary[category] ?? 0) + 1
+    }
+    return {schemaVersion:1,mode:"reportView",revision:report.revision,scope:report.scope,perspective:report.perspective,
+        summary:report.diagnostics.summary,selectedSummary:counts,responsibilitySummary,groups,...(summary?{}:{findings:selected})}
 }
 export function briefKnowledge(output) {
     const {entry,relationships,playbooks,findings,...rest}=output

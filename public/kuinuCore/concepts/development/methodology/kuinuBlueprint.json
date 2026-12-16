@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Versioned engineering artifact preserving agreed functional intent, participant declarations and deltas, relationships, workflows, authority, decisions and acceptance criteria between Design and Implement & Verify. AI JSON and human visual projection represent the same design.",
+        "description": "Versioned engineering artifact preserving agreed functional intent, participant declarations and deltas, relationships, workflows, explicit domain and component scope, implementation and contract evolution authority, external correction policy, decisions and acceptance criteria between Design and Implement & Verify. AI JSON and human visual projection represent the same design. Scope and authority follow executionAuthorization rather than defining a parallel policy.",
         "guidance": "Preserve approved elements; validate proposed elements; complete open elements within explicit authority. Reference existing registered components rather than copying their protocols. Validate using node tools/blueprint/validate.mjs <file>. Reconcile baseline and actual registrations using KPA. Structural validation does not establish protocol compatibility or functional correctness. Return consequential unapproved changes to Design as decision requests; revise the Blueprint after approval."
     },
     "properties": {

@@ -113,6 +113,16 @@ npm --prefix tools/kpa test
 
 Replace the example class ID with the actual registered identity. Establish a baseline before changing declarations, repeat after the coherent skeleton is established, and repeat before delivery. Use scoped analysis for fast feedback and full analysis for final cross-component comparison. Scoped reports currently filter findings from a full analysis; dependency traversal covers symbolic composition and Collection members, not all transitive communication or imperative dependencies. Inspect affected counterpart classes manually and use full analysis when in doubt.
 
+For assignment-specific responsibility, pass a validated Blueprint to `--perspective`; add `--agent` for a bounded summary of actionable corrections, external blockers, integration findings, unrelated external defects, informational findings and indeterminate assessments:
+
+```sh
+node tools/blueprint/validate.mjs blueprints/engineering-approach.blueprint.json
+node tools/kpa/analyze.mjs --all --perspective blueprints/engineering-approach.blueprint.json --agent
+node tools/kpa/analyze.mjs --compare /tmp/kpa-baseline.json --candidate /tmp/kpa-candidate.json --perspective blueprints/engineering-approach.blueprint.json --agent
+```
+
+Perspective attribution does not filter findings or change architectural status. Agent sections report total and omitted counts; use full `--all --format json` output for exhaustive findings.
+
 Use --compare baseline.json --candidate candidate.json on same-scope Analyze JSON reports. Inspect added, removed, changed and ambiguous findings and coverage differences; removed findings do not establish correction. Compare uses heuristic identities. Inspect actual evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
 
 If the execution environment cannot install dependencies or run Node against the checkout, use the remote GitHub Actions procedure below before declaring execution unavailable. If neither route works, disclose the limitation, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.

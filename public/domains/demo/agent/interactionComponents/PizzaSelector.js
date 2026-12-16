@@ -89,11 +89,6 @@ export class PizzaSelector extends InteractionComponent {
                 parent: this, className: "BasicInteractionComponent", 
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: async () => (await this.#interactionComponent.data("compact")) ? "2px" : "12px", padding: async () => (await this.#interactionComponent.data("compact")) ? "4px" : breakpoint === "mobile" ? "14px" : "20px", margin: "6px", backgroundColor: "#f3f4ef", color: "#252923", borderRadius: "12px", minWidth: "0", height: "100%"}}))
             },
-            eyebrow: {
-                parent: "innerShell", className: "FabElement", condition: async () => !(await this.#interactionComponent.data("compact")), 
-                parameters: {tag: "span", innerHTML: "01 / HUMAN INTERACTION"}, 
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {fontSize: "11px", letterSpacing: "1.5px", color: "#68724c"}}))
-            },
             heading: {
                 parent: "innerShell", className: "FabElement", condition: async () => !(await this.#interactionComponent.data("compact")), 
                 parameters: {tag: "span", innerHTML: "Use Widget to choose a pizza"}, 

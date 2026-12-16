@@ -56,16 +56,27 @@ export function validateBlueprint(blueprint){
     for(const r of b.requirements) if(r.status==="approved"&&!covered.has(r.id)) fail("/requirements/"+r.id,"Approved requirement lacks acceptance")
     const writable=new Set(b.authority.implementation)
     const protectedIds=new Set(b.authority.protected)
-    for(const id of [...writable,...protectedIds]) ref(id,participants,"/authority")
+    for(const id of writable) ref(id,participants,"/authority")
     for(const id of writable) if(protectedIds.has(id)) fail("/authority","Conflicting authority: "+id)
+    if(!b.assignment.scope.domains.length&&!b.assignment.scope.components.length&&!b.assignment.scope.files.length){
+        fail("/assignment/scope","Authorized scope must name at least one domain, component or file")
+    }
+    const external=b.authority.externalCorrection
+    const delegated=[...(external.delegatedDomains??[]),...(external.delegatedComponents??[]),...(external.delegatedFiles??[]),...(external.delegatedParticipants??[])]
+    const additionallyAuthorized=[...(external.authorizedDomains??[]),...(external.authorizedComponents??[]),...(external.authorizedFiles??[]),...(external.authorizedParticipants??[])]
+    for(const id of [...(external.delegatedParticipants??[]),...(external.authorizedParticipants??[])]) ref(id,participants,"/authority/externalCorrection")
+    if(external.policy==="report-only"&&(delegated.length||additionallyAuthorized.length)) fail("/authority/externalCorrection","Report-only cannot grant external correction")
+    if(external.policy==="blocking-corrections"&&!delegated.length) fail("/authority/externalCorrection","Blocking corrections require explicit delegated authority")
+    if(external.policy==="authorized-corrections"&&!additionallyAuthorized.length) fail("/authority/externalCorrection","Authorized corrections require explicit additional authority")
     for(const p of b.participants){
         if(p.change==="reuse" && (writable.has(p.id)||(p.deltas??[]).length)) fail("/participants/"+p.id,"Reuse must preserve participant")
         if(p.change!=="reuse"&&!writable.has(p.id)) fail("/participants/"+p.id,"Missing implementation authority")
         if(p.change==="new" && p.declaration.identity?.id!==undefined && p.declaration.identity.id!==p.id) fail("/participants/"+p.id,"Declaration identity differs from participant")
+        if(p.change==="reuse"&&p.declaration&&p.declaration.identity?.id!==p.id) fail("/participants/"+p.id,"Reused declaration identity differs from participant")
     }
     for(const e of b.authority.contractEvolution){
         ref(e.participant,participants,"/authority/contractEvolution")
-        if(!writable.has(e.participant)||protectedIds.has(e.participant)||b.participants.find(p=>p.id===e.participant)?.change!=="extend") fail("/authority/contractEvolution","Evolution requires authorized existing extension: "+e.participant)
+        if(!writable.has(e.participant)||protectedIds.has(e.participant)||!["new","extend","modify"].includes(b.participants.find(p=>p.id===e.participant)?.change)) fail("/authority/contractEvolution","Evolution requires an authorized participant: "+e.participant)
     }
     return {valid:errors.length===0,errors}
 }

@@ -166,22 +166,7 @@ export class PizzaFactoryPage extends InteractionComponent {
                     gridTemplateAreas: this.#embedded
                         ? breakpoint === "mobile" ? '"prompt" "response" "mainOrchIC"' : '"prompt response" "mainOrchIC mainOrchIC"'
                         : breakpoint === "mobile" ? '"eyebrow" "title" "intro" "prompt" "response" "mainOrchIC"' : '"eyebrow eyebrow" "title title" "intro intro" "prompt response" "mainOrchIC mainOrchIC"'}}))
-            },
-            eyebrow: {
-                parent: "shell", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "DEMO 01 - AGENTIC VS UI INTERACTION"},
-                    style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "eyebrow", color: "#68724c", fontSize: "12px", letterSpacing: "2px", margin: "6px"}}))
-                },
-            title: {
-                parent: "shell", className: "FabElement",
-                parameters: {tag: "span", innerHTML: 'One protocol. Multiple ways to interact.<span class="kuinu-title-accent" aria-hidden="true"></span>'}, 
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "title", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-title-size)", fontWeight: "700", margin: "6px", color: "var(--kuinu-page-heading-color)"}}))
-            },
-            intro: {
-                parent: "shell", className: "FabElement", 
-                parameters: {tag: "span", innerHTML: "Explore how humans and AI agents interact with the same deterministic components."}, 
-                style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {display: () => this.#embedded ? "none" : "block", gridArea: "intro", fontFamily: "var(--kuinu-page-font)", fontSize: "var(--kuinu-page-flow-size)", color: "var(--kuinu-page-flow-color)", margin: "0 6px 18px"}}))
-            },      
+            }, 
             prompt: {
                 parent: "shell", className: "PromptComponent", domain: "kuinu.demo.agent", contractFulfillment: {value: {heading: "Ask the factory agent", compact: true, fillHeight: false, guidance: "Ask about factory state or request a workflow action."}, binding: {}, callback: {}},
                 style: [{when: {}, style: {gridArea: "prompt", minWidth: "0"}}]

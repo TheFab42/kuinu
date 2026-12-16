@@ -9,6 +9,7 @@ const root = process.cwd()
 const read = path => readFileSync(resolve(root, path), "utf8")
 const model = JSON.parse(read("public/config/domainModel.json"))
 const playbooks = model.webPage.domains.frameworkDocumentation.domains.playbooks
+const frameworkDocumentation = model.webPage.domains.frameworkDocumentation
 const sourcePath = file => "public/domains/webPage/frameworkDocumentation/playbooks/" + file
 
 test("the playbook source map stays tied to commented authoritative source files", () => {
@@ -63,6 +64,52 @@ test("the registered playbook subdomain declares only supported runtime roles", 
         /ownership: \{\s*children: \["kuinu\.webPage\.frameworkDocumentation\.playbooks\.PizzaOrderInteractionComponent"\]/)
     assert.match(read(sourcePath("PizzaToppingWidget.js")),
         /type: "InteractionComponent"/)
+})
+
+test("the engineering approach and pizza demo participants are registered", () => {
+    const participants = {
+        "orchestrators/PizzaOrderingOrchestrator.js": ["orchestrators", "PizzaOrderingOrchestrator"],
+        "interactionComponents/EngineeringApproachIC.js": ["interactionComponents", "EngineeringApproachIC"],
+        "interactionComponents/BlueprintProjectionIC.js": ["interactionComponents", "BlueprintProjectionIC"],
+        "interactionComponents/PizzaOrderingLayoutIC.js": ["interactionComponents", "PizzaOrderingLayoutIC"],
+        "interactionComponents/WorkflowNavigationIC.js": ["interactionComponents", "WorkflowNavigationIC"],
+        "interactionComponents/StoreSelectionIC.js": ["interactionComponents", "StoreSelectionIC"],
+        "interactionComponents/PizzaSelectionIC.js": ["interactionComponents", "PizzaSelectionIC"],
+        "interactionComponents/CheckoutIC.js": ["interactionComponents", "CheckoutIC"],
+        "interactionComponents/DeliveryTrackingIC.js": ["interactionComponents", "DeliveryTrackingIC"]
+    }
+
+    for (const [file, [category, name]] of Object.entries(participants)) {
+        assert.equal(
+            frameworkDocumentation[category][name].path,
+            "../domains/webPage/frameworkDocumentation/" + file
+        )
+    }
+})
+
+test("the canonical Blueprint matches its browser resource and approved composition", () => {
+    const canonical = read("blueprints/engineering-approach.blueprint.json")
+    const resource = read("public/domains/webPage/frameworkDocumentation/resources/engineering-approach.blueprint.json")
+    const blueprint = JSON.parse(canonical)
+    const participants = new Set(blueprint.participants.map(participant => participant.id))
+
+    assert.equal(resource, canonical)
+    for (const id of ["WorkflowNavigationIC", "StoreSelectionIC", "PizzaSelectionIC", "CheckoutIC", "DeliveryTrackingIC"]) {
+        assert.ok(participants.has(id), `${id} must be present in the approved composition`)
+    }
+    assert.equal(participants.has("PizzaOrderingHostIC"), false)
+    assert.equal(participants.has("StoreSelectionOrchestrator"), false)
+    assert.ok(blueprint.relationships.some(({source, target, kind}) =>
+        source === "PizzaOrderingOrchestrator" && target === "PizzaOrderingLayoutIC" && kind === "ownership"))
+    assert.ok(blueprint.relationships.some(({source, target, kind}) =>
+        source === "PizzaOrderingLayoutIC" && target === "PizzaSelectionIC" && kind === "ownership"))
+    assert.ok(blueprint.relationships.some(({source, target, kind}) =>
+        source === "PizzaOrderingListIC" && target === "Collection" && kind === "composition"))
+    assert.ok(blueprint.relationships.some(({source, target, kind}) =>
+        source === "Collection" && target === "PizzaOrderingItemIC" && kind === "composition"))
+    assert.equal(blueprint.relationships.some(({source, target}) =>
+        source === "PizzaOrderingItemIC" && ["PizzaOrderingOrchestrator", "StoreSelectionIC", "PizzaSelectionIC", "CheckoutIC"].includes(target)), false)
+    assert.ok(blueprint.workflows.some(({id, requirements}) => id === "W4" && requirements.includes("R4")))
 })
 
 test("the documentation page uses source text and preserves downstream inspection", () => {

@@ -602,6 +602,17 @@
                             },
                             "receiveIntents": "global"
                         }
+                    },
+                    "PizzaOrderingOrchestrator": {
+                        "path": "../domains/webPage/frameworkDocumentation/orchestrators/PizzaOrderingOrchestrator.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
                     }
                 },
                 "interactionComponents": {
@@ -1043,6 +1054,116 @@
                                     "kuinu.webPage"
                                 ]
                             }
+                        }
+                    },
+                    "EngineeringApproachIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/EngineeringApproachIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "BlueprintProjectionIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/BlueprintProjectionIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "PizzaOrderingLayoutIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaOrderingLayoutIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "WorkflowNavigationIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/WorkflowNavigationIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "StoreSelectionIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/StoreSelectionIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "PizzaSelectionIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaSelectionIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "PizzaOrderingListIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaOrderingListIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "PizzaOrderingItemIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/PizzaOrderingItemIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "CheckoutIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/CheckoutIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
+                        }
+                    },
+                    "DeliveryTrackingIC": {
+                        "path": "../domains/webPage/frameworkDocumentation/interactionComponents/DeliveryTrackingIC.js",
+                        "discovery": {
+                            "read": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]},
+                            "structure": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation", "kuinu.runtimeExplorer"]}
+                        },
+                        "access": {
+                            "instantiate": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]},
+                            "receiveIntents": {"scope": "explicit", "domains": ["kuinu.webPage.frameworkDocumentation"]}
                         }
                     },
                     "ProtocolPage": {

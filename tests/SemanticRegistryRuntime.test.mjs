@@ -57,3 +57,81 @@ test("file-backed concepts preserve semantic identity and inline knowledge", asy
     const result = await resolver.describe({}, {semanticId:id.concept("kuinu","pizzaFactory")})
     assert.equal(result.node.description,"Pizza factory")
 })
+
+test("parallel Pizza Ordering, Runtime Explorer and Academy domains survive a recoverable defect", async () => {
+    const host = {id:"host"}, token = {}
+    const gate = new Gate({parent:host,parentClass:"Kuinu",accessToken:token,
+        accept:{connectRegistry2Kuinu:{localId:"registry",level:"instance"}}})
+    host.accept = connection=>gate.accept({accessToken:token,connection})
+    const registry = new ModuleRegistry({kuinu:host,instanceLifecycle:new InstanceLifecycle()})
+    const invoke = (functionname,args)=>gate.invoke({entity:registry,service:"registry",functionname,args})
+    const dataModule = source => "data:text/javascript," + encodeURIComponent(source)
+    const concept = name => ({identity:{id:name,name,type:"Concept"},semantics:{description:name}})
+    const frameworkUrl = "https://fixture.invalid/framework.json"
+    const modelUrl = "https://fixture.invalid/parallel.json"
+    const model = {
+        pizzaOrdering:{
+            semantics:{knowledgeImports:["kuinu.runtimeExplorer","kuinu.notRegistered"]},
+            knowledge:{concepts:{
+                healthy:concept("healthy"),
+                malformed:{identity:{id:"malformed",name:"Malformed",type:"NotConcept"}},
+                brokenRelation:{...concept("brokenRelation"),relations:{unknownVocabulary:["healthy"]}},
+                missingTarget:{...concept("missingTarget"),relations:{uses:["notRegistered"]}},
+                referencesRejected:{...concept("referencesRejected"),relations:{uses:["brokenRelation"]}},
+                shared:concept("shared")
+            }},
+            infrastructure:{
+                PizzaOrderingService:{path:dataModule("export class PizzaOrderingService { static type = 'Infrastructure' }")},
+                MissingExport:{path:dataModule("export const Other = 1")},
+                BrokenModule:{path:dataModule("export class {")},
+                MissingPath:{path:""},
+                MissingModule:{path:"./missing-module.js"},
+                InvalidDeclaration:{path:dataModule("export class InvalidDeclaration { static type = 'Workspace'; static declaration = { layer: 'InvalidDeclaration', ownership: { children: [{}] } } }")}
+            }
+        },
+        runtimeExplorer:{
+            knowledge:{concepts:{shared:concept("shared")}},
+            infrastructure:{RuntimeExplorerService:{path:dataModule("export class RuntimeExplorerService { static type = 'Infrastructure' }")}}
+        },
+        development:{domains:{learning:{
+            knowledge:{concepts:{aiArchitectureLearningPath:concept("aiArchitectureLearningPath")}},
+            infrastructure:{AcademyService:{path:dataModule("export class AcademyService { static type = 'Infrastructure' }")}}
+        }}}
+    }
+    const originalFetch = globalThis.fetch
+    globalThis.fetch = async url => {
+        const href = String(url)
+        if (href === frameworkUrl) return {ok:true,url:href,json:async()=>({domains:{}})}
+        if (href === modelUrl) return {ok:true,url:href,json:async()=>model}
+        if (href.endsWith("not-registered.json")) return {ok:false,status:404,url:href,json:async()=>({})}
+        return {ok:false,status:404,url:href,json:async()=>({})}
+    }
+    try {
+        await invoke("loadKuinuDomainModel",{path:frameworkUrl})
+        await invoke("loadDomainModel",{path:modelUrl})
+    } finally { globalThis.fetch = originalFetch }
+
+    const snapshot = await invoke("semanticSnapshot",{})
+    const domains = new Map(snapshot.domains.map(node=>[node.id,node]))
+    const pizza = domains.get("kuinu.pizzaOrdering")
+    assert.deepEqual(Object.keys(pizza.metadata.knowledge.concepts),["healthy"])
+    assert.equal(pizza.knowledgeStatus.complete,false)
+    assert.equal(domains.get("kuinu.runtimeExplorer").metadata.knowledge.concepts.shared,undefined)
+    assert.equal(domains.get("kuinu.runtimeExplorer").knowledgeStatus.complete,false)
+    assert.equal(domains.get("kuinu.development.learning").knowledgeStatus.complete,true)
+    assert.equal(domains.get("kuinu.development.learning").metadata.knowledge.concepts.aiArchitectureLearningPath.identity.id,
+        "aiArchitectureLearningPath")
+    assert.deepEqual(new Set(snapshot.classes.map(entry=>entry.id)),new Set([
+        "kuinu.pizzaOrdering.PizzaOrderingService",
+        "kuinu.runtimeExplorer.RuntimeExplorerService",
+        "kuinu.development.learning.AcademyService"
+    ]))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering.BrokenModule"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering.MissingPath"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering.MissingModule"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering.InvalidDeclaration"))
+    assert.ok(!snapshot.classes.some(entry=>entry.id==="kuinu.pizzaOrdering.InvalidDeclaration"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering.MissingExport"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering:referencesRejected"))
+    assert.ok(snapshot.registrationDiagnostics.some(entry=>entry.entity==="kuinu.pizzaOrdering:shared"))
+})

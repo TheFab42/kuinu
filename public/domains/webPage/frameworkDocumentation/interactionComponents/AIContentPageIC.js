@@ -34,7 +34,7 @@ export class AIContentPageIC extends InteractionComponent {
         },
         relations: {represents: ["kuinu.webPage.frameworkDocumentation:frameworkDocumentation", "kuinu.webPage.frameworkDocumentation:aiAgent"]},
         layer: {
-            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC"]},
+            ownership: {children: ["kuinu.webPage.frameworkDocumentation.SidebarIC", "kuinu.webPage.frameworkDocumentation.EngineeringApproachIC"]},
             exposure: {
                 selectOverview: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "overview"}},
                 selectAgenticInteraction: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "agenticInteraction"}},
@@ -46,19 +46,53 @@ export class AIContentPageIC extends InteractionComponent {
                 selectKPA: {visual: true, agentic: true, intent: "itemClick", arguments: {id: "kpa"}}
             },
             intentContract: {
-                inbound: {itemClick: {parameters: {id: {dataType: "string"}}}},
+                inbound: {
+                    activate: {},
+                    deactivate: {},
+                    itemClick: {parameters: {id: {dataType: "string"}}},
+                    pizzaDemoVisibilityChanged: {parameters: {visible: {dataType: "boolean"}}}
+                },
                 outbound: {
+                    activate: {},
+                    deactivate: {},
                     refreshSelection: {},
-                    documentationNavigate: {parameters: {id: {dataType: "string"}}}
+                    documentationNavigate: {parameters: {id: {dataType: "string"}}},
+                    pizzaDemoVisibilityChanged: {parameters: {visible: {dataType: "boolean"}}}
                 }
             },
-            intentMapping: {inbound: {itemClick: [{action: "selectPage"}]}},
+            subscriptions: {
+                engineeringApproachEvents: {
+                    target: {entity: "EngineeringApproachIC"},
+                    scope: "owned",
+                    direction: "inbound",
+                    intents: ["pizzaDemoVisibilityChanged"]
+                },
+                engineeringApproachControls: {
+                    target: {entity: "EngineeringApproachIC"},
+                    scope: "owned",
+                    direction: "outbound",
+                    intents: ["activate", "deactivate"]
+                }
+            },
+            intentMapping: {inbound: {
+                activate: [{action: "activate"}],
+                deactivate: [{action: "deactivate"}],
+                itemClick: [{action: "selectPage"}],
+                pizzaDemoVisibilityChanged: [{action: "forwardPizzaDemoVisibilityChanged"}]
+            }},
             dataModel: {},
-            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {selectPage: {action: "Available_selectPage"}}}}}
+            stateMachine: {defaultState: "Available", rules: {Available: {definition: {id: 0, priority: 0}, actions: {
+                activate: {action: "Available_activate"},
+                deactivate: {action: "Available_deactivate"},
+                selectPage: {action: "Available_selectPage"},
+                forwardPizzaDemoVisibilityChanged: {action: "Available_forwardPizzaDemoVisibilityChanged"}
+            }}}}
         }
     }
 
     #selectedItemId = "overview"
+    #pageActive = false
+    #transition = Promise.resolve()
     #margheritaSituation = "t0"
     #accessSituation = "data"
 
@@ -185,10 +219,14 @@ export class AIContentPageIC extends InteractionComponent {
                 contractFulfillment: {layerContracts: {SidebarIC: {value: {headers: this.#headers, items: this.#items}, binding: {selectedItemId: () => this.#selectedItemId}, callback: {}}}},
                 style: [{when: {}, style: {width: "100%", minWidth: "0"}}]
             },
-            content: {parent: "shell", className: "FabElement", parameters: {tag: "article", innerHTML: async () => this.#contentMarkup()}, events: [
+            mainContent: {
+                parent: "shell", className: "FabElement",
+                style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]
+            },
+            content: {parent: "mainContent", className: "FabElement", parameters: {tag: "article", innerHTML: async () => this.#contentMarkup()}, events: [
                 {event: "click", function: async event => {
                     const target = event.target.closest("[data-ai-target]")
-                    if (target) await this.#select(target.dataset.aiTarget)
+                    if (target) await this.#selectPage(target.dataset.aiTarget)
                     if (event.target.closest("[data-margherita]")) {
                         this.#margheritaSituation = event.target.closest("[data-margherita]").dataset.margherita
                         await this.#interactionComponent.refreshInteractionComponent("content")
@@ -198,21 +236,65 @@ export class AIContentPageIC extends InteractionComponent {
                         await this.#interactionComponent.refreshInteractionComponent("content")
                     }
                 }}
-            ], style: [{when: {}, style: {display: "grid", gap: "24px", minWidth: "0", width: "100%", maxWidth: "1500px", boxSizing: "border-box"}}]},
+            ], style: [{when: {}, style: {display: async () => this.#pageActive && this.#selectedItemId !== "engineeringApproach" ? "grid" : "none", gap: "24px", minWidth: "0", width: "100%", boxSizing: "border-box"}}]},
+            engineeringApproach: {
+                parent: "mainContent",
+                className: "EngineeringApproachIC",
+                style: [{when: {}, style: {display: async () => this.#pageActive && this.#selectedItemId === "engineeringApproach" ? "block" : "none", width: "100%", minWidth: "0"}}]
+            },
             exploration: {
                 parent: "shell", className: "FabElement",
                 parameters: {tag: "aside", innerHTML: () => this.#explorationMarkup()},
                 events: [{event: "click", function: async event => {
                     const target = event.target.closest("[data-ai-target]")
-                    if (target) await this.#select(target.dataset.aiTarget)
+                    if (target) await this.#selectPage(target.dataset.aiTarget)
                 }}],
                 style: ["screen", "laptop", "mobile"].map(breakpoint => ({when: {breakpoint}, style: {minWidth: "0", width: "100%", gridColumn: breakpoint === "laptop" ? "2" : "auto", position: breakpoint === "screen" ? "sticky" : "static", top: "24px", boxSizing: "border-box"}}))
             }
         }}),
         actions: {
-            Available_selectPage: async ({id}) => await this.#select(id)
+            Available_activate: async () => await this.#enqueueTransition(async () => await this.#setPageActive(true)),
+            Available_deactivate: async () => await this.#enqueueTransition(async () => await this.#setPageActive(false)),
+            Available_selectPage: async ({id}) => await this.#selectPage(id),
+            Available_forwardPizzaDemoVisibilityChanged: async ({visible}) => {
+                const response = await this.#interactionComponent.intent2Owner({
+                    type: "pizzaDemoVisibilityChanged",
+                    intent: {visible},
+                    async: true
+                })
+                if (response?.outcome !== "executed") throw new Error("AIContentPageIC | pizza presentation request was not delivered to its owner")
+                return response
+            }
         }
     })
+
+    #enqueueTransition(action) {
+        const transition = this.#transition.then(action, action)
+        this.#transition = transition.catch(() => {})
+        return transition
+    }
+
+    async #selectPage(id) {
+        if (id === "agentPrompt" || id === "pizzaFactory" || id === "runtimeExplorer" || id === "protocol") {
+            return await this.#select(id)
+        }
+        return await this.#enqueueTransition(async () => await this.#select(id))
+    }
+
+    async #setPageActive(active) {
+        this.#pageActive = active
+        await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.refreshInteractionComponent("engineeringApproach")
+        if (this.#selectedItemId === "engineeringApproach") {
+            const response = await this.#interactionComponent.sendIntent({
+                recipient: this.#interactionComponent.getInteractionComponent("engineeringApproach"),
+                intentType: active ? "activate" : "deactivate",
+                intent: {},
+                async: true
+            })
+            if (response?.outcome !== "executed") throw new Error(`AIContentPageIC | Engineering Approach ${active ? "activation" : "deactivation"} was not executed`)
+        }
+    }
 
     async #select(id) {
         if (id === "agentPrompt" || id === "pizzaFactory" || id === "runtimeExplorer" || id === "protocol") {
@@ -221,10 +303,30 @@ export class AIContentPageIC extends InteractionComponent {
         }
         if (!this.#pages[id]) return {outcome: "ignored", context: {reason: "unknownAIPage", id}}
         if (this.#selectedItemId === id) return {outcome: "ignored", context: {reason: "pageAlreadySelected", id}}
+        const wasEngineeringApproach = this.#selectedItemId === "engineeringApproach"
         this.#selectedItemId = id
         await this.#interactionComponent.refreshInteractionComponent("content")
+        await this.#interactionComponent.refreshInteractionComponent("engineeringApproach")
         await this.#interactionComponent.refreshInteractionComponent("exploration")
         await this.#interactionComponent.sendIntent({recipient: this.#interactionComponent.getInteractionComponent("sidebar"), targetLayer: "SidebarIC", intentType: "refreshSelection", intent: {}})
+        if (this.#pageActive && wasEngineeringApproach) {
+            const response = await this.#interactionComponent.sendIntent({
+                recipient: this.#interactionComponent.getInteractionComponent("engineeringApproach"),
+                intentType: "deactivate",
+                intent: {},
+                async: true
+            })
+            if (response?.outcome !== "executed") throw new Error("AIContentPageIC | Engineering Approach deactivation was not executed")
+        }
+        if (this.#pageActive && id === "engineeringApproach") {
+            const response = await this.#interactionComponent.sendIntent({
+                recipient: this.#interactionComponent.getInteractionComponent("engineeringApproach"),
+                intentType: "activate",
+                intent: {},
+                async: true
+            })
+            if (response?.outcome !== "executed") throw new Error("AIContentPageIC | Engineering Approach activation was not executed")
+        }
     }
 
     #contentMarkup() {

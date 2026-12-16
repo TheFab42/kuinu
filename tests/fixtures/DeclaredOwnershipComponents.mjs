@@ -42,3 +42,23 @@ export class Malformed {
     static type = "Workspace"
     static declaration = {layer: "Malformed", ownership: {children: [{}]}}
 }
+export class MandatoryOwner {
+    static type = "Workspace"
+    static declaration = {
+        identity: {id: "MandatoryOwner", name: "Mandatory owner", type: "Workspace"},
+        layer: {
+            serviceContract: {health: {parameters: {}}},
+            composition: {child: {entity: "MissingChild", cardinality: "1"}}
+        }
+    }
+}
+export class OptionalOwner {
+    static type = "Workspace"
+    static declaration = {
+        identity: {id: "OptionalOwner", name: "Optional owner", type: "Workspace"},
+        layer: {
+            serviceContract: {health: {parameters: {}}},
+            composition: {child: {entity: "MissingChild", cardinality: "0..1"}}
+        }
+    }
+}

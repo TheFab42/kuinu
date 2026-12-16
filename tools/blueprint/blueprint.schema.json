@@ -25,7 +25,8 @@
                 "revision",
                 "repository",
                 "baseline",
-                "objective"
+                "objective",
+                "scope"
             ],
             "properties": {
                 "id": {
@@ -48,6 +49,16 @@
                 },
                 "issue": {
                     "type": "string"
+                },
+                "scope": {
+                    "$ref": "#/$defs/scope"
+                },
+                "requiredParticipants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
                 }
             }
         },
@@ -184,7 +195,8 @@
                 "implementation",
                 "contractEvolution",
                 "protected",
-                "frameworkChanges"
+                "frameworkChanges",
+                "externalCorrection"
             ],
             "properties": {
                 "implementation": {
@@ -223,6 +235,30 @@
                 },
                 "frameworkChanges": {
                     "type": "boolean"
+                },
+                "implementationDomains": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "implementationComponents": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "implementationFiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1
+                    }
+                },
+                "externalCorrection": {
+                    "$ref": "#/$defs/externalCorrection"
                 }
             }
         },
@@ -290,6 +326,75 @@
         }
     },
     "$defs": {
+        "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "domains",
+                "includeSubdomains",
+                "components",
+                "files"
+            ],
+            "properties": {
+                "domains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "includeSubdomains": {
+                    "type": "boolean"
+                },
+                "components": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "files": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                }
+            }
+        },
+        "externalCorrection": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["policy"],
+            "properties": {
+                "policy": {
+                    "enum": ["report-only", "blocking-corrections", "authorized-corrections"]
+                },
+                "delegatedDomains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedParticipants": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedComponents": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "delegatedFiles": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedDomains": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedParticipants": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedComponents": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                },
+                "authorizedFiles": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1}
+                }
+            }
+        },
         "status": {
             "enum": [
                 "approved",
@@ -333,7 +438,8 @@
                     "enum": [
                         "new",
                         "reuse",
-                        "extend"
+                        "extend",
+                        "modify"
                     ]
                 },
                 "status": {
@@ -406,15 +512,14 @@
                         }
                     },
                     "then": {
-                        "required": [
-                            "registration"
-                        ],
-                        "not": {
-                            "required": [
-                                "declaration"
-                            ]
-                        }
+                        "required": ["registration"]
                     }
+                },
+                {
+                    "if": {
+                        "properties": {"change": {"const": "modify"}}
+                    },
+                    "then": {"required": ["registration", "declaration"]}
                 },
                 {
                     "if": {

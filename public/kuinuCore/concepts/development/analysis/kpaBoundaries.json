@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "KPA is development-only, headless and deterministic. It parses source without importing or executing analyzed application modules. Acorn is an isolated development dependency; no application runtime dependency or build step is introduced. ProtocolAnalyzer coordinates ordinary JavaScript engine classes. Runtime validation remains authoritative. KPA reuses the pure LayerDeclaration validator for statically extracted Nadira layers. This provides shared declaration checks, not complete runtime parity."
+        "description": "KPA is development-only, headless and deterministic. It parses source without importing or executing analyzed application modules. Acorn is an isolated development dependency; no application runtime dependency or build step is introduced. ProtocolAnalyzer coordinates ordinary JavaScript engine classes. Runtime validation remains authoritative. KPA reuses the pure LayerDeclaration validator for statically extracted Nadira layers. This provides shared declaration checks, not complete runtime parity. An optional engineering perspective annotates responsibility from explicit domain, component and file scope plus Blueprint authority; it never changes diagnostic status or suppresses global findings. Invalid or incomplete perspective declarations yield indeterminate attribution. Compact agent output includes in-scope actions, integration findings, external blockers, informational findings and unresolved attribution. Baseline comparison is evidence, not proof that a newly observed finding was introduced."
     },
     "properties": {
         "knowledgeKind": {

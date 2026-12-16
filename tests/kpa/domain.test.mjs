@@ -23,13 +23,19 @@ test("source loader rejects external and escaping references", async () => {
     assert.throws(() => loader.resolveReference({file: "public/config/domainModel.json", reference: "../../../outside.js"}))
     await assert.rejects(loader.load("../outside.js"))
 })
-test("rejects duplicate domains and unknown explicit domains", async () => {
+test("rejects duplicate domains and contains components with unknown explicit domains", async () => {
     const resolve = async (framework, application) => new DomainModelResolver({loader: {
         loadJSON: async file => ({file, model: file === "framework" ? framework : application}),
         resolveReference: ({reference}) => reference
     }}).resolve({frameworkFile: "framework", applicationFile: "application"})
     await assert.rejects(resolve({domains: {demo: {}}}, {demo: {}}), /duplicate domain/)
-    await assert.rejects(resolve({interactionComponents: {Example: {path: "Example.js", access: {instantiate: {scope: "explicit", domains: ["kuinu.missing"]}}}}}, {}), /unknown explicit domain/)
+    const result = await resolve({interactionComponents: {
+        Example: {path: "Example.js", access: {instantiate: {scope: "explicit", domains: ["kuinu.missing"]}}},
+        Healthy: {path: "Healthy.js"}
+    }}, {})
+    assert.deepEqual(result.modules.map(module=>module.id),["kuinu.Healthy"])
+    assert.equal(result.unavailableModules[0].id,"kuinu.Example")
+    assert.match(result.unavailableModules[0].reason,/unknown explicit access domain/)
 })
 
 test("recognizes the runtime registry's domain semantics, knowledge and discovery metadata", async () => {

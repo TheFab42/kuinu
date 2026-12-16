@@ -86,7 +86,7 @@
                 },
                 {
                     "id": "perspectives",
-                    "objective": "Separate declared structure, live ownership, semantic relations and compatibility evidence; establish assignment scope separately.",
+                    "objective": "Separate declared structure, live ownership, semantic relations and compatibility evidence; interpret KPA responsibility through the assignment's authoritative scope.",
                     "concepts": [
                         "composition",
                         "ownership",
@@ -96,7 +96,7 @@
                         "kpaFindingSemantics",
                         "executionAuthorization"
                     ],
-                    "misconception": "A semantic edge is not ownership or permission; a compatible relationship is not proof of correct behavior.",
+                    "misconception": "A semantic edge is not ownership or permission; perspective changes responsibility, not architectural validity.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
@@ -169,7 +169,7 @@
                 },
                 {
                     "id": "engineering",
-                    "objective": "Apply Design, Implement & Verify, and Review & Evolve; establish scope, verify evidence and welcome creative evolution while preserving functional intent.",
+                    "objective": "Apply Design, Implement & Verify, and Review & Evolve; use semantic authority and KPA finding guidance to preserve scope, evidence and functional intent.",
                     "concepts": [
                         "developmentApproach",
                         "correctionApproach",
@@ -177,6 +177,7 @@
                         "developmentPhase3",
                         "aiVerificationWorkflow",
                         "regressionComparison",
+                        "kpaFindingSemantics",
                         "kpaCoverageLimits",
                         "engineeringCycle",
                         "creativeEvolution",

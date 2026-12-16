@@ -4,6 +4,18 @@ import {fileURLToPath} from "node:url"
 import {ProtocolAnalyzer} from "../../tools/kpa/engine/ProtocolAnalyzer.js"
 import {briefKnowledge} from "../../tools/kpa/engine/ReportView.js"
 import {KnowledgeCatalog} from "../../tools/kpa/engine/KnowledgeCatalog.js"
+
+const academyModules = [
+    "mentalModel",
+    "participants",
+    "protocol",
+    "perspectives",
+    "compositionCommunication",
+    "resolution",
+    "engineering",
+    "visualDesign"
+]
+
 test("discovers registered knowledge and describes classes and playbooks",async()=>{
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url))})
     const catalog=new KnowledgeCatalog(report)
@@ -78,7 +90,7 @@ test("Academy curriculum resolves concepts and exposes architectural perspective
     const lesson=catalog.describe("aiArchitectureLearningPath")
     assert.equal(lesson.status,"resolved")
     const properties=lesson.entry.properties
-    assert.equal(properties.modules.value.length,7)
+    assert.deepEqual(properties.modules.value.map(module=>module.id),academyModules)
     assert.equal(properties.advancedCases.value.length,5)
     assert.equal(properties.perspectiveLesson.value.perspectives.length,5)
     assert.ok(lesson.relationships.every(r=>r.status==="resolved"))
@@ -91,7 +103,7 @@ test("Academy brief projection preserves essential learning without duplicating 
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
     const full=new KnowledgeCatalog(report).describe("aiArchitectureLearningPath")
     const brief=briefKnowledge(full)
-    assert.equal(brief.modules.length,7)
+    assert.deepEqual(brief.modules.map(module=>module.id),academyModules)
     assert.equal(brief.perspectives.length,5)
     assert.equal(brief.resolutionOrder.length,3)
     assert.equal(brief.advancedCases.length,5)

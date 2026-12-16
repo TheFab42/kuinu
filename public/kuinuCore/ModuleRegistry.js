@@ -130,6 +130,7 @@ export class ModuleRegistry {
     #declarationsByClass = new WeakMap()
     #live = new Set()
     #semanticRevision = 0
+    #registrationDiagnostics = []
     #identities = new WeakMap()
     #ownedInstances = new WeakMap()
     #instanceLifecycle
@@ -284,6 +285,87 @@ export class ModuleRegistry {
         }
     }
 
+    #rejectModule(metadata, reason, diagnostics, domainsById, moduleRegistry) {
+        const node = domainsById.get(metadata?.domain)
+        if (!metadata || !node?.modules.has(metadata.className)) return
+        node.modules.delete(metadata.className)
+        moduleRegistry.delete(metadata.id)
+        diagnostics.push(Object.freeze({
+            status: "unavailable",
+            domain: metadata.domain,
+            entity: metadata.id,
+            source: metadata.url ?? metadata.path ?? null,
+            reason,
+            dependencyImpact: "This component is unavailable; dependent declarations require independent validation."
+        }))
+        console.error(`Registry | component rejected [${metadata.id}]`, reason)
+    }
+
+    #recordKnowledgeDiagnostic(node, entity, source, reason, diagnostics) {
+        node.knowledgeStatus.complete = false
+        const diagnostic = Object.freeze({
+            status: "incomplete",
+            domain: node.id,
+            entity,
+            source: source ?? node.domainModelUrl ?? null,
+            reason,
+            dependencyImpact: "Semantic knowledge depending on this declaration is unavailable."
+        })
+        node.knowledgeStatus.diagnostics.push(diagnostic)
+        diagnostics.push(diagnostic)
+        console.error(`Registry | incomplete knowledge [${node.id}:${entity}]`, reason)
+    }
+
+    #replaceDomainSemantics(node, replacement) {
+        const semantics = {...(node.semanticMetadata.semantics ?? {}), ...replacement}
+        node.semanticMetadata = Object.freeze({...node.semanticMetadata, semantics: this.#snapshotDeclaration(semantics, node.id + ".semantics")})
+    }
+
+    #rejectConcept(node, name, reason, source, diagnostics) {
+        const concepts = {...(node.semanticMetadata.knowledge?.concepts ?? {})}
+        if (!Object.hasOwn(concepts, name)) return
+        delete concepts[name]
+        const knowledge = {...node.semanticMetadata.knowledge, concepts}
+        node.semanticMetadata = Object.freeze({...node.semanticMetadata,
+            knowledge: this.#snapshotDeclaration(knowledge, node.id + ".knowledge")})
+        this.#recordKnowledgeDiagnostic(node, node.id + ":" + name,
+            source ?? node.conceptSources?.get(name), reason, diagnostics)
+    }
+
+    #removeCompositionMember(metadata, memberName, layer) {
+        const removeMember = (composition, subscriptions) => ({
+            composition: Object.fromEntries(Object.entries(composition ?? {}).filter(([name]) => name !== memberName)),
+            subscriptions: Object.fromEntries(Object.entries(subscriptions ?? {}).filter(([, entry]) =>
+                entry.target?.composition !== memberName))
+        })
+        if (layer === null && metadata.entityDeclaration?.layer?.composition) {
+            const current = metadata.entityDeclaration
+            const filtered = removeMember(current.layer.composition, current.layer.subscriptions)
+            metadata.entityDeclaration = this.#snapshotDeclaration({
+                ...current,
+                layer: {...current.layer, ...filtered}
+            }, metadata.id + ".entityDeclaration")
+        }
+        const declarations = {}
+        for (const [name, declaration] of Object.entries(metadata.declarations)) {
+            if (layer !== null && name !== layer) {
+                declarations[name] = declaration
+                continue
+            }
+            const behavior = declaration.targetBehavior
+            if (!behavior?.composition) {
+                declarations[name] = declaration
+                continue
+            }
+            const filtered = removeMember(behavior.composition, behavior.subscriptions)
+            declarations[name] = this.#snapshotDeclaration({
+                ...declaration,
+                targetBehavior: {...behavior, ...filtered}
+            }, metadata.id + "/" + name)
+        }
+        metadata.declarations = Object.freeze(declarations)
+    }
+
     async #registerDomainModel(kuinuModel, userModel, kuinuUrl, userUrl) {
         this.#assertObject(kuinuModel, "Kuinu domain model")
         this.#assertObject(userModel, "user domain model")
@@ -304,14 +386,17 @@ export class ModuleRegistry {
         }
         const moduleRegistry = new Map()
         const domainsById = new Map()
-        await this.#registerDomain(kuinuModel, "kuinu", moduleRegistry, domainsById, kuinuUrl, null)
+        const registrationDiagnostics = []
+        await this.#registerDomain(kuinuModel, "kuinu", moduleRegistry, domainsById, kuinuUrl, null, registrationDiagnostics)
         for (const [name, domain] of Object.entries(userModel)) {
-            await this.#registerDomain(domain, `kuinu.${name}`, moduleRegistry, domainsById, userUrl, domainsById.get("kuinu"))
+            await this.#registerDomain(domain, `kuinu.${name}`, moduleRegistry, domainsById, userUrl, domainsById.get("kuinu"), registrationDiagnostics)
         }
         if (userUrl) {
             for (const metadata of moduleRegistry.values()) {
                 for (const policy of Object.values(metadata.access)) {
-                    if (policy?.scope === "explicit" && policy.domains.some(id => !domainsById.has(id))) throw new Error("Registry | unknown explicit domain: " + metadata.id)
+                    if (policy?.scope === "explicit" && policy.domains.some(id => !domainsById.has(id))) {
+                        this.#rejectModule(metadata, "unknown explicit access domain", registrationDiagnostics, domainsById, moduleRegistry)
+                    }
                 }
             }
         }
@@ -324,143 +409,282 @@ export class ModuleRegistry {
             }
             // Validate ownership against the complete registered class catalog.
             // This is a declaration check, not runtime component instantiation.
-            for (const metadata of moduleRegistry.values()) {
+            for (const metadata of [...moduleRegistry.values()]) {
                 for (const declaration of Object.values(metadata.declarations)) {
                     for (const targetId of declaration.ownership?.children ?? []) {
                         const target = moduleRegistry.get(targetId)
                         const type = target?.module[target.className]?.type
                         if (!["Workspace", "Orchestrator", "interactionComponent"].includes(type)) {
-                            throw new Error("Registry | invalid declared ownership target [" +
-                                metadata.id + " -> " + targetId + "]")
+                            this.#rejectModule(metadata, "invalid declared ownership target [" + targetId + "]",
+                                registrationDiagnostics, domainsById, moduleRegistry)
+                            break
                         }
                     }
+                    if (!moduleRegistry.has(metadata.id)) break
                 }
             }
             for (const node of domainsById.values()) {
                 const {semantics, knowledge} = node.semanticMetadata
                 if (knowledge && Object.hasOwn(knowledge, "concepts")) {
                     this.#assertObject(knowledge.concepts, "knowledge concepts")
-                    for (const [name, concept] of Object.entries(knowledge.concepts)) {
-                        SemanticIdentity.concept(node.id, name)
-                        this.#assertObject(concept, "knowledge concept")
-                    }
                 }
                 if (semantics && Object.hasOwn(semantics, "knowledgeImports")) {
-                    if (!Array.isArray(semantics.knowledgeImports)) throw new Error("Registry | invalid knowledge imports")
-                    for (const imported of semantics.knowledgeImports) {
-                        SemanticIdentity.domain(imported)
-                        if (!domainsById.has(imported)) throw new Error("Registry | unknown knowledge import: " + imported)
+                    if (!Array.isArray(semantics.knowledgeImports)) {
+                        this.#recordKnowledgeDiagnostic(node, "knowledgeImports", node.domainModelUrl,
+                            "invalid knowledge imports", registrationDiagnostics)
+                        this.#replaceDomainSemantics(node, {knowledgeImports: []})
+                    } else {
+                        const validImports = []
+                        for (const imported of semantics.knowledgeImports) {
+                            try {
+                                SemanticIdentity.domain(imported)
+                                if (!domainsById.has(imported)) throw new Error("unknown knowledge import: " + imported)
+                                validImports.push(imported)
+                            } catch (error) {
+                                this.#recordKnowledgeDiagnostic(node, "knowledgeImports", node.domainModelUrl,
+                                    error.message, registrationDiagnostics)
+                            }
+                        }
+                        if (validImports.length !== semantics.knowledgeImports.length) this.#replaceDomainSemantics(node, {knowledgeImports: validImports})
                     }
                 }
                 if (semantics && Object.hasOwn(semantics, "capabilities")) {
-                    this.#assertObject(semantics.capabilities, "domain capabilities")
+                    const validCapabilities = {}
                     for (const [name, capability] of Object.entries(semantics.capabilities)) {
-                        SemanticIdentity.domainCapability(node.id, name)
-                        this.#assertObject(capability, "domain capability")
-                        if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
-                        const provider = capability.provider
-                        this.#assertObject(provider, "capability provider")
-                        const metadata = moduleRegistry.get(provider.class)
-                        const declaration = metadata?.declarations[provider.layer]
-                        const target = declaration?.semantics?.capabilities
-                        if (!target || typeof provider.capability !== "string" ||
-                            !Object.hasOwn(target, provider.capability)) {
-                            throw new Error("Registry | unknown capability provider: " + node.id + ":" + name)
+                        try {
+                            SemanticIdentity.domainCapability(node.id, name)
+                            this.#assertObject(capability, "domain capability")
+                            if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
+                            const provider = capability.provider
+                            this.#assertObject(provider, "capability provider")
+                            const metadata = moduleRegistry.get(provider.class)
+                            const declaration = metadata?.declarations[provider.layer]
+                            const target = declaration?.semantics?.capabilities
+                            if (!target || typeof provider.capability !== "string" ||
+                                !Object.hasOwn(target, provider.capability)) {
+                                throw new Error("unknown capability provider: " + node.id + ":" + name)
+                            }
+                            validCapabilities[name] = capability
+                        } catch (error) {
+                            this.#recordKnowledgeDiagnostic(node, name, node.domainModelUrl,
+                                "domain capability unavailable: " + error.message, registrationDiagnostics)
                         }
                     }
+                    if (Object.keys(validCapabilities).length !== Object.keys(semantics.capabilities).length) {
+                        this.#replaceDomainSemantics(node, {capabilities: validCapabilities})
+                    }
                 }
-                for (const metadata of node.modules.values()) {
+            }
+        }
+        // Validate explicit identities only after all concepts and classes are known.
+        // A bad declaration is quarantined with its own registration, not the catalog.
+        const entityCandidates = []
+        for (const node of domainsById.values()) {
+            for (const [name, concept] of Object.entries(node.semanticMetadata.knowledge?.concepts ?? {})) {
+                if (!Object.hasOwn(concept, "identity")) continue
+                try {
+                    EntityDeclaration.validate(concept, {concept: true})
+                    if (concept.identity.id !== name) throw new Error("concept identity does not match registration")
+                } catch (error) {
+                    this.#rejectConcept(node, name, error.message, undefined, registrationDiagnostics)
+                    continue
+                }
+                const registration = node.id + ":" + name
+                entityCandidates.push({id: concept.identity.id, source: registration, declaration: concept,
+                    registrations: [registration], domain: node.id, node, conceptName: name})
+            }
+        }
+        for (const metadata of [...moduleRegistry.values()]) {
+            const componentClass = metadata.module[metadata.className]
+            const descriptor = Object.getOwnPropertyDescriptor(componentClass, "declaration")
+            if (!descriptor?.value || !Object.hasOwn(descriptor.value, "identity")) continue
+            try {
+                const declaration = this.#snapshotDeclaration(descriptor.value, metadata.id)
+                EntityDeclaration.validate(declaration)
+                entityCandidates.push({id: declaration.identity.id, source: componentClass, declaration,
+                    registrations: [metadata.id], domain: metadata.domain, metadata})
+                metadata.entityDeclaration = declaration
+            } catch (error) {
+                this.#rejectModule(metadata, "invalid entity declaration: " + error.message,
+                    registrationDiagnostics, domainsById, moduleRegistry)
+            }
+        }
+        const candidatesById = new Map()
+        for (const candidate of entityCandidates) {
+            if (!candidatesById.has(candidate.id)) candidatesById.set(candidate.id, [])
+            candidatesById.get(candidate.id).push(candidate)
+        }
+        const rejectedEntities = new Set()
+        for (const [id, candidates] of candidatesById) {
+            if (candidates.length < 2) continue
+            rejectedEntities.add(id)
+            for (const candidate of candidates) {
+                const reason = "duplicate entity identity: " + id
+                if (candidate.node) this.#rejectConcept(candidate.node, candidate.conceptName, reason,
+                    undefined, registrationDiagnostics)
+                else this.#rejectModule(candidate.metadata, reason, registrationDiagnostics, domainsById, moduleRegistry)
+            }
+        }
+        const entities = new Map(entityCandidates
+            .filter(candidate => !rejectedEntities.has(candidate.id))
+            .map(candidate => [candidate.id, candidate]))
+        const foundationalRelations = new Set([
+            "contains","represents","produces","requires","hasIngredient","uses","refersTo",
+            "associatedWith","instanceOf","inverseOf","bakes","bakedBy","consumes","fedBy","feeds"
+        ])
+        let changed = true
+        while (changed) {
+            changed = false
+            for (const candidate of [...entities.values()]) {
+                let reason
+                for (const [relation, targets] of Object.entries(candidate.declaration.relations ?? {})) {
+                    const relationMatches = [...entities.values()].filter(entry =>
+                        entry.declaration.identity.type === "Concept" &&
+                        (entry.id === relation || entry.registrations.some(registration => registration.endsWith(":" + relation))))
+                    if (relationMatches.length !== 1 && !foundationalRelations.has(relation)) {
+                        reason = "unknown or ambiguous relationship type: " + relation
+                        break
+                    }
+                    for (const target of targets) {
+                        const matches = target.includes(":")
+                            ? [...entities.values()].filter(entry => entry.registrations.includes(target))
+                            : entities.has(target) ? [entities.get(target)] : []
+                        if (matches.length !== 1) {
+                            reason = "missing, ambiguous or rejected relationship target: " + relation + " -> " + target
+                            break
+                        }
+                    }
+                    if (reason) break
+                }
+                if (!reason) continue
+                entities.delete(candidate.id)
+                rejectedEntities.add(candidate.id)
+                changed = true
+                if (candidate.node) this.#rejectConcept(candidate.node, candidate.conceptName, reason,
+                    undefined, registrationDiagnostics)
+                else this.#rejectModule(candidate.metadata, reason, registrationDiagnostics, domainsById, moduleRegistry)
+            }
+        }
+        // Rejecting a relationship target invalidates only its declaring entity.
+        // Descriptive knowledge imports and semantic annotations remain non-executable.
+        for (const metadata of [...moduleRegistry.values()]) {
+            const componentClass = metadata.module[metadata.className]
+            const descriptor = Object.getOwnPropertyDescriptor(componentClass, "declaration")
+            if (descriptor?.value && Object.hasOwn(descriptor.value, "identity") &&
+                rejectedEntities.has(descriptor.value.identity.id)) {
+                this.#rejectModule(metadata, "entity identity or relationship was rejected",
+                    registrationDiagnostics, domainsById, moduleRegistry)
+            }
+        }
+        for (const node of domainsById.values()) {
+            const semantics = node.semanticMetadata.semantics
+            if (semantics?.capabilities) {
+                    const validCapabilities = {}
+                    for (const [name, capability] of Object.entries(semantics.capabilities)) {
+                        try {
+                            if (Object.hasOwn(capability, "concept")) validateConcept(capability.concept)
+                            const provider = capability.provider
+                            const metadata = moduleRegistry.get(provider?.class)
+                            const target = metadata?.declarations[provider?.layer]?.semantics?.capabilities
+                            if (!target || !Object.hasOwn(target, provider.capability)) {
+                                throw new Error("capability provider is unavailable")
+                            }
+                            validCapabilities[name] = capability
+                        } catch (error) {
+                            this.#recordKnowledgeDiagnostic(node, name, node.domainModelUrl,
+                                "domain capability unavailable: " + error.message, registrationDiagnostics)
+                        }
+                    }
+                    if (Object.keys(validCapabilities).length !== Object.keys(semantics.capabilities).length) {
+                        this.#replaceDomainSemantics(node, {capabilities: validCapabilities})
+                    }
+            }
+            for (const metadata of node.modules.values()) {
                     for (const declaration of Object.values(metadata.declarations)) {
                         for (const reference of declaration.semantics?.concepts ?? []) {
                             try { validateConcept(reference) }
                             catch (error) {
-                                console.error(`Registry | incomplete descriptive knowledge [${metadata.id}]`, error)
+                                this.#recordKnowledgeDiagnostic(node, metadata.id, metadata.url,
+                                    "incomplete descriptive knowledge reference [" + reference + "]: " + error.message,
+                                    registrationDiagnostics)
                             }
                         }
                     }
-                }
             }
         }
-        // Validate explicit stable identities across the complete candidate catalog.
-        // Legacy declarations remain supported until their migration.
-        const entities = new Map()
-        const registerEntity = (declaration, source, registration, domain) => {
-            const id = declaration.identity.id
-            const previous = entities.get(id)
-            if (previous && previous.source !== source) throw new Error("Registry | duplicate entity identity: " + id)
-            if (previous) previous.registrations.push(registration)
-            else entities.set(id, {source, declaration, registrations: [registration], domain})
-        }
-        for (const node of domainsById.values()) {
-            for (const [name, concept] of Object.entries(node.semanticMetadata.knowledge?.concepts ?? {})) {
-                if (!Object.hasOwn(concept, "identity")) continue
-                EntityDeclaration.validate(concept, {concept: true})
-                const registration = node.id + ":" + name
-                registerEntity(concept, registration, registration, node.id)
-            }
-        }
-        for (const metadata of moduleRegistry.values()) {
-            const componentClass = metadata.module[metadata.className]
-            const descriptor = Object.getOwnPropertyDescriptor(componentClass, "declaration")
-            if (!descriptor?.value || !Object.hasOwn(descriptor.value, "identity")) continue
-            const declaration = this.#snapshotDeclaration(descriptor.value, metadata.id)
-            EntityDeclaration.validate(declaration)
-            registerEntity(declaration, componentClass, metadata.id, metadata.domain)
-            metadata.entityDeclaration = declaration
-        }
-        // Resolve common entity relationships only after the complete stable
-        // identity catalog is available. A relation type and every target must
-        // resolve uniquely; unresolved references fail closed.
-        for (const [entityId, entry] of entities) {
-            for (const [relation, targets] of Object.entries(entry.declaration.relations ?? {})) {
-                const foundationalRelations = new Set([
-                    "contains","represents","produces","requires","hasIngredient","uses","refersTo",
-                    "associatedWith","instanceOf","inverseOf","bakes","bakedBy","consumes","fedBy","feeds"
-                ])
-                const relationEntry = entities.get(relation) ??
-                    [...entities.values()].find(candidate =>
-                        candidate.declaration.identity.type === "Concept" &&
-                        (candidate.declaration.identity.id === relation ||
-                            candidate.registrations.some(registration => registration.endsWith(":" + relation))))
-                if ((!relationEntry || relationEntry.declaration.identity.type !== "Concept") &&
-                    !foundationalRelations.has(relation)) {
-                    throw new Error("Registry | unknown relationship entity: " + entityId + "." + relation)
-                }
-                if (!relationEntry) continue
-                for (const target of targets) {
-                    const qualified = target.includes(":")
-                    const matches = qualified ?
-                        [...entities.values()].filter(candidate =>
-                            candidate.registrations.includes(target)) :
-                        entities.has(target) ? [entities.get(target)] : []
-                    if (matches.length !== 1) {
-                        throw new Error("Registry | unresolved or ambiguous entity reference: " +
-                            entityId + "." + relation + " -> " + target)
-                    }
-                }
-            }
-        }
-        // Resolve composition only after all explicit entity identities are known.
-        for (const metadata of moduleRegistry.values()) {
-            const composition = metadata.entityDeclaration?.layer?.composition
-            if (composition === undefined) continue
-            const children = new Set()
-            for (const member of Object.values(composition)) {
-                const registrations = entities.get(member.entity)?.registrations ?? []
-                if (registrations.length !== 1) throw new Error("Registry | missing or ambiguous composition entity: " + member.entity)
-                const target = moduleRegistry.get(registrations[0])
+        const compositionEntities = new Map([...entities.values()]
+            .flatMap(entry => entry.registrations.map(registration => [registration, entry])))
+        const checkComposition = (metadata, composition, layer) => {
+            if (!composition) return true
+            for (const [memberName, member] of Object.entries(composition)) {
+                const candidate = entities.get(member.entity)
+                const targetRegistration = candidate?.registrations.length === 1 ? candidate.registrations[0] : null
+                const target = targetRegistration ? moduleRegistry.get(targetRegistration) : null
                 const ownerType = metadata.module[metadata.className]?.type
                 const targetType = target?.module[target.className]?.type
-                if (!target || !this.#compositionAllowed(ownerType, targetType))
-                    throw new Error("Registry | unsupported composition target: " + member.entity)
-                children.add(target.id)
+                if (target && this.#compositionAllowed(ownerType, targetType)) continue
+                let minimum = 1
+                try { minimum = CompositionDeclaration.bounds(member.cardinality).min } catch {}
+                if (minimum === 0) {
+                    this.#removeCompositionMember(metadata, memberName, layer)
+                    registrationDiagnostics.push(Object.freeze({
+                        status: "incomplete", domain: metadata.domain, entity: metadata.id,
+                        source: metadata.url, reason: "optional composition participant unavailable: " + member.entity,
+                        dependencyImpact: "The optional composition relationship was rejected; the owner remains operational."
+                    }))
+                    continue
+                }
+                this.#rejectModule(metadata, "mandatory composition participant unavailable: " + member.entity,
+                    registrationDiagnostics, domainsById, moduleRegistry)
+                return false
             }
-            metadata.compositionChildren = Object.freeze([...children])
+            return true
         }
+        for (const metadata of [...moduleRegistry.values()]) {
+            const entityComposition = metadata.entityDeclaration?.layer?.composition
+            if (!checkComposition(metadata, entityComposition, null)) continue
+            for (const [layer, declaration] of Object.entries(metadata.declarations)) {
+                if (!checkComposition(metadata, declaration.targetBehavior?.composition, layer)) break
+            }
+        }
+        for (const metadata of moduleRegistry.values()) {
+            const compositions = [
+                metadata.entityDeclaration?.layer?.composition,
+                ...Object.values(metadata.declarations).map(declaration => declaration.targetBehavior?.composition)
+            ].filter(Boolean)
+            const compositionChildren = compositions.flatMap(composition =>
+                Object.values(composition).map(member => {
+                    const entity = compositionEntities.get(member.entity)
+                    return entity?.registrations.length === 1 ? entity.registrations[0] : null
+                }).filter(Boolean))
+            const ownershipChildren = Object.values(metadata.declarations)
+                .flatMap(declaration => declaration.ownership?.children ?? [])
+            metadata.compositionChildren = Object.freeze([...new Set([...compositionChildren, ...ownershipChildren])])
+        }
+        const projectDomain = (domain, domainId) => {
+            const projected = {}
+            const node = domainsById.get(domainId)
+            for (const [key, value] of Object.entries(domain)) {
+                if (Object.hasOwn(this.#categoryTypes, key)) {
+                    projected[key] = Object.fromEntries(Object.entries(value ?? {}).filter(([name]) =>
+                        moduleRegistry.has(domainId + "." + name)))
+                } else if (key === "domains") {
+                    projected.domains = Object.fromEntries(Object.entries(value ?? {}).map(([name, child]) =>
+                        [name, projectDomain(child, domainId + "." + name)]))
+                } else if (["semantics", "knowledge", "discovery"].includes(key)) {
+                    projected[key] = node?.semanticMetadata[key] ?? {}
+                } else {
+                    projected[key] = value
+                }
+            }
+            return projected
+        }
+        const registeredDomainModel = {kuinu: projectDomain(domainModel.kuinu, "kuinu")}
         this.#entityCatalog = entities
-        this.#domainModel = domainModel
+        this.#domainModel = registeredDomainModel
         this.#moduleRegistry = moduleRegistry
         this.#domainsById = domainsById
+        this.#registrationDiagnostics = registrationDiagnostics
         this.#semanticRevision++
     }
 
@@ -659,9 +883,11 @@ export class ModuleRegistry {
         return declarations
     }
 
-    async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent) {
+    async #registerDomain(domain, domainId, moduleRegistry, domainsById, domainModelUrl, parent, registrationDiagnostics) {
         this.#assertObject(domain, `domain [${domainId}]`)
         const semanticMetadata = {}
+        const knowledgeErrors = []
+        const conceptSources = new Map()
         for (const section of ["semantics", "knowledge", "discovery"]) {
             if (!Object.hasOwn(domain, section)) continue
             this.#assertObject(domain[section], domainId + "." + section)
@@ -679,8 +905,11 @@ export class ModuleRegistry {
                     this.#assertObject(concept, "knowledge concept")
                     SemanticIdentity.concept(domainId, name)
                     if (!Object.hasOwn(concept, "path")) {
-                        if (Object.hasOwn(concept, "identity")) EntityDeclaration.validate(concept, {concept: true})
-                        return [name, this.#snapshotDeclaration(concept, domainId + ":" + name)]
+                        if (Object.hasOwn(concept, "identity")) {
+                            EntityDeclaration.validate(concept, {concept: true})
+                            if (concept.identity.id !== name) throw new Error("Registry | concept identity does not match registration")
+                        }
+                        return [name, this.#snapshotDeclaration(concept, domainId + ":" + name), domainModelUrl]
                     }
                     if (Object.keys(concept).length !== 1 || typeof concept.path !== "string" || !concept.path.trim()) {
                         throw new Error("Registry | invalid concept file reference: " + domainId + ":" + name)
@@ -691,23 +920,40 @@ export class ModuleRegistry {
                     const declaration = await response.json()
                     this.#assertObject(declaration, "knowledge concept file")
                     if (Object.hasOwn(declaration, "path")) throw new Error("Registry | nested concept file reference")
-                    if (Object.hasOwn(declaration, "identity")) EntityDeclaration.validate(declaration, {concept: true})
-                    return [name, this.#snapshotDeclaration(declaration, domainId + ":" + name)]
+                    if (Object.hasOwn(declaration, "identity")) {
+                        EntityDeclaration.validate(declaration, {concept: true})
+                        if (declaration.identity.id !== name) throw new Error("Registry | concept identity does not match registration")
+                    }
+                    return [name, this.#snapshotDeclaration(declaration, domainId + ":" + name), url.href]
                 }))
                 const concepts = []
                 for (let index = 0; index < results.length; index++) {
                     const result = results[index]
-                    if (result.status === "fulfilled") concepts.push(result.value)
-                    else console.error(`Registry | concept rejected [${domainId}:${conceptEntries[index][0]}]`, result.reason)
+                    if (result.status === "fulfilled") {
+                        concepts.push([result.value[0], result.value[1]])
+                        conceptSources.set(result.value[0], result.value[2])
+                    }
+                    else knowledgeErrors.push({
+                        entity: domainId + ":" + conceptEntries[index][0],
+                        source: conceptEntries[index][1]?.path
+                            ? new URL(conceptEntries[index][1].path, domainModelUrl).href
+                            : domainModelUrl,
+                        reason: result.reason?.message ?? String(result.reason)
+                    })
                 }
                 metadata = {...metadata, concepts: Object.fromEntries(concepts)}
             }
             semanticMetadata[section] = this.#snapshotDeclaration(metadata, domainId + "." + section)
         }
         const node = {id: domainId, parent, domains: new Map(), modules: new Map(),
-            semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl}
+            semanticMetadata: Object.freeze(semanticMetadata), domainModelUrl,
+            conceptSources,
+            knowledgeStatus: {complete: knowledgeErrors.length === 0, diagnostics: []}}
         domainsById.set(domainId, node)
         if (parent) parent.domains.set(domainId, node)
+        for (const failure of knowledgeErrors) {
+            this.#recordKnowledgeDiagnostic(node, failure.entity, failure.source, failure.reason, registrationDiagnostics)
+        }
         for (const category of Object.keys(domain)) {
             if (!["domains", "semantics", "knowledge", "discovery"].includes(category) && !Object.hasOwn(this.#categoryTypes, category)) {
                 throw new Error(`Registry | unknown category [${domainId}.${category}]`)
@@ -718,32 +964,49 @@ export class ModuleRegistry {
             this.#assertObject(modules, `category [${domainId}.${category}]`)
             for (const [className, metadata] of Object.entries(modules)) {
                 const id = `${domainId}.${className}`
-                if (!className || className.includes(".") || moduleRegistry.has(id)) {
-                    throw new Error(`Registry | invalid or duplicate module [${id}]`)
+                let moduleUrl
+                try {
+                    if (!className || className.includes(".") || moduleRegistry.has(id)) {
+                        throw new Error("invalid or duplicate module")
+                    }
+                    this.#assertObject(metadata, `module [${id}]`)
+                    if (typeof metadata.path !== "string" || !metadata.path.trim()) {
+                        throw new Error("missing module path")
+                    }
+                    if (Object.hasOwn(metadata, "discovery")) this.#validateDiscovery(metadata.discovery)
+                    const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
+                    moduleUrl = new URL(metadata.path, domainModelUrl).href
+                    const existing = this.#moduleRegistry.get(id)
+                    const module = existing?.url === moduleUrl
+                        ? existing.module
+                        : await import(moduleUrl)
+                    if (typeof module[className] !== "function") {
+                        throw new Error("class export not found: " + className)
+                    }
+                    const declarations = this.#resolveDeclarations(module[className])
+                    if (["interactionComponent", "orchestrator", "api"].includes(type) && !Object.keys(declarations).length) {
+                        throw new Error("missing class declaration")
+                    }
+                    for (const declaration of Object.values(declarations)) {
+                        this.#validateDeclaration(declaration, type, id)
+                    }
+                    const registered = {id, className, domain: domainId, type, access,
+                        discovery: metadata.discovery ? this.#snapshotDeclaration(metadata.discovery, id + '.discovery') : undefined,
+                        path: metadata.path, url: moduleUrl, module, declarations}
+                    moduleRegistry.set(id, registered)
+                    node.modules.set(className, registered)
+                } catch (error) {
+                    const diagnostic = Object.freeze({
+                        status: "unavailable",
+                        domain: domainId,
+                        entity: id,
+                        source: moduleUrl ?? metadata?.path ?? domainModelUrl,
+                        reason: error.message,
+                        dependencyImpact: "This component was not registered; mandatory dependants are validated separately."
+                    })
+                    registrationDiagnostics.push(diagnostic)
+                    console.error(`Registry | component rejected [${id}]`, error)
                 }
-                this.#assertObject(metadata, `module [${id}]`)
-                if (typeof metadata.path !== "string" || !metadata.path.trim()) {
-                    throw new Error(`Registry | missing path for [${id}]`)
-                }
-                if (Object.hasOwn(metadata, "discovery")) this.#validateDiscovery(metadata.discovery)
-                const access = this.#normalizeAccess(Object.hasOwn(metadata, "access") ? metadata.access : {})
-                const moduleUrl = new URL(metadata.path, domainModelUrl).href
-                const existing = this.#moduleRegistry.get(id)
-                const module = existing?.url === moduleUrl
-                    ? existing.module
-                    : await import(moduleUrl)
-                if (typeof module[className] !== "function") {
-                    throw new Error(`Registry | export [${className}] not found in [${metadata.path}]`)
-                }
-                const declarations = this.#resolveDeclarations(module[className])
-                if (["interactionComponent", "orchestrator", "api"].includes(type) && !Object.keys(declarations).length) {
-                    throw new Error("Registry | missing class declaration: " + id)
-                }
-                for (const declaration of Object.values(declarations)) {
-                    this.#validateDeclaration(declaration, type, id)
-                }
-                moduleRegistry.set(id, {id, className, domain: domainId, type, access, discovery: metadata.discovery ? this.#snapshotDeclaration(metadata.discovery, id + '.discovery') : undefined, path: metadata.path, url: moduleUrl, module, declarations})
-                node.modules.set(className, moduleRegistry.get(id))
             }
         }
         const subDomains = domain.domains ?? {}
@@ -752,7 +1015,7 @@ export class ModuleRegistry {
             if (!name || name.includes(".") || /\s/.test(name)) {
                 throw new Error(`Registry | invalid domain name [${name}]`)
             }
-            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, domainsById, domainModelUrl, node)
+            await this.#registerDomain(subDomain, `${domainId}.${name}`, moduleRegistry, domainsById, domainModelUrl, node, registrationDiagnostics)
         }
     }
 
@@ -770,8 +1033,13 @@ export class ModuleRegistry {
             domains: Object.freeze([...this.#domainsById.values()].map(node => Object.freeze({
                 id: node.id, parent: node.parent?.id ?? null,
                 metadata: node.semanticMetadata ?? Object.freeze({}),
+                knowledgeStatus: Object.freeze({
+                    complete: node.knowledgeStatus?.complete ?? true,
+                    diagnostics: Object.freeze([...(node.knowledgeStatus?.diagnostics ?? [])])
+                }),
                 source: node.domainModelUrl ?? null
             }))),
+            registrationDiagnostics: Object.freeze([...this.#registrationDiagnostics]),
             classes: Object.freeze([...this.#moduleRegistry.values()].map(metadata => Object.freeze({
                 id: metadata.id, domain: metadata.domain, type: metadata.type,
                 componentType: ({
