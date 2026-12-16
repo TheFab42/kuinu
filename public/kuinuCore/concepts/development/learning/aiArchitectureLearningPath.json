@@ -137,7 +137,7 @@
                 },
                 {
                     "id": "resolution",
-                    "objective": "Trace the first blocking divergence to its responsible fulfiller and preserve established obligations.",
+                    "objective": "Trace the first blocking divergence to its responsible fulfiller and preserve established obligations. Identify and verify the blocking architectural premise before exploring alternative architectures.",
                     "concepts": [
                         "diagnosticWorkflow",
                         "rootCauseTrace",
@@ -146,7 +146,7 @@
                         "diagnoseData",
                         "executionAuthorization"
                     ],
-                    "misconception": "Do not assume the rejected contract or framework is defective.",
+                    "misconception": "Do not assume the rejected contract or framework is defective. Do not infer a global communication restriction from a single ownership-based addressing mechanism.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
@@ -155,6 +155,11 @@
                         "question": "Hypothetically, an orderSubmitted payload contains an integer instead of a string. Where should investigation start?",
                         "expected": "Trace the sender's fulfillment against the established string contract; do not weaken the receiver contract without approved evolution.",
                         "kind": "sourceReadingExercise"
+                    },
+                    "architecturalPremiseExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "Two participants are in separate ownership branches. Does failure of ancestor addressing prove they cannot communicate?",
+                        "expected": "No. Independently inspect ownership, composition, addressing, intended subscription, authorization and contract compatibility. Verify actual runtime admission and target resolution using source and KPA evidence. Identify the first blocking premise before considering proxies, ownership changes or Workspaces. Distinguish intended architecture from implemented capabilities; escalate only the precise unsupported requirement."
                     }
                 },
                 {
