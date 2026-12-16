@@ -1216,7 +1216,7 @@
             "domains": {
                     "learning": {
                         "discovery": {"read": "global"},
-                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}}}
+                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}, "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"}, "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"}}}
                     },
                 "approaches": {
                     "discovery": {
