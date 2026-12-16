@@ -1,0 +1,22 @@
+{
+    "identity": {
+        "id": "visualDesignEngineering",
+        "name": "Visual design engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover application visual semantics and existing widgets before design. Ask for missing user preferences; approve a visual specification before implementation. Reuse established presentation roles and verify rendered appearance at supported breakpoints. Do not invent local styling or change global styles without authority."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "stylesetProtocol",
+            "executionAuthorization"
+        ]
+    }
+}
