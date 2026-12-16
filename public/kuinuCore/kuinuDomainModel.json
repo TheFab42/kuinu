@@ -1485,6 +1485,7 @@
                             "implementationPattern09": {
                                 "path": "./concepts/development/patterns/implementationPattern09.json"
                             },
+                        "implementationPattern10": {"path": "./concepts/development/patterns/implementationPattern10.json"},
                             "patternDomainVisualization": {
                                 "path": "./concepts/development/patterns/patternDomainVisualization.json"
                             }
