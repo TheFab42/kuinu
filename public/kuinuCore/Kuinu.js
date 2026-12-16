@@ -63,9 +63,8 @@ export class Kuinu {
         }
     }
 
-
     static type = "Kuinu"
-    static get version() { return "5.0.0"; }
+    static get version() { return "5.1.0"; }
     static get codename() { return "Nadira"; }
     static get releaseName() {
         return `${this.codename} v${this.version}`;
