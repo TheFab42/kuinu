@@ -14,5 +14,5 @@ test("declared behavior resolves named fulfillment and inferred input type",()=>
     assert.equal(result.dataModel().pizza.dataType,"string")
     assert.throws(()=>LayerDeclaration.fulfill(declaration,{}),/missing or invalid fulfillment/)
     assert.throws(()=>LayerDeclaration.fulfill(declaration,{dataModel:{}}),/duplicate/)
-    assert.throws(()=>LayerDeclaration.validate({stateMachine:{...stateMachine,defaultState:"Missing"}}),/initial state/)
+    assert.throws(()=>LayerDeclaration.validate({stateMachine:{...stateMachine,defaultState:"Missing"}}),/defaultState has no rule/)
 })

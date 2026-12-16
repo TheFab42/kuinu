@@ -1,0 +1,971 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "API",
+      "file": "public/kuinuCore/API.js",
+      "purpose": "Frontend service adapter connecting declared application services to external HTTP endpoints.",
+      "responsibilities": [
+        "Validate service definitions against class contracts",
+        "Validate request arguments and successful results",
+        "Construct and execute HTTP requests",
+        "Parse and transform configured responses",
+        "Execute declared outbound intent rules while preserving HTTP failure semantics"
+      ],
+      "interfaces": [
+        "Orchestrator: service invocation",
+        "Gate and Kuinu: runtime connection",
+        "Messenger: outbound intent actions",
+        "ContractHandler: value validation",
+        "External HTTP endpoint: request and response"
+      ],
+      "architecturalContext": "Owns technical service access rather than business workflow or UI. HTTP failure and intent outcomes are distinct. Legacy getData and registerService capabilities are incomplete.",
+      "internalStructure": [
+        "Single-layer declaration and definition validation",
+        "Gate and Messenger initialization",
+        "Service lookup and value validation",
+        "Fetch pipeline",
+        "Response rule evaluation and transformation"
+      ]
+    },
+    {
+      "name": "AuthenticationManager",
+      "file": "backend/kuinuCore/AuthenticationManager.php",
+      "purpose": "Verifies supplied credentials using a trusted identity provider and creates a session on successful authentication.",
+      "responsibilities": [
+        "Validate credential input",
+        "Consume an attempt before identity lookup",
+        "Validate identity provider results",
+        "Verify password hashes including dummy hash for unknown identities",
+        "Reject bcrypt truncation and create a session only on success"
+      ],
+      "interfaces": [
+        "Backend: trusted authentication caller",
+        "Identity provider callable: user identity and password hash",
+        "Attempt limiter callable: admission",
+        "SessionManager: session creation",
+        "PHP password functions: verification"
+      ],
+      "architecturalContext": "Does not own user records or HTTP cookies. Identity and rate-limit policies are supplied by trusted backend code.",
+      "internalStructure": [
+        "Constructor validation",
+        "Credential checks",
+        "Attempt admission",
+        "Identity lookup and password verification",
+        "Session creation"
+      ]
+    },
+    {
+      "name": "Backend",
+      "file": "backend/kuinuCore/Backend.php",
+      "purpose": "Server-side composition root for configured Kuinu services and HTTP request handling.",
+      "responsibilities": [
+        "Load backend and environment configuration",
+        "Resolve logical databases and runtime accounts",
+        "Validate service contracts, definitions and policies",
+        "Construct service handlers and procedure executors",
+        "Coordinate authenticated HTTP handling and session endpoints"
+      ],
+      "interfaces": [
+        "Backend and environment PHP configuration: domain and connection declarations",
+        "DatabaseConnector and ProcedureExecutor: database access",
+        "ServiceHandler: dispatch",
+        "AuthenticationManager, SessionManager and RateLimiter: authentication infrastructure",
+        "Frontend API: HTTP boundary"
+      ],
+      "architecturalContext": "Owns server-side configuration and HTTP composition, not application UI. Trusted identity and procedure mappings originate on the server. Migration administration is separate.",
+      "internalStructure": [
+        "Configuration loader",
+        "Logical database factory",
+        "Domain service validation and handler construction",
+        "Authenticated HTTP handling",
+        "Static serve entry point"
+      ]
+    },
+    {
+      "name": "BasicInteractionComponent",
+      "file": "public/kuinuCore/BasicInteractionComponent.js",
+      "purpose": "Minimal concrete InteractionComponent providing an empty interaction layer with a basic activation sequence.",
+      "responsibilities": [
+        "Declare an empty input data and intent contract",
+        "Provide a minimal behavioral activation sequence",
+        "Supply empty data model and default UI definition"
+      ],
+      "interfaces": [
+        "InteractionComponent: inherited layer definition, rendering and interaction capabilities",
+        "Owner: ordinary IC instantiation and fulfillment"
+      ],
+      "architecturalContext": "An ordinary IC, not infrastructure or a privileged component type. It supplies no business behavior, child composition or meaningful semantic description.",
+      "internalStructure": [
+        "Static layer declaration",
+        "Protected layer definition",
+        "Default, Activating and Activated states",
+        "Empty data and UI definitions",
+        "Unused private placeholder fields"
+      ]
+    },
+    {
+      "name": "Collection",
+      "file": "public/kuinuCore/Collection.js",
+      "purpose": "Reusable InteractionComponent that reconciles a collection of child instances against declared item identities.",
+      "responsibilities": [
+        "Resolve item list, identifier field, child class and fulfillment",
+        "Validate and normalize item identifiers",
+        "Retain existing child instances and register new ones",
+        "Request destruction of obsolete children and track pending removals",
+        "Scope bindings and callbacks to raw item identifiers",
+        "Reorder children and expose the current ordered collection"
+      ],
+      "interfaces": [
+        "InteractionComponent: inherited layer capabilities and render hook",
+        "Owner: className, idField, items and contractFulfillment inputs",
+        "Child components: item-scoped fulfillment",
+        "IC layer API: registerUIcomponent, removeUIcomponent, destructionStatus and reorderOwnedChildren",
+        "Consumers: collectionItems output binding"
+      ],
+      "architecturalContext": "Ordinary IC without privileged framework access. Does not own application data. Retained children are not automatically refreshed by reconciliation. Partial successful changes are retained on failure. Real materialization and ordering require integration verification. Legacy muh output remains a placeholder.",
+      "internalStructure": [
+        "Static protocol declaration",
+        "Layer definition and render hook",
+        "Data model and output fulfillment",
+        "Identity and retiring-item maps",
+        "Scoped fulfillment helper",
+        "Reconciliation algorithm",
+        "Default and Rendered states",
+        "Responsive inner shell"
+      ]
+    },
+    {
+      "name": "CompositionDeclaration",
+      "file": "public/kuinuCore/CompositionDeclaration.js",
+      "purpose": "Validate and plan declared composition.",
+      "responsibilities": [
+        "Validate members, cardinality and subscription references",
+        "Resolve a unique registration for a named member"
+      ],
+      "interfaces": [
+        "ModuleRegistry: composition validation and planning"
+      ],
+      "architecturalContext": "Planning does not instantiate components or grant authorization.",
+      "internalStructure": [
+        "Composition validation and cardinality bounds",
+        "Registration and subscription planning"
+      ]
+    },
+    {
+      "name": "ContractHandler",
+      "file": "public/kuinuCore/ContractHandler.js",
+      "purpose": "Registers and resolves declared fulfillment relationships between contract consumers and fulfillers.",
+      "responsibilities": [
+        "Register consumers and fulfillers with identity tokens",
+        "Validate contract definitions and fulfillment compatibility",
+        "Store instance, class and layered output contracts",
+        "Resolve value, binding and callback fulfillment",
+        "Protect callable fulfillment with lifecycle execution tracking",
+        "Release contract records during destruction"
+      ],
+      "interfaces": [
+        "Orchestrator and InteractionComponent: contract registration and lookup",
+        "DataResolver: fulfillment consumption and value validation",
+        "API and Messenger: shared value validation",
+        "ModuleRegistry: lifecycle binding",
+        "Kuinu: entity release"
+      ],
+      "architecturalContext": "Contracts express data and callable capabilities rather than intent subscriptions. Fulfillment providers remain responsible for their implementation. Reverse-index retention and cleanup authorization remain documented concerns.",
+      "internalStructure": [
+        "Consumer and fulfiller registries",
+        "Instance and class contract maps",
+        "Layered output contracts",
+        "Compatibility and value validation",
+        "Token-checked lookup methods",
+        "Lifecycle wrappers and reverse cleanup indexes"
+      ]
+    },
+    {
+      "name": "DataResolver",
+      "file": "public/kuinuCore/DataResolver.js",
+      "purpose": "Resolves declared internal data attributes from contract fulfillment and derived values.",
+      "responsibilities": [
+        "Select the active data model and attribute",
+        "Evaluate declared resolution methods in order",
+        "Resolve bindings, values, callbacks and recursive derivations",
+        "Detect circular derivation paths",
+        "Validate resolved values and declared defaults",
+        "Resolve output fulfillment according to its type"
+      ],
+      "interfaces": [
+        "InteractionComponent and Orchestrator: data models and layer selection",
+        "ContractHandler: value validation and caller-supplied fulfillment lookup",
+        "Declared modifiers and model resolver: derived values and cross-layer resolution"
+      ],
+      "architecturalContext": "Does not fetch external services or own application data. First non-undefined resolution wins, otherwise the declared default is returned. Callback resolution returns a callable lookup wrapper rather than eagerly executing the callback.",
+      "internalStructure": [
+        "Default model and parent identity",
+        "Input resolution loop",
+        "Recursive derivation path tracking",
+        "Output fulfillment resolution",
+        "Type verification through ContractHandler"
+      ]
+    },
+    {
+      "name": "DatabaseConnector",
+      "file": "backend/kuinuCore/DatabaseConnector.php",
+      "purpose": "Lazy PDO connection provider for MySQL or MariaDB databases.",
+      "responsibilities": [
+        "Validate database, charset and connection parameters",
+        "Build TCP or Unix socket DSN",
+        "Accept configured MySQL DSN",
+        "Create and reuse a PDO connection with native prepared statements and exception handling"
+      ],
+      "interfaces": [
+        "Backend and MigrationManager: connection configuration",
+        "ProcedureExecutor, SessionManager and RateLimiter: connection consumers",
+        "PHP PDO and MySQL driver: database connection"
+      ],
+      "architecturalContext": "Handles connectivity rather than service authorization, SQL business logic or migration policy. Runtime and migration account selection belongs to callers.",
+      "internalStructure": [
+        "Immutable configuration",
+        "DSN builder",
+        "Cached PDO connection",
+        "Connection options"
+      ]
+    },
+    {
+      "name": "DeclarationConstraints",
+      "file": "public/kuinuCore/DeclarationConstraints.js",
+      "purpose": "Share declaration section and property allowlists.",
+      "responsibilities": [
+        "Provide immutable structural constraints to validators"
+      ],
+      "interfaces": [
+        "EntityDeclaration and LayerDeclaration: structural allowlists"
+      ],
+      "architecturalContext": "Allowlists support validators; they do not replace behavioral validation.",
+      "internalStructure": [
+        "Frozen named arrays of permitted declaration keys"
+      ]
+    },
+    {
+      "name": "EntityDeclaration",
+      "file": "public/kuinuCore/EntityDeclaration.js",
+      "purpose": "Validate common entity metadata.",
+      "responsibilities": [
+        "Validate identities, properties and relation references",
+        "Distinguish concept and executable declarations"
+      ],
+      "interfaces": [
+        "ModuleRegistry: entity declaration validation",
+        "DeclarationConstraints: supported sections"
+      ],
+      "architecturalContext": "Entity metadata does not grant execution or discovery authority.",
+      "internalStructure": [
+        "Identity, section, relationship and property checks"
+      ]
+    },
+    {
+      "name": "FabElement",
+      "file": "public/kuinuCore/FabElement.js",
+      "purpose": "Base visual representation for Kuinu elements, InteractionComponents and Workspaces, managing their DOM shells and responsive styling.",
+      "responsibilities": [
+        "Materialize a DOM shell and preserve it during refresh",
+        "Resolve conditional stylesets and reconcile applied properties",
+        "Serialize refresh and presentation visibility changes",
+        "Manage structural parentage and shell ordering",
+        "Register responsive and DOM event callbacks",
+        "Release visual resources during destruction"
+      ],
+      "interfaces": [
+        "Kuinu via Gate: materialization, responsive registration, structural movement and cleanup",
+        "InteractionComponent and Workspace: inherited visual representation",
+        "StateMachine: internal rendering lifecycle",
+        "ModuleRegistry: lifecycle callback binding",
+        "Browser DOM: shell, attributes, events and native dialogs"
+      ],
+      "architecturalContext": "Visual representation is separate from ownership and application behavior. Refresh is not rematerialization. Stylesets are exclusive rather than cumulative. Recovery does not guarantee DOM rollback; reusable dematerialization is deferred.",
+      "internalStructure": [
+        "Identity, owner and structural parent",
+        "Internal rendering state machine",
+        "Gate capabilities",
+        "Shell and presentation parking state",
+        "Serialized refresh queue",
+        "Style resolution and reconciliation",
+        "Responsive and event handling",
+        "Resource release"
+      ]
+    },
+    {
+      "name": "Gate",
+      "file": "public/kuinuCore/Gate.js",
+      "purpose": "Capability-based connection mechanism for direct framework-level service invocation.",
+      "responsibilities": [
+        "Establish token-checked service handshakes",
+        "Expose and accept named services",
+        "Invoke connected services with caller identity",
+        "Check lifecycle admission and track execution",
+        "Release incoming and outgoing connections during destruction"
+      ],
+      "interfaces": [
+        "Framework component owners: expose and accept service definitions",
+        "ModuleRegistry: binds lifecycle guards and execution tracking",
+        "Kuinu: privileged cleanup invocation and connection release",
+        "Connected entities: named service invocation"
+      ],
+      "architecturalContext": "Gate carries framework capabilities, not application intents. Messenger handles intent contracts and subscriptions. Cleanup operations use a separate restricted invocation path; connection retention and authorization hardening remain documented concerns.",
+      "internalStructure": [
+        "Module-level handover and lifecycle indexes",
+        "Per-instance service definitions and connection maps",
+        "Reciprocal handshake",
+        "Synchronous lookup and asynchronous invocation",
+        "Cleanup allowlist and reverse connection tracking"
+      ]
+    },
+    {
+      "name": "InstanceLifecycle",
+      "file": "public/kuinuCore/InstanceLifecycle.js",
+      "purpose": "Tracks framework instance ownership, execution admission and permanent destruction independently of application state machines.",
+      "responsibilities": [
+        "Register instance ownership and lifecycle state",
+        "Reject new work involving closing ownership subtrees",
+        "Track admitted executions until settlement",
+        "Authorize destruction and status queries by owner identity",
+        "Separate immediate acceptance from asynchronous completion",
+        "Prepare the subtree before descendant-first cleanup"
+      ],
+      "interfaces": [
+        "ModuleRegistry: registration and ownership lookup",
+        "Kuinu: destruction coordination and resource cleanup callbacks",
+        "Gate, Messenger, StateMachine, ContractHandler and FabElement via runtime bindings: admission and execution tracking"
+      ],
+      "architecturalContext": "Does not define application behavior or directly release DOM and communication resources. Cleanup is delegated. Settlement is cooperative and failure is terminal. Overlapping destruction and detached asynchronous work remain integration concerns.",
+      "internalStructure": [
+        "WeakMap of instance records",
+        "Ancestor-aware admission checks",
+        "Execution completion tracking",
+        "Owner-authorized request and status methods",
+        "Subtree discovery, preparation and cleanup",
+        "Terminal success and failure recording"
+      ]
+    },
+    {
+      "name": "InteractionComponent",
+      "file": "public/kuinuCore/InteractionComponent.js",
+      "purpose": "Reusable interaction layer defining local behavior, data requirements and composition of visual or modality-independent interaction.",
+      "responsibilities": [
+        "Declare layer-specific interaction behavior",
+        "Resolve input data and expose output fulfillment",
+        "Compose and refresh owned UI components",
+        "Map incoming intents to local actions and send outgoing intents",
+        "Expose owner-authorized child removal and ordering capabilities"
+      ],
+      "interfaces": [
+        "FabElement: inherited visual shell and rendering lifecycle",
+        "Kuinu via Gate: creation, lookup, destruction and ordering",
+        "Messenger: intent exchange",
+        "StateMachine: local behavior",
+        "ContractHandler and DataResolver: data and fulfillment",
+        "RuntimeConstraints: settings and enums",
+        "Owner: input fulfillment"
+      ],
+      "architecturalContext": "Owns interaction logic, not application business workflow or direct API access. Structural parent and owner need not coincide. Visual implementation currently inherits FabElement.",
+      "internalStructure": [
+        "Layer definitions and protected APIs",
+        "Class declaration and contract accessors",
+        "Child registration and lookup",
+        "Behavioral state machines and intent mapping",
+        "Versioned UI definitions and render pipeline"
+      ]
+    },
+    {
+      "name": "KnowledgeResolver",
+      "file": "public/kuinuCore/KnowledgeResolver.js",
+      "purpose": "Resolve authorized semantic knowledge.",
+      "responsibilities": [
+        "Filter graph nodes and edges by read authorization",
+        "Discover and describe knowledge and resolve properties and capabilities"
+      ],
+      "interfaces": [
+        "SemanticGraph: trusted graph projection",
+        "Registry callbacks: snapshot and caller-bound authorization"
+      ],
+      "architecturalContext": "Knowledge resolution does not grant execution authority.",
+      "internalStructure": [
+        "Authorized graph filtering",
+        "Knowledge and property resolution"
+      ]
+    },
+    {
+      "name": "Kuinu",
+      "file": "public/kuinuCore/Kuinu.js",
+      "purpose": "Central runtime coordinator and bootstrap entry point for a Kuinu application.",
+      "responsibilities": [
+        "Initialize runtime infrastructure and load domain declarations",
+        "Create and register framework instances and connect their capabilities",
+        "Coordinate materialization and presentation operations",
+        "Manage responsive breakpoint registration",
+        "Coordinate owner-authorized destruction and registration failure cleanup"
+      ],
+      "interfaces": [
+        "ModuleRegistry: domain loading, class resolution and instance identity",
+        "Gate: framework service connections",
+        "Messenger: registration and intent routing",
+        "ContractHandler: fulfillment infrastructure",
+        "InstanceLifecycle: admission and destruction",
+        "StateMachine: bootstrap behavior",
+        "Workspace and FabElement: visual materialization",
+        "Entry Orchestrator: application startup"
+      ],
+      "architecturalContext": "Coordinates framework mechanics rather than application business logic. Delegates domain authorization, behavioral execution and presentation policy to dedicated components. Destruction acceptance is distinct from completion.",
+      "internalStructure": [
+        "Bootstrap state machine and configuration",
+        "Gate service definitions and instance factories",
+        "Materialization promise cache",
+        "Registration and subscription coordination",
+        "Presentation reverse tracking and disposal helpers",
+        "Internal BreakpointManager"
+      ]
+    },
+    {
+      "name": "LayerDeclaration",
+      "file": "public/kuinuCore/LayerDeclaration.js",
+      "purpose": "Normalize and validate functional layer declarations.",
+      "responsibilities": [
+        "Validate contracts, state machines and declaration references",
+        "Resolve model types and named implementation fulfillment"
+      ],
+      "interfaces": [
+        "ModuleRegistry: declaration validation",
+        "InteractionComponent and Orchestrator: layer fulfillment"
+      ],
+      "architecturalContext": "Each layer retains its own declarations and fulfillment obligations.",
+      "internalStructure": [
+        "Section normalization and reference validation",
+        "Data model inference and fulfillment binding"
+      ]
+    },
+    {
+      "name": "Messenger",
+      "file": "public/kuinuCore/Messenger.js",
+      "purpose": "Application intent communication infrastructure for registered components and declared subscriptions.",
+      "responsibilities": [
+        "Register component identity and intent contracts",
+        "Validate domain authorization and contract compatibility",
+        "Establish owner, instance and class subscriptions",
+        "Resolve recipients and dispatch intents",
+        "Validate arguments and results",
+        "Track admitted execution and support action sequences"
+      ],
+      "interfaces": [
+        "Kuinu via Gate: runtime access and registration coordination",
+        "ModuleRegistry via callbacks: domain authorization, class identities and targets",
+        "ContractHandler: value validation",
+        "Orchestrators, ICs and APIs: declared intent contracts and handlers",
+        "InstanceLifecycle via callbacks: admission and execution tracking"
+      ],
+      "architecturalContext": "Domain authorization permits communication, while subscriptions establish intended communication. Messenger does not own business behavior or framework service invocation. Broadcast is not implemented.",
+      "internalStructure": [
+        "Identity registry and class subscription map",
+        "Contract and compatibility validation",
+        "Subscription preparation and storage",
+        "Recipient resolution and dispatch",
+        "Action sequence execution",
+        "Unregistration and unsubscribe paths"
+      ]
+    },
+    {
+      "name": "MigrationManager",
+      "file": "backend/kuinuCore/MigrationManager.php",
+      "purpose": "CLI-only manager for controlled database schema migration and migration history.",
+      "responsibilities": [
+        "Validate local development migration configuration",
+        "Prompt for migration credentials",
+        "Inspect migration files and journal state",
+        "Support doctor, status, plan, verify, baseline and apply commands",
+        "Coordinate database locking, checksums and attempt tracking",
+        "Execute SQL files through the native MariaDB client"
+      ],
+      "interfaces": [
+        "database/migrate.php: CLI entry point",
+        "Backend and environment configuration: logical database and migration account",
+        "DatabaseConnector and PDO: journal and locking",
+        "MariaDB client: SQL execution",
+        "Migration files: ordered schema changes"
+      ],
+      "architecturalContext": "Separate from HTTP runtime and runtime database accounts. Requires explicit development enablement and supported local connection. SQL execution and journal updates are not a universal atomic DDL transaction.",
+      "internalStructure": [
+        "Configuration and command validation",
+        "Password prompt",
+        "Migration discovery and journal checks",
+        "Locking and command execution",
+        "Temporary client configuration and SQL file runner"
+      ]
+    },
+    {
+      "name": "ModuleRegistry",
+      "file": "public/kuinuCore/ModuleRegistry.js",
+      "purpose": "Runtime authority for domain declarations, module metadata and live instance identity.",
+      "responsibilities": [
+        "Load and validate framework and application domain models",
+        "Resolve classes and snapshot declarations",
+        "Enforce domain access rules",
+        "Register and locate owned instances",
+        "Resolve intent targets and class subscription identities",
+        "Remove destroyed or failed registrations"
+      ],
+      "interfaces": [
+        "Kuinu via Gate: module resolution and instance registration",
+        "Domain Model JSON and imported classes: declarations and access policies",
+        "Messenger via runtime callbacks: intent authorization and target resolution",
+        "InstanceLifecycle: ownership and admission records",
+        "Gate, StateMachine, ContractHandler and FabElement: lifecycle binding"
+      ],
+      "architecturalContext": "Defines permitted domain relationships, not actual intent subscriptions. Ownership identity is separate from structural presentation. Registry removal alone is not resource cleanup.",
+      "internalStructure": [
+        "Domain tree and module indexes",
+        "Declaration validation and snapshots",
+        "Class loading and resolution",
+        "Live identity and ownership indexes",
+        "Authorization and target lookup",
+        "Registration and removal paths"
+      ]
+    },
+    {
+      "name": "NavFafa",
+      "file": "public/kuinuCore/kuinuWidgets/navigation/NavFafa.js",
+      "purpose": "Experimental test IC displaying a bound string.",
+      "responsibilities": [
+        "Resolve testData from value binding",
+        "Render content in a span"
+      ],
+      "interfaces": [
+        "Owner: value binding",
+        "InteractionComponent: layer capabilities",
+        "FabElement: span representation"
+      ],
+      "architecturalContext": "Test component rather than production navigation behavior. No implemented behavioral state machine or intents. Uses innerHTML.",
+      "internalStructure": [
+        "Static declaration",
+        "Test data model",
+        "Span UI definition",
+        "Layer definition"
+      ]
+    },
+    {
+      "name": "NavItem",
+      "file": "public/kuinuCore/kuinuWidgets/navigation/NavItem.js",
+      "purpose": "Represents a selectable navigation destination with a label and active marker.",
+      "responsibilities": [
+        "Resolve label, height and marker colors",
+        "Handle activate and inactivate intents",
+        "Refresh marker after selection changes",
+        "Send itemClick to navigation ancestor"
+      ],
+      "interfaces": [
+        "NavigationInteractionComponent: inbound activate/inactivate and outbound itemClick",
+        "Collection: item-scoped input fulfillment",
+        "TextElement: label",
+        "BasicInteractionComponent: shell and marker",
+        "InteractionComponent: behavior"
+      ],
+      "architecturalContext": "Owns local selection representation, not navigation routing. Hover refresh is commented out; marker size and visibility are not fully wired, and mobile styles are absent.",
+      "internalStructure": [
+        "Static contracts",
+        "Active and hover flags",
+        "Selection state machine",
+        "Shell, label and marker definitions",
+        "Data model and intent mapping"
+      ]
+    },
+    {
+      "name": "NavigationInteractionComponent",
+      "file": "public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js",
+      "purpose": "Compose application navigation destinations and forward user selection to the owner.",
+      "responsibilities": [
+        "Resolve navigation items, home picture, height and marker colors",
+        "Compose home button and collection of NavItems",
+        "Subscribe to itemClick and selection intents",
+        "Activate selected item and inactivate others",
+        "Forward home and item click events to owner"
+      ],
+      "interfaces": [
+        "Owner: navigation data and outbound event",
+        "Collection: child reconciliation and collectionItems output",
+        "NavItem: itemClick, activate and inactivate",
+        "PicElement: home picture",
+        "BasicInteractionComponent: layout shells",
+        "InteractionComponent: layer and subscription APIs"
+      ],
+      "architecturalContext": "Owns navigation interaction rather than destination routing. Owner decides workflow changes. Color inputs are scalar strings passed to NavItem; hover options are declared but not wired.",
+      "internalStructure": [
+        "Static contracts and semantics",
+        "Data model",
+        "Default-state itemClick action",
+        "Class subscription initialization",
+        "Home button and responsive layout",
+        "Collection fulfillment"
+      ]
+    },
+    {
+      "name": "Orchestrator",
+      "file": "public/kuinuCore/Orchestrator.js",
+      "purpose": "Headless workflow controller coordinating application behavior, data flow and owned components.",
+      "responsibilities": [
+        "Define and validate layer-specific workflow declarations",
+        "Execute behavioral state machines and map inbound intents to actions",
+        "Instantiate owned Orchestrators, ICs, APIs and Workspaces",
+        "Coordinate API calls, contract fulfillment and presentation requests",
+        "Notify Workspaces of priority changes"
+      ],
+      "interfaces": [
+        "Kuinu via Gate: instance creation, registry lookup and destruction",
+        "Messenger: authorized intent dispatch and reception",
+        "StateMachine: behavioral execution",
+        "ContractHandler and DataResolver: contract fulfillment and data resolution",
+        "Workspace: presentation claims and priority refresh",
+        "API: service execution",
+        "RuntimeConstraints: settings and enum validation"
+      ],
+      "architecturalContext": "Owns business workflow rather than DOM rendering. Workspace decides presentation admission; ICs own interaction behavior. Ownership and presentation remain distinct.",
+      "internalStructure": [
+        "Layer definitions and protected capabilities",
+        "Instance and layer state machines",
+        "Messenger and contract initialization",
+        "Factory and lookup helpers",
+        "API data access and legacy cache",
+        "Presentation claim construction and priority notification"
+      ]
+    },
+    {
+      "name": "PicElement",
+      "file": "public/kuinuCore/kuinuWidgets/BasicWidgets.js",
+      "purpose": "Display an owner-provided picture as a CSS background.",
+      "responsibilities": [
+        "Resolve picture path from value binding",
+        "Derive CSS URL",
+        "Compose a responsive picture shell"
+      ],
+      "interfaces": [
+        "Owner: value binding",
+        "InteractionComponent: layer behavior and data resolution",
+        "BasicInteractionComponent: picture shell"
+      ],
+      "architecturalContext": "Display-only IC. Mobile styles omit backgroundImage; duplicate dataModel and UIdefinition keys currently resolve to their last declarations.",
+      "internalStructure": [
+        "Static contract",
+        "Activation state machine",
+        "Picture path and URL derivation",
+        "Responsive child styles"
+      ]
+    },
+    {
+      "name": "PresentationResolver",
+      "file": "public/kuinuCore/PresentationResolver.js",
+      "purpose": "Pure presentation admission function used by Workspace to select visible and parked claims.",
+      "responsibilities": [
+        "Filter invisible claims before ranking",
+        "Validate capacity, visible claim priority and policy",
+        "Rank by descending priority and newest sequence",
+        "Admit coexist claims until capacity or a replace claim stops admission",
+        "Return visible and parked claims in original structural order"
+      ],
+      "interfaces": [
+        "Workspace: supplies presentation records and capacity, consumes visible and parked results",
+        "Claim priority resolver: supplies current numeric priority"
+      ],
+      "architecturalContext": "Does not manipulate DOM, own instances or execute state machines. Replace stops lower-ranked admission rather than necessarily excluding higher-ranked coexist claims. Workspace handles movement and recovery.",
+      "internalStructure": [
+        "Capacity validation",
+        "Candidate filtering and priority evaluation",
+        "Priority and sequence sorting",
+        "Admission loop",
+        "Stable output partition"
+      ]
+    },
+    {
+      "name": "ProcedureExecutor",
+      "file": "backend/kuinuCore/ProcedureExecutor.php",
+      "purpose": "Executes server-selected stored procedures with bound arguments and collects result sets.",
+      "responsibilities": [
+        "Validate procedure identifiers",
+        "Build positional placeholders",
+        "Bind supported scalar and null arguments",
+        "Execute stored procedure calls",
+        "Collect result-bearing rowsets and close cursors"
+      ],
+      "interfaces": [
+        "ServiceHandler: procedure name and mapped arguments",
+        "DatabaseConnector: PDO connection",
+        "MariaDB stored procedures: execution and result sets"
+      ],
+      "architecturalContext": "Does not select services or authorize requests. Procedure identifiers must originate from server-owned definitions. Result transformation belongs to ServiceHandler.",
+      "internalStructure": [
+        "Identifier validation",
+        "Prepared CALL statement",
+        "Argument binding",
+        "Rowset iteration",
+        "Cursor cleanup"
+      ]
+    },
+    {
+      "name": "RateLimiter",
+      "file": "backend/kuinuCore/RateLimiter.php",
+      "purpose": "Database-backed fixed-window attempt limiter for trusted backend callers.",
+      "responsibilities": [
+        "Validate limit configuration and scoped keys",
+        "Hash scope and key",
+        "Atomically initialize or reset expired counters",
+        "Consume an attempt only below the configured limit",
+        "Purge expired counters"
+      ],
+      "interfaces": [
+        "Backend and authentication attempt policy: consume calls",
+        "DatabaseConnector: PDO transaction",
+        "kuinu_rate_limits table: counter persistence"
+      ],
+      "architecturalContext": "Technical admission control, not identity verification or business authorization. Caller determines scope and key. Database errors propagate.",
+      "internalStructure": [
+        "Configuration validation",
+        "Scoped hash generation",
+        "Transactional upsert and conditional updates",
+        "Commit or rollback",
+        "Expiry cleanup"
+      ]
+    },
+    {
+      "name": "RuntimeConstraints",
+      "file": "public/kuinuCore/RuntimeConstraints.js",
+      "purpose": "Stateless helpers for immutable contextual settings and declarative enum constraints.",
+      "responsibilities": [
+        "Recursively merge settings records and freeze copied values",
+        "Read only declared settings with defaults and type checks",
+        "Resolve static or named asynchronous enum options",
+        "Reject invalid, duplicate or type-incompatible options",
+        "Validate membership against current enum options"
+      ],
+      "interfaces": [
+        "Workspace: settings merge",
+        "Orchestrator and InteractionComponent: declared settings access and enum resolution",
+        "Caller-provided enum resolvers: contextual option computation"
+      ],
+      "architecturalContext": "Provides validation and resolution helpers, not a runtime registry or business policy engine. Callers choose settings context and resolver declarations. Enum membership is evaluated against the resolved options at invocation time.",
+      "internalStructure": [
+        "mergeSettings: recursive copy and merge",
+        "readSetting: contract lookup and type validation",
+        "resolveEnum: option resolution and validation",
+        "validateEnum: membership check"
+      ]
+    },
+    {
+      "name": "SemanticGraph",
+      "file": "public/kuinuCore/SemanticGraph.js",
+      "purpose": "Project trusted registry snapshots into semantic nodes and relationships.",
+      "responsibilities": [
+        "Build entity, registration, domain and instance nodes",
+        "Connect declared semantic and registration relationships"
+      ],
+      "interfaces": [
+        "KnowledgeResolver: graph projection for authorized filtering",
+        "SemanticIdentity: typed graph identifiers"
+      ],
+      "architecturalContext": "Graph construction is trusted and does not authorize disclosure.",
+      "internalStructure": [
+        "Immutable node and edge indexes",
+        "Declaration and registration projection"
+      ]
+    },
+    {
+      "name": "SemanticIdentity",
+      "file": "public/kuinuCore/SemanticIdentity.js",
+      "purpose": "Construct and validate typed semantic graph identifiers.",
+      "responsibilities": [
+        "Preserve distinct entity, registration and runtime namespaces",
+        "Parse and validate concept and entity references"
+      ],
+      "interfaces": [
+        "Registry and semantic graph: canonical identifier construction"
+      ],
+      "architecturalContext": "An identifier does not grant access to its referenced entity.",
+      "internalStructure": [
+        "Identifier validation and typed key encoding",
+        "Semantic reference parsing"
+      ]
+    },
+    {
+      "name": "SemanticResolver",
+      "file": "public/kuinuCore/SemanticResolver.js",
+      "purpose": "Provide the existing semantic discovery interface.",
+      "responsibilities": [
+        "Delegate discovery, description and resolution to KnowledgeResolver"
+      ],
+      "interfaces": [
+        "KnowledgeResolver: authorized semantic knowledge operations"
+      ],
+      "architecturalContext": "The compatibility facade does not add discovery or execution authority.",
+      "internalStructure": [
+        "Resolver delegation methods"
+      ]
+    },
+    {
+      "name": "ServiceHandler",
+      "file": "backend/kuinuCore/ServiceHandler.php",
+      "purpose": "Dispatches declared backend services and returns HTTP status and response bodies.",
+      "responsibilities": [
+        "Resolve service and validate HTTP method",
+        "Validate required and optional arguments and defaults",
+        "Enforce authenticated access and declared policies",
+        "Map trusted identity and input arguments to procedure calls",
+        "Transform and validate successful results",
+        "Handle HTTP request and response serialization"
+      ],
+      "interfaces": [
+        "Backend: validated service definitions, policies and trusted identity",
+        "ProcedureExecutor: database execution",
+        "Frontend API: HTTP request and result contract",
+        "Developer policies and transforms: service-specific behavior"
+      ],
+      "architecturalContext": "Dispatch is independent of global HTTP state except developer policies and database execution. Payload cannot supply trusted identity. HTTP failure remains distinct from successful result validation.",
+      "internalStructure": [
+        "Service and executor configuration",
+        "Dispatch validation pipeline",
+        "Policy evaluation",
+        "Procedure argument mapping and result transformation",
+        "Type validator",
+        "HTTP adapter"
+      ]
+    },
+    {
+      "name": "SessionManager",
+      "file": "backend/kuinuCore/SessionManager.php",
+      "purpose": "Creates, validates and revokes persistent server-side sessions using opaque random tokens.",
+      "responsibilities": [
+        "Validate absolute and idle timeout configuration",
+        "Generate random session tokens and store hashes",
+        "Validate sessions under a database row lock",
+        "Enforce expiration and update activity",
+        "Revoke sessions and purge expired records"
+      ],
+      "interfaces": [
+        "AuthenticationManager: session creation",
+        "Backend: session validation and revocation",
+        "DatabaseConnector: PDO connection",
+        "kuinu_sessions table: persistent session records"
+      ],
+      "architecturalContext": "Does not verify passwords or manage HTTP cookie attributes. Raw tokens are returned to trusted callers while hashes are persisted. Session identity is server-derived.",
+      "internalStructure": [
+        "Timeout configuration",
+        "Token format and hashing",
+        "Session insertion",
+        "Transactional validation and activity update",
+        "Revocation and expiry cleanup"
+      ]
+    },
+    {
+      "name": "StateMachine",
+      "file": "public/kuinuCore/StateMachine.js",
+      "purpose": "Executes declared state-dependent actions for an individual framework or application component layer.",
+      "responsibilities": [
+        "Validate and snapshot state and action declarations",
+        "Authorize transitions using the instance token",
+        "Evaluate guards before state mutation",
+        "Prevent duplicate action execution and stale transition completion",
+        "Report executed, ignored or failed outcomes when requested",
+        "Notify observers of state changes"
+      ],
+      "interfaces": [
+        "Kuinu, Orchestrator, InteractionComponent and FabElement: behavioral declarations and transition calls",
+        "ModuleRegistry: lifecycle binding",
+        "InstanceLifecycle via callbacks: admission and execution tracking",
+        "State observers: nonblocking notifications"
+      ],
+      "architecturalContext": "Behavioral state is independent of framework instance lifetime. Independent actions may overlap. Failed actions do not implicitly roll back intermediate states. Observer failures do not override action results.",
+      "internalStructure": [
+        "Immutable rule snapshot",
+        "Current state and revision counter",
+        "Running action set",
+        "Guard and transition execution pipeline",
+        "Priority accessor and observer notification"
+      ]
+    },
+    {
+      "name": "SubscriptionDeclaration",
+      "file": "public/kuinuCore/SubscriptionDeclaration.js",
+      "purpose": "Normalize declared communication subscriptions.",
+      "responsibilities": [
+        "Validate subscription target, scope, direction and intent names"
+      ],
+      "interfaces": [
+        "LayerDeclaration and Messenger: normalized subscription declarations"
+      ],
+      "architecturalContext": "A declaration does not itself authorize or establish communication.",
+      "internalStructure": [
+        "Subscription validation and normalization"
+      ]
+    },
+    {
+      "name": "TextElement",
+      "file": "public/kuinuCore/kuinuWidgets/BasicWidgets.js",
+      "purpose": "Render owner-provided text content inside a span.",
+      "responsibilities": [
+        "Resolve text from value binding",
+        "Supply resolved content to child span",
+        "Provide basic activation behavior"
+      ],
+      "interfaces": [
+        "Owner: value binding",
+        "InteractionComponent: layer capabilities",
+        "BasicInteractionComponent: span with innerHTML"
+      ],
+      "architecturalContext": "Display-only IC. Uses innerHTML rather than escaped text; callers must provide trusted content.",
+      "internalStructure": [
+        "Static contract",
+        "Text data model",
+        "Span UI definition",
+        "Activation state machine"
+      ]
+    },
+    {
+      "name": "ValueDeclaration",
+      "file": "public/kuinuCore/ValueDeclaration.js",
+      "purpose": "Validate declared values and input omission.",
+      "responsibilities": [
+        "Check value types, formats and enumerations",
+        "Resolve optional values and validated defaults"
+      ],
+      "interfaces": [
+        "ContractHandler and LayerDeclaration: value validation"
+      ],
+      "architecturalContext": "Validation preserves declared contracts and legacy null-default semantics.",
+      "internalStructure": [
+        "Value and structured format validation",
+        "Input omission and default resolution"
+      ]
+    },
+    {
+      "name": "Workspace",
+      "file": "public/kuinuCore/Workspace.js",
+      "purpose": "Visual presentation context providing slots, settings and policy-based admission of components.",
+      "responsibilities": [
+        "Materialize layout slots",
+        "Accept authorized presentation claims",
+        "Resolve visibility, priority, capacity and policy conflicts",
+        "Serialize presentation changes and attempt recovery after failures",
+        "Expose contextual settings and prepare structural disposal"
+      ],
+      "interfaces": [
+        "FabElement: shell and structural representation",
+        "Orchestrator via Gate: claims and priority refresh",
+        "Kuinu via Gate: slot creation, materialization, movement and cleanup",
+        "PresentationResolver: admission decisions",
+        "RuntimeConstraints: settings merge"
+      ],
+      "architecturalContext": "Controls presentation rather than business behavior or component ownership. Hide and withdrawal do not destroy instances. Recovery is best effort; native modal behavior requires integration verification.",
+      "internalStructure": [
+        "Slot configuration and presentation records",
+        "Gate service declarations",
+        "Settings accessors",
+        "Serialized presentation queue",
+        "Resolution and claim handling",
+        "Disposal preparation and release"
+      ]
+    }
+  ]
+}
