@@ -109,16 +109,17 @@
                 },
                 {
                     "id": "compositionCommunication",
-                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently.",
+                    "objective": "Trace structure, intended communication, authorization and behavioral admission independently. Choose the lowest sufficient composition level: ordinary IC, Layout IC, or Workspace.",
                     "concepts": [
                         "composition",
                         "cardinality",
                         "intendedSubscription",
                         "intentCommunication",
                         "presentationResolution",
-                        "subscriptionProtocol"
+                        "subscriptionProtocol",
+                        "implementationPattern10"
                     ],
-                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization.",
+                    "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaMenuCollection.js",
@@ -127,6 +128,11 @@
                         "question": "Who supplies the item list and per-item fulfillment? What does orderSubmitted establish?",
                         "expected": "The owner supplies bindings; Collection reconciles item identities. The outbound intent requests owner behavior, not direct mutation.",
                         "kind": "sourceReadingExercise"
+                    },
+                    "designExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "A pizza ordering demo must appear inside an engineering tab while retaining independent business orchestration. Which composition level is sufficient?",
+                        "expected": "Use ordinary IC composition for local visibility; assess a structural Layout IC with declared subcomponents and subscriptions for coordinated layout; use a Workspace only if actual presentation management is needed. Verify supported ownership and mounting contracts before choosing."
                     }
                 },
                 {
@@ -459,7 +465,8 @@
             "creativeEvolution",
             "kuinuBlueprint",
             "visualDesignEngineering",
-            "documentationVisualLanguage"
+            "documentationVisualLanguage",
+            "implementationPattern10"
         ]
     }
 }
