@@ -98,6 +98,16 @@ Evaluate completion against the agreed acceptance criteria and authorization bou
 - Before reporting completion, trace every acceptance criterion to the implemented behavior and applicable evidence at the actual revision. Distinguish implemented, tested, verified, blocked and not yet executed; a successful isolated test does not establish the integrated flow. Run the agreed end-to-end checks with the real configured participants where required; mocked or partial execution is not equivalent.
 - If the execution budget or environment prevents completion, deliver the coherent partial result, record the exact next task and missing verification, and state that the package is incomplete. Never invent a blocker or expand scope, bypass security, or perform an unapproved commit, deployment or data mutation to satisfy a completion mandate.
 
+### 05.4 — Operational authority and verified environmental preconditions
+
+Application implementation authority is not blanket authority over the host, shared services, persistent databases, credentials or deployment. Treat an operational/security precondition as an acceptance constraint, not a detail to work around. For example, approval for a deliberately weak local-only development account does not authorize creating it while its service is reachable from other machines, or changing shared network listeners without approval.
+
+- Establish the actual configured environment, first failing operation, target identity and relevant trust/exposure boundary using observed evidence. Validate prerequisites, migrations and privileges before modifying persistent data; do not infer missing test data from an unrelated initialization error.
+- If a precondition fails, choose the smallest safe options (including isolated application-specific setup where feasible), identify affected consumers, disruption and rollback, and request a precise decision for any shared infrastructure change outside scope. Continue independent approved work that does not depend on that decision.
+- After approval, preserve existing service/data obligations, keep rollback material and verify the actual effective boundary and service readiness after changes, not just configuration text. Where persistence matters, establish what will happen on restart without needlessly interrupting shared services. Recheck the relevant boundary before the constrained operation; a point-in-time check is not a permanent security guarantee.
+- Use synthetic, repeatable, non-destructive data provisioning with explicit target checks, collision detection and safe secret handling. Keep temporary infrastructure and credentials out of repositories, logs and training examples; remove assignment-owned temporary bridges and report remaining risks. Do not turn development-only exceptions into production policy.
+- Verify the original operation through its real participants, including required negative cases and absence of unauthorized access. Record the actual configuration prerequisites, observed results, remaining limitations and any shared-service changes so another engineer can reproduce or safely reverse the setup.
+
 ## 06 — Verification and reporting
 
 Before delivery, inspect all changed and affected relationships for:

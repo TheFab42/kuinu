@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Request human decisions when scope, architecture, risk or unresolved evidence materially exceeds authorization.",
-        "guidance": "Record the question, evidence and options; continue independent authorized work where possible."
+        "guidance": "Record the question, evidence and options; continue independent authorized work where possible. For an environmental or security blocker, identify the exact failed precondition and affected consumers; offer isolated or minimally disruptive alternatives, describe operational impact and rollback, and obtain an explicit decision before changing shared services. Verify the effective boundary and original flow afterward."
     },
     "properties": {
         "knowledgeKind": {

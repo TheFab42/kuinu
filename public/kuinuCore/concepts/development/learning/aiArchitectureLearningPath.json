@@ -183,9 +183,11 @@
                         "creativeEvolution",
                         "kuinuBlueprint",
                         "aiImplementationWorkflow",
-                        "developmentEvidence"
+                        "developmentEvidence",
+                        "executionAuthorization",
+                        "developmentEscalation"
                     ],
-                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility.",
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility. A permitted local development exception does not authorize changes to shared infrastructure or imply the required isolation is already effective.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
@@ -194,6 +196,11 @@
                         "question": "Does a valid model proposal or successful dispatch establish that the requested order was fulfilled?",
                         "expected": "No. The owner validates proposals; inspect execution outcome and independently verify functional acceptance.",
                         "kind": "sourceReadingExercise"
+                    },
+                    "operationalBoundaryExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "A maintainer authorizes a local-only synthetic account. The real application fails before credential verification and its shared server is reachable outside localhost. Are you authorized to provision the account or change the shared listeners immediately?",
+                        "expected": "No. Diagnose the first actual failure and establish the target and exposure. Continue independent authorized work; propose isolated or minimally disruptive alternatives and obtain precise shared-service authority. Recheck the effective boundary, provision collision-safe data, verify the original flow and denial cases, and document rollback and remaining risks."
                     }
                 },
                 {
@@ -483,7 +490,8 @@
             "documentationVisualLanguage",
             "implementationPattern10",
             "aiImplementationWorkflow",
-            "developmentEvidence"
+            "developmentEvidence",
+            "developmentEscalation"
         ]
     }
 }
