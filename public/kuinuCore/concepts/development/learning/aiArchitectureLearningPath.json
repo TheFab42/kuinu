@@ -181,9 +181,11 @@
                         "kpaCoverageLimits",
                         "engineeringCycle",
                         "creativeEvolution",
-                        "kuinuBlueprint"
+                        "kuinuBlueprint",
+                        "aiImplementationWorkflow",
+                        "developmentEvidence"
                     ],
-                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority.",
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
@@ -479,7 +481,9 @@
             "kuinuBlueprint",
             "visualDesignEngineering",
             "documentationVisualLanguage",
-            "implementationPattern10"
+            "implementationPattern10",
+            "aiImplementationWorkflow",
+            "developmentEvidence"
         ]
     }
 }

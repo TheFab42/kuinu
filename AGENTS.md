@@ -41,7 +41,7 @@ After edits, reproduce with fresh browser modules and fresh error observations. 
 
 Use `--describe engineeringCycle,creativeEvolution,executionAuthorization --brief` for substantial development. Implementation authority preserves established obligations; contract evolution requires explicit authorized deltas. KPA supports engineering throughout, not only final verification. Validate Kuinu Blueprints with `node tools/blueprint/validate.mjs <file>`.
 
-Apply the selected approach; substantial development follows the engineering cycle, retains five maturity disciplines and the persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution.
+Apply the selected approach; substantial development follows the engineering cycle, retains five maturity disciplines and the persistent issue ledger. Obtain approval for consequential unapproved decisions, not individual files or routine commands. When authorized, implement and verify the coherent package autonomously. Do not substitute a plan for execution. Completion is measured against the agreed acceptance criteria, not intermediate milestones: reconcile evidence, continue the next authorized task, isolate genuine blockers to their dependent work and continue valuable independent work. Report incomplete packages and the exact next step rather than declaring completion. Distinguish KPA's own tests from application-specific analysis and integrated runtime evidence; see AI_DEVELOPMENT.md §05.3 and §06.
 
 For declaration or relationship changes, capture full baseline and candidate JSON reports, run KPA tests independently, and compare:
 

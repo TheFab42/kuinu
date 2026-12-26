@@ -89,6 +89,15 @@ For runtime correction, prioritize the first reproducible exception that blocks 
 
 For an application-only assignment, a confirmed Core defect is a blocker, not permission to edit Core. Distinguish a suspected cause from a confirmed divergence. Do not repeatedly reconsider a classification without new evidence. Use the actual configured backend when required; a static server is not equivalent. Retain baseline/candidate reports and avoid incidental cleanup or test rewrites outside scope. Issue governance applies to substantial work; an existing unrelated issue is not a prerequisite to a localized correction.
 
+### 05.3 — Completion, milestones and blockers
+
+Evaluate completion against the agreed acceptance criteria and authorization boundary, not the number of completed implementation steps. A milestone is a coherent increment with its own evidence; it is not a delivery boundary unless explicitly agreed. A blocker is a specific missing decision, authority, capability or prerequisite that prevents an identified outcome. Completion means all acceptance criteria for the authorized delivery package have been met with the required evidence; maintainer acceptance remains a separate decision where required.
+
+- At each milestone, reconcile the approved requirements, checklist and verification evidence. Identify the next outstanding authorized task and continue in the same execution session. Do not stop merely because a component works, a migration succeeds, an intermediate test passes, or a progress report has been delivered.
+- When blocked, record the exact evidence, affected acceptance criteria, dependent work and required resolution. Stop unsafe or dependent work; continue valuable independent authorized work without bypassing the blocker. Do not turn an unrelated unresolved detail into an assignment-wide dependency.
+- Before reporting completion, trace every acceptance criterion to the implemented behavior and applicable evidence at the actual revision. Distinguish implemented, tested, verified, blocked and not yet executed; a successful isolated test does not establish the integrated flow. Run the agreed end-to-end checks with the real configured participants where required; mocked or partial execution is not equivalent.
+- If the execution budget or environment prevents completion, deliver the coherent partial result, record the exact next task and missing verification, and state that the package is incomplete. Never invent a blocker or expand scope, bypass security, or perform an unapproved commit, deployment or data mutation to satisfy a completion mandate.
+
 ## 06 — Verification and reporting
 
 Before delivery, inspect all changed and affected relationships for:
@@ -126,6 +135,8 @@ Perspective attribution does not filter findings or change architectural status.
 Use --compare baseline.json --candidate candidate.json on same-scope Analyze JSON reports. Inspect added, removed, changed and ambiguous findings and coverage differences; removed findings do not establish correction. Compare uses heuristic identities. Inspect actual evidence, not just aggregate counts. Investigate demonstrated incompatibilities; fix introduced defects and report pre-existing unrelated findings without silently broadening scope. Indeterminate findings require source inspection or targeted tests where relevant. Do not suppress findings, weaken contracts or restructure working code merely to improve counts. Exit 0 means no incompatible finding in the selected scope, not complete compatibility; exit 1 means incompatible findings; exit 2 means invocation or analysis failure.
 
 If the execution environment cannot install dependencies or run Node against the checkout, use the remote GitHub Actions procedure below before declaring execution unavailable. If neither route works, disclose the limitation, perform explicit source checks and provide the exact commands for local verification. Do not claim execution or results without evidence. KPA supplements, never replaces, runtime and integration tests.
+
+KPA's own test suite verifies the analyzer against its test cases; it does not establish compatibility of the consuming application. Report analyzer test results separately from the application's actual Analyze scope, revision, coverage, diagnostic statuses and baseline comparison when applicable. Report runtime/integration and functional acceptance evidence separately; unexecuted or mocked paths must not be described as verified end-to-end.
 
 Discover and run applicable existing tests using repository instructions. Add targeted regression tests where appropriate. Distinguish source inspection, isolated automated tests, browser/integration tests and user-confirmed results. Never claim tests passed without evidence.
 
