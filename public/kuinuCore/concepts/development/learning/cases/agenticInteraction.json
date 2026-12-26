@@ -1,0 +1,50 @@
+{
+    "identity": {
+        "id": "agenticInteraction",
+        "name": "Agentic interaction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Evaluate actual implementation against approved interaction and API boundaries.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "architecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Existing Academy advanced source-reading exercise; example claims remain subject to actual source inspection."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "sources": [
+                    "public/domains/demo/agent/interactionComponents/AgentDemoPage.js",
+                    "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js"
+                ],
+                "trace": [
+                    "AgentDemoOrchestrator instantiates and presents the page.",
+                    "AgentDemoPage composes prompt, selector and response components, interprets model tool calls using an explicit allowlist and records outcomes.",
+                    "Current AgentDemoPage directly fetches agent.php from an IC; this is a source-observed architectural boundary discrepancy, not a recommended pattern."
+                ],
+                "question": "Should a new IC copy the direct agent.php fetch from this demo?",
+                "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
+                "kind": "sourceReadingExercise"
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "interactionRole",
+            "apiRole",
+            "behavioralExecution",
+            "intentCommunication"
+        ]
+    }
+}

@@ -1,0 +1,60 @@
+{
+    "identity": {
+        "id": "externalApplicationEngineering",
+        "name": "External application engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Establish trustworthy source and analysis boundaries when an application consumes Kuinu through a CDN or separate checkout.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A standalone application imports Kuinu from a floating CDN branch, while documentation and analyzer reside in a separate local checkout. KPA initially cannot load the framework domain model from the application root.",
+                "question": "How should the engineer establish reproducible knowledge, analysis and runtime evidence without modifying the framework or replacing the application dependency?",
+                "expected": [
+                    "Discover and verify the actual application and framework roots, branches, revisions, working-tree changes and import map. Read applicable instructions using the actual paths. Confirm that the local reference corresponds to the modules consumed by the browser; a floating branch or CDN cache is not a pinned revision.",
+                    "If current KPA cannot analyze split roots, inspect supported CLI options and report the limitation. With authority, use an isolated, disposable combined-source analysis layout with matching revisions and application domain model, preserving repository boundaries. Never make this a runtime compatibility dependency.",
+                    "Capture full baseline and candidate reports using the same scope; compare coverage, registrations and findings. Ensure candidate copies reflect deletions and additions; check paths and source freshness.",
+                    "Use independent browser and HTTP tests with safe synthetic fixtures where relevant; identify actual integration checks separately. Propose native external-application analyzer support as a future framework improvement, not an existing option."
+                ],
+                "acceptanceEvidence": [
+                    "Exact application/framework revisions, real source paths, served module evidence and analysis configuration are recorded.",
+                    "Analysis reports and comparison use matching scopes; execution failure is distinguished from incompatibility and from indeterminate findings.",
+                    "No framework or persistent data is modified, and temporary analysis infrastructure does not become a runtime dependency."
+                ],
+                "misconceptions": [
+                    "A floating branch proves all tools and browser modules use the same revision.",
+                    "An unsupported CLI option is a current analyzer capability.",
+                    "Copying the framework into the application is necessarily a production requirement."
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "aiBootstrap",
+            "aiAuthority",
+            "kpaCLI",
+            "kpaCoverageLimits",
+            "regressionComparison",
+            "developmentEvidence",
+            "executionAuthorization"
+        ]
+    }
+}

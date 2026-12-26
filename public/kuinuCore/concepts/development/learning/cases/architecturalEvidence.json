@@ -1,0 +1,58 @@
+{
+    "identity": {
+        "id": "architecturalEvidence",
+        "name": "Architectural evidence",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Distinguish semantic intent, static protocol assessment, actual runtime execution, functional acceptance and preservation of existing behavior.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A legacy application reports zero incompatible KPA findings, but several indeterminate findings remain and its browser startup fails. After migration, the analyzer reports fewer unknowns and synthetic HTTP paths pass, but the real database, teardown and historical visual comparison remain unverified.",
+                "question": "Can a zero-incompatibility result establish successful migration? What additional evidence is necessary?",
+                "expected": [
+                    "No. Check baseline and candidate finding identities, coverage, execution status and analyzed revision; a missing finding or smaller indeterminate count is not proof of a fix.",
+                    "Evaluate independent dimensions: semantic correctness (intended responsibilities and meaning), protocol correctness (declared obligations and supported static checks), runtime correctness (actual execution and outcomes), functional correctness (business acceptance), regression correctness (preserved capabilities, visual behavior and data).",
+                    "Match evidence to claims: source inspection and KPA are not browser evidence; an accepted intent is not necessarily an executed outcome; mocked HTTP results do not establish backend or database correctness.",
+                    "Use targeted checks between corrections, then full relevant regression and comparison at delivery. Name remaining indeterminates, blockers, and untested behavior rather than claiming success."
+                ],
+                "acceptanceEvidence": [
+                    "Full baseline/candidate reports and comparison identify scope, revision, findings and coverage.",
+                    "Actual failing and successful runtime traces identify the loaded modules and fixtures.",
+                    "Acceptance report separates verified behavior, synthetic checks, unresolved unknowns and missing evidence."
+                ],
+                "misconceptions": [
+                    "Zero incompatibilities certifies the entire application.",
+                    "A decrease in indeterminate findings measures completeness or correctness."
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEvidence",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits",
+            "regressionComparison",
+            "aiVerificationWorkflow",
+            "visualDesignEngineering"
+        ]
+    }
+}

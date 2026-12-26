@@ -1,0 +1,49 @@
+{
+    "identity": {
+        "id": "nestedComposition",
+        "name": "Nested composition",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Trace fulfillment across each nested component boundary.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "architecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Existing Academy advanced source-reading exercise; example claims remain subject to actual source inspection."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "sources": [
+                    "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
+                    "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
+                ],
+                "trace": [
+                    "Inspect nested component declarations and each contractFulfillment.",
+                    "Trace binding values through each nested layer to their consumers."
+                ],
+                "question": "Does nesting eliminate the need to fulfill each child's input contract?",
+                "expected": "No. Each boundary has its own declared expectations and fulfillment.",
+                "kind": "sourceReadingExercise"
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "collectionRole",
+            "composition",
+            "contractFulfillment",
+            "dataResolution"
+        ]
+    }
+}
