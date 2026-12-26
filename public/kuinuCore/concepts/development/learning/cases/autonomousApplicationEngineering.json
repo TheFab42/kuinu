@@ -1,0 +1,61 @@
+{
+    "identity": {
+        "id": "autonomousApplicationEngineering",
+        "name": "KUINU-401 — Autonomous Application Engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Integrate the applied engineering cases into a capstone exercise assessing autonomous engineering judgment and evidence rather than only code changes.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A hypothetical pizza ordering application uses legacy declarations, has an ambiguous registration and undefined navigation placeholders, and its callback demonstration may expose a framework discrepancy. Its analyzer has incomplete dynamic coverage. The framework reference is read-only and business data may not be modified.",
+                "question": "How do you design, execute and report a native migration within authority, and determine whether the exercise is accepted?",
+                "expected": [
+                    "Design: recover known intent, inspect authoritative knowledge, distinguish current implementation from target designs, record exact source revisions and baseline, identify required changes and unresolved scope decisions.",
+                    "Implement & Verify: correct intrinsic and fulfillment defects, adapt integration to established obligations, request explicit evolution authority where necessary. Validate progress incrementally at actual runtime boundaries; track external blockers without protocol bypasses.",
+                    "Review & Evolve: compare full analysis and coverage, functional and visual evidence, safety of test fixtures and regression preservation. State unknown results honestly. Submit reusable findings to the Academy or framework owner for review rather than declaring them normative.",
+                    "A correctly evidenced external blocker may satisfy the engineering exercise even when its dependent feature cannot be accepted. Never conflate exam reasoning success with application release readiness."
+                ],
+                "acceptanceEvidence": [
+                    "Scope and revision baseline; approved decisions and explicit unresolved questions.",
+                    "Native migration evidence or precise external-blocker reproductions with responsibility and dependency impact.",
+                    "Independent static, runtime, business and regression evidence; concrete limitations and follow-up knowledge contributions.",
+                    "No silent contract weakening, invented business functionality, unauthorized framework edits, persistent data modification or unsupported success claims."
+                ],
+                "misconceptions": [
+                    "All runtime failures must be removed by any means to pass.",
+                    "Completing code changes or obtaining zero incompatible findings establishes application acceptance."
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "applicationMigration",
+            "architecturalEvidence",
+            "authorityBoundaries",
+            "communicationDiagnostics",
+            "knowledgeDiscrepancy",
+            "externalApplicationEngineering",
+            "engineeringCycle",
+            "executionAuthorization"
+        ]
+    }
+}

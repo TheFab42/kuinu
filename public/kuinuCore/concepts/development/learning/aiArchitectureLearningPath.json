@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Ordered compact architectural learning path for AI engineers before substantive Kuinu development. Learn participant responsibilities, protocol obligations, independent perspectives and evidence before modifying code. Retrieve referenced concepts through KPA; normative documents retain authority during migration.",
-        "guidance": "Complete the modules in order. Retrieve relevant concepts by identity in batches; inspect authentic declarations for the assignment. Do not treat this learning path as a replacement for normative rules or execution authorization."
+        "guidance": "Complete the foundation modules in order. Retrieve referenced concepts by identity in batches; inspect authentic declarations for the assignment. The advanced case index links to individually registered exercises: retrieve the relevant case by its id with KPA Describe. Applied Kuinu Engineering cases are anonymized evidence-based reasoning exercises, not new normative rules. Do not treat this learning path as a replacement for normative rules or execution authorization."
     },
     "properties": {
         "knowledgeKind": {
@@ -210,113 +210,106 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Initial curriculum with inspected documentation-page source exercises; bootstrap integration and verification pending"
+            "value": "Foundation curriculum and individually discoverable advanced exercises; applied engineering cases derived from a maintainer-reviewed external migration. Exercise content does not certify runtime behavior."
         },
         "advancedCases": {
             "dataType": "array",
             "value": [
                 {
                     "id": "delegatedOrchestration",
-                    "sources": [
-                        "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
-                        "public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
-                        "public/domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "orchestratorRole",
-                        "composition",
-                        "behavioralExecution",
-                        "intendedSubscription"
+                        "delegatedOrchestration"
                     ],
-                    "trace": [
-                        "Factory declares supplier and consumer composition and subscriptions.",
-                        "Supplier creates and bakes; consumer admits receipt in its own state machine.",
-                        "Factory coordinates delivery attempts and Running/Paused behavior."
-                    ],
-                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?",
-                    "expected": "Inspect factory admission and delivery outcome, then trace the recipient's declared behavior; preserve independent state machines.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?"
                 },
                 {
                     "id": "nestedComposition",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
-                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "collectionRole",
-                        "composition",
-                        "contractFulfillment",
-                        "dataResolution"
+                        "nestedComposition"
                     ],
-                    "trace": [
-                        "Inspect nested component declarations and each contractFulfillment.",
-                        "Trace binding values through each nested layer to their consumers."
-                    ],
-                    "question": "Does nesting eliminate the need to fulfill each child's input contract?",
-                    "expected": "No. Each boundary has its own declared expectations and fulfillment.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Does nesting eliminate the need to fulfill each child's input contract?"
                 },
                 {
                     "id": "contextualSettings",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
-                        "public/domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "workspaceRole",
-                        "packageSixProtocol",
-                        "contextualEvolution"
+                        "contextualSettings"
                     ],
-                    "trace": [
-                        "Application provides language en; restaurant provides Meat; Tokyo provides ja and Nadira.",
-                        "Orchestrator updates or removes local Workspace settings.",
-                        "MenuProposalIC reads effective settings and provenance from settingsContext."
-                    ],
-                    "question": "What changes when the Tokyo language override is removed?",
-                    "expected": "Language inherits en from application; food preference and favorite waitress remain independently resolved.",
-                    "kind": "sourceReadingExercise"
+                    "question": "What changes when the Tokyo language override is removed?"
                 },
                 {
                     "id": "externalServiceBoundary",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
-                        "public/domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "apiRole",
-                        "behavioralExecution",
-                        "contractFulfillment"
+                        "externalServiceBoundary"
                     ],
-                    "trace": [
-                        "TestAPI declares services and a matching HTTP 401 response rule.",
-                        "The rule requests accessDenied behavior in AuthOrchestrator.",
-                        "AuthOrchestrator declares Activated to AccessDenied; credential recovery is not implemented."
-                    ],
-                    "question": "Does the response rule turn HTTP failure into a successful service result?",
-                    "expected": "No. HTTP failure and behavioral outcomes are distinct.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Does the response rule turn HTTP failure into a successful service result?"
                 },
                 {
                     "id": "agenticInteraction",
-                    "sources": [
-                        "public/domains/demo/agent/interactionComponents/AgentDemoPage.js",
-                        "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "interactionRole",
-                        "apiRole",
-                        "behavioralExecution",
-                        "intentCommunication"
+                        "agenticInteraction"
                     ],
-                    "trace": [
-                        "AgentDemoOrchestrator instantiates and presents the page.",
-                        "AgentDemoPage composes prompt, selector and response components, interprets model tool calls using an explicit allowlist and records outcomes.",
-                        "Current AgentDemoPage directly fetches agent.php from an IC; this is a source-observed architectural boundary discrepancy, not a recommended pattern."
+                    "question": "Should a new IC copy the direct agent.php fetch from this demo?"
+                },
+                {
+                    "id": "applicationMigration",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "applicationMigration"
                     ],
-                    "question": "Should a new IC copy the direct agent.php fetch from this demo?",
-                    "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
-                    "kind": "sourceReadingExercise"
+                    "question": "How should an engineer recover the intended functionality and migrate the application without redefining its business behavior?"
+                },
+                {
+                    "id": "architecturalEvidence",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "architecturalEvidence"
+                    ],
+                    "question": "Can a zero-incompatibility result establish successful migration? What additional evidence is necessary?"
+                },
+                {
+                    "id": "authorityBoundaries",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "authorityBoundaries"
+                    ],
+                    "question": "May the engineer quietly remove a registration, choose the first candidate, bypass composition or change framework resolution?"
+                },
+                {
+                    "id": "communicationDiagnostics",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "communicationDiagnostics"
+                    ],
+                    "question": "How do you locate the first blocking premise without broadening access or adding a communication bypass?"
+                },
+                {
+                    "id": "knowledgeDiscrepancy",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "knowledgeDiscrepancy"
+                    ],
+                    "question": "What should the engineer establish before changing the application contract or declaring a framework defect?"
+                },
+                {
+                    "id": "externalApplicationEngineering",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "externalApplicationEngineering"
+                    ],
+                    "question": "How should the engineer establish reproducible knowledge, analysis and runtime evidence without modifying the framework or replacing the application dependency?"
+                },
+                {
+                    "id": "autonomousApplicationEngineering",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "autonomousApplicationEngineering"
+                    ],
+                    "question": "How do you design, execute and report a native migration within authority, and determine whether the exercise is accepted?"
                 }
             ]
         },
@@ -479,7 +472,19 @@
             "kuinuBlueprint",
             "visualDesignEngineering",
             "documentationVisualLanguage",
-            "implementationPattern10"
+            "implementationPattern10",
+            "delegatedOrchestration",
+            "nestedComposition",
+            "contextualSettings",
+            "externalServiceBoundary",
+            "agenticInteraction",
+            "applicationMigration",
+            "architecturalEvidence",
+            "authorityBoundaries",
+            "communicationDiagnostics",
+            "knowledgeDiscrepancy",
+            "externalApplicationEngineering",
+            "autonomousApplicationEngineering"
         ]
     }
 }

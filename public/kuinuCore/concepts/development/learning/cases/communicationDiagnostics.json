@@ -1,0 +1,66 @@
+{
+    "identity": {
+        "id": "communicationDiagnostics",
+        "name": "Communication diagnostics",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Trace missing intents across independent composition, subscription, domain authorization, contract and behavioral admission boundaries.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A migrated navigation component renders and emits an event, but its owner never handles the event. Some subscriptions are dynamically selected and cannot be resolved statically.",
+                "question": "How do you locate the first blocking premise without broadening access or adding a communication bypass?",
+                "expected": [
+                    "Identify the exact sender and recipient classes/instances and layers, ownership and declared composition target; establish that addressing resolves to the intended participant.",
+                    "Trace actual subscription direction, establishment and selectors; check domain authorization and compatible intent parameters/results separately. Permission is not a subscription.",
+                    "Trace mapping, state, guard and outcome. Distinguish intent emitted, accepted, executed, ignored and failed. Identify the narrowest faulty participant or permission, and request authority if the correction changes obligations.",
+                    "Reproduce with fresh modules; confirm the intended handler receives the event and the business behavior is correct. Test denied or unrelated paths; never solve missing delivery by granting global access."
+                ],
+                "acceptanceEvidence": [
+                    "A trace identifies the failing boundary rather than assuming a single mechanism proves communication.",
+                    "A targeted runtime check verifies event delivery and handler outcome with appropriate authorization; negative checks demonstrate isolation.",
+                    "Unresolved dynamic subscription findings remain explicitly indeterminate."
+                ],
+                "misconceptions": [
+                    "Rendering or dispatch is proof of handler execution.",
+                    "Common ancestry or global authorization is a substitute for compatible subscriptions."
+                ],
+                "sources": [
+                    "public/kuinuCore/kuinuWidgets/navigation/NavigationInteractionComponent.js",
+                    "public/kuinuCore/Messenger.js",
+                    "public/kuinuCore/ModuleRegistry.js"
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnoseIntent",
+            "intendedSubscription",
+            "subscriptionProtocol",
+            "intentCommunication",
+            "composition",
+            "ownership",
+            "authorization",
+            "behavioralExecution",
+            "kpaFindingSemantics"
+        ]
+    }
+}

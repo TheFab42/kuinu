@@ -1216,7 +1216,26 @@
             "domains": {
                     "learning": {
                         "discovery": {"read": "global"},
-                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}, "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"}, "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"}}}
+                        "knowledge": {
+                            "concepts": {
+                                "aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"},
+                                "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"},
+                                "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"},
+                                "delegatedOrchestration": {"path": "./concepts/development/learning/cases/delegatedOrchestration.json"},
+                                "nestedComposition": {"path": "./concepts/development/learning/cases/nestedComposition.json"},
+                                "contextualSettings": {"path": "./concepts/development/learning/cases/contextualSettings.json"},
+                                "externalServiceBoundary": {"path": "./concepts/development/learning/cases/externalServiceBoundary.json"},
+                                "agenticInteraction": {"path": "./concepts/development/learning/cases/agenticInteraction.json"},
+                                "knowledgeMaturity": {"path": "./concepts/development/learning/knowledgeMaturity.json"},
+                                "applicationMigration": {"path": "./concepts/development/learning/cases/applicationMigration.json"},
+                                "architecturalEvidence": {"path": "./concepts/development/learning/cases/architecturalEvidence.json"},
+                                "authorityBoundaries": {"path": "./concepts/development/learning/cases/authorityBoundaries.json"},
+                                "communicationDiagnostics": {"path": "./concepts/development/learning/cases/communicationDiagnostics.json"},
+                                "knowledgeDiscrepancy": {"path": "./concepts/development/learning/cases/knowledgeDiscrepancy.json"},
+                                "externalApplicationEngineering": {"path": "./concepts/development/learning/cases/externalApplicationEngineering.json"},
+                                "autonomousApplicationEngineering": {"path": "./concepts/development/learning/cases/autonomousApplicationEngineering.json"}
+                            }
+                        }
                     },
                 "approaches": {
                     "discovery": {
