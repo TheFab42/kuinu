@@ -1,0 +1,305 @@
+{
+  "schemaVersion": "1.0",
+  "assignment": {
+    "id": "nadira-semantic-engineering",
+    "revision": 1,
+    "repository": "TheFab42/kuinu",
+    "baseline": "272773984e5a591f1ef4b654bead30f871a5ddd0",
+    "issue": "https://github.com/TheFab42/kuinu/issues/24",
+    "objective": "Design the agreed Nadira Semantic Engineering evolution, including runtime semantic publication; Package 01 is the authorized design increment. Subsequent packages require scoped approved deltas; this revision grants no runtime implementation or authority migration.",
+    "scope": {
+      "domains": [],
+      "includeSubdomains": false,
+      "components": [],
+      "files": [
+        "blueprints/nadira-semantic-engineering.blueprint.json",
+        "docs/NADIRA-SEMANTIC-ENGINEERING.md"
+      ]
+    }
+  },
+  "requirements": [
+    {
+      "id": "SE-R01",
+      "status": "approved",
+      "description": "Use one coherent semantic universe built on Nadira's existing entity, domain, registration and relation model. Retain separate executable component declarations and runtime instances; avoid duplicate authoritative knowledge."
+    },
+    {
+      "id": "SE-R02",
+      "status": "approved",
+      "description": "Organize framework knowledge into Academy, architecture, engineering standards, requirements engineering, software engineering, tools and fraternity perspectives; organize each application and domain into architecture, domain knowledge, components, CI/CD, visual design and culture. Navigation is a projection; domain ownership remains authoritative."
+    },
+    {
+      "id": "SE-R03",
+      "status": "approved",
+      "description": "Expose individually discoverable, reusable modules, skills, pathways, role definitions and prerequisites that reference canonical knowledge and authentic examples. Preserve existing foundation, perspective and advanced exercises; reconcile the separately developed applied cases (#22 / PR #23)."
+    },
+    {
+      "id": "SE-R04",
+      "status": "approved",
+      "description": "Provide the Academy entrance and a concise role/application/domain hook, with deterministic bounded prerequisite and context resolution, provenance, current revision, and explicit unresolved or unavailable knowledge. Support short Framework Architect refreshers and relevant context without a repository-wide dump."
+    },
+    {
+      "id": "SE-R05",
+      "status": "approved",
+      "description": "Define Framework Architect, Framework Engineer, Application Designer, Requirements Engineer and Implementation Engineer role perspectives. Distinguish competency, role, assignment scope and actual authorization; no role, learning result or semantic relationship itself grants permissions."
+    },
+    {
+      "id": "SE-R06",
+      "status": "approved",
+      "description": "Persist ideas, options, requirements, assumptions, constraints, decisions, rationale and acceptance criteria with stable semantic identities and links to affected concepts and implementations. Distinguish approved intent, proposals, actual fulfillment, observed evidence and historical/superseded statements."
+    },
+    {
+      "id": "SE-R07",
+      "status": "approved",
+      "description": "Keep the Kuinu Blueprint as a versioned authorized change package referencing persistent knowledge. Generate requirements, backlog, decision and roadmap perspectives rather than maintaining parallel sources of truth; preserve unresolved alternatives and contradictions."
+    },
+    {
+      "id": "SE-R08",
+      "status": "approved",
+      "description": "Require engineers to maintain impacted semantics as part of completion, with traceable review, evidence and validated promotion of contributions; maintain framework and application-specific terminology, traditions and communication preferences without granting cultural rules normative authority."
+    },
+    {
+      "id": "SE-R09",
+      "status": "approved",
+      "description": "Migrate framework website descriptions, responsibilities, bullets and other substantive explanatory content from hardwired presentation code into authoritative registered semantics consumed at runtime. Use deterministic publication perspectives and explicit publication eligibility; preserve visual presentation and demos. No runtime LLM dependency."
+    },
+    {
+      "id": "SE-R10",
+      "status": "approved",
+      "description": "Public publication requires authorized discovery plus explicit approved audience and field selection, renders only safe published fields and does not expose private knowledge, internal evidence, or unauthorized relationships. Missing, denied, ambiguous and stale knowledge must not silently become authoritative hardcoded fallback."
+    },
+    {
+      "id": "SE-R11",
+      "status": "approved",
+      "description": "Capture validated practical experience, assessment and reviewer feedback independently of knowledge acquisition; support evidence-based Junior-to-Senior competency progression and curated local model training/retrieval without treating learning-path completion as proof of competence."
+    },
+    {
+      "id": "SE-R12",
+      "status": "approved",
+      "description": "Preserve Nadira's existing runtime, authorization, KPA static analysis and normative source hierarchy until explicit scoped changes and verified authority migration. No mandatory database, build dependency, new execution authorization system, or Mali/Kay rewrite."
+    },
+    {
+      "id": "SE-R13",
+      "status": "approved",
+      "description": "Establish a source-grounded Package 01 design and migration roadmap, recording evidence, existing vocabulary reuse, cross-package dependencies, approval gates and independently verifiable acceptance before broad implementation."
+    }
+  ],
+  "participants": [
+    {
+      "id": "SemanticGraph",
+      "registration": "kuinu.framework.knowledge.SemanticGraph",
+      "responsibility": "Trusted projection of registered entities, domains, classes, layers and instances; preserve unchanged for Package 01.",
+      "status": "approved",
+      "change": "reuse"
+    },
+    {
+      "id": "KnowledgeResolver",
+      "registration": "kuinu.framework.knowledge.KnowledgeResolver",
+      "responsibility": "Authorized semantic discovery, describe and property resolution; preserve existing separation from execution.",
+      "status": "approved",
+      "change": "reuse"
+    },
+    {
+      "id": "ModuleRegistry",
+      "registration": "kuinu.framework.knowledge.ModuleRegistry",
+      "responsibility": "Authoritative registry for semantic identities, domain membership and access; preserve.",
+      "status": "approved",
+      "change": "reuse"
+    },
+    {
+      "id": "EntryOrchestrator",
+      "registration": "kuinu.webPage.EntryOrchestrator",
+      "responsibility": "Own website navigation and current ComponentsPageIC; candidate publication consumer in Package 05, unchanged now.",
+      "status": "approved",
+      "change": "reuse"
+    },
+    {
+      "id": "ComponentsPageIC",
+      "registration": "kuinu.webPage.frameworkDocumentation.ComponentsPageIC",
+      "responsibility": "Own Components page selection and current topic contract fulfillment; future contract-supplied semantic content, unchanged now.",
+      "status": "approved",
+      "change": "reuse"
+    },
+    {
+      "id": "DocumentationPageIC",
+      "registration": "kuinu.webPage.frameworkDocumentation.DocumentationPageIC",
+      "responsibility": "Render selected documentation topic, responsibilities, examples and interactions; unchanged now.",
+      "status": "approved",
+      "change": "reuse"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "SE-PUBLICATION-DATA",
+      "status": "proposed",
+      "source": "EntryOrchestrator",
+      "target": "ComponentsPageIC",
+      "kind": "data",
+      "description": "Future Package 05: owner supplies explicitly selected, authorized publication data via an agreed contract; exact delta not authorized here."
+    },
+    {
+      "id": "SE-TOPIC-DATA",
+      "status": "proposed",
+      "source": "ComponentsPageIC",
+      "target": "DocumentationPageIC",
+      "kind": "data",
+      "description": "Future Package 05: preserve topic presentation ownership; fulfill existing or separately approved extended content contract from semantic publication data."
+    }
+  ],
+  "workflows": [],
+  "authority": {
+    "implementation": [],
+    "contractEvolution": [],
+    "protected": [
+      "SemanticGraph",
+      "KnowledgeResolver",
+      "ModuleRegistry",
+      "EntryOrchestrator",
+      "ComponentsPageIC",
+      "DocumentationPageIC"
+    ],
+    "frameworkChanges": false,
+    "implementationFiles": [
+      "blueprints/nadira-semantic-engineering.blueprint.json",
+      "docs/NADIRA-SEMANTIC-ENGINEERING.md"
+    ],
+    "externalCorrection": {
+      "policy": "report-only"
+    }
+  },
+  "decisions": [
+    {
+      "id": "SE-D01",
+      "status": "proposed",
+      "description": "One canonical declaration per knowledge identity; reuse the existing common entity shape with identity.type=Concept and properties.knowledgeKind for new semantic categories, registered in existing sovereignty domains. Treat user-facing taxonomy as navigation, not a second domain tree. Preserve registered identifiers, reconcile duplicates and never shadow an identity."
+    },
+    {
+      "id": "SE-D02",
+      "status": "proposed",
+      "description": "Reuse existing vocabulary (requires, refersTo, constrains, implements, fulfills, validates, specializes, contains) according to actual meanings; only add missing typed relationships after catalog reconciliation. Register every new relation as a Concept, with reciprocal inverse declarations where intended, and derive reverse navigation; do not synthesize authority."
+    },
+    {
+      "id": "SE-D03",
+      "status": "proposed",
+      "description": "Modular Academy: independently registered modules, skills, pathways, engineering roles and assessments. Ordered module references and declared prerequisite edges have distinct meanings. Deterministic role resolution traverses only required authorized context, stops on cycles or missing/ambiguous references and returns a revision-aware completion record, not a qualification certificate."
+    },
+    {
+      "id": "SE-D04",
+      "status": "proposed",
+      "description": "Separate knowledge kind, normative disposition, implementation/evidence status and scope/authority. Keep current normative docs as source until source-by-source verification and approved cutover. Semantic declarations do not change runtime contracts or permissions. Ideas may coexist with contradictory options; approval and supersession require explicit provenance."
+    },
+    {
+      "id": "SE-D05",
+      "status": "proposed",
+      "description": "Persistent application requirements, decisions, criteria and options are ordinary concepts owned by their relevant domain, linked to affected semantics and executable entities. Blueprint references stable identities and an exact baseline, carrying proposed/approved deltas and evidence; versioned issue tracking remains operational ledger until separately approved reconciliation."
+    },
+    {
+      "id": "SE-D06",
+      "status": "proposed",
+      "description": "Semantic publication: selection and order are a publication-perspective concept; owner-approved per-entity/field audience eligibility plus existing caller-context read authorization is required. Render plain text/typed structures via declared IC contracts. Reject unavailable or unauthorized content, never expose private data/links or general graph payload. Publicly served files must contain no confidential knowledge."
+    },
+    {
+      "id": "SE-D07",
+      "status": "proposed",
+      "description": "For website pilot, first investigate reuse of EntryOrchestrator's existing protected discovery interface and owned ComponentsPageIC, preserving DocumentationPageIC's rendering responsibility and current navigation. Only introduce a dedicated documentation-domain Orchestrator if source-grounded scope or authorization requires it. A later scoped Blueprint specifies exact layer/contract deltas; no IC resolver/API access."
+    },
+    {
+      "id": "SE-D08",
+      "status": "proposed",
+      "description": "Framework/application/domain fraternity represents contextual language, characters and traditions, not a second knowledge store. Reuse existing characters, pizza and culture concepts, decide explicit shared-vs-local sovereignty and any migration of registrations before implementation. Cultural guidance never overrides normative rules or authorized requirements."
+    },
+    {
+      "id": "SE-D09",
+      "status": "proposed",
+      "description": "Experience, assessments and competency form independently discoverable evidence with revision, role, skill, scope, reviewer and outcome; redact confidential data, distinguish self-report from reviewed evidence, and derive proficiency by validated rubric. Fine-tuning remains separate; model output does not self-authorize knowledge promotion."
+    },
+    {
+      "id": "SE-D10",
+      "status": "proposed",
+      "description": "Package 02 begins with inventory and discrepancy reconciliation; Academy, requirements and publication may proceed as scoped independent work after compatible vocabulary and migration plans are agreed. Do not switch authority globally as a side effect of website migration. Approve each consequential contract or public-access change separately."
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "SE-A01",
+      "requirements": [
+        "SE-R01",
+        "SE-R02",
+        "SE-R12",
+        "SE-R13"
+      ],
+      "criterion": "Package 01 reconciles baseline domain catalogs, common entity schema, relation vocabulary and authority distinctions; identifies reusable existing concepts, documented discrepancies and proposed metamodel without changing registrations, runtime, access or normative sources.",
+      "verification": "Inspect linked Package 01 evidence and proposed decisions; run existing Blueprint validator. Review exact diff and baseline revision; require explicit design approval before modifying declarations."
+    },
+    {
+      "id": "SE-A02",
+      "requirements": [
+        "SE-R01",
+        "SE-R12"
+      ],
+      "criterion": "Package 02 maps all in-scope existing normative statements and website knowledge to canonical identity, status and source; documents every duplicate, conflict and unverified item. No source authority switches until reconciled and approved.",
+      "verification": "Coverage matrix and representative comparison of normative text, semantic declaration, actual source and KPA output; KPA tests and full baseline/candidate reports, independent runtime tests as impacted."
+    },
+    {
+      "id": "SE-A03",
+      "requirements": [
+        "SE-R02",
+        "SE-R03",
+        "SE-R05",
+        "SE-R08"
+      ],
+      "criterion": "Package 03 resolves all proposed roles, modules, skills, prerequisites and culturally scoped knowledge without duplicate identities; existing Academy module and exercise behavior preserved including accepted #22 extension.",
+      "verification": "KPA exact Describe/Discover and reference integrity tests; original full/brief retrieval regression and prerequisite order/cycle tests; authority-negative fixture."
+    },
+    {
+      "id": "SE-A04",
+      "requirements": [
+        "SE-R04",
+        "SE-R05"
+      ],
+      "criterion": "Package 04 role entrance gives a deterministic compact revision-bound context for Requirements Engineer and Framework Architect; unknown role, unresolved required item, stale revision and denied scope yield explicit bounded outcomes; no generic prompt grants mutation.",
+      "verification": "Test two roles on fixed catalog and changed revision, missing/ambiguous and cycle fixtures, compare concise/full references, preserve legacy prompt bootstrap; test role selection without execution grant."
+    },
+    {
+      "id": "SE-A05",
+      "requirements": [
+        "SE-R09",
+        "SE-R10",
+        "SE-R12"
+      ],
+      "criterion": "Package 05 Components pilot resolves topic content at runtime via authorized Orchestrator; an approved edit to one canonical semantic description is reflected after supported reload and KPA discovery without IC content edit. No topic-specific architectural prose remains in migrated IC/data mirror; denied, unresolved, stale, truncated or ineligible fields never leak or silently fallback. Preserve interactions, responsive layout and examples.",
+      "verification": "Inspect exact data flow and source; browser reload and mutation fixture at fixed revisions; audience/field/domain denial and missing/ambiguous tests including private endpoint links and HTML escaping; runtime UI desktop/mobile smoke and current KPA verification. Then inventory/migrate remaining framework pages."
+    },
+    {
+      "id": "SE-A06",
+      "requirements": [
+        "SE-R06",
+        "SE-R07",
+        "SE-R08"
+      ],
+      "criterion": "Package 06 traces idea -> alternatives -> approved requirement/decision -> Blueprint -> implemented components -> acceptance evidence, retains rejected/superseded rationale, detects contradictions or missing approval, and generates consistent backlog/roadmap without parallel canonical records.",
+      "verification": "Fixture with alternative A/B and superseded constraint, stable identities across revisions, source/evidence links and approved-scope guard tests; generated view matches canonical concepts and excludes unauthorized entries."
+    },
+    {
+      "id": "SE-A07",
+      "requirements": [
+        "SE-R02",
+        "SE-R04",
+        "SE-R06",
+        "SE-R08"
+      ],
+      "criterion": "Package 07 a fresh engineer can discover selected application and domain vocabulary, architecture, requirements and traditions alongside framework pathways, respecting application-specific boundary and knowledge availability.",
+      "verification": "Pilot in separately authorized reference app (candidate Kindergruppe); validate contextual answers, change reasoning/path selection, domain isolation, culture vs normative conflict and CI/CD/visual context."
+    },
+    {
+      "id": "SE-A08",
+      "requirements": [
+        "SE-R11",
+        "SE-R08",
+        "SE-R05"
+      ],
+      "criterion": "Package 08 records revision-bound engineering experience, observed outcomes, reviewed corrections and assessment against role/skill rubric. Junior-to-Senior classification requires independent evidence, never number of tasks or self-declared completion alone.",
+      "verification": "Hold-out scenario assessment, reviewed evidence provenance, privacy/redaction and reproducible curated export; separately evaluate retrieval/fine-tuning, without claiming measured improvement before evaluation."
+    }
+  ]
+}
