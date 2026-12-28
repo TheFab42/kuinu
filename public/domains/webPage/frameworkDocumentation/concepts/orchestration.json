@@ -8,5 +8,10 @@
         "description": "Coordination of application workflows through declared contracts, intents and state transitions."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "architectureRule013"
+        ]
+    }
 }

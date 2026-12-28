@@ -2,18 +2,44 @@
   "schemaVersion": "1.0",
   "assignment": {
     "id": "nadira-semantic-engineering",
-    "revision": 1,
+    "revision": 2,
     "repository": "TheFab42/kuinu",
-    "baseline": "272773984e5a591f1ef4b654bead30f871a5ddd0",
+    "baseline": "06f455dafcdbeaca376027cab37e7685e41fa0ae",
     "issue": "https://github.com/TheFab42/kuinu/issues/24",
-    "objective": "Design the agreed Nadira Semantic Engineering evolution, including runtime semantic publication; Package 01 is the authorized design increment. Subsequent packages require scoped approved deltas; this revision grants no runtime implementation or authority migration.",
+    "objective": "Consolidate registered knowledge against the approved Package 01 design direction (Package 02). Verify numbered normative source correspondence, link framework architecture and website topics, and inventory open migration gaps. This revision authorizes scoped knowledge, documentation and verification changes only; no runtime implementation or authority transition.",
     "scope": {
       "domains": [],
       "includeSubdomains": false,
       "components": [],
       "files": [
         "blueprints/nadira-semantic-engineering.blueprint.json",
-        "docs/NADIRA-SEMANTIC-ENGINEERING.md"
+        "docs/NADIRA-SEMANTIC-CONSOLIDATION.md",
+        "docs/NADIRA-SEMANTIC-ENGINEERING.md",
+        "public/domains/webPage/frameworkDocumentation/concepts/aiAgent.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/apiBoundary.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/collection.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/domainAuthorization.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/fabElement.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/frameworkDocumentation.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/interaction.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/kuinuFramework.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/kuinuProtocol.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/orchestration.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/widget.json",
+        "public/domains/webPage/frameworkDocumentation/concepts/workspace.json",
+        "public/domains/webPage/landingPage/concepts/architecturePrinciple.json",
+        "public/domains/webPage/landingPage/concepts/frameworkIntroduction.json",
+        "public/kuinuCore/concepts/architecture/apiRole.json",
+        "public/kuinuCore/concepts/architecture/collectionRole.json",
+        "public/kuinuCore/concepts/architecture/frameworkArchitectureScope.json",
+        "public/kuinuCore/concepts/architecture/frameworkArchitectureTaxonomy.json",
+        "public/kuinuCore/concepts/architecture/interactionRole.json",
+        "public/kuinuCore/concepts/architecture/orchestratorRole.json",
+        "public/kuinuCore/concepts/presentation/visualElementRole.json",
+        "public/kuinuCore/concepts/presentation/workspaceRole.json",
+        "public/kuinuCore/kuinuDomainModel.json",
+        "scripts/audit-semantic-coverage.mjs",
+        "tests/kpa/semantic-coverage.test.mjs"
       ]
     }
   },
@@ -88,7 +114,7 @@
     {
       "id": "SemanticGraph",
       "registration": "kuinu.framework.knowledge.SemanticGraph",
-      "responsibility": "Trusted projection of registered entities, domains, classes, layers and instances; preserve unchanged for Package 01.",
+      "responsibility": "Trusted projection of registered entities, domains, classes, layers and instances; preserve unchanged.",
       "status": "approved",
       "change": "reuse"
     },
@@ -161,7 +187,33 @@
     "frameworkChanges": false,
     "implementationFiles": [
       "blueprints/nadira-semantic-engineering.blueprint.json",
-      "docs/NADIRA-SEMANTIC-ENGINEERING.md"
+      "docs/NADIRA-SEMANTIC-CONSOLIDATION.md",
+      "docs/NADIRA-SEMANTIC-ENGINEERING.md",
+      "public/domains/webPage/frameworkDocumentation/concepts/aiAgent.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/apiBoundary.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/collection.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/domainAuthorization.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/fabElement.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/frameworkDocumentation.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/interaction.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/kuinuFramework.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/kuinuProtocol.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/orchestration.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/widget.json",
+      "public/domains/webPage/frameworkDocumentation/concepts/workspace.json",
+      "public/domains/webPage/landingPage/concepts/architecturePrinciple.json",
+      "public/domains/webPage/landingPage/concepts/frameworkIntroduction.json",
+      "public/kuinuCore/concepts/architecture/apiRole.json",
+      "public/kuinuCore/concepts/architecture/collectionRole.json",
+      "public/kuinuCore/concepts/architecture/frameworkArchitectureScope.json",
+      "public/kuinuCore/concepts/architecture/frameworkArchitectureTaxonomy.json",
+      "public/kuinuCore/concepts/architecture/interactionRole.json",
+      "public/kuinuCore/concepts/architecture/orchestratorRole.json",
+      "public/kuinuCore/concepts/presentation/visualElementRole.json",
+      "public/kuinuCore/concepts/presentation/workspaceRole.json",
+      "public/kuinuCore/kuinuDomainModel.json",
+      "scripts/audit-semantic-coverage.mjs",
+      "tests/kpa/semantic-coverage.test.mjs"
     ],
     "externalCorrection": {
       "policy": "report-only"
@@ -170,52 +222,52 @@
   "decisions": [
     {
       "id": "SE-D01",
-      "status": "proposed",
+      "status": "approved",
       "description": "One canonical declaration per knowledge identity; reuse the existing common entity shape with identity.type=Concept and properties.knowledgeKind for new semantic categories, registered in existing sovereignty domains. Treat user-facing taxonomy as navigation, not a second domain tree. Preserve registered identifiers, reconcile duplicates and never shadow an identity."
     },
     {
       "id": "SE-D02",
-      "status": "proposed",
+      "status": "approved",
       "description": "Reuse existing vocabulary (requires, refersTo, constrains, implements, fulfills, validates, specializes, contains) according to actual meanings; only add missing typed relationships after catalog reconciliation. Register every new relation as a Concept, with reciprocal inverse declarations where intended, and derive reverse navigation; do not synthesize authority."
     },
     {
       "id": "SE-D03",
-      "status": "proposed",
+      "status": "approved",
       "description": "Modular Academy: independently registered modules, skills, pathways, engineering roles and assessments. Ordered module references and declared prerequisite edges have distinct meanings. Deterministic role resolution traverses only required authorized context, stops on cycles or missing/ambiguous references and returns a revision-aware completion record, not a qualification certificate."
     },
     {
       "id": "SE-D04",
-      "status": "proposed",
+      "status": "approved",
       "description": "Separate knowledge kind, normative disposition, implementation/evidence status and scope/authority. Keep current normative docs as source until source-by-source verification and approved cutover. Semantic declarations do not change runtime contracts or permissions. Ideas may coexist with contradictory options; approval and supersession require explicit provenance."
     },
     {
       "id": "SE-D05",
-      "status": "proposed",
+      "status": "approved",
       "description": "Persistent application requirements, decisions, criteria and options are ordinary concepts owned by their relevant domain, linked to affected semantics and executable entities. Blueprint references stable identities and an exact baseline, carrying proposed/approved deltas and evidence; versioned issue tracking remains operational ledger until separately approved reconciliation."
     },
     {
       "id": "SE-D06",
-      "status": "proposed",
+      "status": "approved",
       "description": "Semantic publication: selection and order are a publication-perspective concept; owner-approved per-entity/field audience eligibility plus existing caller-context read authorization is required. Render plain text/typed structures via declared IC contracts. Reject unavailable or unauthorized content, never expose private data/links or general graph payload. Publicly served files must contain no confidential knowledge."
     },
     {
       "id": "SE-D07",
-      "status": "proposed",
+      "status": "approved",
       "description": "For website pilot, first investigate reuse of EntryOrchestrator's existing protected discovery interface and owned ComponentsPageIC, preserving DocumentationPageIC's rendering responsibility and current navigation. Only introduce a dedicated documentation-domain Orchestrator if source-grounded scope or authorization requires it. A later scoped Blueprint specifies exact layer/contract deltas; no IC resolver/API access."
     },
     {
       "id": "SE-D08",
-      "status": "proposed",
+      "status": "approved",
       "description": "Framework/application/domain fraternity represents contextual language, characters and traditions, not a second knowledge store. Reuse existing characters, pizza and culture concepts, decide explicit shared-vs-local sovereignty and any migration of registrations before implementation. Cultural guidance never overrides normative rules or authorized requirements."
     },
     {
       "id": "SE-D09",
-      "status": "proposed",
+      "status": "approved",
       "description": "Experience, assessments and competency form independently discoverable evidence with revision, role, skill, scope, reviewer and outcome; redact confidential data, distinguish self-report from reviewed evidence, and derive proficiency by validated rubric. Fine-tuning remains separate; model output does not self-authorize knowledge promotion."
     },
     {
       "id": "SE-D10",
-      "status": "proposed",
+      "status": "approved",
       "description": "Package 02 begins with inventory and discrepancy reconciliation; Academy, requirements and publication may proceed as scoped independent work after compatible vocabulary and migration plans are agreed. Do not switch authority globally as a side effect of website migration. Approve each consequential contract or public-access change separately."
     }
   ],
@@ -229,7 +281,7 @@
         "SE-R13"
       ],
       "criterion": "Package 01 reconciles baseline domain catalogs, common entity schema, relation vocabulary and authority distinctions; identifies reusable existing concepts, documented discrepancies and proposed metamodel without changing registrations, runtime, access or normative sources.",
-      "verification": "Inspect linked Package 01 evidence and proposed decisions; run existing Blueprint validator. Review exact diff and baseline revision; require explicit design approval before modifying declarations."
+      "verification": "Inspect linked Package 01 evidence and approved design direction; run existing Blueprint validator. Review exact original Package 01 diff at 06f455dafcdbeaca376027cab37e7685e41fa0ae; future consequential implementation details remain scoped approval gates."
     },
     {
       "id": "SE-A02",
@@ -238,7 +290,7 @@
         "SE-R12"
       ],
       "criterion": "Package 02 maps all in-scope existing normative statements and website knowledge to canonical identity, status and source; documents every duplicate, conflict and unverified item. No source authority switches until reconciled and approved.",
-      "verification": "Coverage matrix and representative comparison of normative text, semantic declaration, actual source and KPA output; KPA tests and full baseline/candidate reports, independent runtime tests as impacted."
+      "verification": "Run scripts/audit-semantic-coverage.mjs and tests/kpa/semantic-coverage.test.mjs for exhaustive registered numbered ARCH, PROT, AD and CG source correspondence; compare full KPA baseline/candidate, inspect source and semantic links, run relevant runtime tests. Record remaining unnumbered and publication reconciliation in docs/NADIRA-SEMANTIC-CONSOLIDATION.md. Do not claim complete source coverage or retire sources until remaining items are verified and approved."
     },
     {
       "id": "SE-A03",

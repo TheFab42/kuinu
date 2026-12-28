@@ -662,6 +662,12 @@
                             },
                             "collectionRole": {
                                 "path": "./concepts/architecture/collectionRole.json"
+                            },
+                            "frameworkArchitectureScope": {
+                                "path": "./concepts/architecture/frameworkArchitectureScope.json"
+                            },
+                            "frameworkArchitectureTaxonomy": {
+                                "path": "./concepts/architecture/frameworkArchitectureTaxonomy.json"
                             }
                         }
                     },

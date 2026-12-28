@@ -8,5 +8,10 @@
         "description": "Composition of repeated components with member-specific fulfillment."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "collectionRole",
+            "architectureRule034"
+        ]
+    }
 }

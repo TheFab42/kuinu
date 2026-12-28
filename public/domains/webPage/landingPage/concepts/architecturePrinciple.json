@@ -8,5 +8,9 @@
         "description": "An architectural principle explained through a title, illustration and annotation."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "frameworkArchitectureScope"
+        ]
+    }
 }

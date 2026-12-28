@@ -8,5 +8,10 @@
         "description": "A service boundary through which application logic requests data or operations."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "apiRole",
+            "architectureRule016"
+        ]
+    }
 }

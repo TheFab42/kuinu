@@ -8,5 +8,10 @@
         "description": "Local interaction behavior and composition, independent of external API access."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "architectureRule014",
+            "frameworkArchitectureTaxonomy"
+        ]
+    }
 }

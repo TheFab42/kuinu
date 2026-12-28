@@ -8,5 +8,14 @@
         "description": "Interpretation of goals and proposal of intents within authorized application boundaries."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "frameworkArchitectureTaxonomy",
+            "architectureRule041",
+            "architectureRule042",
+            "architectureRule043",
+            "architectureRule044",
+            "protoDecision15"
+        ]
+    }
 }

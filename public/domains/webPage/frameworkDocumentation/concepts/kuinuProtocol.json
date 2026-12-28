@@ -8,5 +8,13 @@
         "description": "Shared declarative contracts and instance definitions governing component behavior and communication."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "architectureRule023",
+            "protocolRule043",
+            "protocolRule044",
+            "protocolRule045",
+            "protocolRule046"
+        ]
+    }
 }

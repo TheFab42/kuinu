@@ -8,5 +8,11 @@
         "description": "Visual materialization and responsive shell management, independent of application ownership. FabElement is a rendering primitive, not a fundamental application role. Widgets are reusable InteractionComponent specializations."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "architectureRule008",
+            "architectureRule034",
+            "frameworkArchitectureTaxonomy"
+        ]
+    }
 }

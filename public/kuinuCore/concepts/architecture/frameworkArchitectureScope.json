@@ -1,0 +1,33 @@
+{
+    "identity": {
+        "id": "frameworkArchitectureScope",
+        "name": "Framework architecture scope",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Kuinu is a technology-independent application architecture for explicit, declarative, deterministic and transparent application construction. It enables developers to accelerate development while retaining control of application semantics. Applications may adopt its capabilities selectively.\n\nThis document defines architectural requirements, not a claim that every current implementation conforms. MUST denotes a mandatory architectural rule; SHOULD denotes a recommendation that may be departed from with documented rationale; MAY denotes a permitted choice. Future capabilities are tracked in REQUIREMENTS.md. Protocol syntax and runtime mechanics belong in PROTOCOL.md and RUNTIME.md.",
+        "guidance": "Unnumbered normative source passage; existing source authority remains unchanged. Not an implementation or conformance claim."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source-correspondence migration; authority transition not approved"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "architectureRule002",
+            "architectureRule010",
+            "architectureRule045",
+            "knowledgeSovereignty"
+        ]
+    }
+}
