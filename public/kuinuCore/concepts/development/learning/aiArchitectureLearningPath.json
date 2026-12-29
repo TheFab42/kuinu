@@ -72,7 +72,8 @@
                         "behavioralExecution",
                         "protoDecision14",
                         "protocolRule008",
-                        "protocolRule009"
+                        "protocolRule009",
+                        "callbackLookupResolution"
                     ],
                     "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment.",
                     "example": {
@@ -117,7 +118,8 @@
                         "intentCommunication",
                         "presentationResolution",
                         "subscriptionProtocol",
-                        "implementationPattern10"
+                        "implementationPattern10",
+                        "collectionItemExposurePattern"
                     ],
                     "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership. Common ancestry, domain permission and compatible contracts do not authorize access to private descendants.",
                     "example": {
@@ -250,17 +252,20 @@
                     "id": "nestedComposition",
                     "sources": [
                         "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
-                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
+                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js",
+                        "public/kuinuCore/DataResolver.js"
                     ],
                     "concepts": [
                         "collectionRole",
                         "composition",
                         "contractFulfillment",
-                        "dataResolution"
+                        "dataResolution",
+                        "callbackLookupResolution"
                     ],
                     "trace": [
                         "Inspect nested component declarations and each contractFulfillment.",
-                        "Trace binding values through each nested layer to their consumers."
+                        "Trace binding values through each nested layer to their consumers.",
+                        "Inspect the callback resolver's lookup wrapper and verify actual parameterized callback fulfillment. Treat the older single-call display example as a diagnostic discrepancy, not normative consumption syntax."
                     ],
                     "question": "Does nesting eliminate the need to fulfill each child's input contract?",
                     "expected": "No. Each boundary has its own declared expectations and fulfillment.",
@@ -326,6 +331,29 @@
                     "question": "Should a new IC copy the direct agent.php fetch from this demo?",
                     "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
                     "kind": "sourceReadingExercise"
+                },
+                {
+                    "id": "collectionItemExposureAndRefresh",
+                    "sources": [
+                        "public/kuinuCore/Collection.js",
+                        "public/kuinuCore/Messenger.js",
+                        "public/kuinuCore/InteractionComponent.js"
+                    ],
+                    "concepts": [
+                        "collectionRole",
+                        "collectionItemExposurePattern",
+                        "implementationPattern10",
+                        "intendedSubscription",
+                        "contractFulfillment"
+                    ],
+                    "trace": [
+                        "Inspect Collection's output binding collectionItems, raw identity-scoped fulfillment and reconcileItems behavior; retained children do not automatically refresh.",
+                        "Consider an explicitly exposed collection inside a purely structural application layout. Trace each output binding projection, the intended domain-aware requester, scope, authorization and recipient's actual declared intent.",
+                        "Distinguish reloading data and reconciling identities from requesting behavior on retained live participants."
+                    ],
+                    "question": "A generic Collection can show any authorized IC; its owner wants a known item type to update after a reload. Must every item implement refreshTile, or must the collection become a generic behavioral proxy?",
+                    "expected": "No. Use the explicit current-item output binding (propagated through deliberate structural contracts if necessary); the domain-aware responsible participant sends the compatible, authorized intent to the selected exposed instance. No generic behavior mandate, implicit subscription, private traversal or arbitrary instance refresh guarantee. Verify the actual path and lifecycle in the consuming application.",
+                    "kind": "designReasoningExercise"
                 }
             ]
         },
@@ -491,7 +519,9 @@
             "implementationPattern10",
             "aiImplementationWorkflow",
             "developmentEvidence",
-            "developmentEscalation"
+            "developmentEscalation",
+            "collectionItemExposurePattern",
+            "callbackLookupResolution"
         ]
     }
 }
