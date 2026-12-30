@@ -161,3 +161,20 @@ test("visual design engineering connects shared tokens, patterns and approved sp
         assert.ok(lesson.relationships.every(r=>r.status==="resolved"),identity+": related knowledge")
     }
 })
+
+test("visual contract engineering is discoverable through the Academy and links to evidence",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const curriculum=catalog.describe("aiArchitectureLearningPath").entry.properties.modules.value.find(module=>module.id==="visualDesign")
+    const identities=["visualContractEngineering","visualMaster","visualSemanticExtraction","visualMaterialization","visualVerification","visualAcceptance","kuinuVisualAnalyzer"]
+    for(const identity of identities){
+        assert.ok(curriculum.concepts.includes(identity),identity+": visual curriculum")
+        const lesson=catalog.describe(identity)
+        assert.equal(lesson.status,"resolved",identity)
+        assert.ok(lesson.relationships.every(r=>r.status==="resolved"),identity+": related knowledge")
+    }
+    assert.equal(curriculum.visualContractExercise.kind,"designReasoningExercise")
+    assert.ok(catalog.describe("visualMaster").entry.properties.requiredContractEvidence.value.length>=7)
+    assert.ok(catalog.describe("visualVerification").entry.properties.evidenceFields.value.includes("applicationRevision"))
+    assert.match(catalog.describe("kuinuVisualAnalyzer").entry.properties.status.value,/Proposed/)
+})

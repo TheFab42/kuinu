@@ -209,7 +209,7 @@
                 },
                 {
                     "id": "visualDesign",
-                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience.",
+                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience. Apply WYSIWYB with a versioned Visual Master, comparable measurements, iterative reconciliation and independent acceptance.",
                     "concepts": [
                         "visualDesignEngineering",
                         "visualDesignTokens",
@@ -218,13 +218,25 @@
                         "documentationVisualLanguage",
                         "stylesetProtocol",
                         "developmentEfficiency",
-                        "developmentEvidence"
+                        "developmentEvidence",
+                        "visualContractEngineering",
+                        "visualMaster",
+                        "visualSemanticExtraction",
+                        "visualMaterialization",
+                        "visualVerification",
+                        "visualAcceptance",
+                        "kuinuVisualAnalyzer"
                     ],
                     "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality; neither does a list of palette values or a screenshot without an approved reference and meaningful review. Reuse approved examples and verify effective shared styling; do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty.",
                     "visualReviewExercise": {
                         "kind": "designReasoningExercise",
                         "question": "An entity collection has the correct data, filtering, detail view and KPA results, but its buttons are browser defaults, its cards use disconnected inline values and a legacy global heading rule changes the detail identity. Is the visual implementation complete?",
                         "expected": "No. Confirm the intended application visual language, inspect effective shared token/style realization, define the concrete reusable patterns and compare the actual rendered collection and details with an approved representative specimen. Preserve behavior and scope; do not broaden the rollout on functional evidence alone."
+                    },
+                    "visualContractExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "The approved mockup has a bright spacious surface, compact repeating entity grid, pale semantic icons and restrained interaction accent. The rendered screen has larger saturated icons and cramped margins, but functional and KPA results pass. What should the student do?",
+                        "expected": "Record the approved master/scenario and viewport, determine which elements are data-driven and which are shared design roles, compare fresh actual screenshots and region/DOM measurements, trace the icon and spacing deviations to responsible tokens/patterns, correct and recapture. Verify responsive variants, contrast, focus and real interactions independently. Do not change the master, bake its pixels into the DOM or claim visual acceptance before evidence is reconciled. If a tool is unavailable, use manual evidence or explicitly report unverified criteria."
                     }
                 }
             ]
@@ -536,7 +548,14 @@
             "collectionItemExposurePattern",
             "callbackLookupResolution",
             "developmentEnvironmentOperations",
-            "agentPermissionReview"
+            "agentPermissionReview",
+            "visualContractEngineering",
+            "visualMaster",
+            "visualSemanticExtraction",
+            "visualMaterialization",
+            "visualVerification",
+            "visualAcceptance",
+            "kuinuVisualAnalyzer"
         ]
     }
 }

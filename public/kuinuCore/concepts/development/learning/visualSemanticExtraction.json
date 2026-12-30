@@ -1,0 +1,24 @@
+{
+    "identity": {
+        "id": "visualSemanticExtraction",
+        "name": "Visual Semantic Extraction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Derive reusable, application-owned visual meaning and measurable layout evidence from an approved master, distinguishing observed pixels, inferred design roles and approved decisions.",
+        "guidance": "Identify regions, repeating patterns, hierarchy, spacing and alignment, color distributions, typography, icon/image treatment, controls and whitespace. Sample reliable flat areas and measure edges/bounds rather than assuming a generated mockup provides exact design tokens. Relate visual differences to functional roles, message or entity semantics; separate brand, interaction, status and entity colors and use non-color cues. Distinguish evidence, inference and proposal; record unresolved roles, ratios, responsive variants and state behaviors for clarification. Map regions to reusable pattern parts and token roles in the owning application, not a framework-wide palette. A screenshot cannot establish interaction behavior, authorization or accessibility. Do not infer a business meaning from pixel color alone."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualMaster",
+            "visualDesignTokens",
+            "visualPresentationPattern"
+        ]
+    }
+}

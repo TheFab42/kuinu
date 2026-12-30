@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "visualMaster",
+        "name": "Visual Master",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An approved versioned visual design specimen, typically a PNG, establishing the intended appearance for a defined application scenario. It is normative for the agreed visual choices, not for unrepresented behavior, data or architecture.",
+        "guidance": "Store the original approved asset in the owning application with stable identity, version/hash, source, approval and agreed decisions. Associate viewport dimensions, device pixel ratio where known, scenario/fixture, language, state, relevant assets/fonts, required regions and visually intentional variations. For a generated mockup with unknown fonts or imprecise geometry, identify estimates rather than asserting exact CSS values; define the approved target viewport and mapping. Annotate any illustrative content, unresolved choices and permissible deviations. New responsive or state variants require explicit semantics or additional references where necessary. Keep alternatives marked proposed; only the approved version is the acceptance reference. Do not use real sensitive data in fixtures or screenshots."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "requiredContractEvidence": {
+            "dataType": "array",
+            "value": [
+                "Reference identity and version or content hash",
+                "Approved visual choices and scope",
+                "Scenario and authorized fixture",
+                "Viewport and pixel mapping",
+                "Relevant state and region identities",
+                "Explicit tolerances or review criteria",
+                "Known limitations and approval provenance"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignSpecimen",
+            "visualPresentationPattern",
+            "executionAuthorization"
+        ]
+    }
+}

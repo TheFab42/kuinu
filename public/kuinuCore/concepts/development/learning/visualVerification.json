@@ -1,0 +1,45 @@
+{
+    "identity": {
+        "id": "visualVerification",
+        "name": "Visual Verification",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Capture comparable actual screenshots and DOM/style measurements, evaluate deviations from the approved Visual Master, and iteratively reconcile evidence.",
+        "guidance": "Render the actual application at the agreed revision and state using a deterministic authorized fixture, viewport, DPR, browser/font environment, language and readiness condition; disable or settle animations, wait for fonts/assets, and avoid stale modules. Keep raw master and capture, document any justified region masks or scaling, and report non-comparable dimensions/state explicitly rather than distorting the reference. Compare region bounds, margins, gaps, alignment, icon sizes, color/contrast and typography; use pixel difference images and similarity metrics as diagnostic evidence, not an aesthetic verdict. Assess visual hierarchy, density, whitespace, semantic color, artifacts and responsive behavior via visual review; inspect DOM bounds and computed styles to trace deviations. Record per-region expected/actual, metric, tolerance or review criterion, severity, evidence and suggested responsible token/pattern; implement a coherent correction then capture again. Bound iterations by agreed criteria and report unresolved deviations, not invented passing scores. Compare representative states and breakpoints independently from the master scenario."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "evidenceFields": {
+            "dataType": "array",
+            "value": [
+                "masterVersion",
+                "applicationRevision",
+                "scenario",
+                "viewport",
+                "devicePixelRatio",
+                "browser",
+                "assetReadiness",
+                "capture",
+                "region",
+                "expected",
+                "actual",
+                "measurement",
+                "criterion",
+                "severity",
+                "status",
+                "limitations"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualMaster",
+            "visualMaterialization",
+            "developmentEvidence"
+        ]
+    }
+}

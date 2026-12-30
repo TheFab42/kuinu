@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "visualMaterialization",
+        "name": "Visual Materialization",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Translate approved visual semantics into functional, accessible, maintainable DOM/CSS and existing Kuinu presentation mechanisms.",
+        "guidance": "Select existing components and patterns first. Implement shared application tokens and reusable composition where justified, preserving IC responsibilities, contracts, orchestration and data-driven identity. Use flowing layouts, meaningful DOM, responsive grids and stable identifiers for inspection; do not embed the master as a screen image, hardcode sample data, obscure content, use per-pixel absolute positioning or bypass behavior to minimize difference. Inspect effective styles, inherited/global overrides and real browser layout. Keep placeholders explicit and do not accept screenshot-only implementations. Correct root causes in the appropriate token, pattern or domain scope, exercising restraint with global changes."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualSemanticExtraction",
+            "visualDesignTokens",
+            "visualPresentationPattern",
+            "interactionRole",
+            "stylesetProtocol"
+        ]
+    }
+}
