@@ -1,0 +1,40 @@
+{
+    "identity": {
+        "id": "visualContractEngineering",
+        "name": "Visual Contract Engineering (WYSIWYB)",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "What You See Is What You Build: reconcile an approved visual target with actual rendered application evidence, while preserving functional, architectural and accessibility obligations. A visual contract binds approved design intent to a versioned reference, reusable semantics, scenario and acceptance criteria; pixels are evidence, not the architecture.",
+        "guidance": "Use the existing visual design engineering layers. Elicit representative alternatives with identical content and state, agree the desired appearance and record decisions (including combinations of alternatives) before broad implementation. Establish the master, extract semantics, materialize a coherent slice, capture the actual rendering, compare, correct and repeat until acceptance or a precise blocker. Reuse approved contracts for narrow changes. Do not silently revise the approved master to make a comparison pass. Unresolved or conflicting requirements return to Design. A visual contract may be linked from existing Blueprint decisions/acceptance criteria; this introduces no schema field or runtime contract."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "cycle": {
+            "dataType": "array",
+            "value": [
+                "Agree target",
+                "Version Visual Master and scenario",
+                "Extract visual semantics",
+                "Materialize",
+                "Render and measure",
+                "Compare and reconcile",
+                "Accept or repeat"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignEngineering",
+            "visualMaster",
+            "visualSemanticExtraction",
+            "visualMaterialization",
+            "visualVerification",
+            "visualAcceptance",
+            "kuinuBlueprint"
+        ]
+    }
+}

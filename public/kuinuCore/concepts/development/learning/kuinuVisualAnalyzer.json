@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "kuinuVisualAnalyzer",
+        "name": "Kuinu Visual Analyzer (KVA) — proposed",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Proposed deterministic visual engineering toolkit complementary to KPA: provide pixel and DOM evidence so an engineer or AI can reason about visual deviations. Not implemented by this Academy increment.",
+        "guidance": "MVP proposal: a browser capture adapter for an authorized local/test scenario, screenshot metadata and fixed viewport/DPR; PNG dimensions, sampled/dominant colors, region bounds and whitespace measurements; actual visible DOM bounding boxes and computed styles; region-based image difference and machine-readable report plus optional diff PNG. Accept explicit region/scenario configuration; distinguish measurement from inference and missing/non-comparable evidence. Design output to be consumable by non-multimodal agents, with explicit units, coordinate system, source revision, tool version and deterministic inputs. No automatic semantic role recognition, beauty score, acceptance or requirement to introduce a runtime dependency. Browser runner may use external development tooling while the application remains native JavaScript. Keep sensitive data out of reports and avoid mutating the application or accessing secrets. Actual CLI/schema, algorithms, tolerances and dependencies require a separate implementation increment and tests (known synthetic images, layout fixtures, mismatched dimensions, masking, error handling and repeatability)."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Proposed; no executable tool or CLI in this increment"
+        },
+        "mvpCapabilities": {
+            "dataType": "array",
+            "value": [
+                "Comparable screenshot capture",
+                "PNG and region measurements",
+                "DOM and computed-style measurements",
+                "Image comparison and difference evidence",
+                "Structured machine-readable report"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualContractEngineering",
+            "visualVerification",
+            "visualAcceptance"
+        ]
+    }
+}
