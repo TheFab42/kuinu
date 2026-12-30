@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "developmentEnvironmentOperations",
+        "name": "Development Environment Operations",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An application-specific, repeatable development and verification environment with explicit identity, startup procedure, preferred local ports, dependencies, data profile and lifecycle. Reuse the established environment when it satisfies the assignment; isolate tests when their safety or correctness requires it.",
+        "guidance": "Discover the application's approved operational semantics or documented startup procedure before creating infrastructure. Establish the repository, revision, document root or working directory, entry URL, preferred port, runtime dependencies, effective network binding, data profile and acceptance checks once. Distinguish ordinary development, isolated synthetic testing and production; never silently substitute one profile for another or describe a fixture as the normal application. Reuse an existing server only after checking process or service identity, readiness, served source/configuration, required backend and effective exposure. A successful HTTP response alone is not proof of its identity or correct runtime. Prefer an established application-specific port. Check occupancy before startup; if an unrelated service occupies it, do not stop, reconfigure or probe unrelated services without authority. Choose a justified alternate port only when needed within scope, record the actual URL and reason, and reuse it for that assignment. Loopback-only test services must bind to loopback and have their effective exposure verified; do not widen access to solve a test blocker. Manage persistent processes separately from finite commands, verify readiness with bounded checks, and reuse the same server for sequential tests where safe. Track assignment-owned process identity and cleanup; stop only processes created by the assignment when no longer needed, or explicitly hand over the running environment with entry URL, profile, source revision, readiness, startup/stop instructions and limitations. Do not expose credentials or sensitive data in logs, URLs or handoff material. Keep real application acceptance distinct from isolated fixture evidence. Standardize project-owned validation and test entry points when repetition justifies it; document their expected scope, dependencies and side effects. Preserve required independent verification and do not add dependencies, services or a new environment just to avoid an approval."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved engineering refinement"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentEfficiency",
+            "executionAuthorization",
+            "developmentEvidence"
+        ]
+    }
+}

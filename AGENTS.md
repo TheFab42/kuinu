@@ -2,7 +2,7 @@
 
 Establish the actual repository, branch, revision, working-tree changes, task scope and execution authorization. Preserve unrelated changes. Never infer supported APIs from other frameworks. Establish the environment and application startup approach once; reuse verified facts unless new evidence contradicts them.
 
-Use the verified repository root explicitly for every terminal call; cwd may not persist. For this demo's startup and smoke checks, see [DEMO_OPERATIONS.md](docs/DEMO_OPERATIONS.md) or KPA `--describe demoOperations`.
+Use the verified repository root explicitly for every terminal call; prefer the tool's working-directory argument, with an explicit cd fallback only when needed. Avoid opaque chained commands. Reuse verified application servers and established ports; consult KPA `--describe developmentEnvironmentOperations,agentPermissionReview --brief` for infrastructure and approval practices. Host approvals do not extend execution authority. For this demo's startup and smoke checks, see [DEMO_OPERATIONS.md](docs/DEMO_OPERATIONS.md) or KPA `--describe demoOperations`.
 
 ## Semantic-first bootstrap
 

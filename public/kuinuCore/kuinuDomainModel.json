@@ -1294,6 +1294,9 @@
                             "developmentEfficiency": {
                                 "path": "./concepts/development/principles/developmentEfficiency.json"
                             },
+                            "developmentEnvironmentOperations": {
+                                "path": "./concepts/development/principles/developmentEnvironmentOperations.json"
+                            },
                             "sharedDevelopmentKnowledge": {
                                 "path": "./concepts/development/principles/sharedDevelopmentKnowledge.json"
                             },
@@ -1359,6 +1362,9 @@
                         "concepts": {
                             "executionAuthorization": {
                                 "path": "./concepts/development/collaboration/executionAuthorization.json"
+                            },
+                            "agentPermissionReview": {
+                                "path": "./concepts/development/collaboration/agentPermissionReview.json"
                             },
                             "developmentEscalation": {
                                 "path": "./concepts/development/collaboration/developmentEscalation.json"

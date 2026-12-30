@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Application-specific startup, runtime smoke verification and infrastructure lifecycle for the Kuinu demo website.",
-        "guidance": "The demo entry point is public/config/start.html, with public as the document root. From the verified repository root, a frontend-only smoke server can be started with python3 -m http.server 8765 --bind 127.0.0.1 --directory public; use an available port and open http://127.0.0.1:8765/config/start.html. This is a temporary static test environment, not a PHP backend. EntryOrchestrator catches demo API request failures; a caught warning does not alone fail frontend startup. Full API verification requires a PHP-capable server and the applicable backend configuration and dependencies. Startup acceptance: landing page, navigation and settings render, and no blocking runtime exceptions occur on a fresh load. Navigation destinations and backend behavior require separate acceptance checks. Manage server readiness and cleanup explicitly."
+        "guidance": "The demo entry point is public/config/start.html, with public as the document root. From the verified repository root, a frontend-only smoke server can be started with python3 -m http.server 8765 --bind 127.0.0.1 --directory public; prefer port 8765 and open http://127.0.0.1:8765/config/start.html after verifying the listener belongs to this application and serves the intended source. Reuse an appropriate running server. If the preferred port is unavailable, use a justified alternate loopback port within scope; record and reuse its actual URL without disrupting unrelated listeners. This is a temporary static test environment, not a PHP backend. EntryOrchestrator catches demo API request failures; a caught warning does not alone fail frontend startup. Full API verification requires a PHP-capable server and the applicable backend configuration and dependencies. Startup acceptance: landing page, navigation and settings render, and no blocking runtime exceptions occur on a fresh load. Navigation destinations and backend behavior require separate acceptance checks. Manage server readiness and cleanup explicitly. Follow the generic development environment operations guidance; hand over the exact verified entry URL and profile when a maintainer wants to review a running environment."
     },
     "properties": {
         "knowledgeKind": {
@@ -16,7 +16,8 @@
     },
     "relations": {
         "refersTo": [
-            "website"
+            "website",
+            "developmentEnvironmentOperations"
         ]
     }
 }

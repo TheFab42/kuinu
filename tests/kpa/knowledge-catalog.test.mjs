@@ -16,6 +16,15 @@ const academyModules = [
     "visualDesign"
 ]
 
+const academyAdvancedCases = [
+    "delegatedOrchestration",
+    "nestedComposition",
+    "contextualSettings",
+    "externalServiceBoundary",
+    "agenticInteraction",
+    "collectionItemExposureAndRefresh"
+]
+
 test("discovers registered knowledge and describes classes and playbooks",async()=>{
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url))})
     const catalog=new KnowledgeCatalog(report)
@@ -91,7 +100,7 @@ test("Academy curriculum resolves concepts and exposes architectural perspective
     assert.equal(lesson.status,"resolved")
     const properties=lesson.entry.properties
     assert.deepEqual(properties.modules.value.map(module=>module.id),academyModules)
-    assert.equal(properties.advancedCases.value.length,5)
+    assert.deepEqual(properties.advancedCases.value.map(lesson=>lesson.id),academyAdvancedCases)
     assert.equal(properties.perspectiveLesson.value.perspectives.length,5)
     assert.ok(lesson.relationships.every(r=>r.status==="resolved"))
     for(const module of [...properties.modules.value,...properties.advancedCases.value]){
@@ -106,7 +115,7 @@ test("Academy brief projection preserves essential learning without duplicating 
     assert.deepEqual(brief.modules.map(module=>module.id),academyModules)
     assert.equal(brief.perspectives.length,5)
     assert.equal(brief.resolutionOrder.length,3)
-    assert.equal(brief.advancedCases.length,5)
+    assert.deepEqual(brief.advancedCases.map(lesson=>lesson.id),academyAdvancedCases)
     assert.equal(brief.acceptance,full.entry.properties.perspectiveLesson.value.exercise.acceptance)
     assert.ok(brief.modules.every(m=>m.example===undefined && m.concepts.length))
     assert.ok(JSON.stringify(brief).length<JSON.stringify(full).length)
@@ -122,5 +131,11 @@ test("evolutionary engineering governance is discoverable with resolved relation
         assert.ok(result.relationships.every(r=>r.status==="resolved"),identity)
     }
     const academy=briefKnowledge(catalog.describe("aiArchitectureLearningPath"))
-    assert.ok(academy.modules.find(m=>m.id==="engineering").concepts.includes("creativeEvolution"))
+    const engineering=academy.modules.find(m=>m.id==="engineering")
+    for(const identity of ["creativeEvolution","developmentEnvironmentOperations","agentPermissionReview"]){
+        assert.ok(engineering.concepts.includes(identity),identity+": engineering curriculum")
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
+    }
 })
