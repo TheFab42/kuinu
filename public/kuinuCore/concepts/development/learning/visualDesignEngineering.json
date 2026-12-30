@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Discover application visual semantics, approved visual examples and existing widgets before design. Translate visual language into reusable design tokens, concrete presentation patterns and approved representative visual specimens. Approve material visual decisions before broad implementation; reuse established roles and patterns, and verify actual rendered appearance at supported breakpoints. Do not invent local styling or change global styles without authority.",
-        "guidance": "Treat visual quality as an independent acceptance dimension. Inspect actual screenshots for hierarchy, typography, alignment, spacing, balance, imagery, interaction clarity, responsive composition and aesthetic coherence. Functional correctness and absence of overflow do not establish visual quality. Use meaningful checkpoints: compare targeted implementation screenshots after a coherent visual change, then perform full desktop, laptop and mobile integration inspection. Reuse existing visual roles and participants; prefer restrained composition over decorative cards, borders, badges or nested panels. Distinguish four layers of visual knowledge: application visual language (identity and principles), semantic design tokens and their shared realization (concrete values and effective styles), presentation patterns (specific compositions, roles and variants), and approved visual specimens (representative references for review). Written direction or a palette alone is not a complete visual specification when material design choices remain unresolved. For substantial new visual patterns establish a representative reference and agree its design before wide reuse; keep early executable placeholders clearly marked and reuse already approved references for narrow refinements. Compare actual rendered implementation with the reference and inspect effective styles for legacy/global conflicts, incomplete control styling and duplicated token values. Visual acceptance is separate from functional, protocol and static evidence; record what was actually reviewed and what remains unresolved. Update approved application semantics, patterns and reference evidence together when the visual design evolves. This is an engineering discipline, not a requirement to add framework presentation APIs or to turn every style into a shared abstraction. When an approved Visual Master is available, apply visualContractEngineering: extract, materialize, measure, reconcile, and retain independent visual acceptance evidence."
+        "description": "Semantic Visual Engineering: accumulate application-owned visual intention from direct guidelines, explicit instructions and look-alikes; translate it into reusable tokens, patterns and actual presentations, then reconcile evidence at component, composition and integrated screen levels.",
+        "guidance": "Treat visual quality as an independent acceptance dimension. Inspect actual screenshots for hierarchy, typography, alignment, spacing, balance, imagery, interaction clarity, responsive composition and aesthetic coherence. Functional correctness and absence of overflow do not establish visual quality. Use meaningful checkpoints: compare targeted implementation screenshots after a coherent visual change, then perform full desktop, laptop and mobile integration inspection. Reuse existing visual roles and participants; prefer restrained composition over decorative cards, borders, badges or nested panels. Distinguish four layers of visual knowledge: application visual language (identity and principles), semantic design tokens and their shared realization (concrete values and effective styles), presentation patterns (specific compositions, roles and variants), and approved visual specimens (representative references for review). Written direction or a palette alone is not a complete visual specification when material design choices remain unresolved. For substantial new visual patterns resolve material decisions using sufficient guidelines, instructions and, where useful, a representative reference before wide reuse; keep early executable placeholders clearly marked and reuse already approved references for narrow refinements. Compare actual rendered implementation with applicable approved semantics and any relevant reference and inspect effective styles for legacy/global conflicts, incomplete control styling and duplicated token values. Visual acceptance is separate from functional, protocol and static evidence; record what was actually reviewed and what remains unresolved. Update approved application semantics, patterns and reference evidence together when the visual design evolves. This is an engineering discipline, not a requirement to add framework presentation APIs or to turn every style into a shared abstraction. Treat look-alikes as evidence and derive or refine guidelines; clear instructions can complement them directly. No PNG is mandatory where approved rules determine the intended appearance. Apply visualDesignReconciliation before accepting conflicting new knowledge, visualComponentReconciliation before broad rollout, and visualContractEngineering for scoped close-match masters. An approved specimen can be illustrative, not universally pixel-binding."
     },
     "properties": {
         "knowledgeKind": {
@@ -36,6 +36,16 @@
                     "purpose": "Approved representative specimen and independent rendered acceptance evidence."
                 }
             ]
+        },
+        "inputModel": {
+            "dataType": "object",
+            "value": {
+                "lookAlike": "illustrative evidence, interpreted into guideline proposals",
+                "guideline": "approved reusable design intent; can be authored directly",
+                "instruction": "approved precise scoped requirement, complementary to guidelines",
+                "context": "applicability and authorized variation",
+                "reconciliation": "resolve conflicts and persist decisions before materialization"
+            }
         }
     },
     "relations": {
@@ -45,7 +55,13 @@
             "visualDesignTokens",
             "visualPresentationPattern",
             "visualDesignSpecimen",
-            "visualContractEngineering"
+            "visualContractEngineering",
+            "visualLookAlike",
+            "visualDesignGuideline",
+            "visualDesignInstruction",
+            "visualDesignContext",
+            "visualDesignReconciliation",
+            "visualComponentReconciliation"
         ]
     }
 }

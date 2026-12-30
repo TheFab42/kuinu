@@ -178,3 +178,21 @@ test("visual contract engineering is discoverable through the Academy and links 
     assert.ok(catalog.describe("visualVerification").entry.properties.evidenceFields.value.includes("applicationRevision"))
     assert.match(catalog.describe("kuinuVisualAnalyzer").entry.properties.status.value,/Prototype 0\.1\.0/)
 })
+
+test("cumulative semantic visual engineering resolves contextual rules and component reconciliation",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const module=catalog.describe("aiArchitectureLearningPath").entry.properties.modules.value.find(entry=>entry.id==="visualDesign")
+    const identities=["visualLookAlike","visualDesignGuideline","visualDesignInstruction","visualDesignContext","visualDesignReconciliation","visualComponentReconciliation"]
+    for(const identity of identities){
+        assert.ok(module.concepts.includes(identity),identity+": visual curriculum")
+        const lesson=catalog.describe(identity)
+        assert.equal(lesson.status,"resolved",identity)
+        assert.ok(lesson.relationships.every(r=>r.status==="resolved"),identity+": related knowledge")
+    }
+    assert.equal(module.semanticVisualExercise.kind,"designReasoningExercise")
+    assert.ok(catalog.describe("visualDesignEngineering").entry.properties.inputModel.value.context)
+    assert.ok(catalog.describe("visualDesignReconciliation").entry.properties.decisionOutcomes.value.some(outcome=>outcome.includes("contextual exception")))
+    assert.ok(catalog.describe("visualComponentReconciliation").entry.properties.workflow.value.some(step=>step.includes("integrated")))
+    assert.ok(catalog.describe("visualMaster").entry.semantics.description.includes("explicitly approved"))
+})

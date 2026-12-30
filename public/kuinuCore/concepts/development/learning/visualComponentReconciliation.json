@@ -1,0 +1,41 @@
+{
+    "identity": {
+        "id": "visualComponentReconciliation",
+        "name": "Component-level Visual Reconciliation and Reuse",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Develop or refine an InteractionComponent or coherent presentation slice against its genuinely comparable visual peer and applicable semantic design knowledge, before integrating the whole screen. Persist the approved reusable knowledge so later students do not repeat discovery.",
+        "guidance": "Inventory visual roles and existing components/patterns, map a peer region in a look-alike or master to a declared IC or pattern and identify responsible owner; do not infer a new runtime IC for every rectangle. Reuse already approved semantics and verified pattern implementation where applicable. For a new or materially changed IC, establish a deterministic representative fixture and comparison context including data/state, viewport/DPR, fonts and container constraints; render the real IC through supported presentation mechanisms, measure peer raster regions/DOM and compare only comparable evidence (KVA 0.1.0 requires same raster dimensions for comparison; use explicit regions or a justified separate crop/fixture, no automatic resizing/region matching). Evaluate guidelines and explicit instructions even when no equivalent PNG region exists. Trace discrepancies to intrinsic styling, shared token or parent layout, and correct at the responsible scope — never compensate for a parent's gap using arbitrary child margins. Re-render and verify the targeted slice, record approved semantics, provenance, pattern/IC identity and version, context, evidence and residual uncertainty. Subsequent students retrieve these decisions and reuse realized patterns; verify new integration and changed contexts rather than re-deriving stable knowledge or blindly trusting old evidence. After assembling the screen, verify composition, inherited styles, responsive flow, real behavior and accessibility across representative states and breakpoints. Component evidence does not establish integrated visual or functional acceptance. Obtain approval for material design conflicts, not every routine implementation detail."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "workflow": {
+            "dataType": "array",
+            "value": [
+                "Discover applicable approved visual knowledge and existing ICs",
+                "Identify comparable peer and responsible scope",
+                "Render representative IC or slice",
+                "Measure and compare applicable evidence",
+                "Reconcile at correct owner and capture again",
+                "Persist approved reusable knowledge and contextual evidence",
+                "Verify composition and integrated responsive experience"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignReconciliation",
+            "visualDesignContext",
+            "visualMaterialization",
+            "visualVerification",
+            "visualAcceptance",
+            "visualPresentationPattern",
+            "interactionRole",
+            "kuinuVisualAnalyzer"
+        ]
+    }
+}

@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "What You See Is What You Build: reconcile an approved visual target with actual rendered application evidence, while preserving functional, architectural and accessibility obligations. A visual contract binds approved design intent to a versioned reference, reusable semantics, scenario and acceptance criteria; pixels are evidence, not the architecture.",
-        "guidance": "Use the existing visual design engineering layers. Elicit representative alternatives with identical content and state, agree the desired appearance and record decisions (including combinations of alternatives) before broad implementation. Establish the master, extract semantics, materialize a coherent slice, capture the actual rendering, compare, correct and repeat until acceptance or a precise blocker. Reuse approved contracts for narrow changes. Do not silently revise the approved master to make a comparison pass. Unresolved or conflicting requirements return to Design. A visual contract may be linked from existing Blueprint decisions/acceptance criteria; this introduces no schema field or runtime contract."
+        "description": "What You See Is What You Build: reconcile agreed visual intent with rendered evidence, preserving functional, architectural and accessibility obligations. Semantic guidelines and instructions form the visual contract; an expressly approved close-match master can strengthen it for a defined context. Ordinary look-alikes provide illustrative evidence rather than universal pixel requirements.",
+        "guidance": "Use the existing visual design engineering layers. Elicit representative alternatives with identical content and state, agree the desired appearance and record decisions (including combinations of alternatives) before broad implementation. Discover existing visual knowledge; extract or refine guidelines from look-alikes and direct feedback, complement with precise instructions as approved, and record their context. Where close matching is explicitly agreed, establish a master. Materialize and reconcile a component/slice, retain reusable knowledge, then verify assembled composition and integration until acceptance or a precise blocker. Where no master or peer exists, use approved semantics and representative checks. Reuse approved contracts, established patterns and previously reconciled visual knowledge; verify new contexts and integrated results. Do not silently revise the approved master to make a comparison pass. Unresolved or conflicting requirements return to Design. A visual contract may be linked from existing Blueprint decisions/acceptance criteria; this introduces no schema field or runtime contract."
     },
     "properties": {
         "knowledgeKind": {
@@ -34,7 +34,13 @@
             "visualMaterialization",
             "visualVerification",
             "visualAcceptance",
-            "kuinuBlueprint"
+            "kuinuBlueprint",
+            "visualLookAlike",
+            "visualDesignGuideline",
+            "visualDesignInstruction",
+            "visualDesignContext",
+            "visualDesignReconciliation",
+            "visualComponentReconciliation"
         ]
     }
 }

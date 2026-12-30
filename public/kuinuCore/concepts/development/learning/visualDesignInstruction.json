@@ -1,0 +1,41 @@
+{
+    "identity": {
+        "id": "visualDesignInstruction",
+        "name": "Visual Design Instruction",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "An explicit, sufficiently precise, scoped visual requirement, potentially machine-verifiable: e.g. a font family, spacing token, title size, color, responsive layout rule or condition. A design instruction complements guidelines; its precision is not a grant of authority.",
+        "guidance": "Store instructions with semantic role, applicable context, value or relation (possibly computed, relative, min/max or responsive), units where relevant, source and revision, approval and verification method. Map the approved role to supported stylesets or CSS; CSS declarations and effective computed style are realizations/evidence, not separate uncontrolled design authority. A user may supply precise instructions directly without a mockup. An inferred pixel estimate, tool output, candidate token or incidental example never silently becomes an instruction. An approved instruction governs its matching context, unless an authorized applicable exception or replacement exists; an unresolved same-scope conflict must be reconciled rather than blindly preferring the newest, most specific or numeric input. Do not impose fixed absolute dimensions when responsive/relative semantics better express the approved intent. Preserve accessibility and functional obligations even if visual values are precise."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "examples": {
+            "dataType": "array",
+            "value": [
+                {
+                    "status": "illustrative",
+                    "role": "pageTitle",
+                    "instruction": "27 CSS px in approved desktop context"
+                },
+                {
+                    "status": "illustrative",
+                    "role": "collectionGrid",
+                    "instruction": "Fit as many columns as possible using a preferred minimum tile width and responsive fallback"
+                }
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignGuideline",
+            "visualDesignContext",
+            "visualDesignTokens",
+            "stylesetProtocol",
+            "visualDesignReconciliation"
+        ]
+    }
+}

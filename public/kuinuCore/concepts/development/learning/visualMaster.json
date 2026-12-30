@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "An approved versioned visual design specimen, typically a PNG, establishing the intended appearance for a defined application scenario. It is normative for the agreed visual choices, not for unrepresented behavior, data or architecture.",
-        "guidance": "Store the original approved asset in the owning application with stable identity, version/hash, source, approval and agreed decisions. Associate viewport dimensions, device pixel ratio where known, scenario/fixture, language, state, relevant assets/fonts, required regions and visually intentional variations. For a generated mockup with unknown fonts or imprecise geometry, identify estimates rather than asserting exact CSS values; define the approved target viewport and mapping. Annotate any illustrative content, unresolved choices and permissible deviations. New responsive or state variants require explicit semantics or additional references where necessary. Keep alternatives marked proposed; only the approved version is the acceptance reference. Do not use real sensitive data in fixtures or screenshots."
+        "description": "A versioned visual specimen, typically PNG, explicitly approved as a close-match reference for defined visual choices and scenario. It is stronger than an ordinary illustrative look-alike only within its agreed scope; not normative for incidental pixels, unrepresented behavior, data or architecture.",
+        "guidance": "Store the original approved asset in the owning application with stable identity, version/hash, source, approval and agreed decisions. Associate viewport dimensions, device pixel ratio where known, scenario/fixture, language, state, relevant assets/fonts, required regions and visually intentional variations. For a generated mockup with unknown fonts or imprecise geometry, identify estimates rather than asserting exact CSS values; define the approved target viewport and mapping. Annotate any illustrative content, unresolved choices and permissible deviations. Use contextual responsive rules and representative state checks; no required PNG for each breakpoint. Additional close-match references are needed only when the relevant scope cannot be resolved with existing semantic knowledge. Keep alternatives marked proposed; only the expressly approved close-match version/scope is the acceptance reference. Approval of visual direction alone does not imply pixel-exactness; preserve the source even when its role is illustrative. Do not use real sensitive data in fixtures or screenshots."
     },
     "properties": {
         "knowledgeKind": {
@@ -30,7 +30,10 @@
         "refersTo": [
             "visualDesignSpecimen",
             "visualPresentationPattern",
-            "executionAuthorization"
+            "executionAuthorization",
+            "visualLookAlike",
+            "visualDesignContext",
+            "visualDesignReconciliation"
         ]
     }
 }

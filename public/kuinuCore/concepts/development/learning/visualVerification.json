@@ -5,8 +5,8 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Capture comparable actual screenshots and DOM/style measurements, evaluate deviations from the approved Visual Master, and iteratively reconcile evidence.",
-        "guidance": "Render the actual application at the agreed revision and state using a deterministic authorized fixture, viewport, DPR, browser/font environment, language and readiness condition; disable or settle animations, wait for fonts/assets, and avoid stale modules. Keep raw master and capture, document any justified region masks or scaling, and report non-comparable dimensions/state explicitly rather than distorting the reference. Compare region bounds, margins, gaps, alignment, icon sizes, color/contrast and typography; use pixel difference images and similarity metrics as diagnostic evidence, not an aesthetic verdict. Assess visual hierarchy, density, whitespace, semantic color, artifacts and responsive behavior via visual review; inspect DOM bounds and computed styles to trace deviations. Record per-region expected/actual, metric, tolerance or review criterion, severity, evidence and suggested responsible token/pattern; implement a coherent correction then capture again. Bound iterations by agreed criteria and report unresolved deviations, not invented passing scores. Compare representative states and breakpoints independently from the master scenario."
+        "description": "Measure rendered visual evidence at component, composition and integrated screen levels against applicable approved guidelines and instructions, and against comparable look-alikes or explicitly scoped close-match masters where relevant; iteratively reconcile deviations.",
+        "guidance": "Render the actual application at the agreed revision and state using a deterministic authorized fixture, viewport, DPR, browser/font environment, language and readiness condition; disable or settle animations, wait for fonts/assets, and avoid stale modules. Where a reference is used, keep raw reference and capture, document any justified region masks or scaling, and report non-comparable dimensions/state explicitly rather than distorting the reference. KVA prototype compares equal-sized images; a comparable peer can be explicitly isolated or configured, not automatically resized or inferred. Compare region bounds, margins, gaps, alignment, icon sizes, color/contrast and typography; use pixel difference images and similarity metrics as diagnostic evidence, not an aesthetic verdict. Assess visual hierarchy, density, whitespace, semantic color, artifacts and responsive behavior via visual review; inspect DOM bounds and computed styles to trace deviations. Record per-region expected/actual, metric, tolerance or review criterion, severity, evidence and suggested responsible token/pattern; implement a coherent correction then capture again. Bound iterations by agreed criteria and report unresolved deviations, not invented passing scores. Distinguish a visual deviation (difference from a reference) from violation (breach of an applicable approved criterion). Check responsive rules and representative states/breakpoints independently; no PNG is needed for every context. Verify explicit instructions using measurements or computed styles, guidelines with qualitative review and relevant indicators, and reference evidence according to its agreed authority. Component checks do not replace integrated verification."
     },
     "properties": {
         "knowledgeKind": {
@@ -39,7 +39,12 @@
         "refersTo": [
             "visualMaster",
             "visualMaterialization",
-            "developmentEvidence"
+            "developmentEvidence",
+            "visualDesignContext",
+            "visualDesignReconciliation",
+            "visualComponentReconciliation",
+            "visualDesignGuideline",
+            "visualDesignInstruction"
         ]
     }
 }

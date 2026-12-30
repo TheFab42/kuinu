@@ -1,0 +1,41 @@
+{
+    "identity": {
+        "id": "visualDesignGuideline",
+        "name": "Visual Design Guideline",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reusable, application-owned design knowledge expressing intended visual qualities and relationships at an appropriate level of precision. It can be authored directly, interpreted from one or more look-alikes, refined through feedback, and complemented by explicit visual design instructions.",
+        "guidance": "For each guideline record stable identity and revision, design intent, applicable semantic role/pattern/context, provenance and status (proposed, approved, superseded), known exceptions and review evidence. Express intent such as generous outer whitespace, compact internal spacing, restrained semantic color, consistent title hierarchy or responsive reflow. A guideline may deliberately leave implementation freedom: it need not be forced into a numeric CSS value. Derive candidate measurable indicators only where useful and distinguish those from approved constraints. Consult existing approved guidelines and instructions before interpreting a new example. Distinguish a shared guideline from a screen-specific variation; reuse existing semantics instead of duplicating a rule for each screen. Maintain cumulative knowledge through authorized changes, retaining rationale and historical decisions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "knowledgeFields": {
+            "dataType": "array",
+            "value": [
+                "identity",
+                "revision",
+                "intent",
+                "roleOrPattern",
+                "context",
+                "sourceProvenance",
+                "approvalStatus",
+                "exceptions",
+                "reviewCriteria",
+                "evidence"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignTokens",
+            "visualPresentationPattern",
+            "visualDesignInstruction",
+            "visualDesignContext",
+            "visualDesignReconciliation"
+        ]
+    }
+}

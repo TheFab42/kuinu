@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "visualLookAlike",
+        "name": "Visual Look-alike",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "A visual reference such as a PNG, screenshot, sketch or rendered mockup that illustrates intended appearance and supports discovery, discussion and evolution of design guidelines. An accepted look-alike is approved as illustrative design evidence, not automatically a pixel-exact contract.",
+        "guidance": "Allow multiple examples and contributors of different design expertise. Record identity, version/hash or source, author/approval, intended context, affected visual roles/regions, explicit decisions, incidental elements, unknowns and whether approximate or close-match authority was expressly agreed. Treat raster measurements and inferred CSS values as observations or estimates, not approved instructions. Extract or refine reusable guidelines; align repeated peers by semantic role, not resemblance alone. A new look-alike does not silently override existing approved guidance or exact instructions. No obligation to create PNGs for each screen, state or breakpoint. A specifically approved close-match Visual Master is a stronger, explicitly scoped reference, not the default for all examples."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "referenceAuthority": {
+            "dataType": "array",
+            "value": [
+                "proposed example",
+                "approved illustrative look-alike",
+                "explicitly approved scoped close-match Visual Master"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualMaster",
+            "visualDesignGuideline",
+            "visualSemanticExtraction",
+            "visualDesignContext",
+            "visualDesignReconciliation"
+        ]
+    }
+}
