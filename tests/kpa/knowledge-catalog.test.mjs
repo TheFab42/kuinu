@@ -176,5 +176,5 @@ test("visual contract engineering is discoverable through the Academy and links 
     assert.equal(curriculum.visualContractExercise.kind,"designReasoningExercise")
     assert.ok(catalog.describe("visualMaster").entry.properties.requiredContractEvidence.value.length>=7)
     assert.ok(catalog.describe("visualVerification").entry.properties.evidenceFields.value.includes("applicationRevision"))
-    assert.match(catalog.describe("kuinuVisualAnalyzer").entry.properties.status.value,/Proposed/)
+    assert.match(catalog.describe("kuinuVisualAnalyzer").entry.properties.status.value,/Prototype 0\.1\.0/)
 })

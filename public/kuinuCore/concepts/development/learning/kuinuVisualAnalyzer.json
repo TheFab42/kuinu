@@ -1,12 +1,12 @@
 {
     "identity": {
         "id": "kuinuVisualAnalyzer",
-        "name": "Kuinu Visual Analyzer (KVA) — proposed",
+        "name": "Kuinu Visual Analyzer (KVA)",
         "type": "Concept"
     },
     "semantics": {
-        "description": "Proposed deterministic visual engineering toolkit complementary to KPA: provide pixel and DOM evidence so an engineer or AI can reason about visual deviations. Not implemented by this Academy increment.",
-        "guidance": "MVP proposal: a browser capture adapter for an authorized local/test scenario, screenshot metadata and fixed viewport/DPR; PNG dimensions, sampled/dominant colors, region bounds and whitespace measurements; actual visible DOM bounding boxes and computed styles; region-based image difference and machine-readable report plus optional diff PNG. Accept explicit region/scenario configuration; distinguish measurement from inference and missing/non-comparable evidence. Design output to be consumable by non-multimodal agents, with explicit units, coordinate system, source revision, tool version and deterministic inputs. No automatic semantic role recognition, beauty score, acceptance or requirement to introduce a runtime dependency. Browser runner may use external development tooling while the application remains native JavaScript. Keep sensitive data out of reports and avoid mutating the application or accessing secrets. Actual CLI/schema, algorithms, tolerances and dependencies require a separate implementation increment and tests (known synthetic images, layout fixtures, mismatched dimensions, masking, error handling and repeatability)."
+        "description": "Development-time visual evidence instrument complementary to KPA. Prototype 0.1.0 measures and compares PNGs and provides an explicit local/test browser capture adapter; it does not infer design meaning or decide acceptance.",
+        "guidance": "See tools/kva/README.md and run node tools/kva/analyze.mjs --help after installing isolated development dependencies. Inspect an approved master and explicit regions, compare same-size renders with diagnostic pixel metrics, masks and optional difference PNG, and capture an authorized stable local synthetic fixture with explicit viewport, readiness and DOM selectors. Verify the master hash and dimensions from its registered contract, record scenario, revision and limitations, and distinguish near-white pixels from semantic whitespace. Capture records browser metadata, DOM bounds/computed styles and incomplete resources; run the browser fixture test independently. The tool does not perform authorized login, infer geometry automatically, rank beauty, change CSS, or establish acceptance. Capture and comparison require a controlled environment and legitimate application-specific evidence. Further capabilities, tolerance calibration, semantic interpretation and actual acceptance remain future engineering tasks. Never capture sensitive data or secrets."
     },
     "properties": {
         "knowledgeKind": {
@@ -15,7 +15,7 @@
         },
         "status": {
             "dataType": "string",
-            "value": "Proposed; no executable tool or CLI in this increment"
+            "value": "Prototype 0.1.0 source implemented; complete visual acceptance capability remains proposed; consult exact revision test evidence."
         },
         "mvpCapabilities": {
             "dataType": "array",

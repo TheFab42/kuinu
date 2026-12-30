@@ -1,0 +1,27 @@
+name: Kuinu Visual Analysis
+on:
+  push:
+    paths:
+      - 'tools/kva/**'
+      - '.github/workflows/kva.yml'
+  pull_request:
+    paths:
+      - 'tools/kva/**'
+      - '.github/workflows/kva.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kva:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix tools/kva install --no-audit --no-fund
+      - run: npm --prefix tools/kva test
+      - name: Install isolated browser for synthetic capture
+        run: cd tools/kva && npx playwright install --with-deps chromium
+      - run: npm --prefix tools/kva run test:browser
