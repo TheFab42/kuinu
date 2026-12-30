@@ -209,7 +209,7 @@
                 },
                 {
                     "id": "visualDesign",
-                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience. Apply WYSIWYB with a versioned Visual Master, comparable measurements, iterative reconciliation and independent acceptance.",
+                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience. Apply WYSIWYB with a versioned Visual Master, comparable measurements, iterative reconciliation and independent acceptance. Build cumulative semantic visual knowledge from look-alikes, directly authored guidelines and explicit contextual instructions; reconcile component peers and reuse approved patterns before integrated verification.",
                     "concepts": [
                         "visualDesignEngineering",
                         "visualDesignTokens",
@@ -225,7 +225,13 @@
                         "visualMaterialization",
                         "visualVerification",
                         "visualAcceptance",
-                        "kuinuVisualAnalyzer"
+                        "kuinuVisualAnalyzer",
+                        "visualLookAlike",
+                        "visualDesignGuideline",
+                        "visualDesignInstruction",
+                        "visualDesignContext",
+                        "visualDesignReconciliation",
+                        "visualComponentReconciliation"
                     ],
                     "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality; neither does a list of palette values or a screenshot without an approved reference and meaningful review. Reuse approved examples and verify effective shared styling; do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty.",
                     "visualReviewExercise": {
@@ -237,6 +243,11 @@
                         "kind": "designReasoningExercise",
                         "question": "The approved mockup has a bright spacious surface, compact repeating entity grid, pale semantic icons and restrained interaction accent. The rendered screen has larger saturated icons and cramped margins, but functional and KPA results pass. What should the student do?",
                         "expected": "Record the approved master/scenario and viewport, determine which elements are data-driven and which are shared design roles, compare fresh actual screenshots and region/DOM measurements, trace the icon and spacing deviations to responsible tokens/patterns, correct and recapture. Verify responsive variants, contrast, focus and real interactions independently. Do not change the master, bake its pixels into the DOM or claim visual acceptance before evidence is reconciled. If a tool is unavailable, use manual evidence or explicitly report unverified criteria."
+                    },
+                    "semanticVisualExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "A new collection look-alike suggests a 32px page title, while the approved desktop instruction says 27 CSS px. It shows three columns, but a narrow viewport has no reference image. A tile peer looks compact while the integrated app is cramped. Another screen without PNG uses the same verified tile pattern. How should the student proceed?",
+                        "expected": "Distinguish an estimated raster measurement from approved CSS instruction; establish role, context and mapping, then ask whether the conflicting change is deliberate if material. Preserve the existing rule unless authorized evolution or exception is agreed. Derive responsive composition from approved contextual rules, not one PNG per breakpoint. Reuse previously reconciled tile knowledge, compare a new or changed IC in a controlled fixture when a genuine peer exists, check applicable instructions and guidelines without a PNG, and trace outer spacing to the parent composition rather than patching the tile. Persist approved visual decisions, provenance and scope; independently verify composed rendering, representative states/breakpoints, interactions and accessibility."
                     }
                 }
             ]
@@ -555,7 +566,13 @@
             "visualMaterialization",
             "visualVerification",
             "visualAcceptance",
-            "kuinuVisualAnalyzer"
+            "kuinuVisualAnalyzer",
+            "visualLookAlike",
+            "visualDesignGuideline",
+            "visualDesignInstruction",
+            "visualDesignContext",
+            "visualDesignReconciliation",
+            "visualComponentReconciliation"
         ]
     }
 }

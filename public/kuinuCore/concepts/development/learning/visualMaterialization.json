@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Translate approved visual semantics into functional, accessible, maintainable DOM/CSS and existing Kuinu presentation mechanisms.",
-        "guidance": "Select existing components and patterns first. Implement shared application tokens and reusable composition where justified, preserving IC responsibilities, contracts, orchestration and data-driven identity. Use flowing layouts, meaningful DOM, responsive grids and stable identifiers for inspection; do not embed the master as a screen image, hardcode sample data, obscure content, use per-pixel absolute positioning or bypass behavior to minimize difference. Inspect effective styles, inherited/global overrides and real browser layout. Keep placeholders explicit and do not accept screenshot-only implementations. Correct root causes in the appropriate token, pattern or domain scope, exercising restraint with global changes."
+        "guidance": "Select existing components and patterns first. Implement shared application tokens and reusable composition where justified, preserving IC responsibilities, contracts, orchestration and data-driven identity. Use flowing layouts, meaningful DOM, responsive grids and stable identifiers for inspection; do not embed the master as a screen image, hardcode sample data, obscure content, use per-pixel absolute positioning or bypass behavior to minimize difference. Inspect effective styles, inherited/global overrides and real browser layout. Keep placeholders explicit and do not accept screenshot-only implementations. Correct root causes in the appropriate token, pattern or domain scope, exercising restraint with global changes. Apply contextual approved guidelines and precise instructions before inventing CSS; create or reuse an IC or coherent slice and verify its comparable peer where available. Do not require a PNG for an unseen component. Preserve actual component responsibilities; trace local, shared-token and parent composition differences to the respective owner. Persist reusable approved design knowledge and verify assembled presentation and effective styles."
     },
     "properties": {
         "knowledgeKind": {
@@ -20,7 +20,11 @@
             "visualDesignTokens",
             "visualPresentationPattern",
             "interactionRole",
-            "stylesetProtocol"
+            "stylesetProtocol",
+            "visualDesignContext",
+            "visualComponentReconciliation",
+            "visualDesignGuideline",
+            "visualDesignInstruction"
         ]
     }
 }

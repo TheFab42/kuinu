@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Development-time visual evidence instrument complementary to KPA. Prototype 0.1.0 measures and compares PNGs and provides an explicit local/test browser capture adapter; it does not infer design meaning or decide acceptance.",
-        "guidance": "See tools/kva/README.md and run node tools/kva/analyze.mjs --help after installing isolated development dependencies. Inspect an approved master and explicit regions, compare same-size renders with diagnostic pixel metrics, masks and optional difference PNG, and capture an authorized stable local synthetic fixture with explicit viewport, readiness and DOM selectors. Verify the master hash and dimensions from its registered contract, record scenario, revision and limitations, and distinguish near-white pixels from semantic whitespace. Capture records browser metadata, DOM bounds/computed styles and incomplete resources; run the browser fixture test independently. The tool does not perform authorized login, infer geometry automatically, rank beauty, change CSS, or establish acceptance. Capture and comparison require a controlled environment and legitimate application-specific evidence. Further capabilities, tolerance calibration, semantic interpretation and actual acceptance remain future engineering tasks. Never capture sensitive data or secrets."
+        "guidance": "See tools/kva/README.md and run node tools/kva/analyze.mjs --help after installing isolated development dependencies. Inspect an approved master and explicit regions, compare same-size renders with diagnostic pixel metrics, masks and optional difference PNG, and capture an authorized stable local synthetic fixture with explicit viewport, readiness and DOM selectors. Verify the master hash and dimensions from its registered contract, record scenario, revision and limitations, and distinguish near-white pixels from semantic whitespace. Capture records browser metadata, DOM bounds/computed styles and incomplete resources; run the browser fixture test independently. The tool does not perform authorized login, infer geometry automatically, rank beauty, change CSS, or establish acceptance. Capture and comparison require a controlled environment and legitimate application-specific evidence. Further capabilities, tolerance calibration, semantic interpretation and actual acceptance remain future engineering tasks. Never capture sensitive data or secrets. In Semantic Visual Engineering use KVA for explicit component/peer and integrated region evidence, or DOM measurements without a PNG. It measures deviations, not semantic violations. The prototype does not automatically crop/align peers, resolve semantic conflicts, infer visual instructions or choose component ownership. Use existing explicit configuration and approved rules; no KVA executable change is implied."
     },
     "properties": {
         "knowledgeKind": {
@@ -32,7 +32,9 @@
         "refersTo": [
             "visualContractEngineering",
             "visualVerification",
-            "visualAcceptance"
+            "visualAcceptance",
+            "visualComponentReconciliation",
+            "visualDesignReconciliation"
         ]
     }
 }

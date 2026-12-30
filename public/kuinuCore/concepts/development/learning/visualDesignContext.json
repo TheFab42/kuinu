@@ -1,0 +1,39 @@
+{
+    "identity": {
+        "id": "visualDesignContext",
+        "name": "Visual Design Context",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Explicit applicability of application visual knowledge: semantic role, pattern, component or composition ownership, domain, state, language/content and environment or viewport conditions. Context explains legitimate variation without fragmenting shared design language.",
+        "guidance": "Resolve the visual role and actual responsible participant first. Distinguish component-intrinsic presentation (identity cue, local typography, internal spacing), shared design token/role, parent composition (columns/gaps/alignment), application shell, and external environment (viewport, font, DPR, language, content). Domain identity or entity data can vary intentionally without changing app-wide visual rules. Define responsive rules parametrically where appropriate; use representative breakpoint boundary and long-content tests, not individual mockups for every size. If no screenshot peer exists, derive a new component from applicable approved guidelines, instructions, tokens and patterns; mark remaining design decisions proposed and obtain approval when material. A contextual exception must state what it overrides and why, its scope and approval; later examples cannot expand scope by implication. Context narrows applicability, not architectural authorization."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "contextDimensions": {
+            "dataType": "array",
+            "value": [
+                "application/domain",
+                "semantic role/pattern",
+                "responsible component or composition",
+                "state",
+                "content and locale",
+                "viewport or responsive condition",
+                "asset/font environment",
+                "authorized exception"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualDesignGuideline",
+            "visualDesignInstruction",
+            "visualPresentationPattern",
+            "interactionRole",
+            "executionAuthorization"
+        ]
+    }
+}

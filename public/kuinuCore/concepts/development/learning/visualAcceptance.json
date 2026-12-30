@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Independent acceptance gate for visual work: agreed visual criteria, rendered evidence and reviewed deviations must be reconciled in addition to functional, static, accessibility and architectural obligations.",
-        "guidance": "Before implementation define required regions, representative states and breakpoints, measurable tolerances where meaningful, and qualitative review criteria. No universal pixel threshold or automatic approval by a similarity score. Report pass, fail or unverified for each criterion, including missing evidence; do not accept if required evidence is missing or unresolved material deviations remain. Verify real controls, keyboard focus, contrast, non-color cues, long content and responsive reflow independently of screenshot comparison; verify functional and KPA results separately. Preserve approval history; material design changes require authorized revision of the visual contract, not weakening tests or updating the baseline to match defective output. Record actual evidence and maintainer acceptance separately; escalate a specific blocker if the tool or reference is insufficient."
+        "guidance": "Before implementation identify applicable approved guidelines/instructions, required regions when relevant, representative states and breakpoints, measurable tolerances where meaningful, and qualitative review criteria. Do not require a look-alike for every screen or context; match according to reference authority, not every pixel. No universal pixel threshold or automatic approval by a similarity score. Report pass, fail or unverified for each criterion, including missing evidence; do not accept if required evidence is missing or unresolved material violations or acceptance-blocking deviations remain. Verify real controls, keyboard focus, contrast, non-color cues, long content and responsive reflow independently of screenshot comparison; verify functional and KPA results separately. Preserve approval history; material design changes require authorized revision of the visual contract, not weakening tests or updating the baseline to match defective output. Record actual evidence and maintainer acceptance separately; escalate a specific blocker if the tool or reference is insufficient. Record targeted component and integrated evidence separately; distinguish valid contextual deviations from broken requirements. Confirm unresolved semantic conflicts before accepting the affected criteria."
     },
     "properties": {
         "knowledgeKind": {
@@ -19,7 +19,10 @@
             "visualVerification",
             "visualDesignSpecimen",
             "developmentEvidence",
-            "executionAuthorization"
+            "executionAuthorization",
+            "visualDesignReconciliation",
+            "visualComponentReconciliation",
+            "visualDesignContext"
         ]
     }
 }

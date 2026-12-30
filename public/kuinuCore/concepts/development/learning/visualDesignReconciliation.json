@@ -1,0 +1,38 @@
+{
+    "identity": {
+        "id": "visualDesignReconciliation",
+        "name": "Visual Design Reconciliation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reconcile cumulative design knowledge when incoming visual observations, feedback, guidelines or instructions differ from existing approved semantics. Preserve approved intent and distinguish contextual variation, legitimate evolution, implementation deviation, incidental mockup detail and unresolved conflict.",
+        "guidance": "Discover matching approved visual roles and rules first, identify their scope and provenance, and assess whether the new evidence is comparable. Keep explicit instruction, guideline, observed raster/DOM measurement, inferred estimate and proposal distinguishable. If an applicable approved instruction says title size 27 CSS px and a new PNG suggests 32 raster px, do not assume equivalence or change global CSS: inspect mapping, role, viewport/DPR and possible context; ask whether a material difference is deliberate if not resolved. Offer precise options: retain current rule and treat example as incidental, authorize scoped exception, or revise shared rule and identify affected consumers. When conflict is unresolved, preserve existing approved behavior and continue independent work; do not claim the disputed requirement accepted. Record the decision, source, affected contexts and revision; retain superseded history, update reusable guidelines/instructions and acceptance criteria together. Feedback about broad appearance usually refines guidelines, exact values become instructions if approved, examples provide look-alike evidence, and screen-specific feedback is contextual. No latest-wins, pixel-wins or arbitrary authority escalation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "decisionOutcomes": {
+            "dataType": "array",
+            "value": [
+                "retain existing rule; incidental reference detail",
+                "clarify measurement or context",
+                "approve bounded contextual exception",
+                "approve evolution of shared semantics and reassess consumers",
+                "correct implementation divergence",
+                "unresolved; request decision and preserve existing authority"
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "visualLookAlike",
+            "visualDesignGuideline",
+            "visualDesignInstruction",
+            "visualDesignContext",
+            "executionAuthorization",
+            "developmentEvidence"
+        ]
+    }
+}
