@@ -209,15 +209,23 @@
                 },
                 {
                     "id": "visualDesign",
-                    "objective": "Acquire only sufficient visual and engineering knowledge, discover application visual language, refine deliberately, and verify the rendered experience.",
+                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience.",
                     "concepts": [
                         "visualDesignEngineering",
+                        "visualDesignTokens",
+                        "visualPresentationPattern",
+                        "visualDesignSpecimen",
                         "documentationVisualLanguage",
                         "stylesetProtocol",
                         "developmentEfficiency",
                         "developmentEvidence"
                     ],
-                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality. Do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty."
+                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality; neither does a list of palette values or a screenshot without an approved reference and meaningful review. Reuse approved examples and verify effective shared styling; do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty.",
+                    "visualReviewExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "An entity collection has the correct data, filtering, detail view and KPA results, but its buttons are browser defaults, its cards use disconnected inline values and a legacy global heading rule changes the detail identity. Is the visual implementation complete?",
+                        "expected": "No. Confirm the intended application visual language, inspect effective shared token/style realization, define the concrete reusable patterns and compare the actual rendered collection and details with an approved representative specimen. Preserve behavior and scope; do not broaden the rollout on functional evidence alone."
+                    }
                 }
             ]
         },
@@ -517,6 +525,9 @@
             "creativeEvolution",
             "kuinuBlueprint",
             "visualDesignEngineering",
+            "visualDesignTokens",
+            "visualPresentationPattern",
+            "visualDesignSpecimen",
             "documentationVisualLanguage",
             "implementationPattern10",
             "aiImplementationWorkflow",

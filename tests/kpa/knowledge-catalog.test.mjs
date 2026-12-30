@@ -139,3 +139,25 @@ test("evolutionary engineering governance is discoverable with resolved relation
         assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
     }
 })
+
+test("visual design engineering connects shared tokens, patterns and approved specimens",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const design=catalog.describe("visualDesignEngineering")
+    assert.equal(design.status,"resolved")
+    assert.deepEqual(design.entry.properties.designKnowledgeLayers.value.map(layer=>layer.id),[
+        "visualLanguage","designTokens","presentationPatterns","visualReference"
+    ])
+    assert.ok(design.relationships.every(r=>r.status==="resolved"))
+    const curriculum=briefKnowledge(catalog.describe("aiArchitectureLearningPath")).modules.find(module=>module.id==="visualDesign")
+    const fullCurriculum=catalog.describe("aiArchitectureLearningPath").entry.properties.modules.value.find(module=>module.id==="visualDesign")
+    assert.equal(fullCurriculum.visualReviewExercise.kind,"designReasoningExercise")
+    assert.ok(catalog.describe("visualPresentationPattern").entry.properties.illustrativePattern.value.parts.length>=4)
+    for(const identity of ["visualDesignTokens","visualPresentationPattern","visualDesignSpecimen"]){
+        assert.ok(curriculum.concepts.includes(identity),identity+": visual curriculum")
+        assert.ok(design.entry.properties.designKnowledgeLayers.value.some(layer=>layer.concept===identity),identity+": design layer")
+        const lesson=catalog.describe(identity)
+        assert.equal(lesson.status,"resolved",identity)
+        assert.ok(lesson.relationships.every(r=>r.status==="resolved"),identity+": related knowledge")
+    }
+})

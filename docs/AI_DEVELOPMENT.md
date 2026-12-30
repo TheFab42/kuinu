@@ -65,6 +65,8 @@ After agreement, implement the entire executable architecture in one coherent de
 
 Do not substitute a plan for execution when implementation was requested. Preserve unrelated changes and avoid speculative refactoring.
 
+For substantial visual changes, retrieve the Academy's `visualDesignEngineering`, `visualDesignTokens`, `visualPresentationPattern` and `visualDesignSpecimen` concepts. Distinguish application visual language, shared realized design roles, concrete composition patterns and approved visual references. When material design choices are unresolved, agree a representative specimen before wide reuse; do not introduce new approval checkpoints for routine work against an approved pattern. Verify the actual application independently: compare representative states and breakpoints, inspect effective styles and legacy/global conflicts, check accessibility and record visual evidence/limitations separately from functional and KPA results. Keep mockups, executable placeholders, implementation evidence and maintainer acceptance distinct.
+
 ### 05.1 — Alignment and execution modes
 
 Alignment mode applies while functional scope or consequential architectural decisions remain unresolved. Present the implementation concept, ask focused questions and obtain agreement. A generic request for the next step does not resolve an outstanding material decision. Do not block on private implementation choices or minor uncertainties that can be handled with transparent assumptions.

@@ -44,7 +44,7 @@ Exit: agreed functionality and failure paths implemented and verified to the ext
 
 ## Phase 5 — Visual refinement
 
-Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation.
+Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability. Apply the approved visual language, design roles, presentation patterns and representative specimen where relevant; compare actual rendered states against the agreed design independently of functional and static checks. Resolve material visual decisions in Design before broad rollout; reuse existing approved patterns for narrower refinement. See Academy `visualDesignEngineering` and related concepts. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation.
 
 Exit: agreed UX and functional acceptance criteria met, verification evidence and outstanding limitations reported.
 
