@@ -27,7 +27,15 @@ Describe, Discover, Locate and Trace use the knowledge path; they do not establi
 
 Read the relevant normative rules in ARCHITECTURE.md, PROTOCOOOL.md, PROTOCOL.md and contribution rules in CODING_GUIDELINES.md; consult actual source and tests. Structured knowledge is a navigation and interpretation layer; original normative documents remain authoritative pending consolidation. Read [AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md) for applicable workflow, authority, issue and verification requirements. If KPA is unavailable, use its targeted document/source fallback.
 
-The modular Academy is discoverable via `--describe kuinuAcademy`, `--describe "Kuinu Requirements Engineer"` (or another registered engineering role), and the referenced pathway/module identities. The foundation full/brief view derives its curriculum from registered module and case concepts. This static knowledge discovery is not the future Academy entrance or evidence of competence, scope or execution authorization; maintain the existing bootstrap and authority checks.
+The modular Academy is discoverable via `--describe kuinuAcademy`, `--describe "Kuinu Requirements Engineer"` (or another registered engineering role), and the referenced pathway/module identities. The foundation full/brief view derives its curriculum from registered module and case concepts.
+
+### Mandatory role refresher
+
+Before substantive Kuinu work, establish the assigned engineering role(s), current repository/branch/revision and scope. Read the authoritative `academyRefresherPolicy` and each role’s mandatory refresher at that revision (for example `node tools/kpa/analyze.mjs --describe "Kuinu Framework Architect" --brief`). The returned `mandatoryRefresher` is a source-referenced selection, not evidence that the sources were read. Read the actual current declarations for every selected item. Do not substitute memory, previous assignments, graduation or a previously obtained manifest. An applicable role is not an execution grant. For multiple roles take the union and preserve provenance. Revalidate affected knowledge when the relevant revision changes; never claim readiness on unresolved or inaccessible mandatory knowledge. Retrieve assignment-specific knowledge, authentic examples and normative documents as required by the existing bootstrap.
+
+Repository-only fallback: resolve the role, policy, pathway, required skills/module references and each `requiresRefresher` scope from the current `public/kuinuCore/kuinuDomainModel.json` (and the authorized application model where relevant). The policy and scopes specify the same traversal and exact domain selectors as the KPA manifest. Resolve each registered concept or class from that model; do not select from filenames or skip an entire domain because the agent believes it is already familiar. Report the revision, selected sources, any unavailable or unresolved declarations and relevant assignment interpretation. No shell/KPA requirement for this fallback, but no substitute for actual source retrieval.
+
+This static mandatory knowledge manifest is not yet the full Academy Entrance, a proficiency assessment or proof of readiness. Preserve the existing bootstrap, normative authority and execution scope checks.
 
 ## Correction: blocker first
 

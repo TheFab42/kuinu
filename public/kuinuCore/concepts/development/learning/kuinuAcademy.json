@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Discover framework and application-context learning as reusable modules, skills, pathways and engineering roles. Navigation does not change knowledge ownership.",
-        "guidance": "Framework knowledge and existing fraternity concepts are linked from their owning domains. Application architecture, domain knowledge, components, CI/CD, visual design and application/domain traditions must be discovered from the authorized target application; this index does not fabricate or relocate them."
+        "guidance": "Framework knowledge and existing fraternity concepts are linked from their owning domains. Application architecture, domain knowledge, components, CI/CD, visual design and application/domain traditions must be discovered from the authorized target application; this index does not fabricate or relocate them. Mandatory knowledge refresher requirements apply to every assignment, regardless of prior graduation; follow the Academy refresher policy and role-linked scopes."
     },
     "properties": {
         "knowledgeKind": {
@@ -22,6 +22,7 @@
                     "concepts": [
                         "kuinu.development.learning:aiArchitectureLearningPath",
                         "kuinu.development.learning:academyCompetency",
+                        "kuinu.development.learning:academyRefresherPolicy",
                         "kuinu.development.learning:academyRoleFrameworkArchitect",
                         "kuinu.development.learning:academyRoleFrameworkEngineer",
                         "kuinu.development.learning:academyRoleApplicationDesigner",
@@ -94,6 +95,7 @@
         "refersTo": [
             "kuinu.development.learning:aiArchitectureLearningPath",
             "kuinu.development.learning:academyCompetency",
+            "kuinu.development.learning:academyRefresherPolicy",
             "kuinu.development.learning:academyRoleFrameworkArchitect",
             "kuinu.development.learning:academyRoleFrameworkEngineer",
             "kuinu.development.learning:academyRoleApplicationDesigner",

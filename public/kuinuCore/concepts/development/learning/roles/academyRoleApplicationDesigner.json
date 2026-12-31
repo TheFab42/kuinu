@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Shape application architecture, domain knowledge and visual design into a coherent approved design.",
-        "guidance": "A role defines expected responsibility and learning context only. Actual execution requires explicit assignment scope, authority and applicable domain access; neither role selection nor completion grants permissions."
+        "guidance": "A role defines expected responsibility and learning context only. Actual execution requires explicit assignment scope, authority and applicable domain access; neither role selection nor completion grants permissions. Complete the mandatory refresher for this role before every assignment, regardless of prior learning or demonstrated proficiency."
     },
     "properties": {
         "knowledgeKind": {
@@ -27,6 +27,12 @@
             "kuinu.development.learning:academySkillFraternity",
             "executionAuthorization",
             "aiKnowledgeMaintenance"
+        ],
+        "requiresRefresher": [
+            "kuinu.development.learning:academyRefresherArchitectureRules",
+            "kuinu.development.learning:academyRefresherEngineeringStandards",
+            "kuinu.development.learning:academyRefresherArchitecture",
+            "kuinu.development.learning:academyRefresherWidgets"
         ]
     }
 }

@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "academyRefresherArchitecture",
+        "name": "Academy refresher — Architecture and relationships",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Refresh architectural concepts, relationship semantics and behavioral/lifecycle guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "refresherScope"
+        },
+        "domainSelectors": {
+            "dataType": "array",
+            "value": [
+                {
+                    "domain": "kuinu.framework.architecture",
+                    "kind": "concept",
+                    "includeDescendants": true
+                },
+                {
+                    "domain": "kuinu.framework.relationships",
+                    "kind": "concept",
+                    "includeDescendants": true
+                },
+                {
+                    "domain": "kuinu.framework.behavior",
+                    "kind": "concept",
+                    "includeDescendants": true
+                }
+            ]
+        }
+    },
+    "relations": {}
+}

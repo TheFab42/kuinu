@@ -1,0 +1,52 @@
+{
+    "identity": {
+        "id": "academyRefresherPolicy",
+        "name": "Kuinu Academy mandatory refresher",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Every assigned engineering role requires acquisition of its current mandatory knowledge before substantive design or execution. Graduation establishes demonstrated proficiency, not current knowledge or readiness.",
+        "guidance": "Resolve this policy's direct knowledge references, the role's required ordered pathway and referenced skills, every module's immediate knowledge references, the role's other immediate knowledge references, and every role-linked refresher scope. Expand each declared domain selector over the exact current registered Domain Model (not a directory or frozen filename list); when includeDescendants is true include the named domain and its subdomains. For concept selectors use registered concept identities; for component selectors use registered class identities with semantic declarations. Resolve only exact identities; deduplicate entities while retaining reasons and source provenance. Read each selected authoritative declaration at the assignment revision; source and normative authority remain distinct. Missing, ambiguous, inaccessible, empty or stale required knowledge prevents claiming readiness. The refresher is mandatory even when there has been no change since the prior assignment. Previous competence can reduce exercise effort, not reading obligations. Application-context modules require discovering the actual authorized application/domain once assigned; no fabricated or default demo context. Select relevant exercises and additional task-specific evidence separately. This is static engineering knowledge navigation; it does not grant runtime permission, prove reading or certify competence."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningGuidance"
+        },
+        "trigger": {
+            "dataType": "string",
+            "value": "everyAssignment"
+        },
+        "graduationExemption": {
+            "dataType": "boolean",
+            "value": false
+        },
+        "selection": {
+            "dataType": "object",
+            "value": {
+                "roleLinks": "requiresRefresher",
+                "pathLinks": "requires",
+                "moduleOrder": "moduleReferences",
+                "moduleKnowledgeLinks": "refersTo",
+                "domainSelectorProperty": "domainSelectors",
+                "domainSelectorKinds": [
+                    "concept",
+                    "component"
+                ],
+                "includeRoleKnowledge": true,
+                "includePathModules": true,
+                "includeRequiredSkills": true,
+                "includeModuleKnowledge": true,
+                "includeCaseExercises": false
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "executionAuthorization",
+            "knowledgeSovereignty",
+            "declarativeBaseline",
+            "kuinu.development.learning:requiresRefresher"
+        ]
+    }
+}

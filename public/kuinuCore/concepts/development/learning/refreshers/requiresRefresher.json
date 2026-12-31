@@ -1,0 +1,17 @@
+{
+    "identity": {
+        "id": "requiresRefresher",
+        "name": "Requires refresher",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Connects an engineering role to a mandatory refresher scope. The requirement recurs at every assignment irrespective of proficiency, graduation, cached context or prior completion."
+    },
+    "properties": {
+        "transitive": {
+            "dataType": "boolean",
+            "value": false
+        }
+    },
+    "relations": {}
+}
