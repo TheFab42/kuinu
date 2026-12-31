@@ -1,0 +1,52 @@
+{
+    "identity": {
+        "id": "academyModuleRequirementsEngineering",
+        "name": "Academy module — Requirements engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Listen to the user, clarify business intent and alternatives, record assumptions, restrictions, decisions and acceptance criteria, and produce a scoped Kuinu Blueprint."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "requirementsEngineering"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Do not promote proposed options or implementation assumptions into approved requirements; do not implement before authorization.",
+                "example": {
+                    "kind": "designReasoningExercise",
+                    "sources": [
+                        "docs/DEVELOPMENT_METHODOLOGY.md",
+                        "tools/blueprint/blueprint.schema.json"
+                    ],
+                    "question": "A user wants a restriction removed. What do you need to establish before proposing a Blueprint?",
+                    "expected": "Discover applicable framework and application knowledge, establish why the restriction exists, ask about alternatives and acceptance, distinguish approved intent from proposal, and scope the intended change."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentPhase1",
+            "developmentPhase2",
+            "kuinuBlueprint",
+            "engineeringCycle",
+            "creativeEvolution",
+            "executionAuthorization",
+            "knowledgeMaturity",
+            "aiAuthority",
+            "aiKnowledgeMaintenance",
+            "issueLifecycle"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModuleEngineeringStandards"
+        ]
+    }
+}

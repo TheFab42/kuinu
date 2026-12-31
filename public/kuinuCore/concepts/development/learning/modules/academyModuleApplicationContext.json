@@ -1,0 +1,47 @@
+{
+    "identity": {
+        "id": "academyModuleApplicationContext",
+        "name": "Academy module — Application and domain context",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover the assigned application’s architecture, domain semantics, requirements and rationale, components, authorized CI/CD and visual-design knowledge, including user-approved local language and traditions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "applicationContext"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "A framework curriculum cannot substitute for missing application-specific knowledge; discover only authorized scope and ask when intent or access is unclear.",
+                "example": {
+                    "kind": "designReasoningExercise",
+                    "question": "An existing application constraint is unexplained and a reference PNG conflicts with the style guide. What should you do?",
+                    "expected": "Retrieve the application’s decisions, declared context and visual guidance; record the conflict, ask whether the deviation is intended, and only change approved scope."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty",
+            "knowledgeResolution",
+            "aiComponentDiscovery",
+            "aiDependencyExpansion",
+            "executionAuthorization",
+            "knowledgeMaturity",
+            "visualDesignEngineering",
+            "developmentEnvironmentOperations",
+            "kuinuBlueprint"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModulePerspectives"
+        ]
+    }
+}

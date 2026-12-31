@@ -1,0 +1,36 @@
+{
+    "identity": {
+        "id": "academyFraternityContext",
+        "name": "Kuinu Academy fraternity context",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The Kuinu demo’s actual registered characters, pizza traditions and language provide a scoped fraternity context for the Academy.",
+        "guidance": "Read only under existing domain discovery authorization. This is a contextual teaching reference, not a replacement for framework normative rules or permission; other applications may define their own context."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningContext"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kuinu.development.learning:academyModuleFraternity",
+            "kuinu.characters:kuinu",
+            "kuinu.characters:whiteKuinu",
+            "kuinu.characters:blackKuinu",
+            "kuinu.characters:fau",
+            "kuinu.characters:faubi",
+            "kuinu.characters:fauGPT",
+            "kuinu.characters:nadira",
+            "kuinu.characters:kay",
+            "kuinu.characters.culture:holyOven",
+            "kuinu.characters.culture:holyCoffee",
+            "kuinu.characters.culture:pizzaFirst",
+            "kuinu.characters.culture:npg",
+            "kuinu.characters.language:fauAlgebra",
+            "kuinu.pizza:pizza"
+        ]
+    }
+}

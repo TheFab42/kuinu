@@ -1,0 +1,63 @@
+{
+    "identity": {
+        "id": "academyPathApplicationDesigner",
+        "name": "Kuinu Application Designer pathway",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered learning pathway for the Kuinu Application Designer.",
+        "guidance": "Complete prerequisites in the declared module order. Consult the linked case exercises; assessment and authorization remain separate. This is a declarative learning path, not an executed Academy entrance."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningPath"
+        },
+        "moduleReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:academyModuleMentalModel",
+                "kuinu.development.learning:academyModuleParticipants",
+                "kuinu.development.learning:academyModuleProtocol",
+                "kuinu.development.learning:academyModulePerspectives",
+                "kuinu.development.learning:academyModuleCompositionCommunication",
+                "kuinu.development.learning:academyModuleResolution",
+                "kuinu.development.learning:academyModuleEngineering",
+                "kuinu.development.learning:academyModuleVisualDesign",
+                "kuinu.development.learning:academyModuleFrameworkArchitecture",
+                "kuinu.development.learning:academyModuleEngineeringStandards",
+                "kuinu.development.learning:academyModuleRequirementsEngineering",
+                "kuinu.development.learning:academyModuleApplicationContext",
+                "kuinu.development.learning:academyModuleFraternity"
+            ]
+        },
+        "caseReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:applicationMigration",
+                "kuinu.development.learning:externalApplicationEngineering"
+            ]
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleMentalModel",
+            "kuinu.development.learning:academyModuleParticipants",
+            "kuinu.development.learning:academyModuleProtocol",
+            "kuinu.development.learning:academyModulePerspectives",
+            "kuinu.development.learning:academyModuleCompositionCommunication",
+            "kuinu.development.learning:academyModuleResolution",
+            "kuinu.development.learning:academyModuleEngineering",
+            "kuinu.development.learning:academyModuleVisualDesign",
+            "kuinu.development.learning:academyModuleFrameworkArchitecture",
+            "kuinu.development.learning:academyModuleEngineeringStandards",
+            "kuinu.development.learning:academyModuleRequirementsEngineering",
+            "kuinu.development.learning:academyModuleApplicationContext",
+            "kuinu.development.learning:academyModuleFraternity"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:applicationMigration",
+            "kuinu.development.learning:externalApplicationEngineering"
+        ]
+    }
+}

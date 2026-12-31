@@ -1,0 +1,51 @@
+{
+    "identity": {
+        "id": "delegatedOrchestration",
+        "name": "Delegated orchestration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Diagnose workflow coordination without changing independently owned behavior.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "architecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Existing Academy advanced source-reading exercise; example claims remain subject to actual source inspection."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "sources": [
+                    "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
+                    "public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
+                    "public/domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js"
+                ],
+                "trace": [
+                    "Factory declares supplier and consumer composition and subscriptions.",
+                    "Supplier creates and bakes; consumer admits receipt in its own state machine.",
+                    "Factory coordinates delivery attempts and Running/Paused behavior."
+                ],
+                "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?",
+                "expected": "Inspect factory admission and delivery outcome, then trace the recipient's declared behavior; preserve independent state machines.",
+                "kind": "sourceReadingExercise"
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "composition",
+            "behavioralExecution",
+            "intendedSubscription"
+        ]
+    }
+}

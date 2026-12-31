@@ -1,0 +1,37 @@
+{
+    "identity": {
+        "id": "academyRefresherProtocol",
+        "name": "Academy refresher — Framework protocol",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Refresh approved protocol decisions, numbered protocol rules and supplemental protocol rules."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "refresherScope"
+        },
+        "domainSelectors": {
+            "dataType": "array",
+            "value": [
+                {
+                    "domain": "kuinu.framework.decisions",
+                    "kind": "concept",
+                    "includeDescendants": true
+                },
+                {
+                    "domain": "kuinu.framework.rules",
+                    "kind": "concept",
+                    "includeDescendants": true
+                },
+                {
+                    "domain": "kuinu.framework.supplementalRules",
+                    "kind": "concept",
+                    "includeDescendants": true
+                }
+            ]
+        }
+    },
+    "relations": {}
+}

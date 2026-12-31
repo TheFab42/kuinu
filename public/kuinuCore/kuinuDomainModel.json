@@ -662,6 +662,12 @@
                             },
                             "collectionRole": {
                                 "path": "./concepts/architecture/collectionRole.json"
+                            },
+                            "frameworkArchitectureScope": {
+                                "path": "./concepts/architecture/frameworkArchitectureScope.json"
+                            },
+                            "frameworkArchitectureTaxonomy": {
+                                "path": "./concepts/architecture/frameworkArchitectureTaxonomy.json"
                             }
                         }
                     },
@@ -1216,7 +1222,71 @@
             "domains": {
                     "learning": {
                         "discovery": {"read": "global"},
-                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}, "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"}, "visualDesignTokens": {"path": "./concepts/development/learning/visualDesignTokens.json"}, "visualPresentationPattern": {"path": "./concepts/development/learning/visualPresentationPattern.json"}, "visualDesignSpecimen": {"path": "./concepts/development/learning/visualDesignSpecimen.json"}, "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"}}}
+                        "knowledge": {
+                            "concepts": {
+                                "aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"},
+                                "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"},
+                                "visualDesignTokens": {"path": "./concepts/development/learning/visualDesignTokens.json"},
+                                "visualPresentationPattern": {"path": "./concepts/development/learning/visualPresentationPattern.json"},
+                                "visualDesignSpecimen": {"path": "./concepts/development/learning/visualDesignSpecimen.json"},
+                                "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"},
+                                "delegatedOrchestration": {"path": "./concepts/development/learning/cases/delegatedOrchestration.json"},
+                                "nestedComposition": {"path": "./concepts/development/learning/cases/nestedComposition.json"},
+                                "contextualSettings": {"path": "./concepts/development/learning/cases/contextualSettings.json"},
+                                "externalServiceBoundary": {"path": "./concepts/development/learning/cases/externalServiceBoundary.json"},
+                                "agenticInteraction": {"path": "./concepts/development/learning/cases/agenticInteraction.json"},
+                                "knowledgeMaturity": {"path": "./concepts/development/learning/knowledgeMaturity.json"},
+                                "applicationMigration": {"path": "./concepts/development/learning/cases/applicationMigration.json"},
+                                "architecturalEvidence": {"path": "./concepts/development/learning/cases/architecturalEvidence.json"},
+                                "authorityBoundaries": {"path": "./concepts/development/learning/cases/authorityBoundaries.json"},
+                                "communicationDiagnostics": {"path": "./concepts/development/learning/cases/communicationDiagnostics.json"},
+                                "knowledgeDiscrepancy": {"path": "./concepts/development/learning/cases/knowledgeDiscrepancy.json"},
+                                "externalApplicationEngineering": {"path": "./concepts/development/learning/cases/externalApplicationEngineering.json"},
+                                "autonomousApplicationEngineering": {"path": "./concepts/development/learning/cases/autonomousApplicationEngineering.json"},
+                                "collectionItemExposureAndRefresh": {"path": "./concepts/development/learning/cases/collectionItemExposureAndRefresh.json"},
+                                "academyModuleMentalModel": {"path": "./concepts/development/learning/modules/academyModuleMentalModel.json"},
+                                "academyModuleParticipants": {"path": "./concepts/development/learning/modules/academyModuleParticipants.json"},
+                                "academyModuleProtocol": {"path": "./concepts/development/learning/modules/academyModuleProtocol.json"},
+                                "academyModulePerspectives": {"path": "./concepts/development/learning/modules/academyModulePerspectives.json"},
+                                "academyModuleCompositionCommunication": {"path": "./concepts/development/learning/modules/academyModuleCompositionCommunication.json"},
+                                "academyModuleResolution": {"path": "./concepts/development/learning/modules/academyModuleResolution.json"},
+                                "academyModuleEngineering": {"path": "./concepts/development/learning/modules/academyModuleEngineering.json"},
+                                "academyModuleVisualDesign": {"path": "./concepts/development/learning/modules/academyModuleVisualDesign.json"},
+                                "academyModuleFrameworkArchitecture": {"path": "./concepts/development/learning/modules/academyModuleFrameworkArchitecture.json"},
+                                "academyModuleEngineeringStandards": {"path": "./concepts/development/learning/modules/academyModuleEngineeringStandards.json"},
+                                "academyModuleRequirementsEngineering": {"path": "./concepts/development/learning/modules/academyModuleRequirementsEngineering.json"},
+                                "academyModuleKpaTools": {"path": "./concepts/development/learning/modules/academyModuleKpaTools.json"},
+                                "academyModuleFraternity": {"path": "./concepts/development/learning/modules/academyModuleFraternity.json"},
+                                "academyModuleApplicationContext": {"path": "./concepts/development/learning/modules/academyModuleApplicationContext.json"},
+                                "academySkillArchitecture": {"path": "./concepts/development/learning/skills/academySkillArchitecture.json"},
+                                "academySkillRequirements": {"path": "./concepts/development/learning/skills/academySkillRequirements.json"},
+                                "academySkillStandards": {"path": "./concepts/development/learning/skills/academySkillStandards.json"},
+                                "academySkillImplementation": {"path": "./concepts/development/learning/skills/academySkillImplementation.json"},
+                                "academySkillKpa": {"path": "./concepts/development/learning/skills/academySkillKpa.json"},
+                                "academySkillVisualDesign": {"path": "./concepts/development/learning/skills/academySkillVisualDesign.json"},
+                                "academySkillApplicationDesign": {"path": "./concepts/development/learning/skills/academySkillApplicationDesign.json"},
+                                "academySkillFraternity": {"path": "./concepts/development/learning/skills/academySkillFraternity.json"},
+                                "academyPathFrameworkArchitect": {"path": "./concepts/development/learning/pathways/academyPathFrameworkArchitect.json"},
+                                "academyRefresherArchitectureRules": {"path": "./concepts/development/learning/refreshers/academyRefresherArchitectureRules.json"},
+                                "academyRefresherArchitecture": {"path": "./concepts/development/learning/refreshers/academyRefresherArchitecture.json"},
+                                "academyRefresherWidgets": {"path": "./concepts/development/learning/refreshers/academyRefresherWidgets.json"},
+                                "academyRefresherProtocol": {"path": "./concepts/development/learning/refreshers/academyRefresherProtocol.json"},
+                                "academyRefresherEngineeringStandards": {"path": "./concepts/development/learning/refreshers/academyRefresherEngineeringStandards.json"},
+                                "requiresRefresher": {"path": "./concepts/development/learning/refreshers/requiresRefresher.json"},
+                                "academyRefresherPolicy": {"path": "./concepts/development/learning/refreshers/academyRefresherPolicy.json"},
+                                "academyRoleFrameworkArchitect": {"path": "./concepts/development/learning/roles/academyRoleFrameworkArchitect.json"},
+                                "academyPathFrameworkEngineer": {"path": "./concepts/development/learning/pathways/academyPathFrameworkEngineer.json"},
+                                "academyRoleFrameworkEngineer": {"path": "./concepts/development/learning/roles/academyRoleFrameworkEngineer.json"},
+                                "academyPathApplicationDesigner": {"path": "./concepts/development/learning/pathways/academyPathApplicationDesigner.json"},
+                                "academyRoleApplicationDesigner": {"path": "./concepts/development/learning/roles/academyRoleApplicationDesigner.json"},
+                                "academyPathImplementationEngineer": {"path": "./concepts/development/learning/pathways/academyPathImplementationEngineer.json"},
+                                "academyRoleImplementationEngineer": {"path": "./concepts/development/learning/roles/academyRoleImplementationEngineer.json"},
+                                "academyPathRequirementsEngineer": {"path": "./concepts/development/learning/pathways/academyPathRequirementsEngineer.json"},
+                                "academyRoleRequirementsEngineer": {"path": "./concepts/development/learning/roles/academyRoleRequirementsEngineer.json"},
+                                "academyCompetency": {"path": "./concepts/development/learning/academyCompetency.json"},
+                                "kuinuAcademy": {"path": "./concepts/development/learning/kuinuAcademy.json"}
+                            }
+                        }
                     },
                 "approaches": {
                     "discovery": {

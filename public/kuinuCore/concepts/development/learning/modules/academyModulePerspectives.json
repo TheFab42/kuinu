@@ -1,0 +1,49 @@
+{
+    "identity": {
+        "id": "academyModulePerspectives",
+        "name": "Academy module — Perspectives",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Separate declared structure, live ownership, semantic relations and compatibility evidence; interpret KPA responsibility through the assignment's authoritative scope."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "perspectives"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "A semantic edge is not ownership or permission; perspective changes responsibility, not architectural validity.",
+                "example": {
+                    "sources": [
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                        "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                    ],
+                    "question": "Distinguish ownership, composition, presentation and represents. Does any of these alone establish authorized communication?",
+                    "expected": "No. They express distinct relationships; authorization and subscriptions are separately established.",
+                    "kind": "sourceReadingExercise"
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "composition",
+            "ownership",
+            "relation",
+            "discovery",
+            "intendedSubscription",
+            "kpaFindingSemantics",
+            "executionAuthorization"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModuleProtocol"
+        ]
+    }
+}

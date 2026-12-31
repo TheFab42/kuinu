@@ -1,0 +1,65 @@
+{
+    "identity": {
+        "id": "academyPathImplementationEngineer",
+        "name": "Kuinu Implementation Engineer pathway",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered learning pathway for the Kuinu Implementation Engineer.",
+        "guidance": "Complete prerequisites in the declared module order. Consult the linked case exercises; assessment and authorization remain separate. This is a declarative learning path, not an executed Academy entrance."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningPath"
+        },
+        "moduleReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:academyModuleMentalModel",
+                "kuinu.development.learning:academyModuleParticipants",
+                "kuinu.development.learning:academyModuleProtocol",
+                "kuinu.development.learning:academyModulePerspectives",
+                "kuinu.development.learning:academyModuleCompositionCommunication",
+                "kuinu.development.learning:academyModuleResolution",
+                "kuinu.development.learning:academyModuleEngineering",
+                "kuinu.development.learning:academyModuleVisualDesign",
+                "kuinu.development.learning:academyModuleEngineeringStandards",
+                "kuinu.development.learning:academyModuleKpaTools",
+                "kuinu.development.learning:academyModuleApplicationContext",
+                "kuinu.development.learning:academyModuleFraternity"
+            ]
+        },
+        "caseReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:nestedComposition",
+                "kuinu.development.learning:collectionItemExposureAndRefresh",
+                "kuinu.development.learning:communicationDiagnostics",
+                "kuinu.development.learning:autonomousApplicationEngineering"
+            ]
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleMentalModel",
+            "kuinu.development.learning:academyModuleParticipants",
+            "kuinu.development.learning:academyModuleProtocol",
+            "kuinu.development.learning:academyModulePerspectives",
+            "kuinu.development.learning:academyModuleCompositionCommunication",
+            "kuinu.development.learning:academyModuleResolution",
+            "kuinu.development.learning:academyModuleEngineering",
+            "kuinu.development.learning:academyModuleVisualDesign",
+            "kuinu.development.learning:academyModuleEngineeringStandards",
+            "kuinu.development.learning:academyModuleKpaTools",
+            "kuinu.development.learning:academyModuleApplicationContext",
+            "kuinu.development.learning:academyModuleFraternity"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:nestedComposition",
+            "kuinu.development.learning:collectionItemExposureAndRefresh",
+            "kuinu.development.learning:communicationDiagnostics",
+            "kuinu.development.learning:autonomousApplicationEngineering"
+        ]
+    }
+}

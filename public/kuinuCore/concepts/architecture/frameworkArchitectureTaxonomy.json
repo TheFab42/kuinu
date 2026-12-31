@@ -1,0 +1,42 @@
+{
+    "identity": {
+        "id": "frameworkArchitectureTaxonomy",
+        "name": "Framework architectural taxonomy",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "The four fundamental current application roles are Orchestrator, InteractionComponent (IC), Workspace and API. Kuinu provides runtime and application lifecycle infrastructure. Collection is a composition mechanism; Widget is a reusable IC specialization; FabElement is a rendering primitive of the current implementation. Gate, Messenger and ModuleRegistry are runtime infrastructure. The Kuinu Protocol and Domain Model are cross-cutting specifications, not application roles.\n\nAgentic interaction is a modality, not a fifth fundamental role. The future generalized Interface may subsume Workspace's broader responsibility; this is an architectural direction, not an implemented replacement.",
+        "guidance": "Unnumbered normative source passage; existing source authority remains unchanged. Not an implementation or conformance claim."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "normativeArchitecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "docs/ARCHITECTURE.md"
+        },
+        "migrationStatus": {
+            "dataType": "string",
+            "value": "Source-correspondence migration; authority transition not approved"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole",
+            "collectionRole",
+            "visualElementRole",
+            "frameworkBootstrap",
+            "domain",
+            "Gate",
+            "Messenger",
+            "ModuleRegistry",
+            "architectureRule041",
+            "architectureRule044"
+        ]
+    }
+}

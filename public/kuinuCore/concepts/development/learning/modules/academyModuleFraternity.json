@@ -1,0 +1,33 @@
+{
+    "identity": {
+        "id": "academyModuleFraternity",
+        "name": "Academy module — Fraternity and language",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Recognize Kuinu characters, pizza traditions and shared language while respecting local knowledge sovereignty and the user’s communication preferences.",
+        "guidance": "Discover applicable fraternity-context concepts linked to this module from authorized application or culture domains, using their actual declarations. The demo has a context; an external application may not. If unavailable, record the gap rather than fabricate traditions. Do not make optional cultural context a framework boot dependency."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "fraternity"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Cultural context is neither a mandatory user persona nor a normative architecture or access policy. Do not move existing culture identities or pretend to know application traditions."
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeSovereignty",
+            "executionAuthorization"
+        ]
+    }
+}

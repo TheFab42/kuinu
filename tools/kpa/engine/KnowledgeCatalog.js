@@ -1,3 +1,6 @@
+import {projectAcademyFoundation} from "./AcademyLearningProjection.js"
+import {projectAcademyRefresher} from "./AcademyRefresherProjection.js"
+
 // Query the same static catalog used by semantic integrity analysis.
 export class KnowledgeCatalog {
     constructor(report) {
@@ -35,7 +38,10 @@ export class KnowledgeCatalog {
             const resolved = this.resolve(target)
             return resolved.length === 1 && resolved[0] === entry ? [{relation,target,source:this.reference(source)}] : []
         })))
-        return {status:"resolved",entry,relationships,incomingRelationships,contracts}
+        const projection = projectAcademyFoundation(entry, reference => this.resolve(reference))
+        if (projection.issues) return {status:"unresolved",query:id,learningPathIssues:projection.issues}
+        const mandatoryRefresher = projectAcademyRefresher(entry, this)
+        return {status:mandatoryRefresher && mandatoryRefresher.status !== "resolved" ? "unresolved" : "resolved",entry:projection.entry,relationships,incomingRelationships,contracts,...(mandatoryRefresher ? {mandatoryRefresher} : {})}
     }
     discover(query, limit=20, kind) {
         const normalize = value => String(value).replace(/([a-z0-9])([A-Z])/g,"$1 $2").toLowerCase()

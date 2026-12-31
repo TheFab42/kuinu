@@ -8,5 +8,10 @@
         "description": "Presentation of components in slots according to presentation policies."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "workspaceRole",
+            "architectureRule015"
+        ]
+    }
 }

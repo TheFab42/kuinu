@@ -1,0 +1,34 @@
+{
+    "identity": {
+        "id": "academySkillImplementation",
+        "name": "Kuinu skill — Software implementation",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Fulfill declared contracts and coordinate behavior without architectural bypass.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Implement the approved Blueprint; verify actual behavior, relevant contracts, tests and semantic updates."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleCompositionCommunication",
+            "kuinu.development.learning:academyModuleResolution",
+            "kuinu.development.learning:academyModuleEngineering"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:nestedComposition",
+            "kuinu.development.learning:collectionItemExposureAndRefresh",
+            "kuinu.development.learning:communicationDiagnostics",
+            "kuinu.development.learning:externalApplicationEngineering"
+        ]
+    }
+}

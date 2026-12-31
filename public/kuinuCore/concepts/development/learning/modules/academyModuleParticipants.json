@@ -1,0 +1,50 @@
+{
+    "identity": {
+        "id": "academyModuleParticipants",
+        "name": "Academy module — Participants",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Identify the responsible participant before selecting an implementation mechanism."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "participants"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Do not move API ownership into an InteractionComponent or treat a Collection as a new fundamental role.",
+                "example": {
+                    "sources": [
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryOrchestrator.js",
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js",
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderAPI.js",
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaBakeryWorkspace.js"
+                    ],
+                    "question": "Which participant records the order, captures the choice, invokes the external service and admits presentation?",
+                    "expected": "Orchestrator, IC, API and Workspace respectively; the Workspace example is setup for a runtime capability, not a new class.",
+                    "kind": "sourceReadingExercise"
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "orchestratorRole",
+            "interactionRole",
+            "workspaceRole",
+            "apiRole",
+            "collectionRole",
+            "visualElementRole"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModuleMentalModel"
+        ]
+    }
+}

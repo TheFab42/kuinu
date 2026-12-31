@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "academyRefresherEngineeringStandards",
+        "name": "Academy refresher — Engineering standards",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Refresh all registered coding and engineering principles, including any added since graduation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "refresherScope"
+        },
+        "domainSelectors": {
+            "dataType": "array",
+            "value": [
+                {
+                    "domain": "kuinu.development.principles",
+                    "kind": "concept",
+                    "includeDescendants": true
+                }
+            ]
+        }
+    },
+    "relations": {}
+}

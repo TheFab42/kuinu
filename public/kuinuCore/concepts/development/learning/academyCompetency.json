@@ -1,0 +1,33 @@
+{
+    "identity": {
+        "id": "academyCompetency",
+        "name": "Kuinu competency and experience",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Separate conceptual learning, demonstrated practical experience, independent review and authorization. A junior and a senior can finish the same learning pathway; senior competence requires reviewed practical evidence.",
+        "guidance": "Do not infer competency from task count, pathway completion or self-assessment. Package 08 will design the evidence model and promotion rubric; this declaration does not grant a level or authorize action. Graduation does not establish knowledge currency or waive the mandatory refresher at any subsequent assignment."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningGuidance"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeMaturity",
+            "developmentEvidence",
+            "executionAuthorization",
+            "kuinu.development.learning:academySkillArchitecture",
+            "kuinu.development.learning:academySkillRequirements",
+            "kuinu.development.learning:academySkillStandards",
+            "kuinu.development.learning:academySkillImplementation",
+            "kuinu.development.learning:academySkillKpa",
+            "kuinu.development.learning:academySkillVisualDesign",
+            "kuinu.development.learning:academySkillApplicationDesign",
+            "kuinu.development.learning:academySkillFraternity",
+            "kuinu.development.learning:academyRefresherPolicy"
+        ]
+    }
+}

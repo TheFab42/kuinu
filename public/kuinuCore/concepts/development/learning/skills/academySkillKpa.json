@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "academySkillKpa",
+        "name": "Kuinu skill — KPA and diagnostic tools",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover current knowledge and verify declaration changes with appropriate KPA functions.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Explain resolved, incompatible and indeterminate evidence and compare actual revisions without treating KPA as complete runtime proof."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleKpaTools",
+            "kuinu.development.learning:academyModuleResolution"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:communicationDiagnostics",
+            "kuinu.development.learning:architecturalEvidence"
+        ]
+    }
+}

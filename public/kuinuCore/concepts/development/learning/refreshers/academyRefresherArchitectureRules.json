@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "academyRefresherArchitectureRules",
+        "name": "Academy refresher — Architecture rules",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Read every normative architecture-rule declaration, including newly registered rules."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "refresherScope"
+        },
+        "domainSelectors": {
+            "dataType": "array",
+            "value": [
+                {
+                    "domain": "kuinu.framework.architectureRules",
+                    "kind": "concept",
+                    "includeDescendants": true
+                }
+            ]
+        }
+    },
+    "relations": {}
+}

@@ -1,0 +1,33 @@
+{
+    "identity": {
+        "id": "academySkillApplicationDesign",
+        "name": "Kuinu skill — Application design",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Shape an application within framework principles and its domain-specific intent and design.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Present an authorized application design with roles, boundaries, domain concepts, constraints and functional/visual acceptance."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleApplicationContext",
+            "kuinu.development.learning:academyModuleRequirementsEngineering",
+            "kuinu.development.learning:academyModuleFrameworkArchitecture",
+            "kuinu.development.learning:academyModuleVisualDesign"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:applicationMigration",
+            "kuinu.development.learning:externalApplicationEngineering"
+        ]
+    }
+}

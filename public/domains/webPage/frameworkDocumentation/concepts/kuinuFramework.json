@@ -11,6 +11,10 @@
     "relations": {
         "uses": [
             "kuinu.webPage.frameworkDocumentation:kuinuProtocol"
+        ],
+        "refersTo": [
+            "frameworkArchitectureScope",
+            "frameworkArchitectureTaxonomy"
         ]
     }
 }

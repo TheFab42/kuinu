@@ -1,0 +1,54 @@
+{
+    "identity": {
+        "id": "academyModuleEngineeringStandards",
+        "name": "Academy module — Engineering standards",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Define acceptance and test evidence, preserve authority and maintain affected registered semantics with every engineering increment."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "engineeringStandards"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "A passing test or validated Blueprint is not full runtime or functional acceptance, and knowledge is not permission.",
+                "example": {
+                    "kind": "designReasoningExercise",
+                    "sources": [
+                        "docs/CODING_GUIDELINES.md",
+                        "docs/AI_DEVELOPMENT.md"
+                    ],
+                    "question": "What must be verified before declaring an engineering package complete?",
+                    "expected": "Agreed acceptance criteria, actual revision and scope, relevant static/runtime evidence, test data boundary, and affected semantic maintenance; explicitly report unknowns."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "engineeringCycle",
+            "codingGuideline12",
+            "codingGuideline13",
+            "codingGuideline14",
+            "developmentEvidence",
+            "aiVerificationWorkflow",
+            "aiKnowledgeMaintenance",
+            "executionAuthorization",
+            "developmentEnvironmentOperations",
+            "agentPermissionReview",
+            "knowledgeMaturity",
+            "kuinuBlueprint"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModulePerspectives"
+        ]
+    }
+}

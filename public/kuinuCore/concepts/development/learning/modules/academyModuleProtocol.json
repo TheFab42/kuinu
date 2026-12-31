@@ -1,0 +1,48 @@
+{
+    "identity": {
+        "id": "academyModuleProtocol",
+        "name": "Academy module — Protocol",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Read declared contracts, resolution and behavior before writing fulfillment."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "protocol"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment.",
+                "example": {
+                    "sources": [
+                        "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                    ],
+                    "question": "Trace requestBaking and bakingStarted. Does requesting baking immediately transition to Baking?",
+                    "expected": "No. The owner confirms bakingStarted; the IC declares the transition. ovenName is an optional value with fallback, pizzaName a required binding.",
+                    "kind": "sourceReadingExercise"
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "contractFulfillment",
+            "dataResolution",
+            "behavioralExecution",
+            "protoDecision14",
+            "protocolRule008",
+            "protocolRule009",
+            "callbackLookupResolution"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModuleParticipants"
+        ]
+    }
+}

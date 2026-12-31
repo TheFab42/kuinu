@@ -1,0 +1,26 @@
+{
+    "identity": {
+        "id": "academySkillFraternity",
+        "name": "Kuinu skill — Fraternity and contextual communication",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Use applicable shared and local language respectfully without treating culture as authority.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Explain relevant vocabulary from its owning semantic domain; adapt communication to the user and acknowledge absent local context."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleFraternity"
+        ]
+    }
+}

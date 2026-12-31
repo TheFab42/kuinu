@@ -8,5 +8,10 @@
         "description": "A low-level presentation element without independent registered component identity."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "visualElementRole",
+            "architectureRule008"
+        ]
+    }
 }

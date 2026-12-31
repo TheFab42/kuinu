@@ -1,0 +1,48 @@
+{
+    "identity": {
+        "id": "academyModuleFrameworkArchitecture",
+        "name": "Academy module — Framework architecture",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Explain Kuinu principles, technology independence, roles, architecture boundaries and supported versus proposed behavior."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "frameworkArchitecture"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Architecture, an approved decision and implemented behavior are distinct. Never infer a runtime guarantee from a desired direction.",
+                "example": {
+                    "kind": "designReasoningExercise",
+                    "sources": [
+                        "docs/ARCHITECTURE.md",
+                        "docs/PROTOCOOOL.md"
+                    ],
+                    "question": "How do you distinguish a proposed architecture from a supported runtime capability?",
+                    "expected": "Cite the applicable source authority, actual revision, implementation and verification evidence; record conflicts and unknowns."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "frameworkArchitectureScope",
+            "frameworkArchitectureTaxonomy",
+            "architectureApproach",
+            "knowledgeMaturity",
+            "contextualEvolution",
+            "semanticAuthorityTransition"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModulePerspectives"
+        ]
+    }
+}

@@ -1,0 +1,54 @@
+{
+    "identity": {
+        "id": "academyModuleKpaTools",
+        "name": "Academy module — KPA tools",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Select and interpret KPA discovery, description, schema, analysis, comparison and verification functions; use evidence rather than guessing."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "kpaTools"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "A resolved Describe result is not an Analyze verdict; zero incompatibilities is not runtime proof.",
+                "example": {
+                    "kind": "sourceReadingExercise",
+                    "sources": [
+                        "docs/KPA_ARCHITECTURE.md",
+                        "tools/kpa/analyze.mjs"
+                    ],
+                    "question": "Which KPA functions locate architecture knowledge and then assess changed contracts?",
+                    "expected": "Use Discover/Describe for knowledge, Analyze for actual declarations, compare exact baseline and candidate and independently run relevant tests."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kpaCLI",
+            "kpaBoundaries",
+            "kpaDiscoverCapability",
+            "kpaDescribeCapability",
+            "kpaAnalyzeCapability",
+            "kpaExplainCapability",
+            "kpaSchemaCapability",
+            "kpaCompareCapability",
+            "kpaVerifyCapability",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits",
+            "kpaIndependentExecution"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModulePerspectives"
+        ]
+    }
+}

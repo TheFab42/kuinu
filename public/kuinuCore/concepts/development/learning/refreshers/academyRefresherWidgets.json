@@ -1,0 +1,27 @@
+{
+    "identity": {
+        "id": "academyRefresherWidgets",
+        "name": "Academy refresher — Kuinu widgets",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Refresh discoverable widget declarations, contracts and declared behavior; source implementations are evidence, not additional authority."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "refresherScope"
+        },
+        "domainSelectors": {
+            "dataType": "array",
+            "value": [
+                {
+                    "domain": "kuinu.widgets",
+                    "kind": "component",
+                    "includeDescendants": true
+                }
+            ]
+        }
+    },
+    "relations": {}
+}

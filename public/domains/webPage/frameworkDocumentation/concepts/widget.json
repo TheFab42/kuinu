@@ -8,5 +8,10 @@
         "description": "Reusable presentation or interaction building block."
     },
     "properties": {},
-    "relations": {}
+    "relations": {
+        "refersTo": [
+            "visualElementRole",
+            "architectureRule034"
+        ]
+    }
 }
