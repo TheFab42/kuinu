@@ -279,9 +279,17 @@ test("discovering a registered Academy engineering role grants neither private r
     const vocabulary = Object.fromEntries(["requires","requiredBy","refersTo","referredBy"].map(name => [
         name, JSON.parse(readFileSync(new URL("../public/domains/knowledge/concepts/"+name+".json", import.meta.url)))
     ]))
-    const targets = [...role.relations.requires, ...role.relations.refersTo]
+    const targets = Object.values(role.relations).flat()
     const learning = Object.fromEntries(targets.filter(target => target.startsWith("kuinu.development.learning:"))
         .map(target => target.split(":")[1]).map(name => [name,concept(name)]))
+    // Use the real registered refresher vocabulary and scopes introduced by the role.
+    // The isolated fixture still grants no application knowledge or instantiation permissions.
+    const refresherDirectory = new URL("../public/kuinuCore/concepts/development/learning/refreshers/", import.meta.url)
+    learning.requiresRefresher = JSON.parse(readFileSync(new URL("requiresRefresher.json", refresherDirectory)))
+    for (const reference of role.relations.requiresRefresher) {
+        const name = reference.split(":")[1]
+        learning[name] = JSON.parse(readFileSync(new URL(name + ".json", refresherDirectory)))
+    }
     const modulePath = entityModule(`export class Reader {
         static type = "Workspace"
         static declaration = {identity:{id:"Reader",name:"Reader",type:"Workspace"}}
