@@ -30,8 +30,8 @@ export function briefKnowledge(output) {
             modules:modules.value.map(({id,objective,concepts,misconception})=>({id,objective,concepts,misconception})),
             perspectives:lesson.perspectives.map(({id,question,notEvidenceOf})=>({id,question,notEvidenceOf})),
             resolutionOrder:lesson.resolutionOrder,principle:lesson.principle,acceptance:lesson.exercise.acceptance,
-            advancedCases:advancedCases.value.map(({id,question})=>({id,question})),
-            detail:"Use --describe aiArchitectureLearningPath without --brief for source exercises and complete lesson."}
+            advancedCases:advancedCases.value.map(({id,track,question})=>({id,track,question})),
+            detail:"Use --describe aiArchitectureLearningPath without --brief for the complete foundation lesson; retrieve an advanced exercise with --describe <caseId>."}
     }
     if(entry) return {...base,identity:entry.identity,semantics:entry.semantics,properties:entry.properties,relatedKnowledge:relationships?.map(({relation,target,status})=>({relation,target,status}))}
     if(playbooks) return {...base,code:output.code,interpretation:output.interpretation,summary:output.summary,findings,playbooks:playbooks.map(p=>({identity:p.identity,semantics:p.semantics,properties:p.properties,status:p.status}))}

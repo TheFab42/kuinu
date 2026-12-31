@@ -1,0 +1,28 @@
+{
+    "identity": {
+        "id": "agentPermissionReview",
+        "name": "Agent Tool Permission Review",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Evidence-based review of AI development tool permissions to reduce repetitive interruptions while preserving least privilege, explicit execution authority and operational security. Approval in a host tool, semantic authorization to implement, and correctness of the completed operation are distinct.",
+        "guidance": "Use operator-approved, narrowly scoped permissions for recurring, understood actions. Prefer the host's structured working-directory argument, named project validation/test commands and separate consequential operations over repeated cd prefixes or opaque compound shell commands; retain an explicit verified cwd fallback when the tool has no cwd argument. Do not split, rewrite or reroute a command to evade a permission check. Tool approval never grants additional assignment scope; a missing prompt, previous approval, successful execution or permission to read does not imply authority to edit, deploy, access secrets, change shared services or modify persistent data. When recurring approvals create friction, audit local structured request/completion events by session and request ID. Distinguish manual decisions, automatic policy outcomes, denied, cancelled, pending and unknown cases; do not infer a human decision from an approved result alone. Inspect exact command semantics, compound subcommands, arguments, destinations, project and data boundaries before proposing rules; first-word counts or repeated approval frequency alone are insufficient. Group reviewed command patterns, project-local paths, verified endpoint addresses and relevant tool identities; minimize output and redact credentials, private content, exact sensitive paths, URL queries and tool arguments before sharing. Keep logs local where practical; propose a small auditable permission configuration for operator review, not automatic grants. Prefer exact or narrowly scoped project permissions, verified development URLs, and explicit expiry or revocation when supported. Do not approve arbitrary interpreters, unrestricted shell, all local ports, destructive operations, secret access, shared infrastructure changes or production/persistent-data mutations merely for convenience. Preserve existing sandbox and organization policy; use supported host controls, never a bypass. Document the approved rule scope, verify the rule with representative safe requests, and reassess after project, tool or environment changes."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved engineering refinement"
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "executionAuthorization",
+            "developmentEfficiency",
+            "developmentEnvironmentOperations"
+        ]
+    }
+}

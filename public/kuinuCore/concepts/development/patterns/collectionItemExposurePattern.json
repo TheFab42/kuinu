@@ -1,0 +1,72 @@
+{
+    "identity": {
+        "id": "collectionItemExposurePattern",
+        "name": "Expose collection items without prescribing item behavior",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Recommended refinement of IP-10 for a generic, purely structural Collection or collection/layout wrapper. Reconciliation, data reload and the behavior of a retained item IC are separate responsibilities. A generic collection reconciles authorized input identities and supplies scoped fulfillment; it does not prescribe a common refresh intent or take responsibility for the internal rendering or business behavior of arbitrary item ICs.",
+        "guidance": "Use the existing framework Collection's declared collectionItems output binding as the precedent. A structural wrapper may declare and fulfill its own output binding with the currently materialized, explicitly exposed item participants. Where an owning IC or Orchestrator needs them through further purely structural wrappers, deliberately propagate the output binding at each boundary. This is a read-only contract projection, not an ownership transfer, automatic subscription, permission to traverse private descendants, or new Messenger proxy. Treat the returned participants as current authorized intent targets, not a mutable collection or permission to invoke their methods; resolve again after reconciliation or lifecycle changes. The domain-aware participant that knows the item contracts decides whether, when and which retained item needs a behavior such as refreshing its representation. It sends the item's actual declared intent through supported, explicitly authorized class/instance subscription and addressing mechanisms. Recipient mapping, state and execution outcome retain sovereignty. Do not broadcast a guessed refreshTile to arbitrary ICs, require a universal refresh intent, use direct method/DOM access, or destroy and recreate items solely to simulate refresh. If no compatible item-level behavior exists, record the actual unmet requirement and verify the appropriate domain or framework design before changing contracts. This concrete collection case establishes identity-based selection among repeated exposed members; it does not remove IP-10's preference for public Layout contract routing when selecting among private or merely structural same-class layout children. Do not generalize multi-level exposure across business or private encapsulation boundaries."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "recommendedPattern"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Maintainer-approved Kindergruppe architectural lesson, 2026-12-29; IP-10 and PROT-009/011/016/017/040–042; public/kuinuCore/Collection.js. Historical migration evidence: TheFab42/KindergruppeBE@7e66817d6cea868c7dc90ed6cecccbf146834c1b, docs/kuinu-migration-feedback.md and tests/kuinu-blueprint-preflight.mjs."
+        },
+        "evidence": {
+            "dataType": "array",
+            "value": [
+                "Framework Collection declares output.binding.collectionItems and explicitly fulfills it from its current ordered child list; reconcileItems retains existing children and does not automatically refresh them. Per-item bindings and callbacks are scoped to the raw item ID.",
+                "The Kindergruppe preflight registered a Messenger endpoint without refreshTile and confirmed that the proposed incompatible subscription was rejected. That verifies the rejected assumption, not every possible retained-item route.",
+                "The existing Kindergruppe AppsOverview/Collection pattern demonstrates source-level consumption of collectionItems and separate tile refresh intent for a known item class. The proposed multi-level projection and domain-owned item refresh require integrated verification in the consuming application."
+            ]
+        },
+        "designChecklist": {
+            "dataType": "array",
+            "value": [
+                "Identify the structural collection owner, the domain-aware responsible participant and the intended item class; distinguish actual ownership, declared composition and presentation.",
+                "Declare and fulfill the output binding at every intentional structural boundary; preserve item identity/order and expose only the selected, current participants. Do not mutate the returned array or traverse private descendants.",
+                "Independently verify legitimate composition authority, registry/domain authorization, compatible sender/recipient contracts, named subscription direction/scope/target, and the live instance's current state/mapping. Use permitted instance-specific selection when needed.",
+                "Complete reconciliation first, then reacquire current references and request known item behavior; account for asynchronous lifecycle changes, removed/replaced items and denied/ignored outcomes.",
+                "Keep reload intent and data loading with the appropriate owner; keep reconciliation with Collection/CollectionIC; keep item behavior with its domain-aware owner and recipient. Never convert binding retrieval or a data callback into a behavior command."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Verify stable identity/order after filtering, paging and reload; verify added, retained and removed items separately.",
+                "Verify a declared refresh intent updates a retained known-class item without replacing it or disturbing unrelated item state.",
+                "Verify an arbitrary item without a refresh intent can still be collected/reconciled; do not claim its internal rendering was automatically updated.",
+                "Verify every propagated binding and actual authorized dispatch from the intended responsible IC/Orchestrator; reject private descendants, missing contracts, unauthorized targets and stale references. Do not declare multi-level runtime compatibility on source evidence alone."
+            ]
+        },
+        "status": {
+            "dataType": "string",
+            "value": "Approved design clarification; source-observed Collection output/reconciliation and one targeted rejected-subscription test; full multi-level runtime path not yet established."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "implementationPattern10",
+            "Collection",
+            "collectionRole",
+            "contractFulfillment",
+            "composition",
+            "ownership",
+            "intendedSubscription",
+            "authorization",
+            "behavioralExecution",
+            "protocolRule009",
+            "protocolRule011",
+            "protocolRule016",
+            "protocolRule017",
+            "protocolRule040",
+            "protocolRule041",
+            "protocolRule042"
+        ]
+    }
+}

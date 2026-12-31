@@ -1,0 +1,66 @@
+{
+    "identity": {
+        "id": "knowledgeDiscrepancy",
+        "name": "Knowledge discrepancy",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Resolve conflicts between normative descriptions, illustrative designs, maintained examples and current runtime behavior without promoting a workaround into a protocol.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A source-reading example suggests that resolving a callback and invoking it yields a displayed string. In an external migration, the displayed value was reported to be a function instead. Other documents describe a target domain-model format and a proposed layout capability.",
+                "question": "What should the engineer establish before changing the application contract or declaring a framework defect?",
+                "expected": [
+                    "Classify each claim by authority, implementation maturity and revision-specific evidence using knowledgeMaturity and aiAuthority. A documented target or legacy API is not necessarily current native syntax.",
+                    "Reproduce the smallest case using the actual declared contract, correct value/binding/callback resolution, owner fulfillment and expected result. Inspect DataResolver and ContractHandler and the maintained example; establish whether the consumer, fulfillment, framework or documentation diverges.",
+                    "Document expected versus observed behavior, source references, exact revision, reproduction and impact. Distinguish a suspected discrepancy from a confirmed defect. Do not fix the runtime without its owner's authority or add a duplicate invocation workaround merely to display the expected value.",
+                    "After an authorized correction, validate the original reproduction plus affected callers under the current contract; update knowledge only with established evidence."
+                ],
+                "acceptanceEvidence": [
+                    "A discrepancy report names normative source, provided fulfillment, actual result, observed revision and an isolated reproduction.",
+                    "A justified classification states which obligations remain authoritative and which claims are proposed, legacy, unverified or contradicted.",
+                    "Independent runtime fixes and knowledge changes are separately scoped."
+                ],
+                "misconceptions": [
+                    "An example is automatically a normative guarantee.",
+                    "Source-observed legacy behavior authorizes a new implementation.",
+                    "A callback mismatch proves a framework defect without reproducing it."
+                ],
+                "sources": [
+                    "public/kuinuCore/DataResolver.js",
+                    "public/kuinuCore/ContractHandler.js",
+                    "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "knowledgeMaturity",
+            "aiAuthority",
+            "diagnoseKnowledge",
+            "diagnoseData",
+            "dataResolution",
+            "contractFulfillment",
+            "executionAuthorization",
+            "aiKnowledgeMaintenance"
+        ]
+    }
+}

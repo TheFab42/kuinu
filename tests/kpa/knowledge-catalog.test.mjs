@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {fileURLToPath} from "node:url"
+import {existsSync} from "node:fs"
+import {resolve} from "node:path"
 import {ProtocolAnalyzer} from "../../tools/kpa/engine/ProtocolAnalyzer.js"
 import {briefKnowledge} from "../../tools/kpa/engine/ReportView.js"
 import {KnowledgeCatalog} from "../../tools/kpa/engine/KnowledgeCatalog.js"
@@ -15,6 +17,25 @@ const academyModules = [
     "engineering",
     "visualDesign"
 ]
+
+const academyArchitectureCases = [
+    "delegatedOrchestration",
+    "nestedComposition",
+    "contextualSettings",
+    "externalServiceBoundary",
+    "agenticInteraction",
+    "collectionItemExposureAndRefresh"
+]
+const academyAppliedCases = [
+    "applicationMigration",
+    "architecturalEvidence",
+    "authorityBoundaries",
+    "communicationDiagnostics",
+    "knowledgeDiscrepancy",
+    "externalApplicationEngineering",
+    "autonomousApplicationEngineering"
+]
+const academyCases = [...academyArchitectureCases,...academyAppliedCases]
 
 test("discovers registered knowledge and describes classes and playbooks",async()=>{
     const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url))})
@@ -91,7 +112,7 @@ test("Academy curriculum resolves concepts and exposes architectural perspective
     assert.equal(lesson.status,"resolved")
     const properties=lesson.entry.properties
     assert.deepEqual(properties.modules.value.map(module=>module.id),academyModules)
-    assert.equal(properties.advancedCases.value.length,5)
+    assert.deepEqual(properties.advancedCases.value.map(item=>item.id),academyCases)
     assert.equal(properties.perspectiveLesson.value.perspectives.length,5)
     assert.ok(lesson.relationships.every(r=>r.status==="resolved"))
     for(const module of [...properties.modules.value,...properties.advancedCases.value]){
@@ -106,7 +127,8 @@ test("Academy brief projection preserves essential learning without duplicating 
     assert.deepEqual(brief.modules.map(module=>module.id),academyModules)
     assert.equal(brief.perspectives.length,5)
     assert.equal(brief.resolutionOrder.length,3)
-    assert.equal(brief.advancedCases.length,5)
+    assert.deepEqual(brief.advancedCases.map(item=>item.id),academyCases)
+    assert.deepEqual(brief.advancedCases.filter(item=>item.track==="appliedEngineering").map(item=>item.id),academyAppliedCases)
     assert.equal(brief.acceptance,full.entry.properties.perspectiveLesson.value.exercise.acceptance)
     assert.ok(brief.modules.every(m=>m.example===undefined && m.concepts.length))
     assert.ok(JSON.stringify(brief).length<JSON.stringify(full).length)
@@ -122,5 +144,84 @@ test("evolutionary engineering governance is discoverable with resolved relation
         assert.ok(result.relationships.every(r=>r.status==="resolved"),identity)
     }
     const academy=briefKnowledge(catalog.describe("aiArchitectureLearningPath"))
-    assert.ok(academy.modules.find(m=>m.id==="engineering").concepts.includes("creativeEvolution"))
+    const engineering=academy.modules.find(m=>m.id==="engineering")
+    for(const identity of ["creativeEvolution","developmentEnvironmentOperations","agentPermissionReview"]){
+        assert.ok(engineering.concepts.includes(identity),identity+": engineering curriculum")
+        const result=catalog.describe(identity)
+        assert.equal(result.status,"resolved",identity)
+        assert.ok(result.relationships.every(r=>r.status==="resolved"),identity+": relationship resolution")
+    }
+})
+
+test("visual design engineering connects shared tokens, patterns and approved specimens",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const design=catalog.describe("visualDesignEngineering")
+    assert.equal(design.status,"resolved")
+    assert.deepEqual(design.entry.properties.designKnowledgeLayers.value.map(layer=>layer.id),[
+        "visualLanguage","designTokens","presentationPatterns","visualReference"
+    ])
+    assert.ok(design.relationships.every(r=>r.status==="resolved"))
+    const curriculum=briefKnowledge(catalog.describe("aiArchitectureLearningPath")).modules.find(module=>module.id==="visualDesign")
+    const fullCurriculum=catalog.describe("aiArchitectureLearningPath").entry.properties.modules.value.find(module=>module.id==="visualDesign")
+    assert.equal(fullCurriculum.visualReviewExercise.kind,"designReasoningExercise")
+    assert.ok(catalog.describe("visualPresentationPattern").entry.properties.illustrativePattern.value.parts.length>=4)
+    for(const identity of ["visualDesignTokens","visualPresentationPattern","visualDesignSpecimen"]){
+        assert.ok(curriculum.concepts.includes(identity),identity+": visual curriculum")
+        assert.ok(design.entry.properties.designKnowledgeLayers.value.some(layer=>layer.concept===identity),identity+": design layer")
+        const lesson=catalog.describe(identity)
+        assert.equal(lesson.status,"resolved",identity)
+        assert.ok(lesson.relationships.every(r=>r.status==="resolved"),identity+": related knowledge")
+    }
+})
+
+
+test("Academy advanced cases resolve individually with source and acceptance evidence",async()=>{
+    const root=fileURLToPath(new URL("../../",import.meta.url))
+    const report=await new ProtocolAnalyzer().analyze({root,knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const lesson=catalog.describe("aiArchitectureLearningPath")
+    for(const item of lesson.entry.properties.advancedCases.value){
+        const result=catalog.describe(item.id)
+        assert.equal(result.status,"resolved",item.id)
+        assert.equal(result.entry.identity.id,item.id)
+        assert.equal(result.entry.properties.knowledgeKind.value,"learningCase")
+        assert.equal(result.entry.properties.track.value,item.track)
+        assert.ok(result.relationships.length && result.relationships.every(r=>r.status==="resolved"),item.id)
+        assert.ok(lesson.relationships.some(r=>r.target===item.id && r.status==="resolved"),item.id)
+        const exercise=result.entry.properties.exercise.value
+        assert.equal(exercise.question,item.question)
+        assert.ok(exercise.expected.length,item.id)
+        for(const source of exercise.sources??[]) assert.ok(existsSync(resolve(root,source)),item.id+": "+source)
+        if(item.track==="appliedEngineering"){
+            assert.ok(exercise.scenario && exercise.acceptanceEvidence.length && exercise.misconceptions.length,item.id)
+        }else{
+            assert.ok(exercise.sources.length && exercise.trace.length,item.id)
+        }
+    }
+    const capstone=catalog.describe("autonomousApplicationEngineering")
+    for(const identity of academyAppliedCases.slice(0,-1)){
+        assert.ok(capstone.relationships.some(r=>r.target===identity && r.status==="resolved"),identity)
+    }
+    const maturity=catalog.describe("knowledgeMaturity")
+    assert.equal(maturity.status,"resolved")
+    assert.deepEqual(maturity.entry.properties.dimensions.value.map(item=>item.id),["authority","implementation","evidence"])
+    assert.ok(catalog.describe("knowledgeDiscrepancy").relationships.some(r=>r.target==="knowledgeMaturity" && r.status==="resolved"))
+})
+
+test("Applied Academy cases can be discovered by engineering problem",async()=>{
+    const report=await new ProtocolAnalyzer().analyze({root:fileURLToPath(new URL("../../",import.meta.url)),knowledgeOnly:true})
+    const catalog=new KnowledgeCatalog(report)
+    const cases=[
+        ["application migration legacy declarations","applicationMigration"],
+        ["architectural evidence zero incompatible KPA","architecturalEvidence"],
+        ["authority boundaries ambiguous registration","authorityBoundaries"],
+        ["communication diagnostics missing navigation event","communicationDiagnostics"],
+        ["knowledge discrepancy callback function","knowledgeDiscrepancy"],
+        ["external application engineering separate CDN roots","externalApplicationEngineering"]
+    ]
+    for(const [query,identity] of cases){
+        const discovery=catalog.discover(query,3,"learningCase")
+        assert.ok(discovery.matches.some(match=>match.identity.id===identity),query+": "+identity)
+    }
 })

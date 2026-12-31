@@ -1,0 +1,49 @@
+{
+    "identity": {
+        "id": "contextualSettings",
+        "name": "Contextual settings",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Reason about effective settings, explicit inheritance and provenance.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "architecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Existing Academy advanced source-reading exercise; example claims remain subject to actual source inspection."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "sources": [
+                    "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
+                    "public/domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js"
+                ],
+                "trace": [
+                    "Application provides language en; restaurant provides Meat; Tokyo provides ja and Nadira.",
+                    "Orchestrator updates or removes local Workspace settings.",
+                    "MenuProposalIC reads effective settings and provenance from settingsContext."
+                ],
+                "question": "What changes when the Tokyo language override is removed?",
+                "expected": "Language inherits en from application; food preference and favorite waitress remain independently resolved.",
+                "kind": "sourceReadingExercise"
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "workspaceRole",
+            "packageSixProtocol",
+            "contextualEvolution"
+        ]
+    }
+}

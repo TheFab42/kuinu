@@ -1,0 +1,52 @@
+{
+    "identity": {
+        "id": "collectionItemExposureAndRefresh",
+        "name": "Collection item exposure and refresh",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Distinguish structural collection exposure, identity reconciliation and authorized refresh of retained items.",
+        "guidance": "Read the referenced concepts and exercise. Verify actual declared contracts and behavior; the exercise introduces no normative rules."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "architecture"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Existing Academy main-branch source-reading and design-reasoning exercise."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "sources": [
+                    "public/kuinuCore/Collection.js",
+                    "public/kuinuCore/Messenger.js",
+                    "public/kuinuCore/InteractionComponent.js"
+                ],
+                "trace": [
+                    "Inspect Collection's output binding collectionItems, raw identity-scoped fulfillment and reconcileItems behavior; retained children do not automatically refresh.",
+                    "Consider an explicitly exposed collection inside a purely structural application layout. Trace each output binding projection, the intended domain-aware requester, scope, authorization and recipient's actual declared intent.",
+                    "Distinguish reloading data and reconciling identities from requesting behavior on retained live participants."
+                ],
+                "question": "A generic Collection can show any authorized IC; its owner wants a known item type to update after a reload. Must every item implement refreshTile, or must the collection become a generic behavioral proxy?",
+                "expected": "No. Use the explicit current-item output binding (propagated through deliberate structural contracts if necessary); the domain-aware responsible participant sends the compatible, authorized intent to the selected exposed instance. No generic behavior mandate, implicit subscription, private traversal or arbitrary instance refresh guarantee. Verify the actual path and lifecycle in the consuming application.",
+                "kind": "designReasoningExercise"
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "collectionRole",
+            "collectionItemExposurePattern",
+            "implementationPattern10",
+            "intendedSubscription",
+            "contractFulfillment"
+        ]
+    }
+}

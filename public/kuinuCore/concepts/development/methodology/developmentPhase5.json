@@ -5,7 +5,7 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation."
+        "description": "Complete visualization, styling, responsive layouts, accessibility, interaction feedback and usability against the approved visual language, shared design roles, concrete presentation patterns and representative specimen where relevant. Inspect actual rendered states independently of functional and static verification; record visual evidence and deviations. Replace development-only controls where appropriate; retain legitimate diagnostic features deliberately. Preserve protocol behavior and architectural boundaries. Verify responsive and browser behavior, run relevant regression tests and final KPA checks, and update documentation."
     },
     "properties": {
         "knowledgeKind": {
@@ -29,7 +29,8 @@
         "refersTo": [
             "developmentApproach",
             "developmentEvidence",
-            "developmentPhase4"
+            "developmentPhase4",
+            "visualDesignEngineering"
         ]
     }
 }

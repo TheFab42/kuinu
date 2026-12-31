@@ -1,0 +1,63 @@
+{
+    "identity": {
+        "id": "applicationMigration",
+        "name": "Application migration",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Upgrade an external legacy application to native Kuinu declarations and named fulfillment while preserving business semantics and established obligations.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "A legacy application imports the current framework. Boot fails when an action references an undeclared state. Some legacy declarations are still accepted; historical navigation destinations are placeholders and an inactive component may be an intentional demonstration.",
+                "question": "How should an engineer recover the intended functionality and migrate the application without redefining its business behavior?",
+                "expected": [
+                    "Establish the actual framework revision loaded by the application and the approved scope; reproduce the first blocking exception with fresh modules.",
+                    "Inventory intended capabilities, registrations, contracts, state machines, service boundaries and historical evidence. Distinguish obsolete syntax from intended behavior, and mandatory migration changes from optional improvements.",
+                    "Compare the native declarations and fulfillment with maintained examples. Preserve contract meaning; declare only states and actions with a meaningful intended purpose. Correct the smallest authorized root cause and reproduce, then continue incrementally.",
+                    "Do not invent business destinations, delete possibly intentional components, or overwrite persistent data. Report ambiguous behavior and obtain authority for consequential changes."
+                ],
+                "acceptanceEvidence": [
+                    "A baseline and migration inventory distinguish verified functionality, required compatibility changes, optional improvements and unresolved requirements.",
+                    "Candidate source uses the supported native patterns; the original failing flow is reproduced successfully or a precise external blocker is reported.",
+                    "Functional and visual comparisons, service tests and data-preservation checks state which outcomes are unverified."
+                ],
+                "misconceptions": [
+                    "Runtime acceptance of legacy syntax means native compliance.",
+                    "Add arbitrary states or weaken contracts simply to eliminate errors."
+                ],
+                "sources": [
+                    "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "architectureApproach",
+            "correctionApproach",
+            "declarativeBaseline",
+            "contractFulfillment",
+            "behavioralExecution",
+            "executionAuthorization",
+            "regressionComparison",
+            "developmentEvidence"
+        ]
+    }
+}

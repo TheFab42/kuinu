@@ -6,7 +6,7 @@
     },
     "semantics": {
         "description": "Ordered compact architectural learning path for AI engineers before substantive Kuinu development. Learn participant responsibilities, protocol obligations, independent perspectives and evidence before modifying code. Retrieve referenced concepts through KPA; normative documents retain authority during migration.",
-        "guidance": "Complete the modules in order. Retrieve relevant concepts by identity in batches; inspect authentic declarations for the assignment. Do not treat this learning path as a replacement for normative rules or execution authorization."
+        "guidance": "Complete the foundation modules in order. Retrieve referenced concepts by identity in batches; inspect authentic declarations for the assignment. The advanced case index links to individually registered exercises: retrieve the relevant case by its id with KPA Describe. Applied Kuinu Engineering cases are anonymized evidence-based reasoning exercises, not new normative rules. Do not treat this learning path as a replacement for normative rules or execution authorization."
     },
     "properties": {
         "knowledgeKind": {
@@ -72,7 +72,8 @@
                         "behavioralExecution",
                         "protoDecision14",
                         "protocolRule008",
-                        "protocolRule009"
+                        "protocolRule009",
+                        "callbackLookupResolution"
                     ],
                     "misconception": "Do not invent implicit actions, confuse omission with null, or weaken a contract to satisfy invalid fulfillment.",
                     "example": {
@@ -117,7 +118,8 @@
                         "intentCommunication",
                         "presentationResolution",
                         "subscriptionProtocol",
-                        "implementationPattern10"
+                        "implementationPattern10",
+                        "collectionItemExposurePattern"
                     ],
                     "misconception": "Cardinality does not require immediate creation; subscription does not grant authorization. A grid or tab switch does not require a Workspace; a subscription alone does not establish mounting or ownership. Common ancestry, domain permission and compatible contracts do not authorize access to private descendants.",
                     "example": {
@@ -185,9 +187,11 @@
                         "aiImplementationWorkflow",
                         "developmentEvidence",
                         "executionAuthorization",
-                        "developmentEscalation"
+                        "developmentEscalation",
+                        "developmentEnvironmentOperations",
+                        "agentPermissionReview"
                     ],
-                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility. A permitted local development exception does not authorize changes to shared infrastructure or imply the required isolation is already effective.",
+                    "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility. A permitted local development exception does not authorize changes to shared infrastructure or imply the required isolation is already effective. A host tool's automatic approval does not establish assignment authority; repeatedly starting temporary servers or approving broad command families is not a substitute for a verified, repeatable development environment.",
                     "example": {
                         "sources": [
                             "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
@@ -205,127 +209,136 @@
                 },
                 {
                     "id": "visualDesign",
-                    "objective": "Acquire only sufficient visual and engineering knowledge, discover application visual language, refine deliberately, and verify the rendered experience.",
+                    "objective": "Discover application visual language and existing widgets, translate it into design tokens and concrete reusable presentation patterns, agree a representative visual specimen where needed, and verify the actual rendered experience.",
                     "concepts": [
                         "visualDesignEngineering",
+                        "visualDesignTokens",
+                        "visualPresentationPattern",
+                        "visualDesignSpecimen",
                         "documentationVisualLanguage",
                         "stylesetProtocol",
                         "developmentEfficiency",
                         "developmentEvidence"
                     ],
-                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality. Do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty."
+                    "misconception": "Do not invent local styling or treat visual acceptance as optional. Functional correctness and absent overflow do not establish visual quality; neither does a list of palette values or a screenshot without an approved reference and meaningful review. Reuse approved examples and verify effective shared styling; do not repeatedly read unchanged sources: reopen knowledge only for a concrete uncertainty.",
+                    "visualReviewExercise": {
+                        "kind": "designReasoningExercise",
+                        "question": "An entity collection has the correct data, filtering, detail view and KPA results, but its buttons are browser defaults, its cards use disconnected inline values and a legacy global heading rule changes the detail identity. Is the visual implementation complete?",
+                        "expected": "No. Confirm the intended application visual language, inspect effective shared token/style realization, define the concrete reusable patterns and compare the actual rendered collection and details with an approved representative specimen. Preserve behavior and scope; do not broaden the rollout on functional evidence alone."
+                    }
                 }
             ]
         },
         "status": {
             "dataType": "string",
-            "value": "Initial curriculum with inspected documentation-page source exercises; bootstrap integration and verification pending"
+            "value": "Foundation curriculum and individually discoverable advanced exercises; applied engineering cases derived from a maintainer-reviewed external migration. Exercise content does not certify runtime behavior."
         },
         "advancedCases": {
             "dataType": "array",
             "value": [
                 {
                     "id": "delegatedOrchestration",
-                    "sources": [
-                        "public/domains/demo/pizzaFactory/orchestrators/PizzaFactoryOrchestrator.js",
-                        "public/domains/demo/pizzaFactory/orchestrators/SupplierOrchestrator.js",
-                        "public/domains/demo/pizzaFactory/orchestrators/ConsumerOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "orchestratorRole",
-                        "composition",
-                        "behavioralExecution",
-                        "intendedSubscription"
+                        "delegatedOrchestration"
                     ],
-                    "trace": [
-                        "Factory declares supplier and consumer composition and subscriptions.",
-                        "Supplier creates and bakes; consumer admits receipt in its own state machine.",
-                        "Factory coordinates delivery attempts and Running/Paused behavior."
-                    ],
-                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?",
-                    "expected": "Inspect factory admission and delivery outcome, then trace the recipient's declared behavior; preserve independent state machines.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Where should a paused delivery be diagnosed before changing supplier or consumer contracts?"
                 },
                 {
                     "id": "nestedComposition",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedCollection.js",
-                        "public/domains/demo/proofOfConcepts/collections/interactionComponents/NestedComponent.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "collectionRole",
-                        "composition",
-                        "contractFulfillment",
-                        "dataResolution"
+                        "nestedComposition"
                     ],
-                    "trace": [
-                        "Inspect nested component declarations and each contractFulfillment.",
-                        "Trace binding values through each nested layer to their consumers."
-                    ],
-                    "question": "Does nesting eliminate the need to fulfill each child's input contract?",
-                    "expected": "No. Each boundary has its own declared expectations and fulfillment.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Does nesting eliminate the need to fulfill each child's input contract?"
                 },
                 {
                     "id": "contextualSettings",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/settings/orchestrators/SettingsDemoOrchestrator.js",
-                        "public/domains/demo/proofOfConcepts/settings/interactionComponents/MenuProposalIC.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "workspaceRole",
-                        "packageSixProtocol",
-                        "contextualEvolution"
+                        "contextualSettings"
                     ],
-                    "trace": [
-                        "Application provides language en; restaurant provides Meat; Tokyo provides ja and Nadira.",
-                        "Orchestrator updates or removes local Workspace settings.",
-                        "MenuProposalIC reads effective settings and provenance from settingsContext."
-                    ],
-                    "question": "What changes when the Tokyo language override is removed?",
-                    "expected": "Language inherits en from application; food preference and favorite waitress remain independently resolved.",
-                    "kind": "sourceReadingExercise"
+                    "question": "What changes when the Tokyo language override is removed?"
                 },
                 {
                     "id": "externalServiceBoundary",
-                    "sources": [
-                        "public/domains/demo/proofOfConcepts/authentication/apis/TestAPI.js",
-                        "public/domains/demo/proofOfConcepts/authentication/orchestrators/AuthOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "apiRole",
-                        "behavioralExecution",
-                        "contractFulfillment"
+                        "externalServiceBoundary"
                     ],
-                    "trace": [
-                        "TestAPI declares services and a matching HTTP 401 response rule.",
-                        "The rule requests accessDenied behavior in AuthOrchestrator.",
-                        "AuthOrchestrator declares Activated to AccessDenied; credential recovery is not implemented."
-                    ],
-                    "question": "Does the response rule turn HTTP failure into a successful service result?",
-                    "expected": "No. HTTP failure and behavioral outcomes are distinct.",
-                    "kind": "sourceReadingExercise"
+                    "question": "Does the response rule turn HTTP failure into a successful service result?"
                 },
                 {
                     "id": "agenticInteraction",
-                    "sources": [
-                        "public/domains/demo/agent/interactionComponents/AgentDemoPage.js",
-                        "public/domains/demo/agent/orchestrators/AgentDemoOrchestrator.js"
-                    ],
+                    "track": "architecture",
                     "concepts": [
-                        "interactionRole",
-                        "apiRole",
-                        "behavioralExecution",
-                        "intentCommunication"
+                        "agenticInteraction"
                     ],
-                    "trace": [
-                        "AgentDemoOrchestrator instantiates and presents the page.",
-                        "AgentDemoPage composes prompt, selector and response components, interprets model tool calls using an explicit allowlist and records outcomes.",
-                        "Current AgentDemoPage directly fetches agent.php from an IC; this is a source-observed architectural boundary discrepancy, not a recommended pattern."
+                    "question": "Should a new IC copy the direct agent.php fetch from this demo?"
+                },
+                {
+                    "id": "collectionItemExposureAndRefresh",
+                    "track": "architecture",
+                    "concepts": [
+                        "collectionItemExposureAndRefresh"
                     ],
-                    "question": "Should a new IC copy the direct agent.php fetch from this demo?",
-                    "expected": "No. Preserve the established API and orchestration boundaries; distinguish current implementation from approved architecture. Inspect authorized tool dispatch and actual execution outcomes.",
-                    "kind": "sourceReadingExercise"
+                    "question": "A generic Collection can show any authorized IC; its owner wants a known item type to update after a reload. Must every item implement refreshTile, or must the collection become a generic behavioral proxy?"
+                },
+                {
+                    "id": "applicationMigration",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "applicationMigration"
+                    ],
+                    "question": "How should an engineer recover the intended functionality and migrate the application without redefining its business behavior?"
+                },
+                {
+                    "id": "architecturalEvidence",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "architecturalEvidence"
+                    ],
+                    "question": "Can a zero-incompatibility result establish successful migration? What additional evidence is necessary?"
+                },
+                {
+                    "id": "authorityBoundaries",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "authorityBoundaries"
+                    ],
+                    "question": "May the engineer quietly remove a registration, choose the first candidate, bypass composition or change framework resolution?"
+                },
+                {
+                    "id": "communicationDiagnostics",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "communicationDiagnostics"
+                    ],
+                    "question": "How do you locate the first blocking premise without broadening access or adding a communication bypass?"
+                },
+                {
+                    "id": "knowledgeDiscrepancy",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "knowledgeDiscrepancy"
+                    ],
+                    "question": "What should the engineer establish before changing the application contract or declaring a framework defect?"
+                },
+                {
+                    "id": "externalApplicationEngineering",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "externalApplicationEngineering"
+                    ],
+                    "question": "How should the engineer establish reproducible knowledge, analysis and runtime evidence without modifying the framework or replacing the application dependency?"
+                },
+                {
+                    "id": "autonomousApplicationEngineering",
+                    "track": "appliedEngineering",
+                    "concepts": [
+                        "autonomousApplicationEngineering"
+                    ],
+                    "question": "How do you design, execute and report a native migration within authority, and determine whether the exercise is accepted?"
                 }
             ]
         },
@@ -487,11 +500,31 @@
             "creativeEvolution",
             "kuinuBlueprint",
             "visualDesignEngineering",
+            "visualDesignTokens",
+            "visualPresentationPattern",
+            "visualDesignSpecimen",
             "documentationVisualLanguage",
             "implementationPattern10",
             "aiImplementationWorkflow",
             "developmentEvidence",
-            "developmentEscalation"
+            "developmentEscalation",
+            "collectionItemExposurePattern",
+            "callbackLookupResolution",
+            "developmentEnvironmentOperations",
+            "agentPermissionReview",
+            "delegatedOrchestration",
+            "nestedComposition",
+            "contextualSettings",
+            "externalServiceBoundary",
+            "agenticInteraction",
+            "applicationMigration",
+            "architecturalEvidence",
+            "authorityBoundaries",
+            "communicationDiagnostics",
+            "knowledgeDiscrepancy",
+            "externalApplicationEngineering",
+            "autonomousApplicationEngineering",
+            "collectionItemExposureAndRefresh"
         ]
     }
 }

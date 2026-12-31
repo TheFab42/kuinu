@@ -5,19 +5,46 @@
         "type": "Concept"
     },
     "semantics": {
-        "description": "Discover application visual semantics and existing widgets before design. Ask for missing user preferences; approve a visual specification before implementation. Reuse established presentation roles and verify rendered appearance at supported breakpoints. Do not invent local styling or change global styles without authority.",
-        "guidance": "Treat visual quality as an independent acceptance dimension. Inspect actual screenshots for hierarchy, typography, alignment, spacing, balance, imagery, interaction clarity, responsive composition and aesthetic coherence. Functional correctness and absence of overflow do not establish visual quality. Use meaningful checkpoints: compare targeted implementation screenshots after a coherent visual change, then perform full desktop, laptop and mobile integration inspection. Reuse existing visual roles and participants; prefer restrained composition over decorative cards, borders, badges or nested panels."
+        "description": "Discover application visual semantics, approved visual examples and existing widgets before design. Translate visual language into reusable design tokens, concrete presentation patterns and approved representative visual specimens. Approve material visual decisions before broad implementation; reuse established roles and patterns, and verify actual rendered appearance at supported breakpoints. Do not invent local styling or change global styles without authority.",
+        "guidance": "Treat visual quality as an independent acceptance dimension. Inspect actual screenshots for hierarchy, typography, alignment, spacing, balance, imagery, interaction clarity, responsive composition and aesthetic coherence. Functional correctness and absence of overflow do not establish visual quality. Use meaningful checkpoints: compare targeted implementation screenshots after a coherent visual change, then perform full desktop, laptop and mobile integration inspection. Reuse existing visual roles and participants; prefer restrained composition over decorative cards, borders, badges or nested panels. Distinguish four layers of visual knowledge: application visual language (identity and principles), semantic design tokens and their shared realization (concrete values and effective styles), presentation patterns (specific compositions, roles and variants), and approved visual specimens (representative references for review). Written direction or a palette alone is not a complete visual specification when material design choices remain unresolved. For substantial new visual patterns establish a representative reference and agree its design before wide reuse; keep early executable placeholders clearly marked and reuse already approved references for narrow refinements. Compare actual rendered implementation with the reference and inspect effective styles for legacy/global conflicts, incomplete control styling and duplicated token values. Visual acceptance is separate from functional, protocol and static evidence; record what was actually reviewed and what remains unresolved. Update approved application semantics, patterns and reference evidence together when the visual design evolves. This is an engineering discipline, not a requirement to add framework presentation APIs or to turn every style into a shared abstraction."
     },
     "properties": {
         "knowledgeKind": {
             "dataType": "string",
             "value": "developmentGuidance"
+        },
+        "designKnowledgeLayers": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "visualLanguage",
+                    "purpose": "Application identity, character, audience and visual principles; owned by the application."
+                },
+                {
+                    "id": "designTokens",
+                    "concept": "visualDesignTokens",
+                    "purpose": "Semantic roles, concrete values and their coherent effective realization."
+                },
+                {
+                    "id": "presentationPatterns",
+                    "concept": "visualPresentationPattern",
+                    "purpose": "Reusable information/interaction compositions and state/responsive variants."
+                },
+                {
+                    "id": "visualReference",
+                    "concept": "visualDesignSpecimen",
+                    "purpose": "Approved representative specimen and independent rendered acceptance evidence."
+                }
+            ]
         }
     },
     "relations": {
         "refersTo": [
             "stylesetProtocol",
-            "executionAuthorization"
+            "executionAuthorization",
+            "visualDesignTokens",
+            "visualPresentationPattern",
+            "visualDesignSpecimen"
         ]
     }
 }

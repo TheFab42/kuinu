@@ -27,7 +27,8 @@
                 "Identify consuming layer, attribute and authoritative source.",
                 "Check input/output contract category, name, type, optionality and fulfillment.",
                 "Trace declared resolution order, source dependencies, modifiers and default; distinguish omission, null and unresolved.",
-                "Check contextual enum/settings constraints where applicable; correct source or resolution without duplicating data authority."
+                "Check contextual enum/settings constraints where applicable; correct source or resolution without duplicating data authority.",
+                "For callbacks yielding a function instead of the expected value, trace whether the installed DataResolver returns a callable lookup wrapper or a direct invocation path; consult callbackLookupResolution and verify the owner callback receives the arguments in a targeted lifecycle test before proposing framework changes."
             ]
         },
         "verificationCriteria": {
@@ -67,7 +68,8 @@
             "protoDecision08",
             "protoDecision12",
             "knowledgeDuplication",
-            "architecturalBypass"
+            "architecturalBypass",
+            "callbackLookupResolution"
         ]
     }
 }

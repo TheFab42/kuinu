@@ -1,0 +1,67 @@
+{
+    "identity": {
+        "id": "callbackLookupResolution",
+        "name": "Diagnose a callback lookup returning a function",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Current Nadira implementation diagnostic: a declared input callback resolved through dataModel method callback may yield an asynchronous lookup wrapper rather than the parameterized fulfillment itself. Returning a function from a first call can therefore be a resolution-stage observation, not a broken data contract or evidence that a new framework capability is needed.",
+        "guidance": "Read the installed DataResolver and ContractHandler and distinguish resolving the data-model entry, retrieving the protected callback from the returned lookup, and invoking that callback with the actual arguments. For the source-observed wrapper in DataResolver.resolveInputContract, and only when verified for that runtime: const lookup = await layer.data('baseFilter'); const predicate = await lookup(); const eligible = await predicate(row); where layer is the consuming IC's supported layer capability and the owner fulfills the declared callback. Verify callable types, the expected strict boolean (or other declared result) and error handling; do not silently interpret a function as a truthy predicate. This is an implementation-specific consumption pattern, not a new PROT-008/013 rule or a generic guarantee that all callbacks require two invocations. Do not bypass the internal dataModel, directly access fulfillment, hide a callback in a binding/value, send commands through a callback, or weaken the contract. For a future resolver that directly yields the callback, re-establish the supported consumption path instead of unconditionally adding another call. Preserve the original expected functional result."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "diagnosticPlaybook"
+        },
+        "symptoms": {
+            "dataType": "array",
+            "value": [
+                "Callback call yields a function rather than a boolean, string or expected value",
+                "Parameterized base filter never excludes items or renders callback source text",
+                "Passing arguments to the returned lookup does not evaluate the callback"
+            ]
+        },
+        "investigationSteps": {
+            "dataType": "array",
+            "value": [
+                "Identify the actual framework revision, consumer layer, declared callback and owner fulfillment; confirm the callback is pure, value-producing, and used through dataModel (PROT-008/010/013).",
+                "Trace DataResolver.resolveInputContract callback branch and ContractHandler protected fulfillment lookup. Determine whether the resolved callable is an invoker or lookup wrapper; do not infer this from its function type alone.",
+                "Run a small positive/negative test in the actual supported InteractionComponent lifecycle: await data('baseFilter'), retrieve the callback through the lookup if that is the installed contract path, invoke with both eligible and ineligible records, and assert strict results. Test an error and preserve the declared failure path."
+            ]
+        },
+        "verificationCriteria": {
+            "dataType": "array",
+            "value": [
+                "Confirm actual arguments reach the owner-provided function, both true and false are returned as expected, and rejected/invalid results are not silently accepted.",
+                "Check real consumer lifecycle and affected existing examples; distinguish a focused runtime harness from full browser and production integration evidence.",
+                "If an example or code version expects direct invocation, report the explicit discrepancy before changing framework behavior or teaching a universal invocation convention."
+            ]
+        },
+        "source": {
+            "dataType": "string",
+            "value": "public/kuinuCore/DataResolver.js; public/kuinuCore/ContractHandler.js; TheFab42/KindergruppeBE@7e66817d6cea868c7dc90ed6cecccbf146834c1b/tests/kuinu-blueprint-preflight.mjs."
+        },
+        "evidence": {
+            "dataType": "string",
+            "value": "Kindergruppe reported a passing targeted real InteractionComponent activation test using the actual Gate and ContractHandler with owner-supplied baseFilter and a lightweight runtime/messenger harness: results [true,false]. The reported local Kuinu reference was ef84c385ce0b0583182b35e95bd19598f4b01010; this revision was not retrievable from GitHub during review. Current framework main source also exhibits the lookup wrapper. The older NestedComponent demonstration uses a single call; it can render the function rather than the intended value. This records the discrepancy and does not correct the demo or define a new runtime guarantee."
+        },
+        "implementationStatus": {
+            "dataType": "string",
+            "value": "Source-observed and externally reported targeted preflight evidence; no runtime or protocol change; full application/browser verification pending."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "diagnoseData",
+            "dataResolution",
+            "contractFulfillment",
+            "DataResolver",
+            "ContractHandler",
+            "protocolRule008",
+            "protocolRule010",
+            "protocolRule013",
+            "architecturalBypass",
+            "rootCauseTrace"
+        ]
+    }
+}

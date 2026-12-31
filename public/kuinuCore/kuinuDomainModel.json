@@ -1222,7 +1222,30 @@
             "domains": {
                     "learning": {
                         "discovery": {"read": "global"},
-                        "knowledge": {"concepts": {"aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"}, "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"}, "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"}}}
+                        "knowledge": {
+                            "concepts": {
+                                "aiArchitectureLearningPath": {"path": "./concepts/development/learning/aiArchitectureLearningPath.json"},
+                                "visualDesignEngineering": {"path": "./concepts/development/learning/visualDesignEngineering.json"},
+                                "visualDesignTokens": {"path": "./concepts/development/learning/visualDesignTokens.json"},
+                                "visualPresentationPattern": {"path": "./concepts/development/learning/visualPresentationPattern.json"},
+                                "visualDesignSpecimen": {"path": "./concepts/development/learning/visualDesignSpecimen.json"},
+                                "documentationVisualLanguage": {"path": "./concepts/development/learning/documentationVisualLanguage.json"},
+                                "delegatedOrchestration": {"path": "./concepts/development/learning/cases/delegatedOrchestration.json"},
+                                "nestedComposition": {"path": "./concepts/development/learning/cases/nestedComposition.json"},
+                                "contextualSettings": {"path": "./concepts/development/learning/cases/contextualSettings.json"},
+                                "externalServiceBoundary": {"path": "./concepts/development/learning/cases/externalServiceBoundary.json"},
+                                "agenticInteraction": {"path": "./concepts/development/learning/cases/agenticInteraction.json"},
+                                "knowledgeMaturity": {"path": "./concepts/development/learning/knowledgeMaturity.json"},
+                                "applicationMigration": {"path": "./concepts/development/learning/cases/applicationMigration.json"},
+                                "architecturalEvidence": {"path": "./concepts/development/learning/cases/architecturalEvidence.json"},
+                                "authorityBoundaries": {"path": "./concepts/development/learning/cases/authorityBoundaries.json"},
+                                "communicationDiagnostics": {"path": "./concepts/development/learning/cases/communicationDiagnostics.json"},
+                                "knowledgeDiscrepancy": {"path": "./concepts/development/learning/cases/knowledgeDiscrepancy.json"},
+                                "externalApplicationEngineering": {"path": "./concepts/development/learning/cases/externalApplicationEngineering.json"},
+                                "autonomousApplicationEngineering": {"path": "./concepts/development/learning/cases/autonomousApplicationEngineering.json"},
+                                "collectionItemExposureAndRefresh": {"path": "./concepts/development/learning/cases/collectionItemExposureAndRefresh.json"}
+                            }
+                        }
                     },
                 "approaches": {
                     "discovery": {
@@ -1272,6 +1295,7 @@
                             "diagnoseData": {
                                 "path": "./concepts/development/diagnosis/diagnoseData.json"
                             },
+                            "callbackLookupResolution": {"path": "./concepts/development/diagnosis/callbackLookupResolution.json"},
                             "diagnoseComponent": {
                                 "path": "./concepts/development/diagnosis/diagnoseComponent.json"
                             },
@@ -1298,6 +1322,9 @@
                             },
                             "developmentEfficiency": {
                                 "path": "./concepts/development/principles/developmentEfficiency.json"
+                            },
+                            "developmentEnvironmentOperations": {
+                                "path": "./concepts/development/principles/developmentEnvironmentOperations.json"
                             },
                             "sharedDevelopmentKnowledge": {
                                 "path": "./concepts/development/principles/sharedDevelopmentKnowledge.json"
@@ -1364,6 +1391,9 @@
                         "concepts": {
                             "executionAuthorization": {
                                 "path": "./concepts/development/collaboration/executionAuthorization.json"
+                            },
+                            "agentPermissionReview": {
+                                "path": "./concepts/development/collaboration/agentPermissionReview.json"
                             },
                             "developmentEscalation": {
                                 "path": "./concepts/development/collaboration/developmentEscalation.json"
@@ -1492,6 +1522,7 @@
                                 "path": "./concepts/development/patterns/implementationPattern09.json"
                             },
                         "implementationPattern10": {"path": "./concepts/development/patterns/implementationPattern10.json"},
+                            "collectionItemExposurePattern": {"path": "./concepts/development/patterns/collectionItemExposurePattern.json"},
                             "patternDomainVisualization": {
                                 "path": "./concepts/development/patterns/patternDomainVisualization.json"
                             }

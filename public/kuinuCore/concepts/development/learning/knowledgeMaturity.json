@@ -1,0 +1,75 @@
+{
+    "identity": {
+        "id": "knowledgeMaturity",
+        "name": "Knowledge maturity and applicability",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Evaluate architectural knowledge along independent dimensions: authority, implementation maturity and verification evidence. Normative intent may be approved before the runtime supports it. Supported legacy syntax need not be the target protocol. A contradiction is an unresolved evidence condition, not authority to redefine a rule.",
+        "guidance": "Use the existing source-authority rules; do not invent a global ranking that overrides normative documents. Record the exact source and revision, classify the claim and its applicability to the assignment, and trace contradictions to the responsible owner. Treat unknowns as unknown. This is an educational classification, not a new protocol field or runtime metadata requirement."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "developmentGuidance"
+        },
+        "dimensions": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "authority",
+                    "question": "Is the claim an approved normative obligation, recommendation, proposal or historical observation?",
+                    "examples": [
+                        "normative",
+                        "recommended",
+                        "proposed",
+                        "historical"
+                    ]
+                },
+                {
+                    "id": "implementation",
+                    "question": "What does the identified revision actually support?",
+                    "examples": [
+                        "implemented",
+                        "partially implemented",
+                        "legacy supported",
+                        "not implemented",
+                        "unknown"
+                    ]
+                },
+                {
+                    "id": "evidence",
+                    "question": "What has actually been established, with what coverage?",
+                    "examples": [
+                        "source inspected",
+                        "statically assessed",
+                        "runtime reproduced",
+                        "functionally verified",
+                        "contradicted",
+                        "unverified"
+                    ]
+                }
+            ]
+        },
+        "example": {
+            "dataType": "object",
+            "value": {
+                "claim": "A proposed domain registration example is a supported application API.",
+                "assessment": "Compare normative intent, the current registry and a maintained example; a proposed syntax is not executable merely because it is documented. Record unresolved differences."
+            }
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Academy teaching derived from an anonymized external application migration review (2026-12-26)."
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "aiAuthority",
+            "semanticAuthorityTransition",
+            "developmentEvidence",
+            "diagnoseKnowledge",
+            "aiKnowledgeMaintenance"
+        ]
+    }
+}

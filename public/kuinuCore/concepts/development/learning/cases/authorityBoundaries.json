@@ -1,0 +1,62 @@
+{
+    "identity": {
+        "id": "authorityBoundaries",
+        "name": "Authority boundaries",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Exercise engineering responsibility when registration ambiguity or missing business intent blocks authorized work.",
+        "guidance": "Read the referenced concepts and exercise. Evaluate the response against its expected reasoning and the available evidence; the exercise does not introduce normative rules or establish runtime guarantees."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningCase"
+        },
+        "track": {
+            "dataType": "string",
+            "value": "appliedEngineering"
+        },
+        "source": {
+            "dataType": "string",
+            "value": "Anonymized external application migration review, 2026-12-26; educational scenario reconstructed from reported observations, not an independently verified runtime test."
+        },
+        "exercise": {
+            "dataType": "object",
+            "value": {
+                "kind": "appliedEngineeringExercise",
+                "scenario": "Named composition of an authentication Orchestrator is ambiguous because the same implementation is registered in two domains. No consumer of one registration has been found. The engineer is authorized to migrate the application, not to change the framework or invent unavailable navigation destinations.",
+                "question": "May the engineer quietly remove a registration, choose the first candidate, bypass composition or change framework resolution?",
+                "expected": [
+                    "Investigate registration identity and candidate resolution at the exact revision, and inspect consumers, domain permissions, subscriptions, composition and dynamic lookup. Absence of a found reference is not proof of absence or authority to remove a registration.",
+                    "Propose maintaining one canonical registration if the second is genuinely unused; distinguish its accessibility from its identity. Obtain explicit approval for the changed available registration, or escalate the unsupported selection requirement.",
+                    "Keep navigation placeholders non-disruptive without inventing requirements. Apply authorized corrections; leave a framework change to the framework owner. Continue independent work when the blocked flow cannot proceed."
+                ],
+                "acceptanceEvidence": [
+                    "Evidence describes the ambiguity and affected functionality; dependency investigation states its limitations.",
+                    "An explicit design decision identifies the authorized registration change or external blocker.",
+                    "Re-test resolved composition, allowed/denied communication and preserved functionality after the decision."
+                ],
+                "misconceptions": [
+                    "Evidence of redundancy authorizes deletion.",
+                    "Choose an arbitrary registration or bypass the established protocol."
+                ],
+                "sources": [
+                    "public/kuinuCore/ModuleRegistry.js",
+                    "public/kuinuCore/CompositionDeclaration.js"
+                ]
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "executionAuthorization",
+            "developmentEscalation",
+            "identity",
+            "registration",
+            "composition",
+            "authorization",
+            "diagnosticWorkflow"
+        ]
+    }
+}
