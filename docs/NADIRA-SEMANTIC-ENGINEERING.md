@@ -182,3 +182,7 @@ No work on Mali/Kay, production runtime, shared service or private Kindergruppe 
 ## Package 02 update
 
 The maintainer approved the Package 01 design direction and bounded Package 02 declaration/source consolidation. Blueprint revision 2 scopes the actual knowledge changes and verification. Proposed future implementation contracts, publication eligibility and access rules, cultural sovereignty and normative authority cutover remain separate approval gates. See [the consolidation inventory](NADIRA-SEMANTIC-CONSOLIDATION.md) for verified source coverage, graph changes, presentation migration inventory and open discrepancies.
+
+## Package 03 update
+
+The maintainer authorized main/PR #23 reconciliation and modular Academy knowledge. Blueprint revision 3 scopes the verified Academy increment; see [modular Academy](NADIRA-ACADEMY-MODULAR.md) for reconciliation, canonical modules, role/skill/pathway definitions, compatibility projection and open integration gates. The separate role entrance, KVA prototype, runtime publication and authority changes remain distinct.

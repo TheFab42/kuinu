@@ -35,5 +35,5 @@ export function briefKnowledge(output) {
     }
     if(entry) return {...base,identity:entry.identity,semantics:entry.semantics,properties:entry.properties,relatedKnowledge:relationships?.map(({relation,target,status})=>({relation,target,status}))}
     if(playbooks) return {...base,code:output.code,interpretation:output.interpretation,summary:output.summary,findings,playbooks:playbooks.map(p=>({identity:p.identity,semantics:p.semantics,properties:p.properties,status:p.status}))}
-    return {...base,query:rest.query,matches:rest.matches,availableCodes:rest.availableCodes}
+    return {...base,query:rest.query,matches:rest.matches,availableCodes:rest.availableCodes,learningPathIssues:rest.learningPathIssues}
 }

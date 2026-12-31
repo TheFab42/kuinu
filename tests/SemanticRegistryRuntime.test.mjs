@@ -1,5 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import {readFileSync} from "node:fs"
 import {Gate} from "../public/kuinuCore/Gate.js"
 import {ModuleRegistry} from "../public/kuinuCore/ModuleRegistry.js"
 import {InstanceLifecycle} from "../public/kuinuCore/InstanceLifecycle.js"
@@ -270,4 +271,40 @@ test("conflicting sources and rejected relationships remain contained across rep
     assert.ok(!snapshot.entities.some(entry => ["Conflict","Broken","dependsConflict","dependsBroken"].includes(entry.entityId)))
     assert.deepEqual(snapshot.entities.find(entry => entry.entityId === "Healthy").registrations,
         ["kuinu.alpha.Healthy","kuinu.beta.Healthy"])
+})
+
+test("discovering a registered Academy engineering role grants neither private read nor instantiation", async () => {
+    const role = JSON.parse(readFileSync(new URL("../public/kuinuCore/concepts/development/learning/roles/academyRoleFrameworkEngineer.json", import.meta.url)))
+    const concept = name => ({identity:{id:name,name,type:"Concept"}})
+    const vocabulary = Object.fromEntries(["requires","requiredBy","refersTo","referredBy"].map(name => [
+        name, JSON.parse(readFileSync(new URL("../public/domains/knowledge/concepts/"+name+".json", import.meta.url)))
+    ]))
+    const targets = [...role.relations.requires, ...role.relations.refersTo]
+    const learning = Object.fromEntries(targets.filter(target => target.startsWith("kuinu.development.learning:"))
+        .map(target => target.split(":")[1]).map(name => [name,concept(name)]))
+    const modulePath = entityModule(`export class Reader {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Reader",name:"Reader",type:"Workspace"}}
+    }`)
+    const secretPath = entityModule(`export class Secret {
+        static type = "Workspace"
+        static declaration = {identity:{id:"Secret",name:"Secret",type:"Workspace"}}
+    }`)
+    const {host,invoke} = await loadIdentityModel({knowledge:{concepts:vocabulary},domains:{
+        development:{domains:{learning:{discovery:{read:"global"},knowledge:{concepts:{
+            ...learning,academyRoleFrameworkEngineer:role
+        }}},collaboration:{knowledge:{concepts:{
+            executionAuthorization:concept("executionAuthorization"),aiKnowledgeMaintenance:concept("aiKnowledgeMaintenance")
+        }}}}},
+        alpha:{infrastructure:{Reader:{path:modulePath}}},
+        privateApp:{discovery:{read:"self"},infrastructure:{Secret:{path:secretPath,discovery:{read:"self"}}}}
+    }})
+    const caller = {id:"reader",academyRole:"academyRoleFrameworkEngineer"}
+    await invoke("registerInstance",{entity:caller,owner:host,moduleId:"kuinu.alpha.Reader"})
+    const resolver = new SemanticResolver({readSnapshot:()=>invoke("semanticSnapshot"),canRead:({requester},node)=>
+        invoke("authorizeSemanticRead",{requester,semanticId:node.id})})
+    const result = await resolver.describe({requester:caller},{semanticId:id.concept("kuinu.development.learning","academyRoleFrameworkEngineer")})
+    assert.equal(result.status,"resolved")
+    assert.equal(await invoke("authorizeSemanticRead",{requester:caller,semanticId:id.class("kuinu.privateApp.Secret")}),false)
+    await assert.rejects(()=>invoke("getModule",{className:"Secret",domain:"kuinu.privateApp",requestor:caller}),/instantiation denied/)
 })

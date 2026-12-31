@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "academySkillRequirements",
+        "name": "Kuinu skill — Requirements engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Elicit, reconcile and express business intent as a scoped Blueprint.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Produce traceable requirements, alternatives, assumptions, decisions, explicit acceptance and unresolved questions without inventing approval."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleRequirementsEngineering",
+            "kuinu.development.learning:academyModuleApplicationContext"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:authorityBoundaries",
+            "kuinu.development.learning:knowledgeDiscrepancy"
+        ]
+    }
+}

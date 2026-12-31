@@ -1,0 +1,61 @@
+{
+    "identity": {
+        "id": "academyPathFrameworkEngineer",
+        "name": "Kuinu Framework Engineer pathway",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Ordered learning pathway for the Kuinu Framework Engineer.",
+        "guidance": "Complete prerequisites in the declared module order. Consult the linked case exercises; assessment and authorization remain separate. This is a declarative learning path, not an executed Academy entrance."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningPath"
+        },
+        "moduleReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:academyModuleMentalModel",
+                "kuinu.development.learning:academyModuleParticipants",
+                "kuinu.development.learning:academyModuleProtocol",
+                "kuinu.development.learning:academyModulePerspectives",
+                "kuinu.development.learning:academyModuleCompositionCommunication",
+                "kuinu.development.learning:academyModuleResolution",
+                "kuinu.development.learning:academyModuleEngineering",
+                "kuinu.development.learning:academyModuleFrameworkArchitecture",
+                "kuinu.development.learning:academyModuleEngineeringStandards",
+                "kuinu.development.learning:academyModuleKpaTools",
+                "kuinu.development.learning:academyModuleFraternity"
+            ]
+        },
+        "caseReferences": {
+            "dataType": "array",
+            "value": [
+                "kuinu.development.learning:authorityBoundaries",
+                "kuinu.development.learning:communicationDiagnostics",
+                "kuinu.development.learning:autonomousApplicationEngineering"
+            ]
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleMentalModel",
+            "kuinu.development.learning:academyModuleParticipants",
+            "kuinu.development.learning:academyModuleProtocol",
+            "kuinu.development.learning:academyModulePerspectives",
+            "kuinu.development.learning:academyModuleCompositionCommunication",
+            "kuinu.development.learning:academyModuleResolution",
+            "kuinu.development.learning:academyModuleEngineering",
+            "kuinu.development.learning:academyModuleFrameworkArchitecture",
+            "kuinu.development.learning:academyModuleEngineeringStandards",
+            "kuinu.development.learning:academyModuleKpaTools",
+            "kuinu.development.learning:academyModuleFraternity"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:authorityBoundaries",
+            "kuinu.development.learning:communicationDiagnostics",
+            "kuinu.development.learning:autonomousApplicationEngineering"
+        ]
+    }
+}

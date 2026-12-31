@@ -1,0 +1,64 @@
+{
+    "identity": {
+        "id": "academyModuleEngineering",
+        "name": "Academy module — Software engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Apply Design, Implement & Verify, and Review & Evolve; use semantic authority and KPA finding guidance to preserve scope, evidence and functional intent."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "engineering"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "Zero incompatibilities do not establish acceptance; consequential changes require authority. A successful intermediate milestone, including analyzer self-tests, does not establish assignment completion or application-specific compatibility. A permitted local development exception does not authorize changes to shared infrastructure or imply the required isolation is already effective. A host tool's automatic approval does not establish assignment authority; repeatedly starting temporary servers or approving broad command families is not a substitute for a verified, repeatable development environment.",
+                "example": {
+                    "sources": [
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaAgentAdapter.js",
+                        "public/domains/webPage/frameworkDocumentation/playbooks/PizzaOrderInteractionComponent.js"
+                    ],
+                    "question": "Does a valid model proposal or successful dispatch establish that the requested order was fulfilled?",
+                    "expected": "No. The owner validates proposals; inspect execution outcome and independently verify functional acceptance.",
+                    "kind": "sourceReadingExercise"
+                },
+                "operationalBoundaryExercise": {
+                    "kind": "designReasoningExercise",
+                    "question": "A maintainer authorizes a local-only synthetic account. The real application fails before credential verification and its shared server is reachable outside localhost. Are you authorized to provision the account or change the shared listeners immediately?",
+                    "expected": "No. Diagnose the first actual failure and establish the target and exposure. Continue independent authorized work; propose isolated or minimally disruptive alternatives and obtain precise shared-service authority. Recheck the effective boundary, provision collision-safe data, verify the original flow and denial cases, and document rollback and remaining risks."
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "developmentApproach",
+            "correctionApproach",
+            "developmentPhase2",
+            "developmentPhase3",
+            "aiVerificationWorkflow",
+            "regressionComparison",
+            "kpaFindingSemantics",
+            "kpaCoverageLimits",
+            "engineeringCycle",
+            "creativeEvolution",
+            "kuinuBlueprint",
+            "aiImplementationWorkflow",
+            "developmentEvidence",
+            "executionAuthorization",
+            "developmentEscalation",
+            "developmentEnvironmentOperations",
+            "agentPermissionReview"
+        ],
+        "requires": [
+            "kuinu.development.learning:academyModuleResolution"
+        ]
+    }
+}

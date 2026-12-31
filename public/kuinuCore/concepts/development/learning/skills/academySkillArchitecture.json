@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "academySkillArchitecture",
+        "name": "Kuinu skill — Framework architecture",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Explain roles, principles and scope; distinguish approved design from actual implementation.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Propose the smallest source-grounded architecture delta and identify affected authority and existing obligations."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleFrameworkArchitecture"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:architecturalEvidence",
+            "kuinu.development.learning:knowledgeDiscrepancy"
+        ]
+    }
+}

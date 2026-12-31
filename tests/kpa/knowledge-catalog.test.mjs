@@ -188,7 +188,7 @@ test("Academy advanced cases resolve individually with source and acceptance evi
         assert.equal(result.entry.properties.knowledgeKind.value,"learningCase")
         assert.equal(result.entry.properties.track.value,item.track)
         assert.ok(result.relationships.length && result.relationships.every(r=>r.status==="resolved"),item.id)
-        assert.ok(lesson.relationships.some(r=>r.target===item.id && r.status==="resolved"),item.id)
+        assert.ok(lesson.relationships.some(r=>r.target==="kuinu.development.learning:"+item.id && r.status==="resolved"),item.id)
         const exercise=result.entry.properties.exercise.value
         assert.equal(exercise.question,item.question)
         assert.ok(exercise.expected.length,item.id)

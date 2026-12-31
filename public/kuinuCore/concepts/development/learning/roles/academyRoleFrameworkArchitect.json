@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "academyRoleFrameworkArchitect",
+        "name": "Kuinu Framework Architect",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Design and evolve Kuinu architecture; reconcile principles with implementation and request approval for consequential changes.",
+        "guidance": "A role defines expected responsibility and learning context only. Actual execution requires explicit assignment scope, authority and applicable domain access; neither role selection nor completion grants permissions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "engineeringRole"
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyPathFrameworkArchitect"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:academySkillArchitecture",
+            "kuinu.development.learning:academySkillStandards",
+            "kuinu.development.learning:academySkillKpa",
+            "kuinu.development.learning:academySkillFraternity",
+            "executionAuthorization",
+            "aiKnowledgeMaintenance"
+        ]
+    }
+}

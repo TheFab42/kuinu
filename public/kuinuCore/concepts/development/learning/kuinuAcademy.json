@@ -1,0 +1,120 @@
+{
+    "identity": {
+        "id": "kuinuAcademy",
+        "name": "Kuinu Academy",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Discover framework and application-context learning as reusable modules, skills, pathways and engineering roles. Navigation does not change knowledge ownership.",
+        "guidance": "Framework knowledge and existing fraternity concepts are linked from their owning domains. Application architecture, domain knowledge, components, CI/CD, visual design and application/domain traditions must be discovered from the authorized target application; this index does not fabricate or relocate them."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "academy"
+        },
+        "tracks": {
+            "dataType": "array",
+            "value": [
+                {
+                    "id": "frameworkAcademy",
+                    "name": "Academy",
+                    "concepts": [
+                        "kuinu.development.learning:aiArchitectureLearningPath",
+                        "kuinu.development.learning:academyCompetency",
+                        "kuinu.development.learning:academyRoleFrameworkArchitect",
+                        "kuinu.development.learning:academyRoleFrameworkEngineer",
+                        "kuinu.development.learning:academyRoleApplicationDesigner",
+                        "kuinu.development.learning:academyRoleImplementationEngineer",
+                        "kuinu.development.learning:academyRoleRequirementsEngineer"
+                    ]
+                },
+                {
+                    "id": "frameworkFraternity",
+                    "name": "Fraternity",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleFraternity",
+                        "kuinu.development.learning:academySkillFraternity"
+                    ]
+                },
+                {
+                    "id": "frameworkArchitecture",
+                    "name": "Architecture",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleFrameworkArchitecture",
+                        "kuinu.development.learning:academySkillArchitecture"
+                    ]
+                },
+                {
+                    "id": "engineeringStandards",
+                    "name": "Engineering standards",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleEngineeringStandards",
+                        "kuinu.development.learning:academySkillStandards"
+                    ]
+                },
+                {
+                    "id": "requirementsEngineering",
+                    "name": "Requirements engineering",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleRequirementsEngineering",
+                        "kuinu.development.learning:academySkillRequirements"
+                    ]
+                },
+                {
+                    "id": "softwareEngineering",
+                    "name": "Software engineering",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleEngineering",
+                        "kuinu.development.learning:academySkillImplementation"
+                    ]
+                },
+                {
+                    "id": "engineeringTools",
+                    "name": "Tools / KPA",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleKpaTools",
+                        "kuinu.development.learning:academySkillKpa"
+                    ]
+                },
+                {
+                    "id": "application",
+                    "name": "Application-specific learning",
+                    "concepts": [
+                        "kuinu.development.learning:academyModuleApplicationContext",
+                        "kuinu.development.learning:academyModuleVisualDesign",
+                        "kuinu.development.learning:academySkillApplicationDesign",
+                        "kuinu.development.learning:academySkillVisualDesign"
+                    ]
+                }
+            ]
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "kuinu.development.learning:aiArchitectureLearningPath",
+            "kuinu.development.learning:academyCompetency",
+            "kuinu.development.learning:academyRoleFrameworkArchitect",
+            "kuinu.development.learning:academyRoleFrameworkEngineer",
+            "kuinu.development.learning:academyRoleApplicationDesigner",
+            "kuinu.development.learning:academyRoleImplementationEngineer",
+            "kuinu.development.learning:academyRoleRequirementsEngineer",
+            "kuinu.development.learning:academyModuleFraternity",
+            "kuinu.development.learning:academySkillFraternity",
+            "kuinu.development.learning:academyModuleFrameworkArchitecture",
+            "kuinu.development.learning:academySkillArchitecture",
+            "kuinu.development.learning:academyModuleEngineeringStandards",
+            "kuinu.development.learning:academySkillStandards",
+            "kuinu.development.learning:academyModuleRequirementsEngineering",
+            "kuinu.development.learning:academySkillRequirements",
+            "kuinu.development.learning:academyModuleEngineering",
+            "kuinu.development.learning:academySkillImplementation",
+            "kuinu.development.learning:academyModuleKpaTools",
+            "kuinu.development.learning:academySkillKpa",
+            "kuinu.development.learning:academyModuleApplicationContext",
+            "kuinu.development.learning:academyModuleVisualDesign",
+            "kuinu.development.learning:academySkillApplicationDesign",
+            "kuinu.development.learning:academySkillVisualDesign"
+        ]
+    }
+}

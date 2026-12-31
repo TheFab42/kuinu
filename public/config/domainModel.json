@@ -63,6 +63,9 @@
                         },                                                  
                         "pizzaFirst": {
                             "path": "../domains/characters/culture/concepts/pizzaFirst.json"
+                        },
+                        "academyFraternityContext": {
+                            "path": "../domains/characters/culture/concepts/academyFraternityContext.json"
                         }
                     }
                 }

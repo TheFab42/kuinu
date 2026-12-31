@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "academySkillVisualDesign",
+        "name": "Kuinu skill — Visual design engineering",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Apply approved visual semantics, tokens, patterns and specimens; reconcile deviations instead of inventing design.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Implement and verify a specific visual acceptance with the relevant app design context and document unresolved discrepancies."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleVisualDesign",
+            "kuinu.development.learning:academyModuleApplicationContext"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:knowledgeDiscrepancy"
+        ]
+    }
+}

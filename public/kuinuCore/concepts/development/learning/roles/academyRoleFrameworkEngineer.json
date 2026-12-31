@@ -1,0 +1,31 @@
+{
+    "identity": {
+        "id": "academyRoleFrameworkEngineer",
+        "name": "Kuinu Framework Engineer",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Implement authorized framework changes while preserving established guarantees and maintaining semantics.",
+        "guidance": "A role defines expected responsibility and learning context only. Actual execution requires explicit assignment scope, authority and applicable domain access; neither role selection nor completion grants permissions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "engineeringRole"
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyPathFrameworkEngineer"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:academySkillArchitecture",
+            "kuinu.development.learning:academySkillStandards",
+            "kuinu.development.learning:academySkillImplementation",
+            "kuinu.development.learning:academySkillKpa",
+            "kuinu.development.learning:academySkillFraternity",
+            "executionAuthorization",
+            "aiKnowledgeMaintenance"
+        ]
+    }
+}

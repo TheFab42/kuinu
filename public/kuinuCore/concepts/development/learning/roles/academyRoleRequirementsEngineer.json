@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "academyRoleRequirementsEngineer",
+        "name": "Kuinu Requirements Engineer",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Listen to the user, ask purposeful questions, discover existing intent and decisions, and produce a proposed or approved scoped Blueprint.",
+        "guidance": "A role defines expected responsibility and learning context only. Actual execution requires explicit assignment scope, authority and applicable domain access; neither role selection nor completion grants permissions."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "engineeringRole"
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyPathRequirementsEngineer"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:academySkillArchitecture",
+            "kuinu.development.learning:academySkillRequirements",
+            "kuinu.development.learning:academySkillStandards",
+            "kuinu.development.learning:academySkillFraternity",
+            "executionAuthorization",
+            "aiKnowledgeMaintenance"
+        ]
+    }
+}

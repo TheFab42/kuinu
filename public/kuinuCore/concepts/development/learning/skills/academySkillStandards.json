@@ -1,0 +1,30 @@
+{
+    "identity": {
+        "id": "academySkillStandards",
+        "name": "Kuinu skill — Engineering standards",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Plan and verify an incremental change; maintain semantics and evidence.",
+        "guidance": "This skill is an educational outcome. Completion or self-report does not establish competence, authorization or successful implementation."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningSkill"
+        },
+        "assessmentCriterion": {
+            "dataType": "string",
+            "value": "Demonstrate independent tests and relevant runtime acceptance, scope and semantic maintenance."
+        }
+    },
+    "relations": {
+        "requires": [
+            "kuinu.development.learning:academyModuleEngineeringStandards"
+        ],
+        "refersTo": [
+            "kuinu.development.learning:architecturalEvidence",
+            "kuinu.development.learning:authorityBoundaries"
+        ]
+    }
+}

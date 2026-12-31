@@ -1,0 +1,46 @@
+{
+    "identity": {
+        "id": "academyModuleMentalModel",
+        "name": "Academy module — Mental model",
+        "type": "Concept"
+    },
+    "semantics": {
+        "description": "Distinguish intrinsic entity identity, registration, instance, declaration and fulfillment."
+    },
+    "properties": {
+        "knowledgeKind": {
+            "dataType": "string",
+            "value": "learningModule"
+        },
+        "moduleId": {
+            "dataType": "string",
+            "value": "mentalModel"
+        },
+        "lesson": {
+            "dataType": "object",
+            "value": {
+                "misconception": "A declaration is not a runtime instance; semantic meaning is not execution authority.",
+                "example": {
+                    "sources": [
+                        "public/domains/webPage/frameworkDocumentation/examples/PizzaOven.js"
+                    ],
+                    "question": "Identify class identity, declarative knowledge and named fulfillment. Does constructing a second oven change the class declaration?",
+                    "expected": "No. Class identity and declaration remain distinct from runtime instances.",
+                    "kind": "sourceReadingExercise"
+                }
+            }
+        }
+    },
+    "relations": {
+        "refersTo": [
+            "entity",
+            "identity",
+            "registration",
+            "instance",
+            "declaration",
+            "fulfillment",
+            "declarativeBaseline",
+            "contextualEvolution"
+        ]
+    }
+}
